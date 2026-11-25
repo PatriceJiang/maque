@@ -21,6 +21,9 @@ typedef struct mq_physics_body_desc mq_physics_body_desc;
 typedef struct mq_physics_ray mq_physics_ray;
 typedef struct mq_physics_ray_hit mq_physics_ray_hit;
 typedef struct mq_physics_contact mq_physics_contact;
+typedef struct mq_physics_world_stats mq_physics_world_stats;
+typedef struct mq_physics_joint mq_physics_joint;
+typedef struct mq_physics_joint_desc mq_physics_joint_desc;
 typedef struct mq_physics_v1 mq_physics_v1;
 
 /* 错误码（无异常越界；0 = OK）。 */
@@ -41,7 +44,8 @@ enum {
 
 enum {
     MQ_PHYSICS_SHAPE_BALL = 0,
-    MQ_PHYSICS_SHAPE_CUBOID = 1
+    MQ_PHYSICS_SHAPE_CUBOID = 1,
+    MQ_PHYSICS_SHAPE_CAPSULE = 2   /* 2D 胶囊：half_w 为半段长、radius 为半径（仅 Rapier 后端） */
 };
 
 /* 世代句柄（index 0 恒为无效；移除即 generation++ 防悬垂）。 */
@@ -108,6 +112,39 @@ typedef struct mq_physics_contact {
     float depth;   /* 穿透深度 >= 0 */
 } mq_physics_contact;
 
+/* 物理世界统计（只读）。 */
+typedef struct mq_physics_world_stats {
+    uint32_t body_count;
+    uint32_t collider_count;
+    uint32_t contact_count;
+    uint32_t awake_body_count;
+    uint64_t step_count;
+} mq_physics_world_stats;
+
+/* 关节世代句柄（index 0 恒无效）。 */
+typedef struct mq_physics_joint {
+    uint32_t index;
+    uint32_t generation;
+} mq_physics_joint;
+
+/* 2D 关节描述（struct_size 版本化；仅 Rapier 后端支持）。 */
+typedef struct mq_physics_joint_desc {
+    uint32_t struct_size;
+    uint32_t joint_type;   /* 0 Fixed / 1 Revolute / 2 Prismatic */
+    float anchor_ax;
+    float anchor_ay;
+    float anchor_bx;
+    float anchor_by;
+    float axis_x;   /* Prismatic 轴（本地 A）；默认 (1,0) */
+    float axis_y;
+    float limit_min;
+    float limit_max;
+    float motor_target_vel;
+    float motor_max_force;
+    uint32_t limits_enabled;
+    uint32_t motor_enabled;
+} mq_physics_joint_desc;
+
 /* 插件 vtable（docs/02 §3）：跨 .so 的唯一函数表。 */
 typedef struct mq_physics_v1 {
     uint32_t abi_version;
@@ -124,12 +161,32 @@ typedef struct mq_physics_v1 {
 } mq_physics_v1;
 
 #define MQ_PHYSICS_BODY_INVALID_INDEX 0xFFFFFFFFu
-/* bit0 锁定旋转（2D no-op，保留位语义） */
+/* bit0 锁定旋转（Rapier 后端生效） */
 #define MQ_PHYSICS_BF_LOCK_ROTATION (1u << 0)
 /* bit1 关闭重力 */
 #define MQ_PHYSICS_BF_DISABLE_GRAVITY (1u << 1)
+/* bit2 连续碰撞检测（仅 Rapier 后端） */
+#define MQ_PHYSICS_BF_CCD (1u << 2)
 /* 平面接触的 b_index 哨兵 */
 #define MQ_PHYSICS_PLANE_INDEX 0xFFFFFFFFu
+/* 刚体角度/角速度 */
+#define MQ_PHYSICS_FEATURE_ROTATION (1u << 0)
+/* 质量/阻尼/重力缩放/CCD/睡眠 */
+#define MQ_PHYSICS_FEATURE_BODY_PROPERTIES (1u << 1)
+/* 力/冲量/力矩 */
+#define MQ_PHYSICS_FEATURE_IMPULSE (1u << 2)
+/* layer/mask 过滤 */
+#define MQ_PHYSICS_FEATURE_COLLIDER_FILTER (1u << 3)
+/* 传感器（仅检测不求解） */
+#define MQ_PHYSICS_FEATURE_SENSOR (1u << 4)
+/* 统计信息 */
+#define MQ_PHYSICS_FEATURE_STATS (1u << 5)
+/* 固定/旋转/滑动关节 */
+#define MQ_PHYSICS_FEATURE_JOINTS (1u << 6)
+/* 胶囊形状 */
+#define MQ_PHYSICS_FEATURE_CAPSULE (1u << 7)
+/* 带 layer/mask 的射线查询 */
+#define MQ_PHYSICS_FEATURE_RAY_FILTER (1u << 8)
 
 /* cfg 为 NULL → 全默认 */
 mq_physics_world* mq_physics_create(const mq_physics_config* cfg);
@@ -156,6 +213,33 @@ int mq_physics_contact_at(mq_physics_world* w, uint32_t i, mq_physics_contact* o
 size_t mq_physics_state_size(mq_physics_world* w);
 size_t mq_physics_save_state(mq_physics_world* w, void* out, size_t cap);
 int mq_physics_load_state(mq_physics_world* w, const void* in, size_t size);
+/* 扩展能力位（0 = 仅 v1；Rapier 后端按支持返回） */
+uint32_t mq_physics_features(void);
+/* 弧度；y 向上坐标系 */
+int mq_physics_get_body_rotation(mq_physics_world* w, mq_physics_body b, float* angle);
+int mq_physics_set_body_rotation(mq_physics_world* w, mq_physics_body b, float angle);
+int mq_physics_get_body_angular_velocity(mq_physics_world* w, mq_physics_body b, float* angvel);
+int mq_physics_set_body_angular_velocity(mq_physics_world* w, mq_physics_body b, float angvel);
+int mq_physics_set_body_type(mq_physics_world* w, mq_physics_body b, uint32_t body_type);
+/* mass<=0 表示保持；阻尼/重力缩放按传入值 */
+int mq_physics_set_body_properties(mq_physics_world* w, mq_physics_body b, float mass, float linear_damping, float angular_damping, float gravity_scale);
+int mq_physics_set_body_ccd(mq_physics_world* w, mq_physics_body b, int enabled);
+int mq_physics_set_body_sleeping(mq_physics_world* w, mq_physics_body b, int sleeping);
+/* 持续力（在 point 处；point=(0,0) 视为质心） */
+int mq_physics_apply_force(mq_physics_world* w, mq_physics_body b, float fx, float fy, float px, float py);
+/* 瞬时冲量（在 point 处；point=(0,0) 视为质心） */
+int mq_physics_apply_impulse(mq_physics_world* w, mq_physics_body b, float ix, float iy, float px, float py);
+int mq_physics_apply_torque(mq_physics_world* w, mq_physics_body b, float torque);
+int mq_physics_apply_angular_impulse(mq_physics_world* w, mq_physics_body b, float impulse);
+int mq_physics_set_collider_material(mq_physics_world* w, mq_physics_body b, float friction, float restitution);
+int mq_physics_set_collider_filter(mq_physics_world* w, mq_physics_body b, uint32_t layer, uint32_t mask);
+int mq_physics_set_collider_sensor(mq_physics_world* w, mq_physics_body b, int sensor);
+int mq_physics_stats(mq_physics_world* w, mq_physics_world_stats* out);
+/* 按 InteractionGroups(layer,mask) 过滤；只读 */
+int mq_physics_raycast_filter(mq_physics_world* w, const mq_physics_ray* ray, uint32_t layer, uint32_t mask, mq_physics_ray_hit* out);
+int mq_physics_add_joint(mq_physics_world* w, mq_physics_body a, mq_physics_body b, const mq_physics_joint_desc* d, mq_physics_joint* out);
+int mq_physics_remove_joint(mq_physics_world* w, mq_physics_joint j);
+int mq_physics_joint_count(mq_physics_world* w);
 /* 主版本匹配返回静态 const vtable，否则 NULL */
 const mq_physics_v1* mq_physics_query(uint32_t abi_version);
 

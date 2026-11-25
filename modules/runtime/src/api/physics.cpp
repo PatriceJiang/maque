@@ -17,8 +17,14 @@ void bounce_step(void*, float) {
 
 void physics_step(void* ctx) {
     auto* eng = (Engine*)ctx;
-    if (!eng->physics) return;
+    if (!eng->physics || eng->physics_stepped_frame) return;   // 一帧只推进一次（防脚本+组件双步进）
+    eng->physics_components_sync();                            // 本帧新 spawn 的实体也纳入这次 step
+    eng->physics_sync_kinematic();                             // Kinematic 由实体位置/角度驱动
+    eng->physics_apply_component_effects();                     // ConstantForce / 阻尼覆盖 / 速度上限
+    eng->physics_stepped_frame = true;
     mq_physics_step(eng->physics);
+    eng->physics_apply_velocity_limits();                      // step 后夹紧（与组件路径一致）
+    eng->contacts_dirty = true;                                // 接触缓存下一帧/下次查询重建
     std::sort(eng->balls.begin(), eng->balls.end(),
               [](const Engine::Ball& a, const Engine::Ball& b) { return a.id < b.id; });
     for (auto& b : eng->balls) {                       // 稳定序回写（渲染只读）
@@ -107,6 +113,70 @@ float physics_raycast(void* ctx, float x, float y, float dx, float dy, float max
             return (float)b.id;
     }
     return -1.0F;
+}
+
+/* 实体 id → 物理体句柄（组件体或 spawn_ball 的脚本球）。 */
+static mq_physics_body* find_physics_body(Engine* eng, int id) {
+    if (!eng || !eng->physics) return nullptr;
+    for (auto& [eid, body] : eng->physics_role_bodies)
+        if (eid == id) return &body;
+    for (auto& b : eng->balls)
+        if (b.id == id) return &b.body;
+    return nullptr;
+}
+
+static bool physics_ext(Engine* eng, uint32_t feature) {
+    return eng && eng->physics && (eng->physics_features & feature) != 0;
+}
+
+float physics_set_velocity(void* ctx, float id, float vx, float vy) {
+    auto* eng = (Engine*)ctx;
+    if (!eng || !eng->physics) return -1.0F;
+    mq_physics_body* body = find_physics_body(eng, (int)id);
+    if (!body) return -1.0F;
+    return mq_physics_set_velocity(eng->physics, *body, vx, vy) == MQ_PHYSICS_OK ? 1.0F : -1.0F;
+}
+
+float physics_apply_impulse(void* ctx, float id, float ix, float iy) {
+    auto* eng = (Engine*)ctx;
+    if (!physics_ext(eng, MQ_PHYSICS_FEATURE_IMPULSE)) return -1.0F;
+    mq_physics_body* body = find_physics_body(eng, (int)id);
+    if (!body) return -1.0F;
+    return mq_physics_apply_impulse(eng->physics, *body, ix, iy, 0.0F, 0.0F) == MQ_PHYSICS_OK ? 1.0F : -1.0F;
+}
+
+float physics_apply_force(void* ctx, float id, float fx, float fy) {
+    auto* eng = (Engine*)ctx;
+    if (!physics_ext(eng, MQ_PHYSICS_FEATURE_IMPULSE)) return -1.0F;
+    mq_physics_body* body = find_physics_body(eng, (int)id);
+    if (!body) return -1.0F;
+    return mq_physics_apply_force(eng->physics, *body, fx, fy, 0.0F, 0.0F) == MQ_PHYSICS_OK ? 1.0F : -1.0F;
+}
+
+float physics_get_rotation(void* ctx, float id) {
+    auto* eng = (Engine*)ctx;
+    if (!physics_ext(eng, MQ_PHYSICS_FEATURE_ROTATION)) return 0.0F;
+    mq_physics_body* body = find_physics_body(eng, (int)id);
+    if (!body) return 0.0F;
+    float angle = 0.0F;
+    return mq_physics_get_body_rotation(eng->physics, *body, &angle) == MQ_PHYSICS_OK ? angle : 0.0F;
+}
+
+float physics_set_rotation(void* ctx, float id, float angle) {
+    auto* eng = (Engine*)ctx;
+    if (!physics_ext(eng, MQ_PHYSICS_FEATURE_ROTATION)) return -1.0F;
+    mq_physics_body* body = find_physics_body(eng, (int)id);
+    if (!body) return -1.0F;
+    return mq_physics_set_body_rotation(eng->physics, *body, angle) == MQ_PHYSICS_OK ? 1.0F : -1.0F;
+}
+
+float physics_set_sensor(void* ctx, float id, float sensor) {
+    auto* eng = (Engine*)ctx;
+    if (!physics_ext(eng, MQ_PHYSICS_FEATURE_SENSOR)) return -1.0F;
+    mq_physics_body* body = find_physics_body(eng, (int)id);
+    if (!body) return -1.0F;
+    return mq_physics_set_collider_sensor(eng->physics, *body, sensor != 0.0F ? 1 : 0) == MQ_PHYSICS_OK
+               ? 1.0F : -1.0F;
 }
 
 float spawn_ball(void* ctx, float x, float y, float vx, float vy, float radius) {

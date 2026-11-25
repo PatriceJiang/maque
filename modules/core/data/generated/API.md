@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **389** 个 · 控制面方法 **64** 个 · 事件回调 **11** 个 · 模块 C ABI **28** 个 · 插件接口 **1** 个。
+统计：脚本 API **395** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **28** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -106,6 +106,12 @@
 | `physics_contact_normal_x` | i: float | float | ctx |
 | `physics_contact_normal_y` | i: float | float | ctx |
 | `physics_raycast` | x: float, y: float, dx: float, dy: float, max_distance: float | float | ctx |
+| `physics_set_velocity` | id: float, vx: float, vy: float | float | ctx |
+| `physics_apply_impulse` | id: float, ix: float, iy: float | float | ctx |
+| `physics_apply_force` | id: float, fx: float, fy: float | float | ctx |
+| `physics_get_rotation` | id: float | float | ctx · 弧度；无体/不支持 → 0 |
+| `physics_set_rotation` | id: float, angle: float | float | ctx |
+| `physics_set_sensor` | id: float, sensor: float | float | ctx |
 | `ball_clear` | — | void | ctx |
 | `set_label` | id: float, text: string | void | ctx |
 | `ui_hit_at` | x: float, y: float | float | ctx |
@@ -522,6 +528,7 @@ JSON-RPC（`{"jsonrpc":"2.0","id":N,"method":"<方法>","params":{…}}`）；
 | `on_key_up` | target: float, key: float | key_up |
 | `on_text` | target: float, text: string | text |
 | `on_destroy` | — | — |
+| `physics_process` | dt: float | — |
 
 ## 4. 插件接口（interface → C vtable）
 
@@ -1231,7 +1238,7 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 
 - (匿名)：MQ_PHYSICS_OK=0, MQ_PHYSICS_ERR_INVALID_ARG=1, MQ_PHYSICS_ERR_INVALID_HANDLE=2, MQ_PHYSICS_ERR_OUT_OF_MEMORY=3, MQ_PHYSICS_ERR_CAPACITY=4, MQ_PHYSICS_ERR_NOT_SUPPORTED=5
 - (匿名)：MQ_PHYSICS_BODY_STATIC=0, MQ_PHYSICS_BODY_KINEMATIC=1, MQ_PHYSICS_BODY_DYNAMIC=2
-- (匿名)：MQ_PHYSICS_SHAPE_BALL=0, MQ_PHYSICS_SHAPE_CUBOID=1
+- (匿名)：MQ_PHYSICS_SHAPE_BALL=0, MQ_PHYSICS_SHAPE_CUBOID=1, MQ_PHYSICS_SHAPE_CAPSULE=2
 
 结构体：
 
@@ -1241,6 +1248,9 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 - `mq_physics_ray`：ox: float, oy: float, dx: float, dy: float, max_toi: float
 - `mq_physics_ray_hit`：has_hit: uint32_t, body: mq_physics_body, toi: float, x: float, y: float, nx: float, ny: float
 - `mq_physics_contact`：a_index: uint32_t, b_index: uint32_t, nx: float, ny: float, depth: float
+- `mq_physics_world_stats`：body_count: uint32_t, collider_count: uint32_t, contact_count: uint32_t, awake_body_count: uint32_t, step_count: uint64_t
+- `mq_physics_joint`：index: uint32_t, generation: uint32_t
+- `mq_physics_joint_desc`：struct_size: uint32_t, joint_type: uint32_t, anchor_ax: float, anchor_ay: float, anchor_bx: float, anchor_by: float, axis_x: float, axis_y: float, limit_min: float, limit_max: float, motor_target_vel: float, motor_max_force: float, limits_enabled: uint32_t, motor_enabled: uint32_t
 - `mq_physics_v1`：abi_version: uint32_t, name: const char*, create: mq_physics_world* (*)(const mq_physics_config*), destroy: void (*)(mq_physics_world*), add_body: int (*)(mq_physics_world*, const mq_physics_body_desc*, mq_physics_body*), remove_body: int (*)(mq_physics_world*, mq_physics_body), step: int (*)(mq_physics_world*), get_transform: int (*)(mq_physics_world*, mq_physics_body, float*, float*), set_transform: int (*)(mq_physics_world*, mq_physics_body, float, float), set_velocity: int (*)(mq_physics_world*, mq_physics_body, float, float), checksum: uint64_t (*)(mq_physics_world*)
 
 | 函数 | 返回 | 参数 |
@@ -1266,6 +1276,27 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_physics_state_size` | size_t | w: mq_physics_world* |
 | `mq_physics_save_state` | size_t | w: mq_physics_world*, out: void*, cap: size_t |
 | `mq_physics_load_state` | int | w: mq_physics_world*, in: const void*, size: size_t |
+| `mq_physics_features` | uint32_t | — |
+| `mq_physics_get_body_rotation` | int | w: mq_physics_world*, b: mq_physics_body, angle: float* |
+| `mq_physics_set_body_rotation` | int | w: mq_physics_world*, b: mq_physics_body, angle: float |
+| `mq_physics_get_body_angular_velocity` | int | w: mq_physics_world*, b: mq_physics_body, angvel: float* |
+| `mq_physics_set_body_angular_velocity` | int | w: mq_physics_world*, b: mq_physics_body, angvel: float |
+| `mq_physics_set_body_type` | int | w: mq_physics_world*, b: mq_physics_body, body_type: uint32_t |
+| `mq_physics_set_body_properties` | int | w: mq_physics_world*, b: mq_physics_body, mass: float, linear_damping: float, angular_damping: float, gravity_scale: float |
+| `mq_physics_set_body_ccd` | int | w: mq_physics_world*, b: mq_physics_body, enabled: int |
+| `mq_physics_set_body_sleeping` | int | w: mq_physics_world*, b: mq_physics_body, sleeping: int |
+| `mq_physics_apply_force` | int | w: mq_physics_world*, b: mq_physics_body, fx: float, fy: float, px: float, py: float |
+| `mq_physics_apply_impulse` | int | w: mq_physics_world*, b: mq_physics_body, ix: float, iy: float, px: float, py: float |
+| `mq_physics_apply_torque` | int | w: mq_physics_world*, b: mq_physics_body, torque: float |
+| `mq_physics_apply_angular_impulse` | int | w: mq_physics_world*, b: mq_physics_body, impulse: float |
+| `mq_physics_set_collider_material` | int | w: mq_physics_world*, b: mq_physics_body, friction: float, restitution: float |
+| `mq_physics_set_collider_filter` | int | w: mq_physics_world*, b: mq_physics_body, layer: uint32_t, mask: uint32_t |
+| `mq_physics_set_collider_sensor` | int | w: mq_physics_world*, b: mq_physics_body, sensor: int |
+| `mq_physics_stats` | int | w: mq_physics_world*, out: mq_physics_world_stats* |
+| `mq_physics_raycast_filter` | int | w: mq_physics_world*, ray: const mq_physics_ray*, layer: uint32_t, mask: uint32_t, out: mq_physics_ray_hit* |
+| `mq_physics_add_joint` | int | w: mq_physics_world*, a: mq_physics_body, b: mq_physics_body, d: const mq_physics_joint_desc*, out: mq_physics_joint* |
+| `mq_physics_remove_joint` | int | w: mq_physics_world*, j: mq_physics_joint |
+| `mq_physics_joint_count` | int | w: mq_physics_world* |
 | `mq_physics_query` | const mq_physics_v1* | abi_version: uint32_t |
 
 ### nav — `maque.nav` v1

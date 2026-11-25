@@ -363,6 +363,16 @@ tools\win\build.cmd -Sanitize address -RunTests
   手动/脚本点击真实窗口：`python3 tools/xclick.py <窗口类名|标题> <窗口内 x> <窗口内 y>`
   （⚠️ 本机 Wayland 会话下 **XTest 注入无效**：指针不动，故 CI 用 `MAQUE_SIM_CLICK`）。
   演示时窗口易被其它窗口遮挡 → `MAQUE_ALWAYS_ON_TOP=1`、`MAQUE_WINDOW_POS=x,y`。
+- **物理后端（docs/15 §3.3）**：默认 `MAQUE_PHYSICS_BACKEND=native`（自研确定性 2D 求解器，零 Rust 依赖，
+  WASM/Android 用它）；`-DMAQUE_PHYSICS_BACKEND=rapier` 构建 Rapier 2D staticlib 并链接同一
+  `maque.physics.v1` C ABI（Rust ≥1.86；桌面 only）。扩展接口用 `mq_physics_features()` 能力位门控：
+  旋转/角速度、质量/阻尼/重力缩放、CCD/睡眠、力/冲量、layer/mask、sensor、capsule、
+  Fixed/Revolute/Prismatic 关节、带过滤 raycast；native 返回 0/NOT_SUPPORTED。
+  脚本新增 `physics_process(dt)` 相位（step 之后、提取之前）、`physics_set_velocity` /
+  `physics_apply_impulse/force` / `physics_get/set_rotation` / `physics_set_sensor`。
+  runtime 组件映射：`RigidBody`、`Collider`、`ConstantForce`、`DampingOverride`、
+  `LinearVelocityLimit`；Joint/Area/CharacterBody 仍是 schema-only（Joint C ABI 可用）。
+  测试：`ctest -R '^physics(_rapier)?$'`（native 单测 + Rapier 后端测试）。
 - **2D raycast / 3D 拾取（docs/15 §3.2、docs/19 §4）**：物理 `mq_physics_raycast`（2D 球/盒精确求交，
   `dir` 必须已归一化、`max_toi>0`；只读，不改模拟状态/checksum）；脚本 `physics_raycast(x,y,dx,dy,max)`
   → 实体 id。3D 拾取**不走物理**：脚本 `scene_pick(x,y)`（主 Camera3D 屏幕射线，坐标同 `input_x/input_y`）/

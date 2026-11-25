@@ -125,6 +125,12 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_physics_contact_normal_x
         && a.host_physics_contact_normal_y
         && a.host_physics_raycast
+        && a.host_physics_set_velocity
+        && a.host_physics_apply_impulse
+        && a.host_physics_apply_force
+        && a.host_physics_get_rotation
+        && a.host_physics_set_rotation
+        && a.host_physics_set_sensor
         && a.host_ball_clear
         && a.host_set_label
         && a.host_ui_hit_at
@@ -521,6 +527,12 @@ constexpr mq_script_api_v1 kApi = {
     &host::physics_contact_normal_x,
     &host::physics_contact_normal_y,
     &host::physics_raycast,
+    &host::physics_set_velocity,
+    &host::physics_apply_impulse,
+    &host::physics_apply_force,
+    &host::physics_get_rotation,
+    &host::physics_set_rotation,
+    &host::physics_set_sensor,
     &host::ball_clear,
     &host::set_label,
     &host::ui_hit_at,

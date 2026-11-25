@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0xfb4c08e7u
+#define MQ_SCRIPT_API_HASH 0x95ced74eu
 
 #ifdef __cplusplus
 extern "C" {
@@ -83,6 +83,12 @@ typedef struct mq_script_api_v1 {
     float (*host_physics_contact_normal_x)(void* ctx, float i);
     float (*host_physics_contact_normal_y)(void* ctx, float i);
     float (*host_physics_raycast)(void* ctx, float x, float y, float dx, float dy, float max_distance);
+    float (*host_physics_set_velocity)(void* ctx, float id, float vx, float vy);
+    float (*host_physics_apply_impulse)(void* ctx, float id, float ix, float iy);
+    float (*host_physics_apply_force)(void* ctx, float id, float fx, float fy);
+    float (*host_physics_get_rotation)(void* ctx, float id);  /* 弧度；无体/不支持 → 0 */
+    float (*host_physics_set_rotation)(void* ctx, float id, float angle);
+    float (*host_physics_set_sensor)(void* ctx, float id, float sensor);
     void (*host_ball_clear)(void* ctx);
     void (*host_set_label)(void* ctx, float id, const char* text);
     float (*host_ui_hit_at)(void* ctx, float x, float y);

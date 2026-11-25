@@ -298,6 +298,24 @@ public:
         float physics_raycast(float x, float y, float dx, float dy, float max_distance) const {
             return c.api_ptr()->host_physics_raycast(c.host_ctx(), x, y, dx, dy, max_distance);
         }
+        float physics_set_velocity(float id, float vx, float vy) const {
+            return c.api_ptr()->host_physics_set_velocity(c.host_ctx(), id, vx, vy);
+        }
+        float physics_apply_impulse(float id, float ix, float iy) const {
+            return c.api_ptr()->host_physics_apply_impulse(c.host_ctx(), id, ix, iy);
+        }
+        float physics_apply_force(float id, float fx, float fy) const {
+            return c.api_ptr()->host_physics_apply_force(c.host_ctx(), id, fx, fy);
+        }
+        float physics_get_rotation(float id) const {
+            return c.api_ptr()->host_physics_get_rotation(c.host_ctx(), id);
+        }
+        float physics_set_rotation(float id, float angle) const {
+            return c.api_ptr()->host_physics_set_rotation(c.host_ctx(), id, angle);
+        }
+        float physics_set_sensor(float id, float sensor) const {
+            return c.api_ptr()->host_physics_set_sensor(c.host_ctx(), id, sensor);
+        }
         void ball_clear() const {
             c.api_ptr()->host_ball_clear(c.host_ctx());
         }
@@ -1422,6 +1440,7 @@ public:
     virtual void on_key_up(double target, double key) {}
     virtual void on_text(double target, std::string_view text) {}
     virtual void on_destroy() {}
+    virtual void physics_process(double dt) {}
 
     int invoke(const char* fn, int nnum, const double* nums, const char* text, double* ret) {
         (void)ret;
@@ -1437,6 +1456,7 @@ public:
         if (std::strcmp(fn, "on_key_up") == 0) { if (nnum < 2 || !nums) return 2; on_key_up(nums[0], nums[1]); return 0; }
         if (std::strcmp(fn, "on_text") == 0) { if (nnum < 1 || !nums) return 2; on_text(nums[0], (text ? std::string_view(text) : std::string_view())); return 0; }
         if (std::strcmp(fn, "on_destroy") == 0) { on_destroy(); return 0; }
+        if (std::strcmp(fn, "physics_process") == 0) { if (nnum < 1 || !nums) return 2; physics_process(nums[0]); return 0; }
         return 1;
     }
 
@@ -1454,6 +1474,7 @@ public:
             "on_key_up",
             "on_text",
             "on_destroy",
+            "physics_process",
         };
         for (const char* n : kNames) if (std::strcmp(fn, n) == 0) return 1;
         return 0;

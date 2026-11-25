@@ -199,3 +199,6 @@
     - { name: on_text,         on: text, args: [ { name: target, type: float }, { name: text, type: string } ] }
     # 场景实例销毁（docs/32 §3.3）：卸载实例/整场景时派发（后序：子先父后）。
     - { name: on_destroy,      args: [] }
+    # 物理相位：在组件物理 step 之后、提取之前派发 —— 接触查询看到的就是本帧结果。
+    # 追加在末尾：不移动既有回调的枚举值（脚本 ABI 兼容）。
+    - { name: physics_process, args: [ { name: dt, type: float } ] }

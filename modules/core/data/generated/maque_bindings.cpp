@@ -204,6 +204,24 @@ int b_host_physics_contact_normal_y(void* user, int, const double* a, double* re
 int b_host_physics_raycast(void* user, int, const double* a, double* ret) {
   *ret = (double)host::physics_raycast(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4]); return 0;
 }
+int b_host_physics_set_velocity(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_set_velocity(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+}
+int b_host_physics_apply_impulse(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_apply_impulse(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+}
+int b_host_physics_apply_force(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_apply_force(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+}
+int b_host_physics_get_rotation(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_get_rotation(user, (float)a[0]); return 0;
+}
+int b_host_physics_set_rotation(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_set_rotation(user, (float)a[0], (float)a[1]); return 0;
+}
+int b_host_physics_set_sensor(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_set_sensor(user, (float)a[0], (float)a[1]); return 0;
+}
 int b_host_ball_clear(void* user, int, const double* a, double* ret) {
   host::ball_clear(user); return 0;
 }
@@ -1278,6 +1296,12 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "physics_contact_normal_x", b_host_physics_contact_normal_x, ctx);
   mq_script_register_num(vm, "physics_contact_normal_y", b_host_physics_contact_normal_y, ctx);
   mq_script_register_num(vm, "physics_raycast", b_host_physics_raycast, ctx);
+  mq_script_register_num(vm, "physics_set_velocity", b_host_physics_set_velocity, ctx);
+  mq_script_register_num(vm, "physics_apply_impulse", b_host_physics_apply_impulse, ctx);
+  mq_script_register_num(vm, "physics_apply_force", b_host_physics_apply_force, ctx);
+  mq_script_register_num(vm, "physics_get_rotation", b_host_physics_get_rotation, ctx);
+  mq_script_register_num(vm, "physics_set_rotation", b_host_physics_set_rotation, ctx);
+  mq_script_register_num(vm, "physics_set_sensor", b_host_physics_set_sensor, ctx);
   mq_script_register_num(vm, "ball_clear", b_host_ball_clear, ctx);
   mq_script_register_mixed(vm, "set_label", b_host_set_label, ctx);
   mq_script_register_num(vm, "ui_hit_at", b_host_ui_hit_at, ctx);

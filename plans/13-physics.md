@@ -1,6 +1,10 @@
 # 13 · physics 模块计划
 
 > Owner agent：`agent-physics` ｜ 上游：`docs/00`（根，ADR-0027/0028）、`docs/15`（主参考 §3）、`docs/10`（确定性/快照/回放）、`docs/02`（跨 `.so` ABI 与多实例）、`docs/06`（反射组件）、`docs/07`（内存/句柄）、`docs/12`（世界/双视图/相位）。
+> **实施状态（2026-11）**：Rapier **2D** 后端已落地为 `MAQUE_PHYSICS_BACKEND=rapier`
+> （`modules/world/physics/rust`，staticlib + 同一 `maque.physics.v1` C ABI + capability-gated
+> 扩展接口；native 仍为默认，WASM/Android 走 native）。3D、Rapier 内部后端抽象/
+> `serialize_state` 全量状态、Rapier 的 L1 跨平台确定性 gate 仍未完成；本文件保留为设计基线。
 > 交付顺序：**阶段 D 第三块**（`scene → animation → physics → particle`）。
 
 ## 1. 模块概述

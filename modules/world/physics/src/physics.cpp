@@ -1118,6 +1118,111 @@ int mq_physics_load_state(mq_physics_world* w, const void* in, size_t size) {
     return MQ_PHYSICS_OK;
 }
 
+
+/* ---------------------------------------------------------------------------
+ * 扩展接口（native 后端能力位 = 0）
+ *
+ * native 求解器只有 v1 的 2D 球/盒 + 平移；旋转、关节、传感器、分层过滤、
+ * 力/冲量等都要 Rapier 后端。这里保留同名符号，明确返回 NOT_SUPPORTED，
+ * 让 runtime 在 `mq_physics_features() == 0` 时走 v1 路径，也避免链接期缺符号。
+ * ------------------------------------------------------------------------- */
+extern "C" uint32_t mq_physics_features(void) { return 0u; }
+
+extern "C" int mq_physics_get_body_rotation(mq_physics_world*, mq_physics_body, float*) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_set_body_rotation(mq_physics_world*, mq_physics_body, float) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_get_body_angular_velocity(mq_physics_world*, mq_physics_body, float*) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_set_body_angular_velocity(mq_physics_world*, mq_physics_body, float) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_set_body_type(mq_physics_world* w, mq_physics_body b,
+                                        uint32_t body_type) {
+    if (w == nullptr)
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    PhysicsBody* body = lookup(w, b);
+    if (body == nullptr)
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    if (body_type > MQ_PHYSICS_BODY_DYNAMIC)
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    body->type = body_type;
+    if (body_type == MQ_PHYSICS_BODY_DYNAMIC && body->inv_mass_dynamic <= 0.0F)
+        body->inv_mass_dynamic = 1.0F;
+    if (body_type != MQ_PHYSICS_BODY_DYNAMIC)
+        body->inv_mass_dynamic = 0.0F;
+    return MQ_PHYSICS_OK;
+}
+extern "C" int mq_physics_set_body_properties(mq_physics_world*, mq_physics_body, float, float,
+                                               float, float) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_set_body_ccd(mq_physics_world*, mq_physics_body, int) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_set_body_sleeping(mq_physics_world*, mq_physics_body, int) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_apply_force(mq_physics_world*, mq_physics_body, float, float, float,
+                                      float) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_apply_impulse(mq_physics_world*, mq_physics_body, float, float, float,
+                                        float) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_apply_torque(mq_physics_world*, mq_physics_body, float) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_apply_angular_impulse(mq_physics_world*, mq_physics_body, float) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_set_collider_material(mq_physics_world* w, mq_physics_body b,
+                                                float friction, float restitution) {
+    if (w == nullptr)
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    PhysicsBody* body = lookup(w, b);
+    if (body == nullptr)
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    if (friction < 0.0F || friction > 1.0F || restitution < 0.0F || restitution > 1.0F)
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    body->friction = friction;
+    body->restitution = restitution;
+    return MQ_PHYSICS_OK;
+}
+extern "C" int mq_physics_set_collider_filter(mq_physics_world*, mq_physics_body, uint32_t,
+                                               uint32_t) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_set_collider_sensor(mq_physics_world*, mq_physics_body, int) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_stats(mq_physics_world* w, mq_physics_world_stats* out) {
+    if (w == nullptr || out == nullptr)
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    out->body_count = static_cast<uint32_t>(w->live.size());
+    out->collider_count = out->body_count;
+    out->contact_count = static_cast<uint32_t>(w->contacts.size());
+    out->awake_body_count = out->body_count;
+    out->step_count = w->step_count;
+    return MQ_PHYSICS_OK;
+}
+extern "C" int mq_physics_raycast_filter(mq_physics_world*, const mq_physics_ray*,
+                                         uint32_t, uint32_t, mq_physics_ray_hit*) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_add_joint(mq_physics_world*, mq_physics_body, mq_physics_body,
+                                    const mq_physics_joint_desc*, mq_physics_joint*) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_remove_joint(mq_physics_world*, mq_physics_joint) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_joint_count(mq_physics_world*) { return 0; }
+
 } // extern "C"
 
 namespace {

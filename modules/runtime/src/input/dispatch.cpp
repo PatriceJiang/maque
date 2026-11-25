@@ -133,7 +133,7 @@ int dispatch_event(Engine& eng, int kind, double a, double b, double c, const ch
         hits += eng.call_overlay_event(name, a, b, c, text);
         return hits;
     }
-    if (kind == MQ_EVENT_UPDATE) {
+    if (kind == MQ_EVENT_UPDATE || kind == MQ_EVENT_PHYSICS_PROCESS) {
         std::vector<int> order;
         eng.collect_instance_preorder(0, order, true);       // 前序；paused/active=false 整棵子树跳过
         for (int id : order)

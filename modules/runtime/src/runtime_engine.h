@@ -297,6 +297,15 @@ struct Engine {
     SystemsRuntime systems;
     std::string pending_scene;                     // director.loadScene()：帧边界切场景
     std::vector<std::pair<int, mq_physics_body>> physics_role_bodies;   // (entity, 世代句柄)
+    uint32_t physics_features = 0;                          // mq_physics_features() 缓存
+    bool physics_stepped_frame = false;                     // 本模拟帧是否已由脚本 physics_step 推进
+    bool physics_add_entity_body(int id);                   // 单个实体建体（幂等）
+    void physics_components_sync();                         // 增量补建/清理（运行期 spawn/destroy）
+    void physics_sync_kinematic();                          // Kinematic：实体位置/角度 → 物理体
+    void physics_apply_component_effects();                 // ConstantForce / DampingOverride（step 前）
+    void physics_apply_velocity_limits();                   // step 后速度夹紧
+    void physics_components_setup();                        // 装配期：按 role 建物理体
+    void physics_components_step(float dt);                 // 帧内：步进并回写变换
     /* 碰撞查询（docs/15 §3、docs/19）：把求解器本帧的接触对映射回实体 id，供脚本判玩法。
      * 内容是"帧内派生缓存"，**不进快照/校验和**（真相仍是物理体状态）。
      * 惰性刷新：物理 step 后首次查询时重建，之后复用；下一帧 step 置脏。 */
@@ -1065,8 +1074,6 @@ struct Engine {
     void step_tweens(float dt);                             // Tween 推进（补间）
     void step_schedules(float dt);                          // 定时器推进（定时器）
     void flush_pending_destroy();                           // 延迟销毁（帧末生效）
-    void physics_components_setup();                        // 装配期：按 role 建物理体（刚体/碰撞体组件）
-    void physics_components_step(float dt);                 // 帧内：步进并回写变换
     void anim_step(float dt);                               // 关键帧采样 → 写回字段（docs/15 §2）
     void audio_step(float dt);                              // 音频组件同步（docs/30 §6）
     void particles_step(float dt);                          // 确定性粒子推进（docs/15 §4）

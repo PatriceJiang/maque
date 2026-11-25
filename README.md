@@ -25,7 +25,7 @@
   分层与 z 稳定排序、按"管线 × 贴图"分批、直通 alpha 合成。
 - **输入即数据**（docs/19）：SDL2 归一化指针/键盘/文本 → 确定性事件流 → 捕获/目标/冒泡分发 →
   **可录制、可回放、可注入**；UI 控件按 role 命中（引擎不认具体组件）。
-- **确定性物理**：自研 2D 求解器（固定步长/固定迭代/按 body.index 稳定排序；C ABI vtable，可换后端）。
+- **确定性物理**：自研 2D 求解器 + 可选 **Rapier 2D** 后端（`-DMAQUE_PHYSICS_BACKEND=rapier`；固定步长/稳定排序；同一 C ABI，扩展接口 capability-gated）。
 - **快照 / 回滚 / 失步定位**：反射驱动二进制 codec + 快照池；逐帧世界校验和轨迹。
 - **VFS**：`file/mem/zip/builtin/res` 挂载 + Android APK `asset://` + **http(s) 目录挂载**（libcurl：整局游戏可经 HTTP 加载）
   + 直接 URL + 内容哈希校验；**图像解码** Wuffs。
@@ -159,8 +159,9 @@ tools\win\build.cmd -NoSanitize -BuildType Release -RunTests   # 不带 ASan 的
   见 `AGENTS.md` 的「Windows」与「ASan / UBSan」两节。
 
 - **M4** ✅ VFS 多后端（file/mem/zip/builtin/URL）+ 内容哈希 + Wuffs 解码 + 材质。
-- **M6** 🟡 确定性 2D 物理求解器（`modules/world/physics`，C ABI vtable + 世代句柄）；
-  本机无 Rust 工具链，Rapier 后端按 ADR-0028 走"退化自研求解器"路径，接口不变。
+- **M6** 🟡 确定性 2D 物理：自研求解器为默认后端；**Rapier 2D 后端已接入**
+  （`-DMAQUE_PHYSICS_BACKEND=rapier`，C ABI 同源 + 旋转/冲量/传感器/过滤/胶囊/关节扩展接口）。
+  3D 刚体动力学仍未做。
 - **M9** 🟡 帧边界热重载（脚本/场景，`Reload.*` + `dry_run`）；编辑器壳待做。
 - **P3** 🟡 WASM P0 已接线：官方 Emscripten toolchain + 浏览器裁剪 profile + 静态 null renderer +
   `mq_host_step` + MEMFS 预载 + 多实例 checksum CI；正式浏览器渲染明确只走 WebGPU，

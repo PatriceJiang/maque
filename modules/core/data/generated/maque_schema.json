@@ -2,9 +2,9 @@
   "schema_version": 1,
   "generated_by": "parser.js",
   "type_count": 265,
-  "api_count": 389,
+  "api_count": 395,
   "control_count": 64,
-  "callback_count": 11,
+  "callback_count": 12,
   "module_count": 28,
   "types": [
     {
@@ -19029,6 +19029,134 @@
       "manual": null
     },
     {
+      "name": "host.physics_set_velocity",
+      "namespace": "host",
+      "fn": "physics_set_velocity",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "vx",
+          "type": "float"
+        },
+        {
+          "name": "vy",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_apply_impulse",
+      "namespace": "host",
+      "fn": "physics_apply_impulse",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "ix",
+          "type": "float"
+        },
+        {
+          "name": "iy",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_apply_force",
+      "namespace": "host",
+      "fn": "physics_apply_force",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "fx",
+          "type": "float"
+        },
+        {
+          "name": "fy",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_get_rotation",
+      "namespace": "host",
+      "fn": "physics_get_rotation",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "弧度；无体/不支持 → 0",
+      "manual": null
+    },
+    {
+      "name": "host.physics_set_rotation",
+      "namespace": "host",
+      "fn": "physics_set_rotation",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "angle",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_set_sensor",
+      "namespace": "host",
+      "fn": "physics_set_sensor",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "sensor",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
       "name": "host.ball_clear",
       "namespace": "host",
       "fn": "ball_clear",
@@ -25897,6 +26025,16 @@
     {
       "name": "on_destroy",
       "args": [],
+      "on": null
+    },
+    {
+      "name": "physics_process",
+      "args": [
+        {
+          "name": "dt",
+          "type": "float"
+        }
+      ],
       "on": null
     }
   ],
@@ -35358,6 +35496,486 @@
           ]
         },
         {
+          "name": "mq_physics_features",
+          "returns": "uint32_t",
+          "args": []
+        },
+        {
+          "name": "mq_physics_get_body_rotation",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "angle",
+              "type": "float*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_body_rotation",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "angle",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_get_body_angular_velocity",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "angvel",
+              "type": "float*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_body_angular_velocity",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "angvel",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_body_type",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "body_type",
+              "type": "uint32_t",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_body_properties",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "mass",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "linear_damping",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "angular_damping",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "gravity_scale",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_body_ccd",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "enabled",
+              "type": "int",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_body_sleeping",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "sleeping",
+              "type": "int",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_apply_force",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "fx",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "fy",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "px",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "py",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_apply_impulse",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "ix",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "iy",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "px",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "py",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_apply_torque",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "torque",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_apply_angular_impulse",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "impulse",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_collider_material",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "friction",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "restitution",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_collider_filter",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "layer",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "mask",
+              "type": "uint32_t",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_collider_sensor",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "sensor",
+              "type": "int",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_stats",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics_world_stats*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_raycast_filter",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "ray",
+              "type": "const mq_physics_ray*",
+              "doc": null
+            },
+            {
+              "name": "layer",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "mask",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics_ray_hit*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_add_joint",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "a",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "d",
+              "type": "const mq_physics_joint_desc*",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics_joint*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_remove_joint",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "j",
+              "type": "mq_physics_joint",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_joint_count",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            }
+          ]
+        },
+        {
           "name": "mq_physics_query",
           "returns": "const mq_physics_v1*",
           "args": [
@@ -35601,6 +36219,126 @@
           ]
         },
         {
+          "name": "mq_physics_world_stats",
+          "fields": [
+            {
+              "name": "body_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "collider_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "contact_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "awake_body_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "step_count",
+              "type": "uint64_t",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_joint",
+          "fields": [
+            {
+              "name": "index",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "generation",
+              "type": "uint32_t",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_joint_desc",
+          "fields": [
+            {
+              "name": "struct_size",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "joint_type",
+              "type": "uint32_t",
+              "doc": "0 Fixed / 1 Revolute / 2 Prismatic"
+            },
+            {
+              "name": "anchor_ax",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "anchor_ay",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "anchor_bx",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "anchor_by",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "axis_x",
+              "type": "float",
+              "doc": "Prismatic 轴（本地 A）；默认 (1,0)"
+            },
+            {
+              "name": "axis_y",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "limit_min",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "limit_max",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "motor_target_vel",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "motor_max_force",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "limits_enabled",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "motor_enabled",
+              "type": "uint32_t",
+              "doc": null
+            }
+          ]
+        },
+        {
           "name": "mq_physics_v1",
           "fields": [
             {
@@ -35729,6 +36467,11 @@
               "name": "MQ_PHYSICS_SHAPE_CUBOID",
               "value": 1,
               "doc": null
+            },
+            {
+              "name": "MQ_PHYSICS_SHAPE_CAPSULE",
+              "value": 2,
+              "doc": "2D 胶囊：half_w 为半段长、radius 为半径（仅 Rapier 后端）"
             }
           ]
         }

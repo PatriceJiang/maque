@@ -84,6 +84,12 @@ namespace host {
   float physics_contact_normal_x(void* ctx, float i);
   float physics_contact_normal_y(void* ctx, float i);
   float physics_raycast(void* ctx, float x, float y, float dx, float dy, float max_distance);
+  float physics_set_velocity(void* ctx, float id, float vx, float vy);
+  float physics_apply_impulse(void* ctx, float id, float ix, float iy);
+  float physics_apply_force(void* ctx, float id, float fx, float fy);
+  float physics_get_rotation(void* ctx, float id);
+  float physics_set_rotation(void* ctx, float id, float angle);
+  float physics_set_sensor(void* ctx, float id, float sensor);
   void ball_clear(void* ctx);
   void set_label(void* ctx, float id, const char* text);
   float ui_hit_at(void* ctx, float x, float y);

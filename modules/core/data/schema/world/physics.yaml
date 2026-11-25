@@ -162,9 +162,20 @@
     opaque: [ mq_physics_world ]
     macros:
       - { name: MQ_PHYSICS_BODY_INVALID_INDEX, value: "0xFFFFFFFFu" }
-      - { name: MQ_PHYSICS_BF_LOCK_ROTATION, value: "(1u << 0)", doc: "bit0 锁定旋转（2D no-op，保留位语义）" }
+      - { name: MQ_PHYSICS_BF_LOCK_ROTATION, value: "(1u << 0)", doc: "bit0 锁定旋转（Rapier 后端生效）" }
       - { name: MQ_PHYSICS_BF_DISABLE_GRAVITY, value: "(1u << 1)", doc: "bit1 关闭重力" }
+      - { name: MQ_PHYSICS_BF_CCD, value: "(1u << 2)", doc: "bit2 连续碰撞检测（仅 Rapier 后端）" }
       - { name: MQ_PHYSICS_PLANE_INDEX, value: "0xFFFFFFFFu", doc: "平面接触的 b_index 哨兵" }
+      # 扩展能力位：native 后端返回 0（仅 v1），Rapier 后端按实际支持返回。
+      - { name: MQ_PHYSICS_FEATURE_ROTATION, value: "(1u << 0)", doc: "刚体角度/角速度" }
+      - { name: MQ_PHYSICS_FEATURE_BODY_PROPERTIES, value: "(1u << 1)", doc: "质量/阻尼/重力缩放/CCD/睡眠" }
+      - { name: MQ_PHYSICS_FEATURE_IMPULSE, value: "(1u << 2)", doc: "力/冲量/力矩" }
+      - { name: MQ_PHYSICS_FEATURE_COLLIDER_FILTER, value: "(1u << 3)", doc: "layer/mask 过滤" }
+      - { name: MQ_PHYSICS_FEATURE_SENSOR, value: "(1u << 4)", doc: "传感器（仅检测不求解）" }
+      - { name: MQ_PHYSICS_FEATURE_STATS, value: "(1u << 5)", doc: "统计信息" }
+      - { name: MQ_PHYSICS_FEATURE_JOINTS, value: "(1u << 6)", doc: "固定/旋转/滑动关节" }
+      - { name: MQ_PHYSICS_FEATURE_CAPSULE, value: "(1u << 7)", doc: "胶囊形状" }
+      - { name: MQ_PHYSICS_FEATURE_RAY_FILTER, value: "(1u << 8)", doc: "带 layer/mask 的射线查询" }
     enums:
       - doc: "错误码（无异常越界；0 = OK）。"
         values:
@@ -181,6 +192,7 @@
       - values:
           - { name: MQ_PHYSICS_SHAPE_BALL,   value: 0 }
           - { name: MQ_PHYSICS_SHAPE_CUBOID, value: 1 }
+          - { name: MQ_PHYSICS_SHAPE_CAPSULE, value: 2, doc: "2D 胶囊：half_w 为半段长、radius 为半径（仅 Rapier 后端）" }
     structs:
       - name: mq_physics_body
         doc: "世代句柄（index 0 恒为无效；移除即 generation++ 防悬垂）。"
@@ -240,6 +252,36 @@
           - { name: nx, type: "float" }
           - { name: ny, type: "float", doc: "单位法线：a → b（平面接触：把体推回世界内部的**内向**法线）" }
           - { name: depth, type: "float", doc: "穿透深度 >= 0" }
+      - name: mq_physics_world_stats
+        doc: "物理世界统计（只读）。"
+        fields:
+          - { name: body_count, type: "uint32_t" }
+          - { name: collider_count, type: "uint32_t" }
+          - { name: contact_count, type: "uint32_t" }
+          - { name: awake_body_count, type: "uint32_t" }
+          - { name: step_count, type: "uint64_t" }
+      - name: mq_physics_joint
+        doc: "关节世代句柄（index 0 恒无效）。"
+        fields:
+          - { name: index, type: "uint32_t" }
+          - { name: generation, type: "uint32_t" }
+      - name: mq_physics_joint_desc
+        doc: "2D 关节描述（struct_size 版本化；仅 Rapier 后端支持）。"
+        fields:
+          - { name: struct_size, type: "uint32_t" }
+          - { name: joint_type, type: "uint32_t", doc: "0 Fixed / 1 Revolute / 2 Prismatic" }
+          - { name: anchor_ax, type: "float" }
+          - { name: anchor_ay, type: "float" }
+          - { name: anchor_bx, type: "float" }
+          - { name: anchor_by, type: "float" }
+          - { name: axis_x, type: "float", doc: "Prismatic 轴（本地 A）；默认 (1,0)" }
+          - { name: axis_y, type: "float" }
+          - { name: limit_min, type: "float" }
+          - { name: limit_max, type: "float" }
+          - { name: motor_target_vel, type: "float" }
+          - { name: motor_max_force, type: "float" }
+          - { name: limits_enabled, type: "uint32_t" }
+          - { name: motor_enabled, type: "uint32_t" }
       - name: mq_physics_v1
         doc: "插件 vtable（docs/02 §3）：跨 .so 的唯一函数表。"
         fields:
@@ -276,4 +318,26 @@
       - { fn: mq_physics_state_size,    returns: size_t,   args: [ { name: w, type: "mq_physics_world*" } ] }
       - { fn: mq_physics_save_state,    returns: size_t,   args: [ { name: w, type: "mq_physics_world*" }, { name: out, type: "void*" }, { name: cap, type: "size_t" } ] }
       - { fn: mq_physics_load_state,    returns: int,      args: [ { name: w, type: "mq_physics_world*" }, { name: in, type: "const void*" }, { name: size, type: "size_t" } ] }
+      # ---- 扩展接口（capability-gated；native 后端返回 0 / NOT_SUPPORTED） ----
+      - { fn: mq_physics_features,      returns: uint32_t, args: [], doc: "扩展能力位（0 = 仅 v1；Rapier 后端按支持返回）" }
+      - { fn: mq_physics_get_body_rotation, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: angle, type: "float*" } ], doc: "弧度；y 向上坐标系" }
+      - { fn: mq_physics_set_body_rotation, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: angle, type: "float" } ] }
+      - { fn: mq_physics_get_body_angular_velocity, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: angvel, type: "float*" } ] }
+      - { fn: mq_physics_set_body_angular_velocity, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: angvel, type: "float" } ] }
+      - { fn: mq_physics_set_body_type, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: body_type, type: "uint32_t" } ] }
+      - { fn: mq_physics_set_body_properties, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: mass, type: "float" }, { name: linear_damping, type: "float" }, { name: angular_damping, type: "float" }, { name: gravity_scale, type: "float" } ], doc: "mass<=0 表示保持；阻尼/重力缩放按传入值" }
+      - { fn: mq_physics_set_body_ccd,  returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: enabled, type: "int" } ] }
+      - { fn: mq_physics_set_body_sleeping, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: sleeping, type: "int" } ] }
+      - { fn: mq_physics_apply_force,   returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: fx, type: "float" }, { name: fy, type: "float" }, { name: px, type: "float" }, { name: py, type: "float" } ], doc: "持续力（在 point 处；point=(0,0) 视为质心）" }
+      - { fn: mq_physics_apply_impulse, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: ix, type: "float" }, { name: iy, type: "float" }, { name: px, type: "float" }, { name: py, type: "float" } ], doc: "瞬时冲量（在 point 处；point=(0,0) 视为质心）" }
+      - { fn: mq_physics_apply_torque,  returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: torque, type: "float" } ] }
+      - { fn: mq_physics_apply_angular_impulse, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: impulse, type: "float" } ] }
+      - { fn: mq_physics_set_collider_material, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: friction, type: "float" }, { name: restitution, type: "float" } ] }
+      - { fn: mq_physics_set_collider_filter, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" } ] }
+      - { fn: mq_physics_set_collider_sensor, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: sensor, type: "int" } ] }
+      - { fn: mq_physics_stats,         returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: out, type: "mq_physics_world_stats*" } ] }
+      - { fn: mq_physics_raycast_filter, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: ray, type: "const mq_physics_ray*" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" }, { name: out, type: "mq_physics_ray_hit*" } ], doc: "按 InteractionGroups(layer,mask) 过滤；只读" }
+      - { fn: mq_physics_add_joint,     returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: a, type: "mq_physics_body" }, { name: b, type: "mq_physics_body" }, { name: d, type: "const mq_physics_joint_desc*" }, { name: out, type: "mq_physics_joint*" } ] }
+      - { fn: mq_physics_remove_joint,  returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: j, type: "mq_physics_joint" } ] }
+      - { fn: mq_physics_joint_count,   returns: int, args: [ { name: w, type: "mq_physics_world*" } ] }
       - { fn: mq_physics_query,         returns: "const mq_physics_v1*", args: [ { name: abi_version, type: "uint32_t" } ], doc: "主版本匹配返回静态 const vtable，否则 NULL" }

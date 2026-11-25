@@ -78,6 +78,14 @@
     - { fn: physics_raycast, ctx: true, args: [ { name: x, type: float }, { name: y, type: float },
                                                { name: dx, type: float }, { name: dy, type: float },
                                                { name: max_distance, type: float } ], returns: float }
+    # 扩展物理接口（Rapier 后端；native 返回 -1 / 无操作）：
+    # 直接对实体绑定的物理体施加冲量/力、设速度/旋转、开关传感器。
+    - { fn: physics_set_velocity, ctx: true, args: [ { name: id, type: float }, { name: vx, type: float }, { name: vy, type: float } ], returns: float }
+    - { fn: physics_apply_impulse, ctx: true, args: [ { name: id, type: float }, { name: ix, type: float }, { name: iy, type: float } ], returns: float }
+    - { fn: physics_apply_force, ctx: true, args: [ { name: id, type: float }, { name: fx, type: float }, { name: fy, type: float } ], returns: float }
+    - { fn: physics_get_rotation, ctx: true, args: [ { name: id, type: float } ], returns: float, doc: "弧度；无体/不支持 → 0" }
+    - { fn: physics_set_rotation, ctx: true, args: [ { name: id, type: float }, { name: angle, type: float } ], returns: float }
+    - { fn: physics_set_sensor, ctx: true, args: [ { name: id, type: float }, { name: sensor, type: float } ], returns: float }
     - { fn: ball_clear,    ctx: true }
     # 组件字段（脚本改文本等；引擎按 role 定位组件，不认具体类型名）
     - { fn: set_label,     ctx: true, args: [ { name: id, type: float }, { name: text, type: string } ] }

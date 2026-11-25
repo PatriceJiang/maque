@@ -16,10 +16,11 @@ static const mq_event_desc kEvents[] = {
   { "on_key_up", 2u },
   { "on_text", 2u },
   { "on_destroy", 0u },
+  { "physics_process", 1u },
 };
 
 extern "C" const mq_event_desc* mq_event_table(uint32_t* out_count) {
-  if (out_count) *out_count = 11u;
+  if (out_count) *out_count = 12u;
   return kEvents;
 }
 
@@ -83,6 +84,10 @@ extern "C" int mq_event_dispatch(mq_script_vm* vm, int kind, double a, double b,
     case MQ_EVENT_ON_DESTROY: {
       if (!mq_script_has(vm, "on_destroy")) return 0;   // 脚本未定义 → 跳过
       return mq_script_call0(vm, "on_destroy", nullptr);
+    }
+    case MQ_EVENT_PHYSICS_PROCESS: {
+      if (!mq_script_has(vm, "physics_process")) return 0;   // 脚本未定义 → 跳过
+      return mq_script_call1(vm, "physics_process", a, nullptr);
     }
     default: return 1;
   }

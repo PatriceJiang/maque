@@ -489,6 +489,7 @@ void Engine::step_frame(bool render_frame) {
     } else if (scene) {
         MQ_TRACY_ZONE_N(runtime, "sim");             // Tracy：逻辑阶段总 zone（脚本+动画+物理+提取）
         ++script_frames;
+        physics_stepped_frame = false;           // 本帧物理步进互斥标志（脚本 physics_step / 组件步进）
         {
             MQ_TRACY_ZONE_N(anim, "tween");          // SystemsRuntime::Tween（补间）
             step_tweens(dt);
@@ -519,6 +520,21 @@ void Engine::step_frame(bool render_frame) {
         { MQ_TRACY_ZONE_N(anim, "systems.particles3d"); particles3d_step(dt); }  // 3D 粒子（plans/27 3D 粒子）
         { MQ_TRACY_ZONE_N(nav, "nav.step"); nav_step(); }                // 导航代理推进（A* + 追踪）
         { MQ_TRACY_ZONE_N(physics, "physics.step"); physics_components_step(dt); }   // 组件驱动物理
+        /* 物理相位：step 之后、提取之前。接触查询在这里看到的是本帧结果
+         * （旧脚本的 update 在 step 之前，只能看到上一帧接触）。 */
+        {
+            MQ_TRACY_ZONE_N(physics, "physics.process");
+            const uint32_t err_before = instance_script_errors();
+            dispatch_event(*this, MQ_EVENT_PHYSICS_PROCESS, (double)dt, 0.0, 0.0, nullptr);
+            if (instance_script_errors() != err_before) {
+                char ebuf[512] = { 0 };
+                if (bus) mq_script_bus_last_error(bus, ebuf, (int)sizeof ebuf);
+                if (!ebuf[0] && overlay_bus)
+                    mq_script_bus_last_error(overlay_bus, ebuf, (int)sizeof ebuf);
+                mq_obs_event(obs, "script", 3, "physics_process_failed");
+                write_crash_context(ebuf[0] ? ebuf : "script physics_process failed");
+            }
+        }
         flush_pending_destroy();                         // node.destroy()：帧边界统一销毁
         { MQ_TRACY_ZONE_N(ui, "ui.step"); ui_step(); }   // UI 组件语义（layout/progress/slider/...）
         { MQ_TRACY_ZONE_N(runtime, "flatten"); scene->update_world(*this); }
