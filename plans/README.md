@@ -129,3 +129,8 @@
 [28](28-gpu-morph-and-particles.md) GPU morph 与 3D 粒子批渲染设计（设计稿，未实现）；
 [29](29-script-props-and-instance-overrides.md) 脚本 props 与 SceneInstance 属性覆盖（设计稿：现状缺口 + 方案 B/A1–A3）；
 [36](36-racing-engine-hardening.md) 赛车方向引擎补强（typed transform/手柄/剔除/阴影/3D 音频/碰撞查询/静态合批，已落地）。
+
+**[38](38-rust-migration-experiment.md) Rust 迁移与「AI 开发优势」验证**（设计稿，未执行）：
+不以"重写"为目标，先用 G0–G3 决策门 + 预注册阈值判定"值不值得迁移"；
+含成本分解（语言/工具链/架构三因素）、E0 回顾分类、E1 绿地对拍、E2 移植对拍、E3 维护 A/B、E4 缺陷注入、
+确定性适配清单、WASM 分叉决策与模块 Wave 顺序。**最小可判定包 ≈ 15 人日，不碰产品代码。**
