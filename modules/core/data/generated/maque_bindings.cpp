@@ -186,6 +186,12 @@ int b_host_physics_step(void* user, int, const double* a, double* ret) {
 int b_host_physics_contact_count(void* user, int, const double* a, double* ret) {
   *ret = (double)host::physics_contact_count(user); return 0;
 }
+int b_host_physics_area_overlap_count(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_area_overlap_count(user, (float)a[0]); return 0;
+}
+int b_host_physics_area_overlap_body(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_area_overlap_body(user, (float)a[0], (float)a[1]); return 0;
+}
 int b_host_physics_contact_pair(void* user, int, const double* a, double* ret) {
   *ret = (double)host::physics_contact_pair(user, (float)a[0]); return 0;
 }
@@ -1290,6 +1296,8 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "bounce_step", b_host_bounce_step, ctx);
   mq_script_register_num(vm, "physics_step", b_host_physics_step, ctx);
   mq_script_register_num(vm, "physics_contact_count", b_host_physics_contact_count, ctx);
+  mq_script_register_num(vm, "physics_area_overlap_count", b_host_physics_area_overlap_count, ctx);
+  mq_script_register_num(vm, "physics_area_overlap_body", b_host_physics_area_overlap_body, ctx);
   mq_script_register_num(vm, "physics_contact_pair", b_host_physics_contact_pair, ctx);
   mq_script_register_num(vm, "physics_contact_a", b_host_physics_contact_a, ctx);
   mq_script_register_num(vm, "physics_contact_b", b_host_physics_contact_b, ctx);

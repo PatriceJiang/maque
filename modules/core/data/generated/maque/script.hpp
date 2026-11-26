@@ -280,6 +280,12 @@ public:
         float physics_contact_count() const {
             return c.api_ptr()->host_physics_contact_count(c.host_ctx());
         }
+        float physics_area_overlap_count(float area_id) const {
+            return c.api_ptr()->host_physics_area_overlap_count(c.host_ctx(), area_id);
+        }
+        float physics_area_overlap_body(float area_id, float index) const {
+            return c.api_ptr()->host_physics_area_overlap_body(c.host_ctx(), area_id, index);
+        }
         bool physics_contact_pair(float i) const {
             return c.api_ptr()->host_physics_contact_pair(c.host_ctx(), i);
         }

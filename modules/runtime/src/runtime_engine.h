@@ -297,10 +297,24 @@ struct Engine {
     SystemsRuntime systems;
     std::string pending_scene;                     // director.loadScene()：帧边界切场景
     std::vector<std::pair<int, mq_physics_body>> physics_role_bodies;   // (entity, 世代句柄)
+    struct PhysicsJointBinding {
+        int entity = -1;
+        mq_physics_joint joint{};
+        mq_physics_body a{};
+        mq_physics_body b{};
+    };
+    std::vector<PhysicsJointBinding> physics_role_joints;      // (entity, 关节, 两端体句柄)
+    struct PhysicsAreaOverlap {
+        int area = -1;
+        std::vector<int> bodies;
+    };
+    std::vector<PhysicsAreaOverlap> physics_area_overlaps;     // Area 本帧重叠实体
     uint32_t physics_features = 0;                          // mq_physics_features() 缓存
     bool physics_stepped_frame = false;                     // 本模拟帧是否已由脚本 physics_step 推进
     bool physics_add_entity_body(int id);                   // 单个实体建体（幂等）
     void physics_components_sync();                         // 增量补建/清理（运行期 spawn/destroy）
+    void physics_components_sync_joints();                  // physics.Joint 组件 → 关节（幂等）
+    void physics_area_step();                               // physics.Area 重叠查询（每帧）
     void physics_sync_kinematic();                          // Kinematic：实体位置/角度 → 物理体
     void physics_apply_component_effects();                 // ConstantForce / DampingOverride（step 前）
     void physics_apply_velocity_limits();                   // step 后速度夹紧

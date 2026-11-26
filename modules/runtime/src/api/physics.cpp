@@ -19,11 +19,13 @@ void physics_step(void* ctx) {
     auto* eng = (Engine*)ctx;
     if (!eng->physics || eng->physics_stepped_frame) return;   // 一帧只推进一次（防脚本+组件双步进）
     eng->physics_components_sync();                            // 本帧新 spawn 的实体也纳入这次 step
+    eng->physics_components_sync_joints();                     // physics.Joint 增量建关节
     eng->physics_sync_kinematic();                             // Kinematic 由实体位置/角度驱动
     eng->physics_apply_component_effects();                     // ConstantForce / 阻尼覆盖 / 速度上限
     eng->physics_stepped_frame = true;
     mq_physics_step(eng->physics);
     eng->physics_apply_velocity_limits();                      // step 后夹紧（与组件路径一致）
+    eng->physics_area_step();                                  // Area 重叠（本帧位置）
     eng->contacts_dirty = true;                                // 接触缓存下一帧/下次查询重建
     std::sort(eng->balls.begin(), eng->balls.end(),
               [](const Engine::Ball& a, const Engine::Ball& b) { return a.id < b.id; });
@@ -86,6 +88,27 @@ float physics_contact_normal_x(void* ctx, float i) {
 float physics_contact_normal_y(void* ctx, float i) {
     float nx = 0, ny = 0;
     return contact_normal_at((Engine*)ctx, i, &nx, &ny) ? ny : 0.0F;
+}
+
+float physics_area_overlap_count(void* ctx, float area_id) {
+    auto* eng = (Engine*)ctx;
+    const int id = (int)area_id;
+    for (const auto& s : eng->physics_area_overlaps) {
+        if (s.area == id) return (float)s.bodies.size();
+    }
+    return -1.0F;
+}
+
+float physics_area_overlap_body(void* ctx, float area_id, float index) {
+    auto* eng = (Engine*)ctx;
+    const int id = (int)area_id;
+    const int k = (int)index;
+    for (const auto& s : eng->physics_area_overlaps) {
+        if (s.area != id) continue;
+        if (k < 0 || (size_t)k >= s.bodies.size()) return -1.0F;
+        return (float)s.bodies[(size_t)k];
+    }
+    return -1.0F;
 }
 
 /* 2D 射线查询（docs/15 §3）：世界坐标 + 方向 → 最近命中的物理实体 id（-1 = 未命中）。

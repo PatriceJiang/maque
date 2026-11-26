@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **395** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **28** 个 · 插件接口 **1** 个。
+统计：脚本 API **397** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **28** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -100,6 +100,8 @@
 | `bounce_step` | dt: float | void | ctx |
 | `physics_step` | — | void | ctx |
 | `physics_contact_count` | — | float | ctx |
+| `physics_area_overlap_count` | area_id: float | float | ctx |
+| `physics_area_overlap_body` | area_id: float, index: float | float | ctx |
 | `physics_contact_pair` | i: float | bool | ctx |
 | `physics_contact_a` | i: float | float | ctx |
 | `physics_contact_b` | i: float | float | ctx |
@@ -1290,10 +1292,13 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_physics_apply_torque` | int | w: mq_physics_world*, b: mq_physics_body, torque: float |
 | `mq_physics_apply_angular_impulse` | int | w: mq_physics_world*, b: mq_physics_body, impulse: float |
 | `mq_physics_set_collider_material` | int | w: mq_physics_world*, b: mq_physics_body, friction: float, restitution: float |
+| `mq_physics_set_collider_offset` | int | w: mq_physics_world*, b: mq_physics_body, x: float, y: float, angle: float |
+| `mq_physics_set_collider_combine` | int | w: mq_physics_world*, b: mq_physics_body, friction_rule: uint32_t, restitution_rule: uint32_t |
 | `mq_physics_set_collider_filter` | int | w: mq_physics_world*, b: mq_physics_body, layer: uint32_t, mask: uint32_t |
 | `mq_physics_set_collider_sensor` | int | w: mq_physics_world*, b: mq_physics_body, sensor: int |
 | `mq_physics_stats` | int | w: mq_physics_world*, out: mq_physics_world_stats* |
 | `mq_physics_raycast_filter` | int | w: mq_physics_world*, ray: const mq_physics_ray*, layer: uint32_t, mask: uint32_t, out: mq_physics_ray_hit* |
+| `mq_physics_overlap_shape` | int | w: mq_physics_world*, x: float, y: float, shape: uint32_t, radius: float, half_w: float, half_h: float, layer: uint32_t, mask: uint32_t, out: mq_physics_body*, cap: uint32_t, count: uint32_t* |
 | `mq_physics_add_joint` | int | w: mq_physics_world*, a: mq_physics_body, b: mq_physics_body, d: const mq_physics_joint_desc*, out: mq_physics_joint* |
 | `mq_physics_remove_joint` | int | w: mq_physics_world*, j: mq_physics_joint |
 | `mq_physics_joint_count` | int | w: mq_physics_world* |

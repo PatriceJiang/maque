@@ -54,6 +54,16 @@ float world_angle_of(Scene* scene, SceneNode* e) {
     return a;
 }
 
+bool physics_body_of_entity(const Engine& eng, int id, mq_physics_body* out) {
+    for (const auto& [eid, body] : eng.physics_role_bodies) {
+        if (eid == id) {
+            if (out) *out = body;
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 bool Engine::physics_add_entity_body(int id) {
@@ -81,6 +91,8 @@ bool Engine::physics_add_entity_body(int id) {
     double radius = 0.0, hw = 0.0, hh = 0.0;
     bool sensor = false;
     uint32_t layer = 1, mask = 0xFFFFFFFFu;
+    double offset_x = 0.0, offset_y = 0.0, offset_angle = 0.0;
+    uint32_t friction_rule = 0, restitution_rule = 0;
     if (auto* col = comp_by_role(*this, id, MQ_ROLE_PHYSICS_COLLIDER)) {
         const mq_type_desc* cd = role_desc(e, MQ_ROLE_PHYSICS_COLLIDER);
         if (const auto* collider = cd ? as_component<physics::Collider>(cd, col->data()) : nullptr) {
@@ -93,6 +105,13 @@ bool Engine::physics_add_entity_body(int id) {
             sensor = collider->is_sensor;
             layer = collider->collision_layer;
             mask = collider->collision_mask;
+            offset_x = collider->offset_position.x;
+            offset_y = collider->offset_position.y;
+            /* 2D 只取绕 Z 的偏航；四元数 (x,y,z,w) 的纯 Z 旋转：angle=2*atan2(z,w)。 */
+            offset_angle = 2.0 * std::atan2((double)collider->offset_rotation.z,
+                                            (double)collider->offset_rotation.w);
+            friction_rule = (uint32_t)collider->friction_combine;
+            restitution_rule = (uint32_t)collider->restitution_combine;
             if (shape_type == 2.0) {             // Capsule：轴向半高在 half_height
                 hw = collider->half_height;
                 hh = 0.0;
@@ -176,6 +195,11 @@ bool Engine::physics_add_entity_body(int id) {
         mq_physics_set_collider_sensor(physics, out_body, sensor ? 1 : 0);
     if (physics_features & MQ_PHYSICS_FEATURE_COLLIDER_FILTER)
         mq_physics_set_collider_filter(physics, out_body, layer, mask);
+    if (physics_features & MQ_PHYSICS_FEATURE_COLLIDER_OFFSET)
+        mq_physics_set_collider_offset(physics, out_body, (float)offset_x, (float)offset_y,
+                                       (float)offset_angle);
+    if (physics_features & MQ_PHYSICS_FEATURE_COMBINE_RULE)
+        mq_physics_set_collider_combine(physics, out_body, friction_rule, restitution_rule);
     physics_role_bodies.push_back({ id, out_body });
     return true;
 }
@@ -183,6 +207,7 @@ bool Engine::physics_add_entity_body(int id) {
 /* 装配期：按 role 建体（刚体/碰撞体组件）。 */
 void Engine::physics_components_setup() {
     physics_role_bodies.clear();
+    physics_role_joints.clear();
     physics_features = mq_physics_features();
     if (!scene || !physics) return;
     std::vector<int> ids;
@@ -190,6 +215,8 @@ void Engine::physics_components_setup() {
     for (int id : ids) physics_add_entity_body(id);
     std::sort(physics_role_bodies.begin(), physics_role_bodies.end(),
               [](const auto& a, const auto& b) { return a.first < b.first; });
+    physics_components_sync_joints();
+    physics_area_step();
 }
 
 /* 运行期新增/销毁实体：脚本 entity_spawn + attach_component 后也能建体；
@@ -211,6 +238,149 @@ void Engine::physics_components_sync() {
     }
     std::sort(physics_role_bodies.begin(), physics_role_bodies.end(),
               [](const auto& a, const auto& b) { return a.first < b.first; });
+    physics_components_sync_joints();
+}
+
+void Engine::physics_components_sync_joints() {
+    if (!scene || !physics) return;
+    if (!(physics_features & MQ_PHYSICS_FEATURE_JOINTS)) return;
+
+    /* 先清理：实体/组件没了，或求解器已因 remove_body 丢弃了关节。 */
+    for (auto it = physics_role_joints.begin(); it != physics_role_joints.end();) {
+        SceneNode* e = scene->at(it->entity);
+        auto* j = e ? component_of<physics::Joint>(e) : nullptr;
+        const bool bodies_alive = mq_physics_body_valid(physics, it->a) == 1 &&
+                                  mq_physics_body_valid(physics, it->b) == 1;
+        if (!j || !bodies_alive) {
+            mq_physics_remove_joint(physics, it->joint);
+            it = physics_role_joints.erase(it);
+        } else {
+            ++it;
+        }
+    }
+
+    std::vector<int> ids;
+    scene->collect_preorder(ids);
+    static bool warned_type = false;
+    static bool warned_world = false;
+    for (int id : ids) {
+        SceneNode* e = scene->at(id);
+        auto* j = e ? component_of<physics::Joint>(e) : nullptr;
+        if (!j) continue;
+        bool exists = false;
+        for (const auto& binding : physics_role_joints) {
+            if (binding.entity == id) { exists = true; break; }
+        }
+        if (exists) continue;
+
+        const int a_id = j->body_a.id == 0 ? id : (int)j->body_a.id;
+        const int b_id = (int)j->body_b.id;
+        if (b_id == 0) {
+            if (!warned_world) {
+                std::print(stderr, "runtime: physics.Joint body_b=0（世界静态锚）暂不支持；请显式指定另一物理实体 id\n");
+                warned_world = true;
+            }
+            continue;                                   // world anchor 暂不支持
+        }
+        if (a_id == b_id) continue;                     // 自连接
+        mq_physics_body a{}, b{};
+        if (!physics_body_of_entity(*this, a_id, &a) || !physics_body_of_entity(*this, b_id, &b)) continue;
+        const uint32_t type = (uint32_t)j->joint_type;
+        if (type > 2) {                                // 只支持 Fixed/Revolute/Prismatic
+            if (!warned_type) {
+                std::print(stderr, "runtime: physics.Joint type={} 暂不支持（仅 Fixed/Revolute/Prismatic）\n",
+                           type);
+                warned_type = true;
+            }
+            continue;
+        }
+        mq_physics_joint_desc d{};
+        d.struct_size = (uint32_t)sizeof d;
+        d.joint_type = type;
+        d.anchor_ax = j->anchor_a.x; d.anchor_ay = j->anchor_a.y;
+        d.anchor_bx = j->anchor_b.x; d.anchor_by = j->anchor_b.y;
+        d.axis_x = j->axis.x; d.axis_y = j->axis.y;
+        d.limit_min = j->limit_min; d.limit_max = j->limit_max;
+        d.motor_target_vel = j->motor_target_vel;
+        d.motor_max_force = j->motor_max_force;
+        d.limits_enabled = j->limits_enabled ? 1u : 0u;
+        d.motor_enabled = j->motor_enabled ? 1u : 0u;
+        mq_physics_joint out{};
+        if (mq_physics_add_joint(physics, a, b, &d, &out) == MQ_PHYSICS_OK) {
+            physics_role_joints.push_back({ id, out, a, b });
+            j->joint_handle = ((uint64_t)out.generation << 32) | (uint64_t)out.index;
+        }
+    }
+}
+
+void Engine::physics_area_step() {
+    physics_area_overlaps.clear();
+    if (!scene || !physics) return;
+    std::vector<int> ids;
+    scene->collect_preorder(ids);
+    for (int id : ids) {
+        SceneNode* e = scene->at(id);
+        auto* area = e ? component_of<physics::Area>(e) : nullptr;
+        if (!area) continue;
+        PhysicsAreaOverlap state;
+        state.area = id;
+        area->overlap_count = 0;
+        if (!(physics_features & MQ_PHYSICS_FEATURE_OVERLAP) || !area->monitoring) {
+            physics_area_overlaps.push_back(std::move(state));
+            continue;
+        }
+        auto* col_blob = comp_by_role(*this, id, MQ_ROLE_PHYSICS_COLLIDER);
+        const mq_type_desc* cd = role_desc(e, MQ_ROLE_PHYSICS_COLLIDER);
+        const auto* collider = cd && col_blob ? as_component<physics::Collider>(cd, col_blob->data())
+                                              : nullptr;
+        if (!collider) {
+            physics_area_overlaps.push_back(std::move(state));
+            continue;
+        }
+        uint32_t qshape = 0;
+        float radius = 0.0F, half_w = 0.0F, half_h = 0.0F;
+        switch ((int)collider->shape_type) {
+            case 0: qshape = 1; half_w = collider->half_extents.x; half_h = collider->half_extents.y; break;
+            case 1: qshape = 0; radius = collider->radius; break;
+            case 2: qshape = 2; radius = collider->radius; half_h = collider->half_height; break;
+            case 3: qshape = 1; half_w = collider->half_extents.x; half_h = collider->half_height; break;
+            default: physics_area_overlaps.push_back(std::move(state)); continue;
+        }
+        const float qx = e->world_x + collider->offset_position.x;
+        const float qy = e->world_y + collider->offset_position.y;
+        uint32_t count = 0;
+        if (mq_physics_overlap_shape(physics, qx, qy, qshape, radius, half_w, half_h,
+                                     area->collision_layer, area->collision_mask, nullptr, 0,
+                                     &count) != MQ_PHYSICS_OK || count == 0) {
+            physics_area_overlaps.push_back(std::move(state));
+            continue;
+        }
+        std::vector<mq_physics_body> handles(count);
+        if (mq_physics_overlap_shape(physics, qx, qy, qshape, radius, half_w, half_h,
+                                     area->collision_layer, area->collision_mask, handles.data(),
+                                     count, &count) != MQ_PHYSICS_OK) {
+            physics_area_overlaps.push_back(std::move(state));
+            continue;
+        }
+        for (uint32_t i = 0; i < count && i < handles.size(); ++i) {
+            for (const auto& [eid, body] : physics_role_bodies) {
+                if (eid != id && body.index == handles[i].index &&
+                    body.generation == handles[i].generation) {
+                    state.bodies.push_back(eid);
+                    break;
+                }
+            }
+            for (const auto& ball : balls) {
+                if (ball.body.index == handles[i].index &&
+                    ball.body.generation == handles[i].generation) {
+                    state.bodies.push_back(ball.id);
+                    break;
+                }
+            }
+        }
+        area->overlap_count = (uint32_t)state.bodies.size();
+        physics_area_overlaps.push_back(std::move(state));
+    }
 }
 
 void Engine::physics_sync_kinematic() {
@@ -303,7 +473,7 @@ void Engine::physics_components_step(float) {
     contacts_dirty = true;                          // 新一轮 step 后接触对需重建（见 refresh_contacts）
     if (!scene || !physics) return;
     physics_components_sync();
-    if (physics_role_bodies.empty()) return;
+    if (!physics_role_bodies.empty()) {
 
     /* Kinematic：由实体位置驱动（脚本 entity_set_pos / 补间 / 父链），不靠求解器积分。 */
     physics_sync_kinematic();
@@ -361,6 +531,8 @@ void Engine::physics_components_step(float) {
             }
         }
     }
+    } // physics_role_bodies
+    physics_area_step();
 }
 
 /* 把求解器**本帧**的接触对映射回实体 id（docs/15 §3、docs/19）。

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_by": "parser.js",
   "type_count": 265,
-  "api_count": 395,
+  "api_count": 397,
   "control_count": 64,
   "callback_count": 12,
   "module_count": 28,
@@ -18917,6 +18917,42 @@
       "manual": null
     },
     {
+      "name": "host.physics_area_overlap_count",
+      "namespace": "host",
+      "fn": "physics_area_overlap_count",
+      "global": true,
+      "args": [
+        {
+          "name": "area_id",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_area_overlap_body",
+      "namespace": "host",
+      "fn": "physics_area_overlap_body",
+      "global": true,
+      "args": [
+        {
+          "name": "area_id",
+          "type": "float"
+        },
+        {
+          "name": "index",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
       "name": "host.physics_contact_pair",
       "namespace": "host",
       "fn": "physics_contact_pair",
@@ -35824,6 +35860,63 @@
           ]
         },
         {
+          "name": "mq_physics_set_collider_offset",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "x",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "y",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "angle",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_set_collider_combine",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "friction_rule",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "restitution_rule",
+              "type": "uint32_t",
+              "doc": null
+            }
+          ]
+        },
+        {
           "name": "mq_physics_set_collider_filter",
           "returns": "int",
           "args": [
@@ -35913,6 +36006,72 @@
             {
               "name": "out",
               "type": "mq_physics_ray_hit*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_overlap_shape",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "x",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "y",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "shape",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "radius",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "half_w",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "half_h",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "layer",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "mask",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics_body*",
+              "doc": null
+            },
+            {
+              "name": "cap",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "count",
+              "type": "uint32_t*",
               "doc": null
             }
           ]

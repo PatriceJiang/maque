@@ -78,6 +78,8 @@ namespace host {
   void bounce_step(void* ctx, float dt);
   void physics_step(void* ctx);
   float physics_contact_count(void* ctx);
+  float physics_area_overlap_count(void* ctx, float area_id);
+  float physics_area_overlap_body(void* ctx, float area_id, float index);
   bool physics_contact_pair(void* ctx, float i);
   float physics_contact_a(void* ctx, float i);
   float physics_contact_b(void* ctx, float i);

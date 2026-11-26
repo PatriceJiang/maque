@@ -68,6 +68,8 @@
     # 任何碰撞回调，玩法仍在脚本层；顺序按 (a_index,b_index) 升序 → 确定性（docs/10 D4）。
     # 配对的接触返回 true，撞世界边界（平面）的接触返回 false。
     - { fn: physics_contact_count,    ctx: true, returns: float }
+    - { fn: physics_area_overlap_count, ctx: true, args: [ { name: area_id, type: float } ], returns: float }
+    - { fn: physics_area_overlap_body, ctx: true, args: [ { name: area_id, type: float }, { name: index, type: float } ], returns: float }
     - { fn: physics_contact_pair,     ctx: true, args: [ { name: i, type: float } ], returns: bool }
     - { fn: physics_contact_a,        ctx: true, args: [ { name: i, type: float } ], returns: float }
     - { fn: physics_contact_b,        ctx: true, args: [ { name: i, type: float } ], returns: float }

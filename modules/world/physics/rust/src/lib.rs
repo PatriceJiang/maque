@@ -41,6 +41,9 @@ pub const MQ_PHYSICS_FEATURE_STATS: u32 = 1 << 5;
 pub const MQ_PHYSICS_FEATURE_JOINTS: u32 = 1 << 6;
 pub const MQ_PHYSICS_FEATURE_CAPSULE: u32 = 1 << 7;
 pub const MQ_PHYSICS_FEATURE_RAY_FILTER: u32 = 1 << 8;
+pub const MQ_PHYSICS_FEATURE_COLLIDER_OFFSET: u32 = 1 << 9;
+pub const MQ_PHYSICS_FEATURE_COMBINE_RULE: u32 = 1 << 10;
+pub const MQ_PHYSICS_FEATURE_OVERLAP: u32 = 1 << 11;
 
 const DEFAULT_GRAVITY_Y: f32 = -900.0;
 const DEFAULT_DT: f32 = 1.0 / 60.0;
@@ -1336,6 +1339,9 @@ pub extern "C" fn mq_physics_features() -> u32 {
         | MQ_PHYSICS_FEATURE_JOINTS
         | MQ_PHYSICS_FEATURE_CAPSULE
         | MQ_PHYSICS_FEATURE_RAY_FILTER
+        | MQ_PHYSICS_FEATURE_COLLIDER_OFFSET
+        | MQ_PHYSICS_FEATURE_COMBINE_RULE
+        | MQ_PHYSICS_FEATURE_OVERLAP
 }
 
 #[no_mangle]
@@ -1653,6 +1659,69 @@ pub unsafe extern "C" fn mq_physics_set_collider_material(
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn mq_physics_set_collider_offset(
+    w: *mut MqPhysicsWorld,
+    b: MqPhysicsBody,
+    x: f32,
+    y: f32,
+    angle: f32,
+) -> i32 {
+    if w.is_null() {
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    }
+    let world = &mut *w;
+    let Some(i) = world.lookup(b) else {
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    };
+    if let Some(ch) = world.slots[i].collider {
+        if let Some(c) = world.world.colliders.get_mut(ch) {
+            c.set_translation_wrt_parent(Vector::new(x, y));
+            c.set_rotation_wrt_parent(angle);
+        }
+    }
+    MQ_PHYSICS_OK
+}
+
+fn combine_rule(v: u32) -> Option<CoefficientCombineRule> {
+    match v {
+        0 => Some(CoefficientCombineRule::Average),
+        1 => Some(CoefficientCombineRule::Min),
+        2 => Some(CoefficientCombineRule::Multiply),
+        3 => Some(CoefficientCombineRule::Max),
+        _ => None,
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn mq_physics_set_collider_combine(
+    w: *mut MqPhysicsWorld,
+    b: MqPhysicsBody,
+    friction_rule: u32,
+    restitution_rule: u32,
+) -> i32 {
+    if w.is_null() {
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    }
+    let Some(fr) = combine_rule(friction_rule) else {
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    };
+    let Some(rr) = combine_rule(restitution_rule) else {
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    };
+    let world = &mut *w;
+    let Some(i) = world.lookup(b) else {
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    };
+    if let Some(ch) = world.slots[i].collider {
+        if let Some(c) = world.world.colliders.get_mut(ch) {
+            c.set_friction_combine_rule(fr);
+            c.set_restitution_combine_rule(rr);
+        }
+    }
+    MQ_PHYSICS_OK
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn mq_physics_set_collider_filter(
     w: *mut MqPhysicsWorld,
     b: MqPhysicsBody,
@@ -1739,6 +1808,71 @@ pub unsafe extern "C" fn mq_physics_raycast_filter(
         InteractionTestMode::And,
     );
     raycast_impl(&*w, &*ray, Some(groups), &mut *out)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn mq_physics_overlap_shape(
+    w: *mut MqPhysicsWorld,
+    x: f32,
+    y: f32,
+    shape: u32,
+    radius: f32,
+    half_w: f32,
+    half_h: f32,
+    layer: u32,
+    mask: u32,
+    out: *mut MqPhysicsBody,
+    cap: u32,
+    count: *mut u32,
+) -> i32 {
+    if w.is_null() || count.is_null() || (cap > 0 && out.is_null()) {
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    }
+    if !x.is_finite() || !y.is_finite() {
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    }
+    let query: SharedShape = match shape {
+        0 if radius > 0.0 => SharedShape::ball(radius),
+        1 if half_w > 0.0 && half_h > 0.0 => SharedShape::cuboid(half_w, half_h),
+        2 if half_h > 0.0 && radius > 0.0 => SharedShape::capsule_y(half_h, radius),
+        _ => return MQ_PHYSICS_ERR_INVALID_ARG,
+    };
+    let pose = Pose::from_translation(Vector::new(x, y));
+    let groups = InteractionGroups::new(
+        Group::from_bits_truncate(layer),
+        Group::from_bits_truncate(mask),
+        InteractionTestMode::And,
+    );
+    let world = &*w;
+    let mut total = 0u32;
+    for &i in &world.live {
+        let slot = &world.slots[i as usize];
+        let Some(ch) = slot.collider else { continue };
+        let Some(collider) = world.world.colliders.get(ch) else { continue };
+        if !groups.test(collider.collision_groups()) {
+            continue;
+        }
+        let intersects = rapier2d::parry::query::intersection_test(
+            &pose,
+            &*query,
+            collider.position(),
+            collider.shape(),
+        )
+        .map(|r| r.intersecting)
+        .unwrap_or(false);
+        if !intersects {
+            continue;
+        }
+        if total < cap {
+            *out.add(total as usize) = MqPhysicsBody {
+                index: i,
+                generation: slot.generation,
+            };
+        }
+        total += 1;
+    }
+    *count = total;
+    MQ_PHYSICS_OK
 }
 
 #[no_mangle]

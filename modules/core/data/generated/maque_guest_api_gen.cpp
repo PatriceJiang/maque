@@ -119,6 +119,8 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_bounce_step
         && a.host_physics_step
         && a.host_physics_contact_count
+        && a.host_physics_area_overlap_count
+        && a.host_physics_area_overlap_body
         && a.host_physics_contact_pair
         && a.host_physics_contact_a
         && a.host_physics_contact_b
@@ -521,6 +523,8 @@ constexpr mq_script_api_v1 kApi = {
     &host::bounce_step,
     &host::physics_step,
     &host::physics_contact_count,
+    &host::physics_area_overlap_count,
+    &host::physics_area_overlap_body,
     &host::physics_contact_pair,
     &host::physics_contact_a,
     &host::physics_contact_b,

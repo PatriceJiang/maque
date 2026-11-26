@@ -176,6 +176,9 @@
       - { name: MQ_PHYSICS_FEATURE_JOINTS, value: "(1u << 6)", doc: "固定/旋转/滑动关节" }
       - { name: MQ_PHYSICS_FEATURE_CAPSULE, value: "(1u << 7)", doc: "胶囊形状" }
       - { name: MQ_PHYSICS_FEATURE_RAY_FILTER, value: "(1u << 8)", doc: "带 layer/mask 的射线查询" }
+      - { name: MQ_PHYSICS_FEATURE_COLLIDER_OFFSET, value: "(1u << 9)", doc: "Collider 局部 offset/rotation" }
+      - { name: MQ_PHYSICS_FEATURE_COMBINE_RULE, value: "(1u << 10)", doc: "摩擦/弹性合并规则" }
+      - { name: MQ_PHYSICS_FEATURE_OVERLAP, value: "(1u << 11)", doc: "形状重叠查询（Area）" }
     enums:
       - doc: "错误码（无异常越界；0 = OK）。"
         values:
@@ -333,10 +336,13 @@
       - { fn: mq_physics_apply_torque,  returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: torque, type: "float" } ] }
       - { fn: mq_physics_apply_angular_impulse, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: impulse, type: "float" } ] }
       - { fn: mq_physics_set_collider_material, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: friction, type: "float" }, { name: restitution, type: "float" } ] }
+      - { fn: mq_physics_set_collider_offset, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: x, type: "float" }, { name: y, type: "float" }, { name: angle, type: "float" } ], doc: "局部 offset/rotation（弧度）" }
+      - { fn: mq_physics_set_collider_combine, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: friction_rule, type: "uint32_t" }, { name: restitution_rule, type: "uint32_t" } ], doc: "0 Average / 1 Min / 2 Multiply / 3 Max" }
       - { fn: mq_physics_set_collider_filter, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" } ] }
       - { fn: mq_physics_set_collider_sensor, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: sensor, type: "int" } ] }
       - { fn: mq_physics_stats,         returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: out, type: "mq_physics_world_stats*" } ] }
       - { fn: mq_physics_raycast_filter, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: ray, type: "const mq_physics_ray*" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" }, { name: out, type: "mq_physics_ray_hit*" } ], doc: "按 InteractionGroups(layer,mask) 过滤；只读" }
+      - { fn: mq_physics_overlap_shape, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: x, type: "float" }, { name: y, type: "float" }, { name: shape, type: "uint32_t" }, { name: radius, type: "float" }, { name: half_w, type: "float" }, { name: half_h, type: "float" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" }, { name: out, type: "mq_physics_body*" }, { name: cap, type: "uint32_t" }, { name: count, type: "uint32_t*" } ], doc: "重叠查询：shape 0 Ball/1 Cuboid/2 Capsule；count 返回命中总数，out 最多写 cap 个（只读）" }
       - { fn: mq_physics_add_joint,     returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: a, type: "mq_physics_body" }, { name: b, type: "mq_physics_body" }, { name: d, type: "const mq_physics_joint_desc*" }, { name: out, type: "mq_physics_joint*" } ] }
       - { fn: mq_physics_remove_joint,  returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: j, type: "mq_physics_joint" } ] }
       - { fn: mq_physics_joint_count,   returns: int, args: [ { name: w, type: "mq_physics_world*" } ] }

@@ -84,6 +84,10 @@ void Engine::world_restore(const mq_snapshot* snap) {
         size_t off = used + 8;
         if (physics && phys_size && off + phys_size <= n) {
             mq_physics_load_state(physics, ps, phys_size);
+            /* 关节不在 Rapier 快照里：body 恢复后按 physics.Joint 组件重建。 */
+            physics_role_joints.clear();
+            physics_components_sync_joints();
+            physics_area_step();
             off += phys_size;
         }
         systems.particles.clear();

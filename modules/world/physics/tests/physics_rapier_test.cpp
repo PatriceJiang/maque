@@ -201,6 +201,55 @@ static void test_raycast_edges() {
     mq_physics_destroy(w);
 }
 
+static void test_collider_offset_and_combine() {
+    mq_physics_world* w = make_world();
+    mq_physics_body wall = add_box(w, MQ_PHYSICS_BODY_STATIC, 100, 120, 10, 10);
+    CHECK(mq_physics_set_collider_offset(w, wall, 50.0f, 0.0f, 0.0f) == MQ_PHYSICS_OK);
+    CHECK(mq_physics_set_collider_combine(w, wall, 3, 3) == MQ_PHYSICS_OK); // Max/Max
+    CHECK(mq_physics_step(w) == MQ_PHYSICS_OK);   // parent-relative pose 在 step 后同步到 collider
+    mq_physics_ray ray{};
+    ray.ox = 0; ray.oy = 120; ray.dx = 1; ray.dy = 0; ray.max_toi = 500;
+    mq_physics_ray_hit hit{};
+    CHECK(mq_physics_raycast(w, &ray, &hit) == MQ_PHYSICS_OK);
+    CHECK(hit.has_hit == 1);
+    CHECK(hit.body.index == wall.index);
+    CHECK(near(hit.toi, 140.0f, 0.5f));   // 100 + offset 50 - half 10
+    CHECK(mq_physics_set_collider_combine(w, wall, 9, 0) == MQ_PHYSICS_ERR_INVALID_ARG);
+    mq_physics_destroy(w);
+}
+
+static void test_overlap_query() {
+    mq_physics_world* w = make_world();
+    mq_physics_body wall = add_box(w, MQ_PHYSICS_BODY_STATIC, 100, 120, 10, 10);
+    CHECK(mq_physics_set_collider_filter(w, wall, 1, 0xFFFFFFFFu) == MQ_PHYSICS_OK);
+    mq_physics_body hits[4]{};
+    uint32_t count = 0;
+    CHECK(mq_physics_overlap_shape(w, 100, 120, MQ_PHYSICS_SHAPE_BALL, 15, 0, 0, 1, 0xFFFFFFFFu,
+                                   hits, 4, &count) == MQ_PHYSICS_OK);
+    CHECK(count == 1);
+    CHECK(hits[0].index == wall.index);
+    count = 0;
+    CHECK(mq_physics_overlap_shape(w, 0, 0, MQ_PHYSICS_SHAPE_BALL, 15, 0, 0, 1, 0xFFFFFFFFu,
+                                   hits, 4, &count) == MQ_PHYSICS_OK);
+    CHECK(count == 0);
+    count = 0;   // layer 2 / mask 2 与默认 layer 1 不相交
+    CHECK(mq_physics_overlap_shape(w, 100, 120, MQ_PHYSICS_SHAPE_BALL, 15, 0, 0, 2, 2,
+                                   hits, 4, &count) == MQ_PHYSICS_OK);
+    CHECK(count == 0);
+    count = 0;
+    CHECK(mq_physics_overlap_shape(w, 100, 120, MQ_PHYSICS_SHAPE_CUBOID, 0, 15, 15, 1,
+                                   0xFFFFFFFFu, hits, 4, &count) == MQ_PHYSICS_OK);
+    CHECK(count == 1);
+    count = 0;
+    CHECK(mq_physics_overlap_shape(w, 100, 120, MQ_PHYSICS_SHAPE_CAPSULE, 12, 0, 5, 1,
+                                   0xFFFFFFFFu, hits, 4, &count) == MQ_PHYSICS_OK);
+    CHECK(count == 1);
+    count = 0;
+    CHECK(mq_physics_overlap_shape(w, 100, 120, 9, 15, 15, 15, 1, 0xFFFFFFFFu, hits, 4,
+                                   &count) == MQ_PHYSICS_ERR_INVALID_ARG);
+    mq_physics_destroy(w);
+}
+
 static void test_snapshot_and_determinism() {
     mq_physics_world* a = make_world();
     add_box(a, MQ_PHYSICS_BODY_STATIC, 160, 20, 100, 10);
@@ -246,6 +295,8 @@ int main() {
     test_rotation_impulse_and_properties();
     test_capsule_filter_and_sensor();
     test_raycast_edges();
+    test_collider_offset_and_combine();
+    test_overlap_query();
     test_joints();
     test_snapshot_and_determinism();
     if (g_failures == 0) {

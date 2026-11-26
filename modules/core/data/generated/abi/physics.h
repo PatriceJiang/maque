@@ -187,6 +187,12 @@ typedef struct mq_physics_v1 {
 #define MQ_PHYSICS_FEATURE_CAPSULE (1u << 7)
 /* 带 layer/mask 的射线查询 */
 #define MQ_PHYSICS_FEATURE_RAY_FILTER (1u << 8)
+/* Collider 局部 offset/rotation */
+#define MQ_PHYSICS_FEATURE_COLLIDER_OFFSET (1u << 9)
+/* 摩擦/弹性合并规则 */
+#define MQ_PHYSICS_FEATURE_COMBINE_RULE (1u << 10)
+/* 形状重叠查询（Area） */
+#define MQ_PHYSICS_FEATURE_OVERLAP (1u << 11)
 
 /* cfg 为 NULL → 全默认 */
 mq_physics_world* mq_physics_create(const mq_physics_config* cfg);
@@ -232,11 +238,17 @@ int mq_physics_apply_impulse(mq_physics_world* w, mq_physics_body b, float ix, f
 int mq_physics_apply_torque(mq_physics_world* w, mq_physics_body b, float torque);
 int mq_physics_apply_angular_impulse(mq_physics_world* w, mq_physics_body b, float impulse);
 int mq_physics_set_collider_material(mq_physics_world* w, mq_physics_body b, float friction, float restitution);
+/* 局部 offset/rotation（弧度） */
+int mq_physics_set_collider_offset(mq_physics_world* w, mq_physics_body b, float x, float y, float angle);
+/* 0 Average / 1 Min / 2 Multiply / 3 Max */
+int mq_physics_set_collider_combine(mq_physics_world* w, mq_physics_body b, uint32_t friction_rule, uint32_t restitution_rule);
 int mq_physics_set_collider_filter(mq_physics_world* w, mq_physics_body b, uint32_t layer, uint32_t mask);
 int mq_physics_set_collider_sensor(mq_physics_world* w, mq_physics_body b, int sensor);
 int mq_physics_stats(mq_physics_world* w, mq_physics_world_stats* out);
 /* 按 InteractionGroups(layer,mask) 过滤；只读 */
 int mq_physics_raycast_filter(mq_physics_world* w, const mq_physics_ray* ray, uint32_t layer, uint32_t mask, mq_physics_ray_hit* out);
+/* 重叠查询：shape 0 Ball/1 Cuboid/2 Capsule；count 返回命中总数，out 最多写 cap 个（只读） */
+int mq_physics_overlap_shape(mq_physics_world* w, float x, float y, uint32_t shape, float radius, float half_w, float half_h, uint32_t layer, uint32_t mask, mq_physics_body* out, uint32_t cap, uint32_t* count);
 int mq_physics_add_joint(mq_physics_world* w, mq_physics_body a, mq_physics_body b, const mq_physics_joint_desc* d, mq_physics_joint* out);
 int mq_physics_remove_joint(mq_physics_world* w, mq_physics_joint j);
 int mq_physics_joint_count(mq_physics_world* w);

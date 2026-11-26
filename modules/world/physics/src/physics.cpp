@@ -1193,6 +1193,19 @@ extern "C" int mq_physics_set_collider_material(mq_physics_world* w, mq_physics_
     body->restitution = restitution;
     return MQ_PHYSICS_OK;
 }
+extern "C" int mq_physics_set_collider_offset(mq_physics_world*, mq_physics_body, float, float,
+                                               float) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_set_collider_combine(mq_physics_world*, mq_physics_body, uint32_t,
+                                                uint32_t) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_overlap_shape(mq_physics_world*, float, float, uint32_t, float, float,
+                                         float, uint32_t, uint32_t, mq_physics_body*, uint32_t,
+                                         uint32_t*) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
 extern "C" int mq_physics_set_collider_filter(mq_physics_world*, mq_physics_body, uint32_t,
                                                uint32_t) {
     return MQ_PHYSICS_ERR_NOT_SUPPORTED;

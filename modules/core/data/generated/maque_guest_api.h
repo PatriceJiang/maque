@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0x95ced74eu
+#define MQ_SCRIPT_API_HASH 0xbee7739fu
 
 #ifdef __cplusplus
 extern "C" {
@@ -77,6 +77,8 @@ typedef struct mq_script_api_v1 {
     void (*host_bounce_step)(void* ctx, float dt);
     void (*host_physics_step)(void* ctx);
     float (*host_physics_contact_count)(void* ctx);
+    float (*host_physics_area_overlap_count)(void* ctx, float area_id);
+    float (*host_physics_area_overlap_body)(void* ctx, float area_id, float index);
     bool (*host_physics_contact_pair)(void* ctx, float i);
     float (*host_physics_contact_a)(void* ctx, float i);
     float (*host_physics_contact_b)(void* ctx, float i);
