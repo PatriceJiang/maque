@@ -387,6 +387,17 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
              "${CMAKE_CURRENT_BINARY_DIR}/pick_e2e")
 endif()
 
+# 3D 物理端到端（maque.physics3d / Rapier3D）：组件建体 → 重力落地稳定 → 冲量 → 射线 → 接触。
+# 只在 MAQUE_PHYSICS3D_BACKEND=rapier 构建注册；stub 构建脚本会 SKIP(77)。
+if(MAQUE_BUILD_TESTS AND MAQUE_PHYSICS3D_BACKEND STREQUAL "rapier")
+    add_test(NAME physics3d_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/physics3d_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/physics3d/balls.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/physics3d_e2e")
+    set_tests_properties(physics3d_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+endif()
+
 # 4x4 拾取 demo（scenes/pick_demo）：点击 cube/sphere → scene_pick 命中 → 换色 + 日志/HUD。
 #   ① 16 形状装配；② 世界空间模拟点击（设计坐标）；③ 二次点击 palette 递增且 base_color.r 改变；
 #   ④ 空隙 miss；⑤ 两次运行日志一致；⑥ --shot 非背景占比 / 颜色多样性。

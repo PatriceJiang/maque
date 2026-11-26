@@ -11,6 +11,7 @@ use std::os::raw::c_char;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use rapier2d::prelude::*;
+use rapier2d::control::{CharacterAutostep, CharacterLength, KinematicCharacterController};
 
 pub const MQ_PHYSICS_OK: i32 = 0;
 pub const MQ_PHYSICS_ERR_INVALID_ARG: i32 = 1;
@@ -44,6 +45,8 @@ pub const MQ_PHYSICS_FEATURE_RAY_FILTER: u32 = 1 << 8;
 pub const MQ_PHYSICS_FEATURE_COLLIDER_OFFSET: u32 = 1 << 9;
 pub const MQ_PHYSICS_FEATURE_COMBINE_RULE: u32 = 1 << 10;
 pub const MQ_PHYSICS_FEATURE_OVERLAP: u32 = 1 << 11;
+pub const MQ_PHYSICS_FEATURE_MASS: u32 = 1 << 12;
+pub const MQ_PHYSICS_FEATURE_CHARACTER: u32 = 1 << 13;
 
 const DEFAULT_GRAVITY_Y: f32 = -900.0;
 const DEFAULT_DT: f32 = 1.0 / 60.0;
@@ -543,7 +546,7 @@ impl MqPhysicsWorld {
     fn make_body(&self, body_type: u32, x: f32, y: f32, vx: f32, vy: f32, flags: u32) -> RigidBodyBuilder {
         let mut rb = match body_type {
             MQ_PHYSICS_BODY_STATIC => RigidBodyBuilder::fixed(),
-            MQ_PHYSICS_BODY_KINEMATIC => RigidBodyBuilder::kinematic_velocity_based(),
+            MQ_PHYSICS_BODY_KINEMATIC => RigidBodyBuilder::kinematic_position_based(),
             _ => RigidBodyBuilder::dynamic(),
         }
         .translation(Vector::new(x, y))
@@ -1342,6 +1345,8 @@ pub extern "C" fn mq_physics_features() -> u32 {
         | MQ_PHYSICS_FEATURE_COLLIDER_OFFSET
         | MQ_PHYSICS_FEATURE_COMBINE_RULE
         | MQ_PHYSICS_FEATURE_OVERLAP
+        | MQ_PHYSICS_FEATURE_MASS
+        | MQ_PHYSICS_FEATURE_CHARACTER
 }
 
 #[no_mangle]
@@ -1439,7 +1444,7 @@ pub unsafe extern "C" fn mq_physics_set_body_type(
     world.slots[i].body_type = body_type;
     let rb_type = match body_type {
         MQ_PHYSICS_BODY_STATIC => RigidBodyType::Fixed,
-        MQ_PHYSICS_BODY_KINEMATIC => RigidBodyType::KinematicVelocityBased,
+        MQ_PHYSICS_BODY_KINEMATIC => RigidBodyType::KinematicPositionBased,
         _ => RigidBodyType::Dynamic,
     };
     if let Some(bh) = world.slots[i].body {
@@ -1486,6 +1491,29 @@ pub unsafe extern "C" fn mq_physics_set_body_properties(
             body.set_gravity_scale(gs, true);
         }
     }
+    MQ_PHYSICS_OK
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn mq_physics_get_body_mass(
+    w: *mut MqPhysicsWorld,
+    b: MqPhysicsBody,
+    mass: *mut f32,
+) -> i32 {
+    if w.is_null() || mass.is_null() {
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    }
+    let world = &*w;
+    let Some(i) = world.lookup(b) else {
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    };
+    let Some(bh) = world.slots[i].body else {
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    };
+    let Some(body) = world.world.bodies.get(bh) else {
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    };
+    *mass = body.mass();
     MQ_PHYSICS_OK
 }
 
@@ -1872,6 +1900,120 @@ pub unsafe extern "C" fn mq_physics_overlap_shape(
         total += 1;
     }
     *count = total;
+    MQ_PHYSICS_OK
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn mq_physics_character_move(
+    w: *mut MqPhysicsWorld,
+    b: MqPhysicsBody,
+    dx: f32,
+    dy: f32,
+    up_x: f32,
+    up_y: f32,
+    max_slope_deg: f32,
+    step_height: f32,
+    snap_length: f32,
+    out_dx: *mut f32,
+    out_dy: *mut f32,
+    flags: *mut u32,
+    nx: *mut f32,
+    ny: *mut f32,
+) -> i32 {
+    if w.is_null() || !dx.is_finite() || !dy.is_finite() {
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    }
+    let world = &mut *w;
+    let Some(i) = world.lookup(b) else {
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    };
+    let (Some(bh), Some(ch)) = (world.slots[i].body, world.slots[i].collider) else {
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    };
+    if world.world.bodies.get(bh).map(|x| x.body_type()) != Some(RigidBodyType::KinematicPositionBased) {
+        return MQ_PHYSICS_ERR_INVALID_ARG;
+    }
+    let mut up = Vector::new(up_x, up_y);
+    if up.length_squared() < 1.0e-8 {
+        up = Vector::Y;
+    } else {
+        up = up.normalize();
+    }
+    let mut controller = KinematicCharacterController::default();
+    controller.up = up;
+    controller.max_slope_climb_angle = max_slope_deg.clamp(0.0, 90.0).to_radians();
+    controller.min_slope_slide_angle = controller.max_slope_climb_angle;
+    if step_height > 0.0 {
+        controller.autostep = Some(CharacterAutostep {
+            max_height: CharacterLength::Absolute(step_height),
+            min_width: CharacterLength::Relative(0.05),
+            include_dynamic_bodies: false,
+        });
+    }
+    controller.snap_to_ground = if snap_length > 0.0 {
+        Some(CharacterLength::Absolute(snap_length))
+    } else {
+        None
+    };
+    let dispatcher = rapier2d::parry::query::DefaultQueryDispatcher;
+    let filter = QueryFilter::new().exclude_rigid_body(bh);
+    let dt = if world.world.integration_parameters.dt > 0.0 {
+        world.world.integration_parameters.dt
+    } else {
+        1.0 / 60.0
+    };
+    let mut normal = Vector::ZERO;
+    let movement = {
+        let Some(collider) = world.world.colliders.get(ch) else {
+            return MQ_PHYSICS_ERR_INVALID_HANDLE;
+        };
+        let Some(body) = world.world.bodies.get(bh) else {
+            return MQ_PHYSICS_ERR_INVALID_HANDLE;
+        };
+        let queries = world.world.broad_phase.as_query_pipeline(
+            &dispatcher,
+            &world.world.bodies,
+            &world.world.colliders,
+            filter,
+        );
+        controller.move_shape(
+            dt,
+            &queries,
+            collider.shape(),
+            body.position(),
+            Vector::new(dx, dy),
+            |ev| {
+                if normal == Vector::ZERO {
+                    normal = ev.hit.normal2;
+                    if normal == Vector::ZERO {
+                        normal = ev.hit.normal1;
+                    }
+                }
+            },
+        )
+    };
+    let Some(body) = world.world.bodies.get_mut(bh) else {
+        return MQ_PHYSICS_ERR_INVALID_HANDLE;
+    };
+    if movement.grounded && normal.dot(up) < 0.5 {
+        normal = up;
+    }
+    let old = body.position().translation;
+    let next = old + movement.translation;
+    body.set_translation(next, true);
+    let slot = &mut world.slots[i];
+    slot.x = next.x;
+    slot.y = next.y;
+    slot.prev_x = old.x;
+    slot.prev_y = old.y;
+    if !out_dx.is_null() { *out_dx = movement.translation.x; }
+    if !out_dy.is_null() { *out_dy = movement.translation.y; }
+    if !flags.is_null() {
+        *flags = (movement.grounded as u32)
+            | ((movement.is_sliding_down_slope as u32) << 1);
+    }
+    if !nx.is_null() { *nx = normal.x; }
+    if !ny.is_null() { *ny = normal.y; }
     MQ_PHYSICS_OK
 }
 

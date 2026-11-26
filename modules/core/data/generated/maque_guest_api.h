@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0xbee7739fu
+#define MQ_SCRIPT_API_HASH 0x1dff52a5u
 
 #ifdef __cplusplus
 extern "C" {
@@ -79,6 +79,8 @@ typedef struct mq_script_api_v1 {
     float (*host_physics_contact_count)(void* ctx);
     float (*host_physics_area_overlap_count)(void* ctx, float area_id);
     float (*host_physics_area_overlap_body)(void* ctx, float area_id, float index);
+    float (*host_physics_area_overlap_area_count)(void* ctx, float area_id);
+    float (*host_physics_area_overlap_area)(void* ctx, float area_id, float index);
     bool (*host_physics_contact_pair)(void* ctx, float i);
     float (*host_physics_contact_a)(void* ctx, float i);
     float (*host_physics_contact_b)(void* ctx, float i);
@@ -91,6 +93,25 @@ typedef struct mq_script_api_v1 {
     float (*host_physics_get_rotation)(void* ctx, float id);  /* 弧度；无体/不支持 → 0 */
     float (*host_physics_set_rotation)(void* ctx, float id, float angle);
     float (*host_physics_set_sensor)(void* ctx, float id, float sensor);
+    float (*host_physics_set_character_velocity)(void* ctx, float id, float vx, float vy);
+    float (*host_physics_character_on_floor)(void* ctx, float id);
+    float (*host_physics_character_velocity_x)(void* ctx, float id);
+    float (*host_physics_character_velocity_y)(void* ctx, float id);
+    float (*host_physics3d_body_count)(void* ctx);  /* 3D 刚体数；后端未编译 → -1 */
+    float (*host_physics3d_apply_impulse)(void* ctx, float id, const float* impulse);
+    float (*host_physics3d_apply_force)(void* ctx, float id, const float* force);  /* 持续力（每帧重置；在本帧物理步进前调用才有本帧效果） */
+    float (*host_physics3d_set_velocity)(void* ctx, float id, const float* velocity);
+    void (*host_physics3d_get_velocity)(void* ctx, float id, float* out);  /* 线速度；无体/不支持 → (0,0,0) */
+    void (*host_physics3d_get_angular_velocity)(void* ctx, float id, float* out);
+    float (*host_physics3d_teleport)(void* ctx, float id, const float* position);  /* 瞬移刚体并唤醒；下一次步进后同步到 Transform3D */
+    float (*host_physics3d_raycast)(void* ctx, float ox, float oy, float oz, float dx, float dy, float dz, float max_distance);
+    void (*host_physics3d_hit_point)(void* ctx, float* out);
+    void (*host_physics3d_hit_normal)(void* ctx, float* out);
+    float (*host_physics3d_contact_count)(void* ctx);
+    bool (*host_physics3d_contact_pair)(void* ctx, float i);
+    float (*host_physics3d_contact_a)(void* ctx, float i);
+    float (*host_physics3d_contact_b)(void* ctx, float i);
+    void (*host_physics3d_contact_normal)(void* ctx, float i, float* out);
     void (*host_ball_clear)(void* ctx);
     void (*host_set_label)(void* ctx, float id, const char* text);
     float (*host_ui_hit_at)(void* ctx, float x, float y);

@@ -156,6 +156,53 @@ inline bool m4_invert(const float* m, float* out) {
     return true;
 }
 
+/* 列主序 4×4 的旋转部分 → 单位四元数 (x,y,z,w)。列向量先归一化（允许父链缩放），
+ * 退化矩阵返回 identity。3D 物理：Rapier 四元数 ↔ Transform3D Euler 的桥。 */
+inline math::Quat quat_from_m4(const float* m) {
+    float c[3][3];
+    for (int col = 0; col < 3; ++col) {
+        float x = m[col * 4], y = m[col * 4 + 1], z = m[col * 4 + 2];
+        const float len = std::sqrt(x * x + y * y + z * z);
+        if (len > 1.0e-8F) { x /= len; y /= len; z /= len; }
+        else { x = col == 0 ? 1.0F : 0.0F; y = col == 1 ? 1.0F : 0.0F; z = col == 2 ? 1.0F : 0.0F; }
+        c[col][0] = x; c[col][1] = y; c[col][2] = z;
+    }
+    const float r00 = c[0][0], r10 = c[0][1], r20 = c[0][2];
+    const float r01 = c[1][0], r11 = c[1][1], r21 = c[1][2];
+    const float r02 = c[2][0], r12 = c[2][1], r22 = c[2][2];
+    math::Quat q{0.0F, 0.0F, 0.0F, 1.0F};
+    const float trace = r00 + r11 + r22;
+    if (trace > 0.0F) {
+        const float s = std::sqrt(trace + 1.0F) * 2.0F;
+        q.w = 0.25F * s;
+        q.x = (r21 - r12) / s;
+        q.y = (r02 - r20) / s;
+        q.z = (r10 - r01) / s;
+    } else if (r00 > r11 && r00 > r22) {
+        const float s = std::sqrt(1.0F + r00 - r11 - r22) * 2.0F;
+        q.w = (r21 - r12) / s;
+        q.x = 0.25F * s;
+        q.y = (r01 + r10) / s;
+        q.z = (r02 + r20) / s;
+    } else if (r11 > r22) {
+        const float s = std::sqrt(1.0F + r11 - r00 - r22) * 2.0F;
+        q.w = (r02 - r20) / s;
+        q.x = (r01 + r10) / s;
+        q.y = 0.25F * s;
+        q.z = (r12 + r21) / s;
+    } else {
+        const float s = std::sqrt(1.0F + r22 - r00 - r11) * 2.0F;
+        q.w = (r10 - r01) / s;
+        q.x = (r02 + r20) / s;
+        q.y = (r12 + r21) / s;
+        q.z = 0.25F * s;
+    }
+    const float len = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    if (len > 1.0e-8F) { q.x /= len; q.y /= len; q.z /= len; q.w /= len; }
+    else { q = {0.0F, 0.0F, 0.0F, 1.0F}; }
+    return q;
+}
+
 /* (x,y,z,w) → 齐次除法（w≈0 视为无效，返回 false）。 */
 inline bool m4_project4(const float* m, float x, float y, float z, float w, float out[3]) {
     const float rx = m[0] * x + m[4] * y + m[8] * z + m[12] * w;

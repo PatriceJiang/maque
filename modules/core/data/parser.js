@@ -1385,6 +1385,8 @@ typedef struct mq_field_desc {
 #define MQ_ROLE_UI_MASK     (1u << 23)   /* UI 裁剪（ui.Mask / ClippingNode）：Rect + invert */
 #define MQ_ROLE_UI_LIST     (1u << 24)   /* 大文本列表（ui.ListView）：滚动 + 视口裁剪 */
 #define MQ_ROLE_DRAGONBONES (1u << 25)   /* 骨骼动画（DragonBones）：装配期建实例，帧内步进 + 网格绘制 */
+#define MQ_ROLE_PHYSICS_BODY3D (1u << 26) /* 3D 刚体（maque.physics3d）：装配期入 3D 世界，帧内回写 Transform3D */
+#define MQ_ROLE_PHYSICS_COLLIDER3D (1u << 27) /* 3D 碰撞体：形状来自 Collider3D 组件 */
 
 /* 类型 id 常量（唯一性由 codegen 的 validateTypeIds 校验）。
  * 注意：MQ_TYPE_* 已被"类型标志"占用（MQ_TYPE_ENUM/POD/DYNAMIC，见 abi/reflect.h），
@@ -1454,6 +1456,8 @@ const ROLE_BIT = {
   ui_mask: 'MQ_ROLE_UI_MASK',
   ui_list: 'MQ_ROLE_UI_LIST',
   dragonbones_skeleton: 'MQ_ROLE_DRAGONBONES',
+  physics_body3d: 'MQ_ROLE_PHYSICS_BODY3D',
+  physics_collider3d: 'MQ_ROLE_PHYSICS_COLLIDER3D',
 }
 function roleBits(t) {
   const parts = (t.roles || []).map((r) => ROLE_BIT[r]).filter(Boolean)
@@ -2510,7 +2514,10 @@ function genGuestApiSource(namespaces) {
     if (f.fn.ctx) ps.push('void* ctx')
     for (const a of f.fn.args) ps.push(a.value ? `const float* ${a.name}` : `${apiCppType(a.type, false)} ${a.name}`)
     if (f.retValue) ps.push('float* out')
-    lines.push(`void gapi_${f.ns}_${f.fn.name}(${ps.join(', ')}) {`)
+    /* 值参数 thunk 的返回类型必须与 guest 表里的函数指针一致：
+     * retValue → void（结果经尾部 out），否则沿用 API 的标量返回类型。 */
+    const thunkRet = f.retValue ? 'void' : (f.fn.returns === 'void' ? 'void' : apiCppType(f.fn.returns, true))
+    lines.push(`${thunkRet} gapi_${f.ns}_${f.fn.name}(${ps.join(', ')}) {`)
     const callArgs = []
     if (f.fn.ctx) callArgs.push('ctx')
     for (const a of f.fn.args) {
@@ -2526,6 +2533,8 @@ function genGuestApiSource(namespaces) {
     if (f.retValue) {
       lines.push(`    const ${f.retValue.cpp} r = ${call};`)
       f.retValue.flat.forEach((name, i) => lines.push(`    out[${i}] = r.${name};`))
+    } else if (thunkRet !== 'void') {
+      lines.push(`    return ${call};`)
     } else {
       lines.push(`    ${call};`)
     }

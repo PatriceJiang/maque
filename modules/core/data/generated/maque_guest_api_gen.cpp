@@ -12,6 +12,57 @@
 
 namespace {
 
+float gapi_host_physics3d_apply_impulse(void* ctx, float id, const float* impulse) {
+    return host::physics3d_apply_impulse(ctx, id, math::Vec3{impulse[0], impulse[1], impulse[2]});
+}
+
+float gapi_host_physics3d_apply_force(void* ctx, float id, const float* force) {
+    return host::physics3d_apply_force(ctx, id, math::Vec3{force[0], force[1], force[2]});
+}
+
+float gapi_host_physics3d_set_velocity(void* ctx, float id, const float* velocity) {
+    return host::physics3d_set_velocity(ctx, id, math::Vec3{velocity[0], velocity[1], velocity[2]});
+}
+
+void gapi_host_physics3d_get_velocity(void* ctx, float id, float* out) {
+    const math::Vec3 r = host::physics3d_get_velocity(ctx, id);
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+}
+
+void gapi_host_physics3d_get_angular_velocity(void* ctx, float id, float* out) {
+    const math::Vec3 r = host::physics3d_get_angular_velocity(ctx, id);
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+}
+
+float gapi_host_physics3d_teleport(void* ctx, float id, const float* position) {
+    return host::physics3d_teleport(ctx, id, math::Vec3{position[0], position[1], position[2]});
+}
+
+void gapi_host_physics3d_hit_point(void* ctx, float* out) {
+    const math::Vec3 r = host::physics3d_hit_point(ctx);
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+}
+
+void gapi_host_physics3d_hit_normal(void* ctx, float* out) {
+    const math::Vec3 r = host::physics3d_hit_normal(ctx);
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+}
+
+void gapi_host_physics3d_contact_normal(void* ctx, float i, float* out) {
+    const math::Vec3 r = host::physics3d_contact_normal(ctx, i);
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+}
+
 void gapi_host_node_local_position(void* ctx, float id, float* out) {
     const math::Vec3 r = host::node_local_position(ctx, id);
     out[0] = r.x;
@@ -121,6 +172,8 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_physics_contact_count
         && a.host_physics_area_overlap_count
         && a.host_physics_area_overlap_body
+        && a.host_physics_area_overlap_area_count
+        && a.host_physics_area_overlap_area
         && a.host_physics_contact_pair
         && a.host_physics_contact_a
         && a.host_physics_contact_b
@@ -133,6 +186,25 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_physics_get_rotation
         && a.host_physics_set_rotation
         && a.host_physics_set_sensor
+        && a.host_physics_set_character_velocity
+        && a.host_physics_character_on_floor
+        && a.host_physics_character_velocity_x
+        && a.host_physics_character_velocity_y
+        && a.host_physics3d_body_count
+        && a.host_physics3d_apply_impulse
+        && a.host_physics3d_apply_force
+        && a.host_physics3d_set_velocity
+        && a.host_physics3d_get_velocity
+        && a.host_physics3d_get_angular_velocity
+        && a.host_physics3d_teleport
+        && a.host_physics3d_raycast
+        && a.host_physics3d_hit_point
+        && a.host_physics3d_hit_normal
+        && a.host_physics3d_contact_count
+        && a.host_physics3d_contact_pair
+        && a.host_physics3d_contact_a
+        && a.host_physics3d_contact_b
+        && a.host_physics3d_contact_normal
         && a.host_ball_clear
         && a.host_set_label
         && a.host_ui_hit_at
@@ -525,6 +597,8 @@ constexpr mq_script_api_v1 kApi = {
     &host::physics_contact_count,
     &host::physics_area_overlap_count,
     &host::physics_area_overlap_body,
+    &host::physics_area_overlap_area_count,
+    &host::physics_area_overlap_area,
     &host::physics_contact_pair,
     &host::physics_contact_a,
     &host::physics_contact_b,
@@ -537,6 +611,25 @@ constexpr mq_script_api_v1 kApi = {
     &host::physics_get_rotation,
     &host::physics_set_rotation,
     &host::physics_set_sensor,
+    &host::physics_set_character_velocity,
+    &host::physics_character_on_floor,
+    &host::physics_character_velocity_x,
+    &host::physics_character_velocity_y,
+    &host::physics3d_body_count,
+    &gapi_host_physics3d_apply_impulse,
+    &gapi_host_physics3d_apply_force,
+    &gapi_host_physics3d_set_velocity,
+    &gapi_host_physics3d_get_velocity,
+    &gapi_host_physics3d_get_angular_velocity,
+    &gapi_host_physics3d_teleport,
+    &host::physics3d_raycast,
+    &gapi_host_physics3d_hit_point,
+    &gapi_host_physics3d_hit_normal,
+    &host::physics3d_contact_count,
+    &host::physics3d_contact_pair,
+    &host::physics3d_contact_a,
+    &host::physics3d_contact_b,
+    &gapi_host_physics3d_contact_normal,
     &host::ball_clear,
     &host::set_label,
     &host::ui_hit_at,

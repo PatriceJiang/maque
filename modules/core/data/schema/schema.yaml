@@ -34,6 +34,7 @@
     - world/scn.yaml
     - world/audio.yaml
     - world/physics.yaml
+    - world/physics3d.yaml
     - world/nav.yaml
     - render/render.yaml
     - render/renderer.yaml

@@ -2368,6 +2368,63 @@ static const mq_field_desc mq_fields_physics_Collider[] = {
     { "owner_body", (uint32_t)offsetof(physics::Collider, owner_body), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[18] },
 };
 
+static double mq_acc_physics_Collider3D_shape_type_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(static_cast<int64_t>(s.shape_type)); }
+static void mq_acc_physics_Collider3D_shape_type_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.shape_type = static_cast<decltype(s.shape_type)>(v); }
+static const void* mq_acc_physics_Collider3D_half_extents_getp(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return &s.half_extents; }
+static void* mq_acc_physics_Collider3D_half_extents_getmp(void* p) { auto& s = *static_cast<physics::Collider3D*>(p); return &s.half_extents; }
+static double mq_acc_physics_Collider3D_radius_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(s.radius); }
+static void mq_acc_physics_Collider3D_radius_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.radius = static_cast<decltype(s.radius)>(v); }
+static double mq_acc_physics_Collider3D_half_height_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(s.half_height); }
+static void mq_acc_physics_Collider3D_half_height_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.half_height = static_cast<decltype(s.half_height)>(v); }
+static double mq_acc_physics_Collider3D_density_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(s.density); }
+static void mq_acc_physics_Collider3D_density_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.density = static_cast<decltype(s.density)>(v); }
+static double mq_acc_physics_Collider3D_friction_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(s.friction); }
+static void mq_acc_physics_Collider3D_friction_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.friction = static_cast<decltype(s.friction)>(v); }
+static double mq_acc_physics_Collider3D_restitution_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(s.restitution); }
+static void mq_acc_physics_Collider3D_restitution_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.restitution = static_cast<decltype(s.restitution)>(v); }
+static double mq_acc_physics_Collider3D_is_sensor_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return s.is_sensor ? 1.0 : 0.0; }
+static void mq_acc_physics_Collider3D_is_sensor_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.is_sensor = v != 0.0; }
+static double mq_acc_physics_Collider3D_collision_layer_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(s.collision_layer); }
+static void mq_acc_physics_Collider3D_collision_layer_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.collision_layer = static_cast<decltype(s.collision_layer)>(v); }
+static double mq_acc_physics_Collider3D_collision_mask_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(s.collision_mask); }
+static void mq_acc_physics_Collider3D_collision_mask_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.collision_mask = static_cast<decltype(s.collision_mask)>(v); }
+static const void* mq_acc_physics_Collider3D_offset_position_getp(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return &s.offset_position; }
+static void* mq_acc_physics_Collider3D_offset_position_getmp(void* p) { auto& s = *static_cast<physics::Collider3D*>(p); return &s.offset_position; }
+static const void* mq_acc_physics_Collider3D_offset_rotation_getp(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return &s.offset_rotation; }
+static void* mq_acc_physics_Collider3D_offset_rotation_getmp(void* p) { auto& s = *static_cast<physics::Collider3D*>(p); return &s.offset_rotation; }
+static double mq_acc_physics_Collider3D_collider_handle_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(s.collider_handle); }
+static void mq_acc_physics_Collider3D_collider_handle_setf(void* p, double v) { auto& s = *static_cast<physics::Collider3D*>(p); s.collider_handle = static_cast<decltype(s.collider_handle)>(v); }
+static const mq_field_accessor mq_acc_physics_Collider3D[] = {
+    { mq_acc_physics_Collider3D_shape_type_getf, mq_acc_physics_Collider3D_shape_type_setf, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, mq_acc_physics_Collider3D_half_extents_getp, mq_acc_physics_Collider3D_half_extents_getmp },
+    { mq_acc_physics_Collider3D_radius_getf, mq_acc_physics_Collider3D_radius_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_Collider3D_half_height_getf, mq_acc_physics_Collider3D_half_height_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_Collider3D_density_getf, mq_acc_physics_Collider3D_density_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_Collider3D_friction_getf, mq_acc_physics_Collider3D_friction_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_Collider3D_restitution_getf, mq_acc_physics_Collider3D_restitution_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_Collider3D_is_sensor_getf, mq_acc_physics_Collider3D_is_sensor_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_Collider3D_collision_layer_getf, mq_acc_physics_Collider3D_collision_layer_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_Collider3D_collision_mask_getf, mq_acc_physics_Collider3D_collision_mask_setf, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, mq_acc_physics_Collider3D_offset_position_getp, mq_acc_physics_Collider3D_offset_position_getmp },
+    { 0, 0, 0, 0, mq_acc_physics_Collider3D_offset_rotation_getp, mq_acc_physics_Collider3D_offset_rotation_getmp },
+    { mq_acc_physics_Collider3D_collider_handle_getf, mq_acc_physics_Collider3D_collider_handle_setf, 0, 0, 0, 0 },
+};
+static const mq_field_desc mq_fields_physics_Collider3D[] = {
+    { "shape_type", (uint32_t)offsetof(physics::Collider3D, shape_type), MQ_TK_ENUM, 2781117830u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[0] },
+    { "half_extents", (uint32_t)offsetof(physics::Collider3D, half_extents), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[1] },
+    { "radius", (uint32_t)offsetof(physics::Collider3D, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[2] },
+    { "half_height", (uint32_t)offsetof(physics::Collider3D, half_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[3] },
+    { "density", (uint32_t)offsetof(physics::Collider3D, density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[4] },
+    { "friction", (uint32_t)offsetof(physics::Collider3D, friction), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[5] },
+    { "restitution", (uint32_t)offsetof(physics::Collider3D, restitution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[6] },
+    { "is_sensor", (uint32_t)offsetof(physics::Collider3D, is_sensor), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[7] },
+    { "collision_layer", (uint32_t)offsetof(physics::Collider3D, collision_layer), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[8] },
+    { "collision_mask", (uint32_t)offsetof(physics::Collider3D, collision_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[9] },
+    { "offset_position", (uint32_t)offsetof(physics::Collider3D, offset_position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[10] },
+    { "offset_rotation", (uint32_t)offsetof(physics::Collider3D, offset_rotation), MQ_TK_STRUCT, 1809161124u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[11] },
+    { "collider_handle", (uint32_t)offsetof(physics::Collider3D, collider_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[12] },
+};
+
 static const void* mq_acc_physics_ConstantForce_force_getp(const void* p) { const auto& s = *static_cast<const physics::ConstantForce*>(p); return &s.force; }
 static void* mq_acc_physics_ConstantForce_force_getmp(void* p) { auto& s = *static_cast<physics::ConstantForce*>(p); return &s.force; }
 static const void* mq_acc_physics_ConstantForce_torque_getp(const void* p) { const auto& s = *static_cast<const physics::ConstantForce*>(p); return &s.torque; }
@@ -2571,6 +2628,63 @@ static const mq_field_desc mq_fields_physics_RigidBody[] = {
     { "sleeping", (uint32_t)offsetof(physics::RigidBody, sleeping), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[11] },
     { "body_handle", (uint32_t)offsetof(physics::RigidBody, body_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[12] },
     { "world_slot", (uint32_t)offsetof(physics::RigidBody, world_slot), MQ_TK_U32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[13] },
+};
+
+static double mq_acc_physics_RigidBody3D_body_type_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return static_cast<double>(static_cast<int64_t>(s.body_type)); }
+static void mq_acc_physics_RigidBody3D_body_type_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.body_type = static_cast<decltype(s.body_type)>(v); }
+static double mq_acc_physics_RigidBody3D_mass_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return static_cast<double>(s.mass); }
+static void mq_acc_physics_RigidBody3D_mass_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.mass = static_cast<decltype(s.mass)>(v); }
+static double mq_acc_physics_RigidBody3D_linear_damping_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return static_cast<double>(s.linear_damping); }
+static void mq_acc_physics_RigidBody3D_linear_damping_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.linear_damping = static_cast<decltype(s.linear_damping)>(v); }
+static double mq_acc_physics_RigidBody3D_angular_damping_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return static_cast<double>(s.angular_damping); }
+static void mq_acc_physics_RigidBody3D_angular_damping_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.angular_damping = static_cast<decltype(s.angular_damping)>(v); }
+static double mq_acc_physics_RigidBody3D_gravity_scale_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return static_cast<double>(s.gravity_scale); }
+static void mq_acc_physics_RigidBody3D_gravity_scale_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.gravity_scale = static_cast<decltype(s.gravity_scale)>(v); }
+static double mq_acc_physics_RigidBody3D_ccd_enabled_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return s.ccd_enabled ? 1.0 : 0.0; }
+static void mq_acc_physics_RigidBody3D_ccd_enabled_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.ccd_enabled = v != 0.0; }
+static double mq_acc_physics_RigidBody3D_can_sleep_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return s.can_sleep ? 1.0 : 0.0; }
+static void mq_acc_physics_RigidBody3D_can_sleep_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.can_sleep = v != 0.0; }
+static double mq_acc_physics_RigidBody3D_locked_translation_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return static_cast<double>(s.locked_translation); }
+static void mq_acc_physics_RigidBody3D_locked_translation_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.locked_translation = static_cast<decltype(s.locked_translation)>(v); }
+static double mq_acc_physics_RigidBody3D_locked_rotation_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return static_cast<double>(s.locked_rotation); }
+static void mq_acc_physics_RigidBody3D_locked_rotation_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.locked_rotation = static_cast<decltype(s.locked_rotation)>(v); }
+static const void* mq_acc_physics_RigidBody3D_linear_velocity_getp(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return &s.linear_velocity; }
+static void* mq_acc_physics_RigidBody3D_linear_velocity_getmp(void* p) { auto& s = *static_cast<physics::RigidBody3D*>(p); return &s.linear_velocity; }
+static const void* mq_acc_physics_RigidBody3D_angular_velocity_getp(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return &s.angular_velocity; }
+static void* mq_acc_physics_RigidBody3D_angular_velocity_getmp(void* p) { auto& s = *static_cast<physics::RigidBody3D*>(p); return &s.angular_velocity; }
+static double mq_acc_physics_RigidBody3D_sleeping_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return s.sleeping ? 1.0 : 0.0; }
+static void mq_acc_physics_RigidBody3D_sleeping_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.sleeping = v != 0.0; }
+static double mq_acc_physics_RigidBody3D_body_handle_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return static_cast<double>(s.body_handle); }
+static void mq_acc_physics_RigidBody3D_body_handle_setf(void* p, double v) { auto& s = *static_cast<physics::RigidBody3D*>(p); s.body_handle = static_cast<decltype(s.body_handle)>(v); }
+static const mq_field_accessor mq_acc_physics_RigidBody3D[] = {
+    { mq_acc_physics_RigidBody3D_body_type_getf, mq_acc_physics_RigidBody3D_body_type_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_RigidBody3D_mass_getf, mq_acc_physics_RigidBody3D_mass_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_RigidBody3D_linear_damping_getf, mq_acc_physics_RigidBody3D_linear_damping_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_RigidBody3D_angular_damping_getf, mq_acc_physics_RigidBody3D_angular_damping_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_RigidBody3D_gravity_scale_getf, mq_acc_physics_RigidBody3D_gravity_scale_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_RigidBody3D_ccd_enabled_getf, mq_acc_physics_RigidBody3D_ccd_enabled_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_RigidBody3D_can_sleep_getf, mq_acc_physics_RigidBody3D_can_sleep_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_RigidBody3D_locked_translation_getf, mq_acc_physics_RigidBody3D_locked_translation_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_RigidBody3D_locked_rotation_getf, mq_acc_physics_RigidBody3D_locked_rotation_setf, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, mq_acc_physics_RigidBody3D_linear_velocity_getp, mq_acc_physics_RigidBody3D_linear_velocity_getmp },
+    { 0, 0, 0, 0, mq_acc_physics_RigidBody3D_angular_velocity_getp, mq_acc_physics_RigidBody3D_angular_velocity_getmp },
+    { mq_acc_physics_RigidBody3D_sleeping_getf, mq_acc_physics_RigidBody3D_sleeping_setf, 0, 0, 0, 0 },
+    { mq_acc_physics_RigidBody3D_body_handle_getf, mq_acc_physics_RigidBody3D_body_handle_setf, 0, 0, 0, 0 },
+};
+static const mq_field_desc mq_fields_physics_RigidBody3D[] = {
+    { "body_type", (uint32_t)offsetof(physics::RigidBody3D, body_type), MQ_TK_ENUM, 2854855080u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[0] },
+    { "mass", (uint32_t)offsetof(physics::RigidBody3D, mass), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[1] },
+    { "linear_damping", (uint32_t)offsetof(physics::RigidBody3D, linear_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[2] },
+    { "angular_damping", (uint32_t)offsetof(physics::RigidBody3D, angular_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[3] },
+    { "gravity_scale", (uint32_t)offsetof(physics::RigidBody3D, gravity_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[4] },
+    { "ccd_enabled", (uint32_t)offsetof(physics::RigidBody3D, ccd_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[5] },
+    { "can_sleep", (uint32_t)offsetof(physics::RigidBody3D, can_sleep), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[6] },
+    { "locked_translation", (uint32_t)offsetof(physics::RigidBody3D, locked_translation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[7] },
+    { "locked_rotation", (uint32_t)offsetof(physics::RigidBody3D, locked_rotation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[8] },
+    { "linear_velocity", (uint32_t)offsetof(physics::RigidBody3D, linear_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[9] },
+    { "angular_velocity", (uint32_t)offsetof(physics::RigidBody3D, angular_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[10] },
+    { "sleeping", (uint32_t)offsetof(physics::RigidBody3D, sleeping), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[11] },
+    { "body_handle", (uint32_t)offsetof(physics::RigidBody3D, body_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[12] },
 };
 
 static double mq_acc_render_Billboard_facing_getf(const void* p) { const auto& s = *static_cast<const render::Billboard*>(p); return static_cast<double>(static_cast<int64_t>(s.facing)); }
@@ -4342,6 +4456,8 @@ static double mq_acc_scn_Scene_msaa_samples_getf(const void* p) { const auto& s 
 static void mq_acc_scn_Scene_msaa_samples_setf(void* p, double v) { auto& s = *static_cast<scn::Scene*>(p); s.msaa_samples = static_cast<decltype(s.msaa_samples)>(v); }
 static double mq_acc_scn_Scene_gravity_y_getf(const void* p) { const auto& s = *static_cast<const scn::Scene*>(p); return static_cast<double>(s.gravity_y); }
 static void mq_acc_scn_Scene_gravity_y_setf(void* p, double v) { auto& s = *static_cast<scn::Scene*>(p); s.gravity_y = static_cast<decltype(s.gravity_y)>(v); }
+static const void* mq_acc_scn_Scene_gravity_3d_getp(const void* p) { const auto& s = *static_cast<const scn::Scene*>(p); return &s.gravity_3d; }
+static void* mq_acc_scn_Scene_gravity_3d_getmp(void* p) { auto& s = *static_cast<scn::Scene*>(p); return &s.gravity_3d; }
 static double mq_acc_scn_Scene_restitution_getf(const void* p) { const auto& s = *static_cast<const scn::Scene*>(p); return static_cast<double>(s.restitution); }
 static void mq_acc_scn_Scene_restitution_setf(void* p, double v) { auto& s = *static_cast<scn::Scene*>(p); s.restitution = static_cast<decltype(s.restitution)>(v); }
 static double mq_acc_scn_Scene_fog_mode_getf(const void* p) { const auto& s = *static_cast<const scn::Scene*>(p); return static_cast<double>(static_cast<int64_t>(s.fog_mode)); }
@@ -4380,6 +4496,7 @@ static const mq_field_accessor mq_acc_scn_Scene[] = {
     { 0, 0, mq_acc_scn_Scene_env_cubemap_gets, mq_acc_scn_Scene_env_cubemap_sets, mq_acc_scn_Scene_env_cubemap_getp, mq_acc_scn_Scene_env_cubemap_getmp },
     { mq_acc_scn_Scene_msaa_samples_getf, mq_acc_scn_Scene_msaa_samples_setf, 0, 0, 0, 0 },
     { mq_acc_scn_Scene_gravity_y_getf, mq_acc_scn_Scene_gravity_y_setf, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, mq_acc_scn_Scene_gravity_3d_getp, mq_acc_scn_Scene_gravity_3d_getmp },
     { mq_acc_scn_Scene_restitution_getf, mq_acc_scn_Scene_restitution_setf, 0, 0, 0, 0 },
     { mq_acc_scn_Scene_fog_mode_getf, mq_acc_scn_Scene_fog_mode_setf, 0, 0, 0, 0 },
     { 0, 0, 0, 0, mq_acc_scn_Scene_fog_color_getp, mq_acc_scn_Scene_fog_color_getmp },
@@ -4416,13 +4533,14 @@ static const mq_field_desc mq_fields_scn_Scene[] = {
     { "env_cubemap", (uint32_t)offsetof(scn::Scene, env_cubemap), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[20] },
     { "msaa_samples", (uint32_t)offsetof(scn::Scene, msaa_samples), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[21] },
     { "gravity_y", (uint32_t)offsetof(scn::Scene, gravity_y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[22] },
-    { "restitution", (uint32_t)offsetof(scn::Scene, restitution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[23] },
-    { "fog_mode", (uint32_t)offsetof(scn::Scene, fog_mode), MQ_TK_ENUM, 32639722u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[24] },
-    { "fog_color", (uint32_t)offsetof(scn::Scene, fog_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[25] },
-    { "fog_near", (uint32_t)offsetof(scn::Scene, fog_near), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[26] },
-    { "fog_far", (uint32_t)offsetof(scn::Scene, fog_far), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[27] },
-    { "fog_density", (uint32_t)offsetof(scn::Scene, fog_density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[28] },
-    { "tone_mapping", (uint32_t)offsetof(scn::Scene, tone_mapping), MQ_TK_ENUM, 1117886059u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[29] },
+    { "gravity_3d", (uint32_t)offsetof(scn::Scene, gravity_3d), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[23] },
+    { "restitution", (uint32_t)offsetof(scn::Scene, restitution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[24] },
+    { "fog_mode", (uint32_t)offsetof(scn::Scene, fog_mode), MQ_TK_ENUM, 32639722u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[25] },
+    { "fog_color", (uint32_t)offsetof(scn::Scene, fog_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[26] },
+    { "fog_near", (uint32_t)offsetof(scn::Scene, fog_near), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[27] },
+    { "fog_far", (uint32_t)offsetof(scn::Scene, fog_far), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[28] },
+    { "fog_density", (uint32_t)offsetof(scn::Scene, fog_density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[29] },
+    { "tone_mapping", (uint32_t)offsetof(scn::Scene, tone_mapping), MQ_TK_ENUM, 1117886059u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[30] },
 };
 
 static const char* mq_acc_scn_SceneInstance_source_gets(const void* p) { const auto& s = *static_cast<const scn::SceneInstance*>(p); return s.source.c_str(); }
@@ -6194,6 +6312,13 @@ static const mq_enum_value mq_values_physics_ShapeType[] = {
     { "HeightField", (int64_t)6 },
 };
 
+static const mq_enum_value mq_values_physics_ShapeType3D[] = {
+    { "Sphere", (int64_t)0 },
+    { "Cuboid", (int64_t)1 },
+    { "Capsule", (int64_t)2 },
+    { "Cylinder", (int64_t)3 },
+};
+
 static const mq_enum_value mq_values_physics_SpaceOverride[] = {
     { "Disabled", (int64_t)0 },
     { "Combine", (int64_t)1 },
@@ -6832,6 +6957,7 @@ static void mq_defaults_physics_Area(void* p) { new (p) physics::Area{}; }
 static void mq_defaults_physics_BodyType(void* p) { new (p) physics::BodyType{}; }
 static void mq_defaults_physics_CharacterBody(void* p) { new (p) physics::CharacterBody{}; }
 static void mq_defaults_physics_Collider(void* p) { new (p) physics::Collider{}; }
+static void mq_defaults_physics_Collider3D(void* p) { new (p) physics::Collider3D{}; }
 static void mq_defaults_physics_CombineRule(void* p) { new (p) physics::CombineRule{}; }
 static void mq_defaults_physics_ConstantForce(void* p) { new (p) physics::ConstantForce{}; }
 static void mq_defaults_physics_DampingOverride(void* p) { new (p) physics::DampingOverride{}; }
@@ -6841,7 +6967,9 @@ static void mq_defaults_physics_Joint(void* p) { new (p) physics::Joint{}; }
 static void mq_defaults_physics_JointType(void* p) { new (p) physics::JointType{}; }
 static void mq_defaults_physics_LinearVelocityLimit(void* p) { new (p) physics::LinearVelocityLimit{}; }
 static void mq_defaults_physics_RigidBody(void* p) { new (p) physics::RigidBody{}; }
+static void mq_defaults_physics_RigidBody3D(void* p) { new (p) physics::RigidBody3D{}; }
 static void mq_defaults_physics_ShapeType(void* p) { new (p) physics::ShapeType{}; }
+static void mq_defaults_physics_ShapeType3D(void* p) { new (p) physics::ShapeType3D{}; }
 static void mq_defaults_physics_SpaceOverride(void* p) { new (p) physics::SpaceOverride{}; }
 static void mq_defaults_render_Billboard(void* p) { new (p) render::Billboard{}; }
 static void mq_defaults_render_BillboardFacing(void* p) { new (p) render::BillboardFacing{}; }
@@ -8515,6 +8643,20 @@ extern const mq_type_desc mq_type_physics_Collider = {
     mq_defaults_physics_Collider,
 };
 
+extern const mq_type_desc mq_type_physics_Collider3D = {
+    "physics.Collider3D",
+    2261666983u,
+    (uint32_t)sizeof(physics::Collider3D),
+    (uint32_t)alignof(physics::Collider3D),
+    13u,
+    mq_fields_physics_Collider3D,
+    2u,
+    MQ_ROLE_PHYSICS_COLLIDER3D,
+    0,
+    0u,
+    mq_defaults_physics_Collider3D,
+};
+
 extern const mq_type_desc mq_type_physics_CombineRule = {
     "physics.CombineRule",
     1641000163u,
@@ -8641,6 +8783,20 @@ extern const mq_type_desc mq_type_physics_RigidBody = {
     mq_defaults_physics_RigidBody,
 };
 
+extern const mq_type_desc mq_type_physics_RigidBody3D = {
+    "physics.RigidBody3D",
+    836616872u,
+    (uint32_t)sizeof(physics::RigidBody3D),
+    (uint32_t)alignof(physics::RigidBody3D),
+    13u,
+    mq_fields_physics_RigidBody3D,
+    2u,
+    MQ_ROLE_PHYSICS_BODY3D,
+    0,
+    0u,
+    mq_defaults_physics_RigidBody3D,
+};
+
 extern const mq_type_desc mq_type_physics_ShapeType = {
     "physics.ShapeType",
     2760662513u,
@@ -8653,6 +8809,20 @@ extern const mq_type_desc mq_type_physics_ShapeType = {
     mq_values_physics_ShapeType,
     7u,
     mq_defaults_physics_ShapeType,
+};
+
+extern const mq_type_desc mq_type_physics_ShapeType3D = {
+    "physics.ShapeType3D",
+    2781117830u,
+    (uint32_t)sizeof(physics::ShapeType3D),
+    (uint32_t)alignof(physics::ShapeType3D),
+    0u,
+    0,
+    3u,
+    0u,
+    mq_values_physics_ShapeType3D,
+    4u,
+    mq_defaults_physics_ShapeType3D,
 };
 
 extern const mq_type_desc mq_type_physics_SpaceOverride = {
@@ -9696,7 +9866,7 @@ extern const mq_type_desc mq_type_scn_Scene = {
     410509289u,
     (uint32_t)sizeof(scn::Scene),
     (uint32_t)alignof(scn::Scene),
-    30u,
+    31u,
     mq_fields_scn_Scene,
     4u,
     0u,
@@ -12363,6 +12533,49 @@ extern const mq_field_desc* mq_schema_field(const mq_type_desc* type, const char
             break;
         }
         break;
+    case 2261666983u:
+        switch (h) {
+        case 2365171299u:
+            if (std::strcmp(name, "shape_type") == 0) return &type->fields[0];
+            break;
+        case 481994202u:
+            if (std::strcmp(name, "half_extents") == 0) return &type->fields[1];
+            break;
+        case 230313139u:
+            if (std::strcmp(name, "radius") == 0) return &type->fields[2];
+            break;
+        case 1898991782u:
+            if (std::strcmp(name, "half_height") == 0) return &type->fields[3];
+            break;
+        case 1924728219u:
+            if (std::strcmp(name, "density") == 0) return &type->fields[4];
+            break;
+        case 2770068155u:
+            if (std::strcmp(name, "friction") == 0) return &type->fields[5];
+            break;
+        case 4120530831u:
+            if (std::strcmp(name, "restitution") == 0) return &type->fields[6];
+            break;
+        case 1563037128u:
+            if (std::strcmp(name, "is_sensor") == 0) return &type->fields[7];
+            break;
+        case 2900776789u:
+            if (std::strcmp(name, "collision_layer") == 0) return &type->fields[8];
+            break;
+        case 2011980968u:
+            if (std::strcmp(name, "collision_mask") == 0) return &type->fields[9];
+            break;
+        case 2801814380u:
+            if (std::strcmp(name, "offset_position") == 0) return &type->fields[10];
+            break;
+        case 3128237969u:
+            if (std::strcmp(name, "offset_rotation") == 0) return &type->fields[11];
+            break;
+        case 1536794784u:
+            if (std::strcmp(name, "collider_handle") == 0) return &type->fields[12];
+            break;
+        }
+        break;
     case 1703464867u:
         switch (h) {
         case 2041153668u:
@@ -12515,6 +12728,49 @@ extern const mq_field_desc* mq_schema_field(const mq_type_desc* type, const char
             break;
         case 3691385080u:
             if (std::strcmp(name, "world_slot") == 0) return &type->fields[13];
+            break;
+        }
+        break;
+    case 836616872u:
+        switch (h) {
+        case 3836179294u:
+            if (std::strcmp(name, "body_type") == 0) return &type->fields[0];
+            break;
+        case 3749132497u:
+            if (std::strcmp(name, "mass") == 0) return &type->fields[1];
+            break;
+        case 936609949u:
+            if (std::strcmp(name, "linear_damping") == 0) return &type->fields[2];
+            break;
+        case 2196481796u:
+            if (std::strcmp(name, "angular_damping") == 0) return &type->fields[3];
+            break;
+        case 3354697228u:
+            if (std::strcmp(name, "gravity_scale") == 0) return &type->fields[4];
+            break;
+        case 2883579147u:
+            if (std::strcmp(name, "ccd_enabled") == 0) return &type->fields[5];
+            break;
+        case 4293704113u:
+            if (std::strcmp(name, "can_sleep") == 0) return &type->fields[6];
+            break;
+        case 3839374159u:
+            if (std::strcmp(name, "locked_translation") == 0) return &type->fields[7];
+            break;
+        case 2468805698u:
+            if (std::strcmp(name, "locked_rotation") == 0) return &type->fields[8];
+            break;
+        case 493689690u:
+            if (std::strcmp(name, "linear_velocity") == 0) return &type->fields[9];
+            break;
+        case 766389257u:
+            if (std::strcmp(name, "angular_velocity") == 0) return &type->fields[10];
+            break;
+        case 894905216u:
+            if (std::strcmp(name, "sleeping") == 0) return &type->fields[11];
+            break;
+        case 2435330728u:
+            if (std::strcmp(name, "body_handle") == 0) return &type->fields[12];
             break;
         }
         break;
@@ -13851,26 +14107,29 @@ extern const mq_field_desc* mq_schema_field(const mq_type_desc* type, const char
         case 1826585781u:
             if (std::strcmp(name, "gravity_y") == 0) return &type->fields[22];
             break;
+        case 427699257u:
+            if (std::strcmp(name, "gravity_3d") == 0) return &type->fields[23];
+            break;
         case 4120530831u:
-            if (std::strcmp(name, "restitution") == 0) return &type->fields[23];
+            if (std::strcmp(name, "restitution") == 0) return &type->fields[24];
             break;
         case 658855219u:
-            if (std::strcmp(name, "fog_mode") == 0) return &type->fields[24];
+            if (std::strcmp(name, "fog_mode") == 0) return &type->fields[25];
             break;
         case 3927081271u:
-            if (std::strcmp(name, "fog_color") == 0) return &type->fields[25];
+            if (std::strcmp(name, "fog_color") == 0) return &type->fields[26];
             break;
         case 1853311634u:
-            if (std::strcmp(name, "fog_near") == 0) return &type->fields[26];
+            if (std::strcmp(name, "fog_near") == 0) return &type->fields[27];
             break;
         case 3244354497u:
-            if (std::strcmp(name, "fog_far") == 0) return &type->fields[27];
+            if (std::strcmp(name, "fog_far") == 0) return &type->fields[28];
             break;
         case 1827260800u:
-            if (std::strcmp(name, "fog_density") == 0) return &type->fields[28];
+            if (std::strcmp(name, "fog_density") == 0) return &type->fields[29];
             break;
         case 876141564u:
-            if (std::strcmp(name, "tone_mapping") == 0) return &type->fields[29];
+            if (std::strcmp(name, "tone_mapping") == 0) return &type->fields[30];
             break;
         }
         break;
@@ -15055,6 +15314,7 @@ const mq_type_desc* const mq_schema_types[] = {
     &mq_type_physics_BodyType,
     &mq_type_physics_CharacterBody,
     &mq_type_physics_Collider,
+    &mq_type_physics_Collider3D,
     &mq_type_physics_CombineRule,
     &mq_type_physics_ConstantForce,
     &mq_type_physics_DampingOverride,
@@ -15064,7 +15324,9 @@ const mq_type_desc* const mq_schema_types[] = {
     &mq_type_physics_JointType,
     &mq_type_physics_LinearVelocityLimit,
     &mq_type_physics_RigidBody,
+    &mq_type_physics_RigidBody3D,
     &mq_type_physics_ShapeType,
+    &mq_type_physics_ShapeType3D,
     &mq_type_physics_SpaceOverride,
     &mq_type_render_Billboard,
     &mq_type_render_BillboardFacing,
@@ -15213,7 +15475,7 @@ const mq_type_desc* const mq_schema_types[] = {
     &mq_type_ui_WrapMode,
 };
 
-const uint32_t mq_schema_type_count = 265u;
+const uint32_t mq_schema_type_count = 268u;
 
 #ifdef __cplusplus
 } // extern "C"

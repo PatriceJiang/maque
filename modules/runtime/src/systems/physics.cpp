@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <vector>
 
 namespace maque::rt {
@@ -62,6 +63,56 @@ bool physics_body_of_entity(const Engine& eng, int id, mq_physics_body* out) {
         }
     }
     return false;
+}
+
+struct AreaShape {
+    int kind = 0;                 // 0 circle / 1 box / 2 capsule(按包围圆)
+    float x = 0.0F, y = 0.0F;
+    float angle = 0.0F;           // radians
+    float hw = 0.0F, hh = 0.0F;
+    float radius = 0.0F;
+};
+
+bool circle_box_overlap(float cx, float cy, float r, const AreaShape& box) {
+    const float c = std::cos(box.angle), s = std::sin(box.angle);
+    const float dx = cx - box.x, dy = cy - box.y;
+    const float lx = dx * c + dy * s;
+    const float ly = -dx * s + dy * c;
+    const float qx = std::clamp(lx, -box.hw, box.hw);
+    const float qy = std::clamp(ly, -box.hh, box.hh);
+    const float ex = lx - qx, ey = ly - qy;
+    return ex * ex + ey * ey <= r * r;
+}
+
+bool box_box_overlap(const AreaShape& a, const AreaShape& b) {
+    const float ca = std::cos(a.angle), sa = std::sin(a.angle);
+    const float cb = std::cos(b.angle), sb = std::sin(b.angle);
+    const float dx = b.x - a.x, dy = b.y - a.y;
+    const float axes[4][2] = {
+        {ca, sa}, {-sa, ca}, {cb, sb}, {-sb, cb},
+    };
+    for (const auto& axis : axes) {
+        const float ra = a.hw * std::fabs(axis[0] * ca + axis[1] * sa) +
+                         a.hh * std::fabs(axis[0] * -sa + axis[1] * ca);
+        const float rb = b.hw * std::fabs(axis[0] * cb + axis[1] * sb) +
+                         b.hh * std::fabs(axis[0] * -sb + axis[1] * cb);
+        if (std::fabs(dx * axis[0] + dy * axis[1]) > ra + rb) return false;
+    }
+    return true;
+}
+
+bool area_shape_overlap(const AreaShape& a, const AreaShape& b) {
+    if (a.kind == 0 && b.kind == 0) {
+        const float dx = a.x - b.x, dy = a.y - b.y;
+        const float r = a.radius + b.radius;
+        return dx * dx + dy * dy <= r * r;
+    }
+    if (a.kind == 0 && b.kind == 1) return circle_box_overlap(a.x, a.y, a.radius, b);
+    if (a.kind == 1 && b.kind == 0) return circle_box_overlap(b.x, b.y, b.radius, a);
+    if (a.kind == 1 && b.kind == 1) return box_box_overlap(a, b);
+    const float dx = a.x - b.x, dy = a.y - b.y;       // capsule 等按包围圆
+    const float r = a.radius + b.radius;
+    return dx * dx + dy * dy <= r * r;
 }
 
 } // namespace
@@ -381,6 +432,107 @@ void Engine::physics_area_step() {
         area->overlap_count = (uint32_t)state.bodies.size();
         physics_area_overlaps.push_back(std::move(state));
     }
+
+    /* Area-Area：monitoring 的 Area 检测 monitorable 的其它 Area；Box/Circle 精确，
+     * Capsule/Cylinder 按包围圆近似。 */
+    if (physics_features & MQ_PHYSICS_FEATURE_OVERLAP) {
+        struct AreaInfo {
+            int id = -1;
+            AreaShape shape;
+            bool monitoring = false;
+            bool monitorable = false;
+        };
+        std::vector<AreaInfo> infos;
+        for (int id : ids) {
+            SceneNode* e = scene->at(id);
+            auto* area = e ? component_of<physics::Area>(e) : nullptr;
+            if (!area) continue;
+            auto* col_blob = comp_by_role(*this, id, MQ_ROLE_PHYSICS_COLLIDER);
+            const mq_type_desc* cd = role_desc(e, MQ_ROLE_PHYSICS_COLLIDER);
+            const auto* collider = cd && col_blob
+                                       ? as_component<physics::Collider>(cd, col_blob->data())
+                                       : nullptr;
+            if (!collider) continue;
+            AreaInfo info;
+            info.id = id;
+            info.monitoring = area->monitoring;
+            info.monitorable = area->monitorable;
+            info.shape.x = e->world_x + collider->offset_position.x;
+            info.shape.y = e->world_y + collider->offset_position.y;
+            info.shape.angle = world_angle_of(scene, e) * 3.14159265358979323846F / 180.0F;
+            switch ((int)collider->shape_type) {
+                case 0:
+                    info.shape.kind = 1;
+                    info.shape.hw = collider->half_extents.x;
+                    info.shape.hh = collider->half_extents.y;
+                    break;
+                case 1:
+                    info.shape.kind = 0;
+                    info.shape.radius = collider->radius;
+                    break;
+                case 2:
+                    info.shape.kind = 2;
+                    info.shape.radius = collider->radius + collider->half_height;
+                    break;
+                case 3:
+                    info.shape.kind = 1;
+                    info.shape.hw = collider->half_extents.x;
+                    info.shape.hh = collider->half_height;
+                    break;
+                default:
+                    continue;
+            }
+            infos.push_back(info);
+        }
+        for (auto& state : physics_area_overlaps) {
+            const AreaInfo* self = nullptr;
+            for (const auto& info : infos) {
+                if (info.id == state.area) { self = &info; break; }
+            }
+            if (!self || !self->monitoring) continue;
+            for (const auto& other : infos) {
+                if (other.id == state.area || !other.monitorable) continue;
+                if (area_shape_overlap(self->shape, other.shape))
+                    state.areas.push_back(other.id);
+            }
+            SceneNode* e = scene->at(state.area);
+            if (auto* area = e ? component_of<physics::Area>(e) : nullptr)
+                area->overlap_count = (uint32_t)(state.bodies.size() + state.areas.size());
+        }
+    }
+}
+
+void Engine::physics_character_step() {
+    if (!physics || !scene || !(physics_features & MQ_PHYSICS_FEATURE_CHARACTER)) return;
+    constexpr float kDt = 1.0F / 60.0F;
+    for (auto& [id, body] : physics_role_bodies) {
+        SceneNode* e = scene->at(id);
+        auto* cb = e ? component_of<physics::CharacterBody>(e) : nullptr;
+        if (!cb || entity_body_type(e) != MQ_PHYSICS_BODY_KINEMATIC) continue;
+        float vx = cb->desired_velocity.x;
+        float vy = cb->desired_velocity.y;
+        if (cb->auto_apply_gravity) {
+            vy = cb->velocity.y + scene->desc.gravity_y * cb->gravity_scale * kDt;
+            if (cb->desired_velocity.y != 0.0F) vy = cb->desired_velocity.y;  // 跳跃输入优先
+        }
+        uint32_t flags = 0;
+        float out_dx = 0.0F, out_dy = 0.0F, nx = 0.0F, ny = 0.0F;
+        if (mq_physics_character_move(physics, body, vx * kDt, vy * kDt,
+                                      cb->up_direction.x, cb->up_direction.y,
+                                      cb->floor_max_angle, cb->step_height, cb->snap_length,
+                                      &out_dx, &out_dy, &flags, &nx, &ny) != MQ_PHYSICS_OK)
+            continue;
+        cb->velocity.x = out_dx / kDt;
+        cb->velocity.y = out_dy / kDt;
+        cb->velocity.z = 0.0F;
+        cb->on_floor = (flags & 1u) != 0u;
+        cb->on_wall = !cb->on_floor && std::fabs(nx) > 0.5F;
+        cb->on_ceiling = !cb->on_floor && ny < -0.5F;
+        cb->floor_normal.x = cb->on_floor ? nx : 0.0F;
+        cb->floor_normal.y = cb->on_floor ? ny : 0.0F;
+        cb->floor_normal.z = 0.0F;
+        cb->controller_handle = ((uint64_t)body.generation << 32) | (uint64_t)body.index;
+    }
 }
 
 void Engine::physics_sync_kinematic() {
@@ -390,6 +542,8 @@ void Engine::physics_sync_kinematic() {
         SceneNode* e = scene->at(id);
         if (!e) continue;
         if (entity_body_type(e) != MQ_PHYSICS_BODY_KINEMATIC) continue;
+        if ((physics_features & MQ_PHYSICS_FEATURE_CHARACTER) && component_of<physics::CharacterBody>(e))
+            continue;   // 由 character controller 驱动；native 回退到实体位置驱动
         mq_physics_set_transform(physics, body, e->world_x, e->world_y);
         if (physics_features & MQ_PHYSICS_FEATURE_ROTATION)
             mq_physics_set_body_rotation(physics, body, world_angle_of(scene, e) * kDegToRad);
@@ -423,11 +577,75 @@ void Engine::physics_apply_component_effects() {
             }
         }
 
-        /* DampingOverride：每步覆盖体阻尼（mass/gravity 传 0/-1 = 保持原值）。 */
+        /* DampingOverride + Area 阻尼：每步统一写回（Area 按 priority 最高者覆盖）。
+         * mass/gravity 传 0/-1 = 保持原值。 */
         if (physics_features & MQ_PHYSICS_FEATURE_BODY_PROPERTIES) {
+            const mq_type_desc* bd = role_desc(e, MQ_ROLE_PHYSICS_BODY);
+            auto* body_blob = comp_by_role(*this, id, MQ_ROLE_PHYSICS_BODY);
+            const auto* rb = bd && body_blob ? as_component<physics::RigidBody>(bd, body_blob->data())
+                                             : nullptr;
+            float linear_damping = rb ? rb->linear_damping : 0.0F;
+            float angular_damping = rb ? rb->angular_damping : 0.0F;
             if (auto* d = component_of<physics::DampingOverride>(e); d && d->enabled) {
-                mq_physics_set_body_properties(physics, body, 0.0F, d->linear_damping,
-                                               d->angular_damping, -1.0F);
+                linear_damping = d->linear_damping;
+                angular_damping = d->angular_damping;
+            }
+            const physics::Area* damping_area = nullptr;
+            const physics::Area* gravity_area = nullptr;
+            int damping_prio = std::numeric_limits<int>::min();
+            int gravity_prio = std::numeric_limits<int>::min();
+            for (const auto& state : physics_area_overlaps) {
+                if (std::find(state.bodies.begin(), state.bodies.end(), id) == state.bodies.end())
+                    continue;
+                SceneNode* ae = scene ? scene->at(state.area) : nullptr;
+                auto* area = ae ? component_of<physics::Area>(ae) : nullptr;
+                if (!area) continue;
+                if ((area->linear_damping_override != 0.0F ||
+                     area->angular_damping_override != 0.0F) &&
+                    area->priority > damping_prio) {
+                    damping_prio = area->priority;
+                    damping_area = area;
+                }
+                if (area->gravity_space_override != physics::SpaceOverride::Disabled &&
+                    area->priority > gravity_prio) {
+                    gravity_prio = area->priority;
+                    gravity_area = area;
+                }
+            }
+            if (damping_area) {
+                if (damping_area->linear_damping_override != 0.0F)
+                    linear_damping = damping_area->linear_damping_override;
+                if (damping_area->angular_damping_override != 0.0F)
+                    angular_damping = damping_area->angular_damping_override;
+            }
+            mq_physics_set_body_properties(physics, body, 0.0F, linear_damping, angular_damping,
+                                           -1.0F);
+
+            /* Area 重力：Combine 叠加到世界重力；Replace 替换。用 mass * (target - world) 补偿。 */
+            if (rb && gravity_area && entity_body_type(e) == MQ_PHYSICS_BODY_DYNAMIC &&
+                (physics_features & MQ_PHYSICS_FEATURE_MASS)) {
+                float mass = 0.0F;
+                if (mq_physics_get_body_mass(physics, body, &mass) == MQ_PHYSICS_OK && mass > 0.0F) {
+                    float gx = gravity_area->gravity_direction.x;
+                    float gy = gravity_area->gravity_direction.y;
+                    const float glen = std::sqrt(gx * gx + gy * gy);
+                    if (glen > 1.0e-6F) {
+                        gx /= glen;
+                        gy /= glen;
+                    } else {
+                        gx = 0.0F;
+                        gy = -1.0F;
+                    }
+                    gx *= gravity_area->gravity;
+                    gy *= gravity_area->gravity;
+                    const float world_gy = scene->desc.gravity_y * rb->gravity_scale;
+                    if (gravity_area->gravity_space_override == physics::SpaceOverride::Combine)
+                        gy += world_gy;
+                    const float fx = mass * gx;
+                    const float fy = mass * (gy - world_gy);
+                    if (std::fabs(fx) > 1.0e-6F || std::fabs(fy) > 1.0e-6F)
+                        mq_physics_apply_force(physics, body, fx, fy, 0.0F, 0.0F);
+                }
             }
         }
     }
@@ -483,6 +701,7 @@ void Engine::physics_components_step(float) {
         mq_physics_step(physics);                   // 固定步长在世界配置里（docs/10 D1）
         physics_stepped_frame = true;
     }
+    physics_character_step();                       // 角色控制器在 step 后移动（broadphase 已更新）
     physics_apply_velocity_limits();                // step 后夹紧，保证本帧速度不超过上限
 
     /* 诊断（MAQUE_TRACE_PHYSICS=1）：逐帧打印实体位置 + 本帧接触对 */

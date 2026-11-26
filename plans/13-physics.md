@@ -3,8 +3,13 @@
 > Owner agent：`agent-physics` ｜ 上游：`docs/00`（根，ADR-0027/0028）、`docs/15`（主参考 §3）、`docs/10`（确定性/快照/回放）、`docs/02`（跨 `.so` ABI 与多实例）、`docs/06`（反射组件）、`docs/07`（内存/句柄）、`docs/12`（世界/双视图/相位）。
 > **实施状态（2026-11）**：Rapier **2D** 后端已落地为 `MAQUE_PHYSICS_BACKEND=rapier`
 > （`modules/world/physics/rust`，staticlib + 同一 `maque.physics.v1` C ABI + capability-gated
-> 扩展接口；native 仍为默认，WASM/Android 走 native）。3D、Rapier 内部后端抽象/
-> `serialize_state` 全量状态、Rapier 的 L1 跨平台确定性 gate 仍未完成；本文件保留为设计基线。
+> 扩展接口；native 仍为默认，WASM/Android 走 native）。**3D** 已作为独立模块
+> `modules/world/physics3d`（`maque.physics3d.v1` + `rapier3d 0.36.1`，`MAQUE_PHYSICS3D_BACKEND=rapier`；
+> 默认 `none` = stub）落地第一版：球/盒/胶囊/圆柱、动态/运动学/静态、重力/阻尼/CCD/逐轴锁定、
+> 力/冲量、layer/mask/sensor、raycast/overlap/contacts/checksum，runtime 组件
+> `physics.RigidBody3D`/`Collider3D` + 脚本 `physics3d_*`（docs/15 §3.4、AGENTS.md）。
+> 3D 关节/角色控制器/三角网格/物理快照回滚、Rapier 内部后端抽象/2D serialize 全量状态、
+> Rapier 的 L1 跨平台确定性 gate 仍未完成；本文件保留为 2D 设计基线。
 > 交付顺序：**阶段 D 第三块**（`scene → animation → physics → particle`）。
 
 ## 1. 模块概述

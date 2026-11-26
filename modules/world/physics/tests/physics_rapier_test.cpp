@@ -99,6 +99,7 @@ static void test_rotation_impulse_and_properties() {
     mq_physics_world* w = make_world();
     mq_physics_body ball = add_ball(w, MQ_PHYSICS_BODY_DYNAMIC, 100, 120, 8);
     CHECK(mq_physics_set_body_properties(w, ball, 2.0f, 0.1f, 0.2f, 0.0f) == MQ_PHYSICS_OK);
+    float mass = 0;
     CHECK(mq_physics_set_body_rotation(w, ball, 0.25f) == MQ_PHYSICS_OK);
     float angle = 0;
     CHECK(mq_physics_get_body_rotation(w, ball, &angle) == MQ_PHYSICS_OK);
@@ -108,6 +109,8 @@ static void test_rotation_impulse_and_properties() {
     for (int i = 0; i < 10; ++i) CHECK(mq_physics_step(w) == MQ_PHYSICS_OK);
     CHECK(mq_physics_get_body_rotation(w, ball, &angle) == MQ_PHYSICS_OK);
     CHECK(angle > 0.25f);
+    CHECK(mq_physics_get_body_mass(w, ball, &mass) == MQ_PHYSICS_OK);
+    CHECK(near(mass, 2.0f, 0.01f));
 
     float vx = 0, vy = 0;
     CHECK(mq_physics_apply_impulse(w, ball, 10.0f, 0.0f, 0.0f, 0.0f) == MQ_PHYSICS_OK);
@@ -250,6 +253,24 @@ static void test_overlap_query() {
     mq_physics_destroy(w);
 }
 
+static void test_character_controller() {
+    mq_physics_world* w = make_world();
+    add_box(w, MQ_PHYSICS_BODY_STATIC, 100, 50, 100, 10);
+    mq_physics_body hero = add_box(w, MQ_PHYSICS_BODY_KINEMATIC, 100, 100, 8, 16);
+    CHECK(mq_physics_step(w) == MQ_PHYSICS_OK);       // 让 broadphase 收录 collider
+    float dx = 0, dy = 0, nx = 0, ny = 0;
+    uint32_t flags = 0;
+    CHECK(mq_physics_character_move(w, hero, 0, -50, 0, 1, 45, 8, 4,
+                                    &dx, &dy, &flags, &nx, &ny) == MQ_PHYSICS_OK);
+    CHECK(dy < -20.0f);                                // 从 y=100 下落到地面附近
+    CHECK((flags & 1u) != 0u);                          // grounded
+    CHECK(ny > 0.5f);
+    float x = 0, y = 0;
+    CHECK(mq_physics_get_transform(w, hero, &x, &y) == MQ_PHYSICS_OK);
+    CHECK(y < 80.0f && y > 70.0f);
+    mq_physics_destroy(w);
+}
+
 static void test_snapshot_and_determinism() {
     mq_physics_world* a = make_world();
     add_box(a, MQ_PHYSICS_BODY_STATIC, 160, 20, 100, 10);
@@ -297,6 +318,7 @@ int main() {
     test_raycast_edges();
     test_collider_offset_and_combine();
     test_overlap_query();
+    test_character_controller();
     test_joints();
     test_snapshot_and_determinism();
     if (g_failures == 0) {

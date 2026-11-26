@@ -192,6 +192,12 @@ int b_host_physics_area_overlap_count(void* user, int, const double* a, double* 
 int b_host_physics_area_overlap_body(void* user, int, const double* a, double* ret) {
   *ret = (double)host::physics_area_overlap_body(user, (float)a[0], (float)a[1]); return 0;
 }
+int b_host_physics_area_overlap_area_count(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_area_overlap_area_count(user, (float)a[0]); return 0;
+}
+int b_host_physics_area_overlap_area(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_area_overlap_area(user, (float)a[0], (float)a[1]); return 0;
+}
 int b_host_physics_contact_pair(void* user, int, const double* a, double* ret) {
   *ret = (double)host::physics_contact_pair(user, (float)a[0]); return 0;
 }
@@ -228,6 +234,83 @@ int b_host_physics_set_rotation(void* user, int, const double* a, double* ret) {
 int b_host_physics_set_sensor(void* user, int, const double* a, double* ret) {
   *ret = (double)host::physics_set_sensor(user, (float)a[0], (float)a[1]); return 0;
 }
+int b_host_physics_set_character_velocity(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_set_character_velocity(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+}
+int b_host_physics_character_on_floor(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_character_on_floor(user, (float)a[0]); return 0;
+}
+int b_host_physics_character_velocity_x(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_character_velocity_x(user, (float)a[0]); return 0;
+}
+int b_host_physics_character_velocity_y(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics_character_velocity_y(user, (float)a[0]); return 0;
+}
+int b_host_physics3d_body_count(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics3d_body_count(user); return 0;
+}
+int b_host_physics3d_apply_impulse(void* user, int, const double* a, int, const char** s, double* ret) {
+  *ret = (double)host::physics3d_apply_impulse(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]}); return 0;
+}  /* kinds=n3 */
+int b_host_physics3d_apply_force(void* user, int, const double* a, int, const char** s, double* ret) {
+  *ret = (double)host::physics3d_apply_force(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]}); return 0;
+}  /* kinds=n3 */
+int b_host_physics3d_set_velocity(void* user, int, const double* a, int, const char** s, double* ret) {
+  *ret = (double)host::physics3d_set_velocity(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]}); return 0;
+}  /* kinds=n3 */
+int b_host_physics3d_get_velocity(void* user, int, const double* a, int, const char** s, double* ret) {
+  const math::Vec3 r = host::physics3d_get_velocity(user, (float)a[0]);
+  ret[0] = (double)r.x;
+  ret[1] = (double)r.y;
+  ret[2] = (double)r.z;
+  return 0;
+}  /* kinds=n */
+int b_host_physics3d_get_angular_velocity(void* user, int, const double* a, int, const char** s, double* ret) {
+  const math::Vec3 r = host::physics3d_get_angular_velocity(user, (float)a[0]);
+  ret[0] = (double)r.x;
+  ret[1] = (double)r.y;
+  ret[2] = (double)r.z;
+  return 0;
+}  /* kinds=n */
+int b_host_physics3d_teleport(void* user, int, const double* a, int, const char** s, double* ret) {
+  *ret = (double)host::physics3d_teleport(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]}); return 0;
+}  /* kinds=n3 */
+int b_host_physics3d_raycast(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics3d_raycast(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6]); return 0;
+}
+int b_host_physics3d_hit_point(void* user, int, const double* a, int, const char** s, double* ret) {
+  const math::Vec3 r = host::physics3d_hit_point(user);
+  ret[0] = (double)r.x;
+  ret[1] = (double)r.y;
+  ret[2] = (double)r.z;
+  return 0;
+}  /* kinds= */
+int b_host_physics3d_hit_normal(void* user, int, const double* a, int, const char** s, double* ret) {
+  const math::Vec3 r = host::physics3d_hit_normal(user);
+  ret[0] = (double)r.x;
+  ret[1] = (double)r.y;
+  ret[2] = (double)r.z;
+  return 0;
+}  /* kinds= */
+int b_host_physics3d_contact_count(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics3d_contact_count(user); return 0;
+}
+int b_host_physics3d_contact_pair(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics3d_contact_pair(user, (float)a[0]); return 0;
+}
+int b_host_physics3d_contact_a(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics3d_contact_a(user, (float)a[0]); return 0;
+}
+int b_host_physics3d_contact_b(void* user, int, const double* a, double* ret) {
+  *ret = (double)host::physics3d_contact_b(user, (float)a[0]); return 0;
+}
+int b_host_physics3d_contact_normal(void* user, int, const double* a, int, const char** s, double* ret) {
+  const math::Vec3 r = host::physics3d_contact_normal(user, (float)a[0]);
+  ret[0] = (double)r.x;
+  ret[1] = (double)r.y;
+  ret[2] = (double)r.z;
+  return 0;
+}  /* kinds=n */
 int b_host_ball_clear(void* user, int, const double* a, double* ret) {
   host::ball_clear(user); return 0;
 }
@@ -1298,6 +1381,8 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "physics_contact_count", b_host_physics_contact_count, ctx);
   mq_script_register_num(vm, "physics_area_overlap_count", b_host_physics_area_overlap_count, ctx);
   mq_script_register_num(vm, "physics_area_overlap_body", b_host_physics_area_overlap_body, ctx);
+  mq_script_register_num(vm, "physics_area_overlap_area_count", b_host_physics_area_overlap_area_count, ctx);
+  mq_script_register_num(vm, "physics_area_overlap_area", b_host_physics_area_overlap_area, ctx);
   mq_script_register_num(vm, "physics_contact_pair", b_host_physics_contact_pair, ctx);
   mq_script_register_num(vm, "physics_contact_a", b_host_physics_contact_a, ctx);
   mq_script_register_num(vm, "physics_contact_b", b_host_physics_contact_b, ctx);
@@ -1310,6 +1395,25 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "physics_get_rotation", b_host_physics_get_rotation, ctx);
   mq_script_register_num(vm, "physics_set_rotation", b_host_physics_set_rotation, ctx);
   mq_script_register_num(vm, "physics_set_sensor", b_host_physics_set_sensor, ctx);
+  mq_script_register_num(vm, "physics_set_character_velocity", b_host_physics_set_character_velocity, ctx);
+  mq_script_register_num(vm, "physics_character_on_floor", b_host_physics_character_on_floor, ctx);
+  mq_script_register_num(vm, "physics_character_velocity_x", b_host_physics_character_velocity_x, ctx);
+  mq_script_register_num(vm, "physics_character_velocity_y", b_host_physics_character_velocity_y, ctx);
+  mq_script_register_num(vm, "physics3d_body_count", b_host_physics3d_body_count, ctx);
+  mq_script_register_multi(vm, "physics3d_apply_impulse", "n3", b_host_physics3d_apply_impulse, ctx);
+  mq_script_register_multi(vm, "physics3d_apply_force", "n3", b_host_physics3d_apply_force, ctx);
+  mq_script_register_multi(vm, "physics3d_set_velocity", "n3", b_host_physics3d_set_velocity, ctx);
+  mq_script_register_value(vm, "physics3d_get_velocity", "n", 3, "x,y,z", b_host_physics3d_get_velocity, ctx);
+  mq_script_register_value(vm, "physics3d_get_angular_velocity", "n", 3, "x,y,z", b_host_physics3d_get_angular_velocity, ctx);
+  mq_script_register_multi(vm, "physics3d_teleport", "n3", b_host_physics3d_teleport, ctx);
+  mq_script_register_num(vm, "physics3d_raycast", b_host_physics3d_raycast, ctx);
+  mq_script_register_value(vm, "physics3d_hit_point", "", 3, "x,y,z", b_host_physics3d_hit_point, ctx);
+  mq_script_register_value(vm, "physics3d_hit_normal", "", 3, "x,y,z", b_host_physics3d_hit_normal, ctx);
+  mq_script_register_num(vm, "physics3d_contact_count", b_host_physics3d_contact_count, ctx);
+  mq_script_register_num(vm, "physics3d_contact_pair", b_host_physics3d_contact_pair, ctx);
+  mq_script_register_num(vm, "physics3d_contact_a", b_host_physics3d_contact_a, ctx);
+  mq_script_register_num(vm, "physics3d_contact_b", b_host_physics3d_contact_b, ctx);
+  mq_script_register_value(vm, "physics3d_contact_normal", "n", 3, "x,y,z", b_host_physics3d_contact_normal, ctx);
   mq_script_register_num(vm, "ball_clear", b_host_ball_clear, ctx);
   mq_script_register_mixed(vm, "set_label", b_host_set_label, ctx);
   mq_script_register_num(vm, "ui_hit_at", b_host_ui_hit_at, ctx);

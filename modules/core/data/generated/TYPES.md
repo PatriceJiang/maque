@@ -3,7 +3,7 @@
 > ⚠️ 由 `modules/core/data/parser.js` 从 `schema/` 生成，**请勿手工编辑**。
 > 这些类型同时生成 C++ 头（`maque_types.h`）与 C ABI 描述符（`maque_desc.*`）；`role` 表示引擎会通用处理该组件的语义。
 
-共 **265** 个类型。字段格式：`名称: 类型 = 默认值 (attrs)`。
+共 **268** 个类型。字段格式：`名称: 类型 = 默认值 (attrs)`。
 
 ## anim（31） · `world/anim.yaml`
 
@@ -1130,7 +1130,7 @@ role: `audio_source`
 | `Colliders` | 1 |
 | `Explicit` | 2 |
 
-## physics（15） · `world/physics.yaml`
+## physics（18） · `world/physics.yaml`
 
 ### physics.Area — struct (56B)
 
@@ -1201,6 +1201,26 @@ role: `physics_collider`
 | `offset_rotation` | math.Quat | — |  |
 | `collider_handle` | uint64_t | 0 | transient |
 | `owner_body` | uint64_t | 0 | transient |
+
+### physics.Collider3D — struct (88B)
+
+role: `physics_collider3d`
+
+| 字段 | 类型 | 默认值 | attrs |
+|------|------|--------|-------|
+| `shape_type` | ShapeType3D | ShapeType3D::Cuboid |  |
+| `half_extents` | math.Vec3 | {0.5F, 0.5F, 0.5F} |  |
+| `radius` | float | 0.5F |  |
+| `half_height` | float | 0.5F |  |
+| `density` | float | 1.0F | unit: kg/m3 |
+| `friction` | float | 0.7F |  |
+| `restitution` | float | 0.0F |  |
+| `is_sensor` | bool | false |  |
+| `collision_layer` | uint32_t | 1 |  |
+| `collision_mask` | uint32_t | 4294967295 |  |
+| `offset_position` | math.Vec3 | — |  |
+| `offset_rotation` | math.Quat | — |  |
+| `collider_handle` | uint64_t | 0 | transient |
 
 ### physics.CombineRule — enum
 
@@ -1309,6 +1329,26 @@ role: `physics_body`
 | `body_handle` | uint64_t | 0 | transient |
 | `world_slot` | uint32_t | 0 | transient |
 
+### physics.RigidBody3D — struct (64B)
+
+role: `physics_body3d`
+
+| 字段 | 类型 | 默认值 | attrs |
+|------|------|--------|-------|
+| `body_type` | BodyType | BodyType::Static |  |
+| `mass` | float | 1.0F | unit: kg |
+| `linear_damping` | float | 0.05F | unit: 1/s |
+| `angular_damping` | float | 0.05F | unit: 1/s |
+| `gravity_scale` | float | 1.0F |  |
+| `ccd_enabled` | bool | false |  |
+| `can_sleep` | bool | true |  |
+| `locked_translation` | uint8_t | 0 | range: 0,7, tooltip: bit0=x,bit1=y,bit2=z（2.5D 车辆锁 y） |
+| `locked_rotation` | uint8_t | 0 | range: 0,7, tooltip: bit0=rx,bit1=ry,bit2=rz |
+| `linear_velocity` | math.Vec3 | — | transient, readonly |
+| `angular_velocity` | math.Vec3 | — | transient, readonly |
+| `sleeping` | bool | false | transient, readonly |
+| `body_handle` | uint64_t | 0 | transient |
+
 ### physics.ShapeType — enum
 
 | 值 | 数值 |
@@ -1320,6 +1360,15 @@ role: `physics_body`
 | `Convex` | 4 |
 | `TriMesh` | 5 |
 | `HeightField` | 6 |
+
+### physics.ShapeType3D — enum
+
+| 值 | 数值 |
+|----|------|
+| `Sphere` | 0 |
+| `Cuboid` | 1 |
+| `Capsule` | 2 |
+| `Cylinder` | 3 |
 
 ### physics.SpaceOverride — enum
 
@@ -2222,6 +2271,7 @@ role: `particle_emitter`
 | `env_cubemap` | string |  |  |
 | `msaa_samples` | int32_t | 0 |  |
 | `gravity_y` | float | -900.0F |  |
+| `gravity_3d` | math.Vec3 | {0.0F, -9.81F, 0.0F} | unit: m/s2 |
 | `restitution` | float | 0.86F |  |
 | `fog_mode` | FogMode | FogMode::None |  |
 | `fog_color` | math.Color | {0.5F, 0.5F, 0.5F, 1.0F} |  |

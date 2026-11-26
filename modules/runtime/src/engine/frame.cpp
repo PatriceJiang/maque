@@ -490,6 +490,7 @@ void Engine::step_frame(bool render_frame) {
         MQ_TRACY_ZONE_N(runtime, "sim");             // Tracy：逻辑阶段总 zone（脚本+动画+物理+提取）
         ++script_frames;
         physics_stepped_frame = false;           // 本帧物理步进互斥标志（脚本 physics_step / 组件步进）
+        physics3d_stepped_frame = false;         // 3D 物理同语义（脚本暂未暴露 3D step）
         {
             MQ_TRACY_ZONE_N(anim, "tween");          // SystemsRuntime::Tween（补间）
             step_tweens(dt);
@@ -520,6 +521,7 @@ void Engine::step_frame(bool render_frame) {
         { MQ_TRACY_ZONE_N(anim, "systems.particles3d"); particles3d_step(dt); }  // 3D 粒子（plans/27 3D 粒子）
         { MQ_TRACY_ZONE_N(nav, "nav.step"); nav_step(); }                // 导航代理推进（A* + 追踪）
         { MQ_TRACY_ZONE_N(physics, "physics.step"); physics_components_step(dt); }   // 组件驱动物理
+        { MQ_TRACY_ZONE_N(physics, "physics3d.step"); physics3d_components_step(dt); } // 3D 刚体（Rapier3D）
         /* 物理相位：step 之后、提取之前。接触查询在这里看到的是本帧结果
          * （旧脚本的 update 在 step 之前，只能看到上一帧接触）。 */
         {

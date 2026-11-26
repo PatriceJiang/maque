@@ -307,6 +307,7 @@ struct Engine {
     struct PhysicsAreaOverlap {
         int area = -1;
         std::vector<int> bodies;
+        std::vector<int> areas;
     };
     std::vector<PhysicsAreaOverlap> physics_area_overlaps;     // Area 本帧重叠实体
     uint32_t physics_features = 0;                          // mq_physics_features() 缓存
@@ -315,11 +316,40 @@ struct Engine {
     void physics_components_sync();                         // 增量补建/清理（运行期 spawn/destroy）
     void physics_components_sync_joints();                  // physics.Joint 组件 → 关节（幂等）
     void physics_area_step();                               // physics.Area 重叠查询（每帧）
+    void physics_character_step();                          // physics.CharacterBody 角色移动
     void physics_sync_kinematic();                          // Kinematic：实体位置/角度 → 物理体
     void physics_apply_component_effects();                 // ConstantForce / DampingOverride（step 前）
     void physics_apply_velocity_limits();                   // step 后速度夹紧
     void physics_components_setup();                        // 装配期：按 role 建物理体
     void physics_components_step(float dt);                 // 帧内：步进并回写变换
+    /* ---- 3D 物理（maque.physics3d，Rapier3D 可选；plans/13 阶段 3D）----
+     * 与 2D **并存但独立**：3D 体只由 physics.RigidBody3D + physics.Collider3D 驱动，
+     * 写回 scene.Transform3D.local（世界矩阵由 update_world3d 重算）。 */
+    mq_physics3d_world* physics3d = nullptr;
+    uint32_t physics3d_features = 0;                         // mq_physics3d_features() 缓存（0 = 未编译）
+    bool physics3d_stepped_frame = false;
+    std::vector<std::pair<int, mq_physics3d_body>> physics3d_role_bodies;   // (entity, 世代句柄)
+    struct Physics3dContactEntities {
+        int a = -1;
+        int b = -1;
+        math::Vec3 normal{};
+    };
+    std::vector<Physics3dContactEntities> physics3d_contacts;   // 本帧接触（惰性映射实体 id）
+    bool physics3d_contacts_dirty = true;
+    struct Physics3dLastHit {
+        int entity = -1;
+        math::Vec3 point{};
+        math::Vec3 normal{};
+    };
+    Physics3dLastHit physics3d_last_hit;                     // 最近一次 physics3d_raycast 的结果
+    bool physics3d_add_entity_body(int id);                  // 单个实体建体（幂等）
+    bool physics3d_create_world();                           // 懒建世界（场景 setup / 运行期首次出现 3D 组件）
+    void physics3d_components_setup();                       // 装配期：建世界 + 按 role 建体
+    void physics3d_components_sync();                        // 增量补建/清理
+    void physics3d_sync_kinematic();                         // Kinematic：实体世界变换 → 物理体
+    void physics3d_components_step(float dt);                // 帧内：步进 + 回写 Transform3D
+    void physics3d_refresh_contacts();                       // 接触对 → 实体 id 缓存
+    int  physics3d_body_of_entity(int id, mq_physics3d_body* out) const;
     /* 碰撞查询（docs/15 §3、docs/19）：把求解器本帧的接触对映射回实体 id，供脚本判玩法。
      * 内容是"帧内派生缓存"，**不进快照/校验和**（真相仍是物理体状态）。
      * 惰性刷新：物理 step 后首次查询时重建，之后复用；下一帧 step 置脏。 */

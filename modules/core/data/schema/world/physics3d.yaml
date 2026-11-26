@@ -1,0 +1,171 @@
+# physics3d —— modules/world/physics3d
+# 3D 刚体/碰撞（Rapier3D 后端）；桌面可选构建，native/stub 返回 features=0。
+# 与 2D `physics` 模块**并存**：2D ABI 已冻结，3D 走独立的 maque.physics3d.v1。
+- namespace: physics3d
+  version: 1
+  class_list: []
+  module_abi:
+    module: physics3d
+    abi_name: "maque.physics3d"
+    summary: "确定性 3D 刚体/碰撞（Rapier3D；桌面可选后端，stub features=0）"
+    includes: [ "<stddef.h>", "<stdint.h>" ]
+    opaque: [ mq_physics3d_world ]
+    macros:
+      - { name: MQ_PHYSICS3D_BODY_INVALID_INDEX, value: "0xFFFFFFFFu" }
+      # body flags（位或）
+      - { name: MQ_PHYSICS3D_BF_LOCK_ROTATION, value: "(1u << 0)", doc: "锁定全部旋转（等价 6/7/8 位同时置位）" }
+      - { name: MQ_PHYSICS3D_BF_DISABLE_GRAVITY, value: "(1u << 1)", doc: "关闭重力（gravity_scale=0）" }
+      - { name: MQ_PHYSICS3D_BF_CCD, value: "(1u << 2)", doc: "连续碰撞检测" }
+      - { name: MQ_PHYSICS3D_BF_LOCK_TRANS_X, value: "(1u << 3)" }
+      - { name: MQ_PHYSICS3D_BF_LOCK_TRANS_Y, value: "(1u << 4)" }
+      - { name: MQ_PHYSICS3D_BF_LOCK_TRANS_Z, value: "(1u << 5)" }
+      - { name: MQ_PHYSICS3D_BF_LOCK_ROT_X, value: "(1u << 6)" }
+      - { name: MQ_PHYSICS3D_BF_LOCK_ROT_Y, value: "(1u << 7)" }
+      - { name: MQ_PHYSICS3D_BF_LOCK_ROT_Z, value: "(1u << 8)" }
+      # 扩展能力位：stub 返回 0；Rapier3D 按实际支持返回。
+      - { name: MQ_PHYSICS3D_FEATURE_ROTATION, value: "(1u << 0)", doc: "刚体四元数旋转/角速度" }
+      - { name: MQ_PHYSICS3D_FEATURE_BODY_PROPERTIES, value: "(1u << 1)", doc: "质量/阻尼/重力缩放/CCD/睡眠" }
+      - { name: MQ_PHYSICS3D_FEATURE_IMPULSE, value: "(1u << 2)", doc: "力/冲量/力矩" }
+      - { name: MQ_PHYSICS3D_FEATURE_COLLIDER_FILTER, value: "(1u << 3)", doc: "layer/mask 过滤" }
+      - { name: MQ_PHYSICS3D_FEATURE_SENSOR, value: "(1u << 4)", doc: "传感器（仅检测不求解）" }
+      - { name: MQ_PHYSICS3D_FEATURE_STATS, value: "(1u << 5)", doc: "统计信息" }
+      - { name: MQ_PHYSICS3D_FEATURE_CAPSULE, value: "(1u << 6)", doc: "胶囊" }
+      - { name: MQ_PHYSICS3D_FEATURE_CYLINDER, value: "(1u << 7)", doc: "圆柱" }
+      - { name: MQ_PHYSICS3D_FEATURE_RAY_FILTER, value: "(1u << 8)", doc: "带 layer/mask 的射线查询" }
+      - { name: MQ_PHYSICS3D_FEATURE_COLLIDER_OFFSET, value: "(1u << 9)", doc: "Collider 局部 offset/rotation" }
+      - { name: MQ_PHYSICS3D_FEATURE_OVERLAP, value: "(1u << 10)", doc: "球形重叠查询（Area3D）" }
+    enums:
+      - doc: "错误码（无异常越界；0 = OK）。"
+        values:
+          - { name: MQ_PHYSICS3D_OK,               value: 0 }
+          - { name: MQ_PHYSICS3D_ERR_INVALID_ARG,  value: 1, doc: "空指针 / 非法数值 / 越界参数" }
+          - { name: MQ_PHYSICS3D_ERR_INVALID_HANDLE, value: 2, doc: "slot 空或 generation 过期" }
+          - { name: MQ_PHYSICS3D_ERR_OUT_OF_MEMORY, value: 3 }
+          - { name: MQ_PHYSICS3D_ERR_CAPACITY,     value: 4, doc: "已达 max_bodies" }
+          - { name: MQ_PHYSICS3D_ERR_NOT_SUPPORTED, value: 5, doc: "后端未编译 / 形状未支持" }
+      - values:
+          - { name: MQ_PHYSICS3D_BODY_STATIC,    value: 0 }
+          - { name: MQ_PHYSICS3D_BODY_KINEMATIC, value: 1 }
+          - { name: MQ_PHYSICS3D_BODY_DYNAMIC,   value: 2 }
+      - values:
+          - { name: MQ_PHYSICS3D_SHAPE_SPHERE,   value: 0, doc: "radius" }
+          - { name: MQ_PHYSICS3D_SHAPE_CUBOID,   value: 1, doc: "half_extents (hx,hy,hz)" }
+          - { name: MQ_PHYSICS3D_SHAPE_CAPSULE,  value: 2, doc: "Y 轴胶囊：half_height 为半段长、radius 为半径" }
+          - { name: MQ_PHYSICS3D_SHAPE_CYLINDER, value: 3, doc: "Y 轴圆柱：half_height、radius" }
+    structs:
+      - name: mq_physics3d_vec3
+        doc: "3D 向量/点（世界坐标，右手系，y 向上；单位米）。"
+        fields:
+          - { name: x, type: "float" }
+          - { name: y, type: "float" }
+          - { name: z, type: "float" }
+      - name: mq_physics3d_quat
+        doc: "单位四元数（x,y,z,w；w 为标量）。"
+        fields:
+          - { name: x, type: "float" }
+          - { name: y, type: "float" }
+          - { name: z, type: "float" }
+          - { name: w, type: "float" }
+      - name: mq_physics3d_body
+        doc: "世代句柄（index 0 恒为无效；移除即 generation++ 防悬垂）。"
+        fields:
+          - { name: index, type: "uint32_t" }
+          - { name: generation, type: "uint32_t" }
+      - name: mq_physics3d_config
+        doc: "世界配置（struct_size 版本化，只增不改）。"
+        fields:
+          - { name: struct_size, type: "uint32_t", doc: "= sizeof；0 → 全部取默认" }
+          - { name: gravity_x, type: "float", doc: "默认 0（m/s²）" }
+          - { name: gravity_y, type: "float", doc: "默认 -9.81（y 向上）" }
+          - { name: gravity_z, type: "float", doc: "默认 0" }
+          - { name: fixed_dt, type: "float", doc: "默认 1/60；必须 > 0" }
+          - { name: solver_iterations, type: "uint32_t", doc: "默认 4；每步恒跑该次数" }
+          - { name: max_bodies, type: "uint32_t", doc: "容量，默认 512；0 = 默认" }
+          - { name: seed, type: "uint64_t", doc: "引擎 seed（docs/10 D2）；Rapier 内部 RNG 用" }
+      - name: mq_physics3d_body_desc
+        doc: "刚体描述（struct_size 版本化）。position/rotation 为初始世界变换。"
+        fields:
+          - { name: struct_size, type: "uint32_t" }
+          - { name: type, type: "uint32_t", doc: "MQ_PHYSICS3D_BODY_*" }
+          - { name: shape, type: "uint32_t", doc: "MQ_PHYSICS3D_SHAPE_*" }
+          - { name: position, type: "mq_physics3d_vec3" }
+          - { name: rotation, type: "mq_physics3d_quat" }
+          - { name: linear_velocity, type: "mq_physics3d_vec3" }
+          - { name: angular_velocity, type: "mq_physics3d_vec3" }
+          - { name: radius, type: "float", doc: "SPHERE/CAPSULE/CYLINDER：> 0" }
+          - { name: half_extents, type: "mq_physics3d_vec3", doc: "CUBOID：三轴半长" }
+          - { name: half_height, type: "float", doc: "CAPSULE/CYLINDER：半段长（> 0）" }
+          - { name: mass, type: "float", doc: "<= 0 → 由密度推导（默认质量 1）；静态体忽略" }
+          - { name: friction, type: "float", doc: "0..1，默认 0.7" }
+          - { name: restitution, type: "float", doc: "0..1，默认 0" }
+          - { name: flags, type: "uint32_t", doc: "MQ_PHYSICS3D_BF_* 位或" }
+          - { name: layer, type: "uint32_t", doc: "碰撞层（默认 1）" }
+          - { name: mask, type: "uint32_t", doc: "碰撞掩码（默认 0xFFFFFFFF）" }
+          - { name: sensor, type: "uint32_t", doc: "非 0 = 传感器（只检测不求解）" }
+          - { name: can_sleep, type: "uint32_t", doc: "非 0 = 允许睡眠（默认 1）" }
+      - name: mq_physics3d_ray
+        doc: "3D 射线（世界坐标）。dir 会被归一化；零向量 / max_toi<=0 → INVALID_ARG。"
+        fields:
+          - { name: ox, type: "float" }
+          - { name: oy, type: "float" }
+          - { name: oz, type: "float" }
+          - { name: dx, type: "float" }
+          - { name: dy, type: "float" }
+          - { name: dz, type: "float" }
+          - { name: max_toi, type: "float", doc: "最大参数距离（米），必须 > 0" }
+      - name: mq_physics3d_ray_hit
+        doc: "raycast 结果：最近命中的刚体（has_hit=0 时其余字段为 0）。"
+        fields:
+          - { name: has_hit, type: "uint32_t" }
+          - { name: body, type: "mq_physics3d_body", doc: "命中刚体句柄" }
+          - { name: toi, type: "float", doc: "沿射线的参数距离（= 世界距离，dir 已归一化）" }
+          - { name: point, type: "mq_physics3d_vec3", doc: "命中点（世界坐标）" }
+          - { name: normal, type: "mq_physics3d_vec3", doc: "表面外法线（指向射线来源一侧）" }
+      - name: mq_physics3d_contact
+        doc: "本帧接触（稳定按 (a_index,b_index) 升序）。"
+        fields:
+          - { name: a_index, type: "uint32_t" }
+          - { name: b_index, type: "uint32_t", doc: "恒有 a_index < b_index" }
+          - { name: normal, type: "mq_physics3d_vec3", doc: "单位法线：a → b" }
+          - { name: depth, type: "float", doc: "穿透深度 >= 0" }
+      - name: mq_physics3d_world_stats
+        doc: "物理世界统计（只读）。"
+        fields:
+          - { name: body_count, type: "uint32_t" }
+          - { name: collider_count, type: "uint32_t" }
+          - { name: contact_count, type: "uint32_t" }
+          - { name: awake_body_count, type: "uint32_t" }
+          - { name: step_count, type: "uint64_t" }
+    fns:
+      - { fn: mq_physics3d_create,      returns: "mq_physics3d_world*", args: [ { name: cfg, type: "const mq_physics3d_config*" } ], doc: "cfg 为 NULL → 全默认；后端不可用返回 NULL" }
+      - { fn: mq_physics3d_destroy,     returns: void,     args: [ { name: w, type: "mq_physics3d_world*" } ] }
+      - { fn: mq_physics3d_features,    returns: uint32_t, args: [], doc: "能力位（0 = 3D 物理未编译；stub 后端）" }
+      - { fn: mq_physics3d_add_body,    returns: int,      args: [ { name: w, type: "mq_physics3d_world*" }, { name: d, type: "const mq_physics3d_body_desc*" }, { name: out, type: "mq_physics3d_body*" } ] }
+      - { fn: mq_physics3d_remove_body, returns: int,      args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" } ] }
+      - { fn: mq_physics3d_body_count,  returns: int,      args: [ { name: w, type: "mq_physics3d_world*" } ], doc: "-1: 世界无效" }
+      - { fn: mq_physics3d_body_valid,  returns: int,      args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" } ] }
+      - { fn: mq_physics3d_get_transform, returns: int,    args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: position, type: "mq_physics3d_vec3*" }, { name: rotation, type: "mq_physics3d_quat*" } ], doc: "position/rotation 均可为 NULL" }
+      - { fn: mq_physics3d_set_transform, returns: int,    args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: position, type: "const mq_physics3d_vec3*" }, { name: rotation, type: "const mq_physics3d_quat*" } ], doc: "rotation 可为 NULL（保持朝向）；position 不可为 NULL" }
+      - { fn: mq_physics3d_get_velocity, returns: int,     args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: linear, type: "mq_physics3d_vec3*" }, { name: angular, type: "mq_physics3d_vec3*" } ], doc: "linear/angular 可为 NULL（略过该输出）" }
+      - { fn: mq_physics3d_set_velocity, returns: int,     args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: linear, type: "const mq_physics3d_vec3*" }, { name: angular, type: "const mq_physics3d_vec3*" } ], doc: "linear/angular 可为 NULL（保持该分量）" }
+      - { fn: mq_physics3d_apply_force,   returns: int,    args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: force, type: "const mq_physics3d_vec3*" }, { name: point, type: "const mq_physics3d_vec3*" } ], doc: "持续力；point=NULL 视为质心" }
+      - { fn: mq_physics3d_apply_impulse, returns: int,    args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: impulse, type: "const mq_physics3d_vec3*" }, { name: point, type: "const mq_physics3d_vec3*" } ], doc: "瞬时冲量；point=NULL 视为质心" }
+      - { fn: mq_physics3d_apply_torque,  returns: int,    args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: torque, type: "const mq_physics3d_vec3*" } ] }
+      - { fn: mq_physics3d_apply_angular_impulse, returns: int, args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: impulse, type: "const mq_physics3d_vec3*" } ] }
+      - { fn: mq_physics3d_set_body_properties, returns: int, args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: mass, type: "float" }, { name: linear_damping, type: "float" }, { name: angular_damping, type: "float" }, { name: gravity_scale, type: "float" } ], doc: "mass<=0 保持；阻尼/重力缩放按传入值" }
+      - { fn: mq_physics3d_set_body_type, returns: int,    args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: body_type, type: "uint32_t" } ] }
+      - { fn: mq_physics3d_set_body_ccd,  returns: int,    args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: enabled, type: "int" } ] }
+      - { fn: mq_physics3d_set_body_sleeping, returns: int, args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: sleeping, type: "int" } ] }
+      - { fn: mq_physics3d_set_collider_material, returns: int, args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: friction, type: "float" }, { name: restitution, type: "float" } ] }
+      - { fn: mq_physics3d_set_collider_filter, returns: int, args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" } ] }
+      - { fn: mq_physics3d_set_collider_sensor, returns: int, args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: sensor, type: "int" } ] }
+      - { fn: mq_physics3d_set_collider_offset, returns: int, args: [ { name: w, type: "mq_physics3d_world*" }, { name: b, type: "mq_physics3d_body" }, { name: position, type: "const mq_physics3d_vec3*" }, { name: rotation, type: "const mq_physics3d_quat*" } ], doc: "局部 offset/rotation；rotation=NULL 保持" }
+      - { fn: mq_physics3d_step,        returns: int,      args: [ { name: w, type: "mq_physics3d_world*" } ], doc: "固定步长推进一次" }
+      - { fn: mq_physics3d_step_count,  returns: uint32_t, args: [ { name: w, type: "mq_physics3d_world*" } ] }
+      - { fn: mq_physics3d_checksum,    returns: uint64_t, args: [ { name: w, type: "mq_physics3d_world*" } ], doc: "确定性比对（只依赖体字段 + index 序）" }
+      - { fn: mq_physics3d_contact_count, returns: uint32_t, args: [ { name: w, type: "mq_physics3d_world*" } ] }
+      - { fn: mq_physics3d_contact_at,  returns: int,      args: [ { name: w, type: "mq_physics3d_world*" }, { name: i, type: "uint32_t" }, { name: out, type: "mq_physics3d_contact*" } ] }
+      - { fn: mq_physics3d_raycast,     returns: int,      args: [ { name: w, type: "mq_physics3d_world*" }, { name: ray, type: "const mq_physics3d_ray*" }, { name: out, type: "mq_physics3d_ray_hit*" } ], doc: "最近命中；只读，不改模拟状态" }
+      - { fn: mq_physics3d_raycast_filter, returns: int,   args: [ { name: w, type: "mq_physics3d_world*" }, { name: ray, type: "const mq_physics3d_ray*" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" }, { name: out, type: "mq_physics3d_ray_hit*" } ], doc: "按 InteractionGroups(layer,mask) 过滤；只读" }
+      - { fn: mq_physics3d_overlap_sphere, returns: int,   args: [ { name: w, type: "mq_physics3d_world*" }, { name: center, type: "const mq_physics3d_vec3*" }, { name: radius, type: "float" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" }, { name: out, type: "mq_physics3d_body*" }, { name: cap, type: "uint32_t" }, { name: count, type: "uint32_t*" } ], doc: "球形重叠查询；count 返回命中总数，out 最多写 cap 个（只读）" }
+      - { fn: mq_physics3d_stats,       returns: int,      args: [ { name: w, type: "mq_physics3d_world*" }, { name: out, type: "mq_physics3d_world_stats*" } ] }

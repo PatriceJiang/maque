@@ -91,7 +91,7 @@
 | 10 | control plane | ✅ | ✅ | ✅ | ✅ | `control`（JSON-RPC + MCP 包装 + 方法枚举） |
 | 11 | scene | ✅ | ✅ | ✅ | ✅ | runtime 实体/组件 + UI 命中 + 世界快照 |
 | 12 | animation | ✅ | ✅ | 🟡 | 🟡 | glTF 动画/蒙皮/morph 子集已落地（[plans/22](22-gltf-animation-implementation.md)：`scn.AnimationPlayer.clips`、骨骼调色板、CPU morph）；完整 `mq_anim` 模块/状态机未做（[plans/12](12-animation.md)） |
-| 13 | physics | ✅ | ✅ | 🟡 | 🟡 | native 确定性 2D 求解器（默认）+ **Rapier 2D 可选后端**（`MAQUE_PHYSICS_BACKEND=rapier`；旋转/冲量/过滤/sensor/capsule/关节扩展接口）；3D 动力学未做 |
+| 13 | physics | ✅ | ✅ | 🟡 | 🟡 | native 确定性 2D 求解器（默认）+ **Rapier 2D 可选后端**（`MAQUE_PHYSICS_BACKEND=rapier`；旋转/冲量/过滤/sensor/capsule/关节扩展接口）+ **3D 独立模块**（`maque.physics3d.v1`/Rapier3D 可选，组件 + 脚本 API + 样例/测试；3D 关节/角色/三角网格/快照回滚未做） |
 | 14 | particle | ✅ | ✅ | ⬜ | ⬜ | 类型已入 schema；发射器未实现 |
 | 15 | renderer（WebGPU/pass 层） | ✅ | ✅ | ✅ | 🟡 | 相机/分层/批处理/alpha 合成已落地；pass 图待做 |
 | 16 | script（quickjs） | ✅ | ✅ | ✅ | 🟡 | 绑定生成 + 事件回调 + 热重载；capability 沙箱待做 |

@@ -85,6 +85,45 @@
         - { name: offset_rotation, type: math.Quat }
         - { name: collider_handle, type: uint64_t, default: 0, attrs: { transient: true } }
         - { name: owner_body, type: uint64_t, default: 0, attrs: { transient: true } }
+    # ---- 3D 刚体/碰撞（maque.physics3d；与 2D components 并存） ----
+    - enum: ShapeType3D
+      values:
+        - { name: Sphere, value: 0 }
+        - { name: Cuboid, value: 1 }
+        - { name: Capsule, value: 2 }
+        - { name: Cylinder, value: 3 }
+    - struct: RigidBody3D
+      roles: [ physics_body3d ]
+      fields:
+        - { name: body_type, type: BodyType, default: "BodyType::Static" }
+        - { name: mass, type: float, default: 1.0F, attrs: { unit: kg } }
+        - { name: linear_damping, type: float, default: 0.05F, attrs: { unit: "1/s" } }
+        - { name: angular_damping, type: float, default: 0.05F, attrs: { unit: "1/s" } }
+        - { name: gravity_scale, type: float, default: 1.0F }
+        - { name: ccd_enabled, type: bool, default: false }
+        - { name: can_sleep, type: bool, default: true }
+        - { name: locked_translation, type: uint8_t, default: 0, attrs: { range: [0, 7], tooltip: "bit0=x,bit1=y,bit2=z（2.5D 车辆锁 y）" } }
+        - { name: locked_rotation, type: uint8_t, default: 0, attrs: { range: [0, 7], tooltip: "bit0=rx,bit1=ry,bit2=rz" } }
+        - { name: linear_velocity, type: math.Vec3, attrs: { transient: true, readonly: true } }
+        - { name: angular_velocity, type: math.Vec3, attrs: { transient: true, readonly: true } }
+        - { name: sleeping, type: bool, default: false, attrs: { transient: true, readonly: true } }
+        - { name: body_handle, type: uint64_t, default: 0, attrs: { transient: true } }
+    - struct: Collider3D
+      roles: [ physics_collider3d ]
+      fields:
+        - { name: shape_type, type: ShapeType3D, default: "ShapeType3D::Cuboid" }
+        - { name: half_extents, type: math.Vec3, default: "{0.5F, 0.5F, 0.5F}" }
+        - { name: radius, type: float, default: 0.5F }
+        - { name: half_height, type: float, default: 0.5F }
+        - { name: density, type: float, default: 1.0F, attrs: { unit: "kg/m3" } }
+        - { name: friction, type: float, default: 0.7F }
+        - { name: restitution, type: float, default: 0.0F }
+        - { name: is_sensor, type: bool, default: false }
+        - { name: collision_layer, type: uint32_t, default: 1 }
+        - { name: collision_mask, type: uint32_t, default: 4294967295 }
+        - { name: offset_position, type: math.Vec3 }
+        - { name: offset_rotation, type: math.Quat }
+        - { name: collider_handle, type: uint64_t, default: 0, attrs: { transient: true } }
     - struct: CharacterBody
       fields:
         - { name: desired_velocity, type: math.Vec3 }
@@ -179,6 +218,8 @@
       - { name: MQ_PHYSICS_FEATURE_COLLIDER_OFFSET, value: "(1u << 9)", doc: "Collider 局部 offset/rotation" }
       - { name: MQ_PHYSICS_FEATURE_COMBINE_RULE, value: "(1u << 10)", doc: "摩擦/弹性合并规则" }
       - { name: MQ_PHYSICS_FEATURE_OVERLAP, value: "(1u << 11)", doc: "形状重叠查询（Area）" }
+      - { name: MQ_PHYSICS_FEATURE_MASS, value: "(1u << 12)", doc: "查询体质量" }
+      - { name: MQ_PHYSICS_FEATURE_CHARACTER, value: "(1u << 13)", doc: "Kinematic 角色控制器" }
     enums:
       - doc: "错误码（无异常越界；0 = OK）。"
         values:
@@ -329,6 +370,7 @@
       - { fn: mq_physics_set_body_angular_velocity, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: angvel, type: "float" } ] }
       - { fn: mq_physics_set_body_type, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: body_type, type: "uint32_t" } ] }
       - { fn: mq_physics_set_body_properties, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: mass, type: "float" }, { name: linear_damping, type: "float" }, { name: angular_damping, type: "float" }, { name: gravity_scale, type: "float" } ], doc: "mass<=0 表示保持；阻尼/重力缩放按传入值" }
+      - { fn: mq_physics_get_body_mass, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: mass, type: "float*" } ] }
       - { fn: mq_physics_set_body_ccd,  returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: enabled, type: "int" } ] }
       - { fn: mq_physics_set_body_sleeping, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: sleeping, type: "int" } ] }
       - { fn: mq_physics_apply_force,   returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: fx, type: "float" }, { name: fy, type: "float" }, { name: px, type: "float" }, { name: py, type: "float" } ], doc: "持续力（在 point 处；point=(0,0) 视为质心）" }
@@ -343,6 +385,7 @@
       - { fn: mq_physics_stats,         returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: out, type: "mq_physics_world_stats*" } ] }
       - { fn: mq_physics_raycast_filter, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: ray, type: "const mq_physics_ray*" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" }, { name: out, type: "mq_physics_ray_hit*" } ], doc: "按 InteractionGroups(layer,mask) 过滤；只读" }
       - { fn: mq_physics_overlap_shape, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: x, type: "float" }, { name: y, type: "float" }, { name: shape, type: "uint32_t" }, { name: radius, type: "float" }, { name: half_w, type: "float" }, { name: half_h, type: "float" }, { name: layer, type: "uint32_t" }, { name: mask, type: "uint32_t" }, { name: out, type: "mq_physics_body*" }, { name: cap, type: "uint32_t" }, { name: count, type: "uint32_t*" } ], doc: "重叠查询：shape 0 Ball/1 Cuboid/2 Capsule；count 返回命中总数，out 最多写 cap 个（只读）" }
+      - { fn: mq_physics_character_move, returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: b, type: "mq_physics_body" }, { name: dx, type: "float" }, { name: dy, type: "float" }, { name: up_x, type: "float" }, { name: up_y, type: "float" }, { name: max_slope_deg, type: "float" }, { name: step_height, type: "float" }, { name: snap_length, type: "float" }, { name: out_dx, type: "float*" }, { name: out_dy, type: "float*" }, { name: flags, type: "uint32_t*" }, { name: nx, type: "float*" }, { name: ny, type: "float*" } ], doc: "Kinematic 角色移动：flags bit0 grounded / bit1 sliding；nx/ny 为 floor normal" }
       - { fn: mq_physics_add_joint,     returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: a, type: "mq_physics_body" }, { name: b, type: "mq_physics_body" }, { name: d, type: "const mq_physics_joint_desc*" }, { name: out, type: "mq_physics_joint*" } ] }
       - { fn: mq_physics_remove_joint,  returns: int, args: [ { name: w, type: "mq_physics_world*" }, { name: j, type: "mq_physics_joint" } ] }
       - { fn: mq_physics_joint_count,   returns: int, args: [ { name: w, type: "mq_physics_world*" } ] }

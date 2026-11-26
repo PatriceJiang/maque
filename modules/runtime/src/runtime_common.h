@@ -24,6 +24,7 @@
 #include "core/input/mq_input.h"
 #include "core/watcher/mq_watcher.h"
 #include "physics/mq_physics.h"
+#include "physics3d/mq_physics3d.h"
 #include "nav/mq_nav.h"
 #include "abi/audio.h"                // 音频模块 C ABI（docs/30）
 #include "text/mq_text.h"

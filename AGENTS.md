@@ -368,13 +368,33 @@ tools\win\build.cmd -Sanitize address -RunTests
   `maque.physics.v1` C ABI（Rust ≥1.86；桌面 only）。扩展接口用 `mq_physics_features()` 能力位门控：
   旋转/角速度、质量/阻尼/重力缩放、CCD/睡眠、力/冲量、layer/mask、sensor、capsule、
   Collider offset/rotation + 合并规则、Fixed/Revolute/Prismatic 关节、带过滤 raycast、
-  形状重叠查询（Area）；native 返回 0/NOT_SUPPORTED。
+  形状重叠查询（Area）、质量查询、角色控制器；native 返回 0/NOT_SUPPORTED。
   脚本新增 `physics_process(dt)` 相位（step 之后、提取之前）、`physics_set_velocity` /
-  `physics_apply_impulse/force` / `physics_get/set_rotation` / `physics_set_sensor`。
+  `physics_apply_impulse/force` / `physics_get/set_rotation` / `physics_set_sensor` /
+  `physics_set_character_velocity` / `physics_character_on_floor` / `physics_character_velocity_x/y`。
   runtime 组件映射：`RigidBody`、`Collider`、`ConstantForce`、`DampingOverride`、
-  `LinearVelocityLimit`、`Joint`（Fixed/Revolute/Prismatic）、`Area`（重叠检测 + 脚本查询）；
-  `CharacterBody` 仍是 schema-only。
+  `LinearVelocityLimit`、`Joint`（Fixed/Revolute/Prismatic）、`Area`（重叠 + Area-Area 互检测 +
+  重力/阻尼覆盖 + 脚本查询）、`CharacterBody`（2D Kinematic 角色控制器）。
   测试：`ctest -R '^physics(_rapier)?$'`（native 单测 + Rapier 后端测试）。
+- **3D 物理（maque.physics3d，docs/15 §3.4）**：**独立模块/ABI**（2D `maque.physics.v1` 已冻结），
+  `modules/world/physics3d` + Rust crate `rapier3d = 0.36.1`（`enhanced-determinism`，桌面 only）。
+  默认 `-DMAQUE_PHYSICS3D_BACKEND=none` = stub（链接面齐全、`mq_physics3d_features()==0`，runtime 不建世界）；
+  启用：`-DMAQUE_PHYSICS3D_BACKEND=rapier -DMAQUE_PHYSICS3D_CARGO_HOME=<cargo home>`，
+  且 `cargo` 在 PATH（Windows 用 `.deps/cargo/bin`）。单位**米/秒/千克**、y 向上；世界重力
+  `scn.Scene.gravity_3d`（默认 `(0,-9.81,0)`；与 2D 像素重力 `gravity_y` 无关）。
+  组件：`physics.RigidBody3D`（role `physics_body3d`）+ `physics.Collider3D`（role `physics_collider3d`，
+  Sphere/Cuboid/Capsule/Cylinder；Convex/TriMesh 暂 NOT_SUPPORTED）；装配期用 node **世界矩阵**建体，
+  帧内 step 后把 Dynamic 体世界位姿经父链逆变换写回 `scene.Transform3D.local`（rotation=Euler 弧度）
+  并 `update_world3d`；Kinematic 由实体驱动、Static 不动；运行期 spawn/destroy 增量同步。
+  ABI：`mq_physics3d_{create,destroy,add_body,remove_body,get/set_transform,get/set_velocity,
+  apply_force/impulse/torque/angular_impulse,set_body_properties/type/ccd/sleeping,
+  set_collider_material/filter/sensor/offset,step,contacts,raycast[_filter],overlap_sphere,stats,checksum}`，
+  句柄 `(index,generation)`；脚本 `physics3d_{body_count,apply_impulse,apply_force,set_velocity,
+  get_velocity,get_angular_velocity,teleport,raycast,hit_point,hit_normal,contact_count,contact_pair,
+  contact_a/b,contact_normal}`（stub 返回 -1/0）。
+  样例 `scenes/physics3d/balls.scn`（JS 自检 `physics3d: PASS`），
+  测试 `ctest -R physics3d`（C++ 后端单测 + `physics3d_e2e`；默认 stub 构建不注册 e2e）。
+  后续项：3D 关节/角色控制器/三角网格/物理快照回滚；WASM/Android 保持 stub。
 - **2D raycast / 3D 拾取（docs/15 §3.2、docs/19 §4）**：物理 `mq_physics_raycast`（2D 球/盒精确求交，
   `dir` 必须已归一化、`max_toi>0`；只读，不改模拟状态/checksum）；脚本 `physics_raycast(x,y,dx,dy,max)`
   → 实体 id。3D 拾取**不走物理**：脚本 `scene_pick(x,y)`（主 Camera3D 屏幕射线，坐标同 `input_x/input_y`）/

@@ -1,0 +1,117 @@
+{
+  "title": "physics3d_balls",
+  "width": 960,
+  "height": 540,
+  "views": 1,
+  "script": "balls.js",
+  "env_color": { "r": 0.24, "g": 0.26, "b": 0.30, "a": 1.0 },
+  "env_intensity": 1.2,
+  "entities": [
+    {
+      "name": "camera",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 3.2, "z": 9.0 },
+            "rotation": { "x": -0.22, "y": 0.0, "z": 0.0 } } },
+        { "type": "render.Camera3D", "fov_y": 42.0, "near": 0.1, "far": 100.0,
+          "clear_color": { "r": 0.03, "g": 0.035, "b": 0.05, "a": 1.0 } }
+      ]
+    },
+    {
+      "name": "sun",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "rotation": { "x": -0.8, "y": -0.5, "z": 0.0 } } },
+        { "type": 0, "intensity": 2.4,
+          "color": { "r": 1.0, "g": 0.97, "b": 0.92, "a": 1.0 } }
+      ]
+    },
+    {
+      "name": "ground",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": -0.5, "z": 0.0 },
+            "scale": { "x": 20.0, "y": 1.0, "z": 20.0 } } },
+        { "type": "render.MeshRenderer", "geometry": 2,
+          "geometry_size": { "x": 1.0, "y": 1.0, "z": 1.0 } },
+        { "type": "asset.PbrMaterial", "metallic": 0.0, "roughness": 0.85,
+          "base_color": { "r": 0.32, "g": 0.34, "b": 0.38, "a": 1.0 } },
+        { "type": "physics.RigidBody3D", "body_type": 0 },
+        { "type": "physics.Collider3D", "shape_type": 1, "friction": 0.9,
+          "half_extents": { "x": 10.0, "y": 0.5, "z": 10.0 } }
+      ]
+    },
+    {
+      "name": "ball0",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": -2.4, "y": 4.0, "z": 0.0 } } },
+        { "type": "render.MeshRenderer", "geometry": 1,
+          "geometry_size": { "x": 0.5, "y": 0.5, "z": 0.5 } },
+        { "type": "asset.PbrMaterial", "metallic": 0.1, "roughness": 0.35,
+          "base_color": { "r": 0.95, "g": 0.30, "b": 0.24, "a": 1.0 } },
+        { "type": "physics.RigidBody3D", "body_type": 2, "mass": 1.0 },
+        { "type": "physics.Collider3D", "shape_type": 0, "radius": 0.5,
+          "friction": 0.7, "restitution": 0.25 }
+      ]
+    },
+    {
+      "name": "ball1",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": -1.2, "y": 5.2, "z": 0.4 } } },
+        { "type": "render.MeshRenderer", "geometry": 1,
+          "geometry_size": { "x": 0.5, "y": 0.5, "z": 0.5 } },
+        { "type": "asset.PbrMaterial", "metallic": 0.1, "roughness": 0.35,
+          "base_color": { "r": 0.28, "g": 0.80, "b": 0.42, "a": 1.0 } },
+        { "type": "physics.RigidBody3D", "body_type": 2, "mass": 1.0 },
+        { "type": "physics.Collider3D", "shape_type": 0, "radius": 0.5,
+          "friction": 0.7, "restitution": 0.25 }
+      ]
+    },
+    {
+      "name": "ball2",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 6.4, "z": -0.3 } } },
+        { "type": "render.MeshRenderer", "geometry": 1,
+          "geometry_size": { "x": 0.5, "y": 0.5, "z": 0.5 } },
+        { "type": "asset.PbrMaterial", "metallic": 0.1, "roughness": 0.35,
+          "base_color": { "r": 0.30, "g": 0.52, "b": 0.95, "a": 1.0 } },
+        { "type": "physics.RigidBody3D", "body_type": 2, "mass": 1.0 },
+        { "type": "physics.Collider3D", "shape_type": 0, "radius": 0.5,
+          "friction": 0.7, "restitution": 0.25 }
+      ]
+    },
+    {
+      "name": "box0",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 1.3, "y": 4.6, "z": 0.2 },
+            "rotation": { "x": 0.0, "y": 0.4, "z": 0.0 } } },
+        { "type": "render.MeshRenderer", "geometry": 0,
+          "geometry_size": { "x": 1.0, "y": 1.0, "z": 1.0 } },
+        { "type": "asset.PbrMaterial", "metallic": 0.0, "roughness": 0.55,
+          "base_color": { "r": 0.92, "g": 0.78, "b": 0.24, "a": 1.0 } },
+        { "type": "physics.RigidBody3D", "body_type": 2, "mass": 1.0 },
+        { "type": "physics.Collider3D", "shape_type": 1,
+          "half_extents": { "x": 0.5, "y": 0.5, "z": 0.5 },
+          "friction": 0.8, "restitution": 0.05 }
+      ]
+    },
+    {
+      "name": "pillar",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 2.8, "y": 0.9, "z": -1.2 } } },
+        { "type": "render.MeshRenderer", "geometry": 3,
+          "geometry_size": { "x": 0.35, "y": 1.8, "z": 0.35 } },
+        { "type": "asset.PbrMaterial", "metallic": 0.0, "roughness": 0.7,
+          "base_color": { "r": 0.62, "g": 0.62, "b": 0.66, "a": 1.0 } },
+        { "type": "physics.RigidBody3D", "body_type": 0 },
+        { "type": "physics.Collider3D", "shape_type": 3, "radius": 0.35, "half_height": 0.9,
+          "friction": 0.8 }
+      ]
+    }
+  ]
+}

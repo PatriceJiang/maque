@@ -39,6 +39,7 @@ set(MAQUE_GEN_FILES
     "${MAQUE_GEN_DIR}/abi/asset.h"
     "${MAQUE_GEN_DIR}/abi/nav.h"
     "${MAQUE_GEN_DIR}/abi/physics.h"
+    "${MAQUE_GEN_DIR}/abi/physics3d.h"
     "${MAQUE_GEN_DIR}/abi/platform.h"
     "${MAQUE_GEN_DIR}/abi/input.h"
     "${MAQUE_GEN_DIR}/abi/script.h"

@@ -241,6 +241,10 @@ namespace persist_binary {
 
 } // namespace persist_binary
 
+namespace physics3d {
+
+} // namespace physics3d
+
 namespace platform {
 
 } // namespace platform
@@ -702,6 +706,13 @@ enum class ShapeType : int32_t {
     HeightField = 6,
 };
 
+enum class ShapeType3D : int32_t {
+    Sphere   = 0,
+    Cuboid   = 1,
+    Capsule  = 2,
+    Cylinder = 3,
+};
+
 enum class SpaceOverride : int32_t {
     Disabled = 0,
     Combine  = 1,
@@ -743,6 +754,22 @@ struct Collider {
     math::Quat offset_rotation;
     uint64_t collider_handle = 0;
     uint64_t owner_body = 0;
+};
+
+struct Collider3D {
+    physics::ShapeType3D shape_type = ShapeType3D::Cuboid;
+    math::Vec3 half_extents = {0.5F, 0.5F, 0.5F};
+    float radius = 0.5F;
+    float half_height = 0.5F;
+    float density = 1.0F;
+    float friction = 0.7F;
+    float restitution = 0.0F;
+    bool is_sensor = false;
+    uint32_t collision_layer = 1;
+    uint32_t collision_mask = 4294967295;
+    math::Vec3 offset_position;
+    math::Quat offset_rotation;
+    uint64_t collider_handle = 0;
 };
 
 struct ConstantForce {
@@ -788,6 +815,22 @@ struct RigidBody {
     bool sleeping = false;
     uint64_t body_handle = 0;
     uint32_t world_slot = 0;
+};
+
+struct RigidBody3D {
+    physics::BodyType body_type = BodyType::Static;
+    float mass = 1.0F;
+    float linear_damping = 0.05F;
+    float angular_damping = 0.05F;
+    float gravity_scale = 1.0F;
+    bool ccd_enabled = false;
+    bool can_sleep = true;
+    uint8_t locked_translation = 0;
+    uint8_t locked_rotation = 0;
+    math::Vec3 linear_velocity;
+    math::Vec3 angular_velocity;
+    bool sleeping = false;
+    uint64_t body_handle = 0;
 };
 
 } // namespace physics
@@ -2679,6 +2722,7 @@ struct Scene {
     std::string env_cubemap = "";
     int32_t msaa_samples = 0;
     float gravity_y = -900.0F;
+    math::Vec3 gravity_3d = {0.0F, -9.81F, 0.0F};
     float restitution = 0.86F;
     scn::FogMode fog_mode = FogMode::None;
     math::Color fog_color = {0.5F, 0.5F, 0.5F, 1.0F};
@@ -2887,6 +2931,9 @@ template <> inline constexpr uint32_t type_id_v<physics::ForceApplyMode> = 40934
 template <> inline constexpr uint32_t type_id_v<physics::ForceSpace> = 4137576307u;
 template <> inline constexpr uint32_t type_id_v<physics::RigidBody> = 2578252199u;
 template <> inline constexpr uint32_t type_id_v<physics::Collider> = 83304656u;
+template <> inline constexpr uint32_t type_id_v<physics::ShapeType3D> = 2781117830u;
+template <> inline constexpr uint32_t type_id_v<physics::RigidBody3D> = 836616872u;
+template <> inline constexpr uint32_t type_id_v<physics::Collider3D> = 2261666983u;
 template <> inline constexpr uint32_t type_id_v<physics::CharacterBody> = 4092521363u;
 template <> inline constexpr uint32_t type_id_v<physics::Area> = 2902154581u;
 template <> inline constexpr uint32_t type_id_v<physics::Joint> = 696546768u;
@@ -3154,6 +3201,9 @@ template <> struct type_of<4093419606u> { using type = physics::ForceApplyMode; 
 template <> struct type_of<4137576307u> { using type = physics::ForceSpace; };
 template <> struct type_of<2578252199u> { using type = physics::RigidBody; };
 template <> struct type_of<83304656u> { using type = physics::Collider; };
+template <> struct type_of<2781117830u> { using type = physics::ShapeType3D; };
+template <> struct type_of<836616872u> { using type = physics::RigidBody3D; };
+template <> struct type_of<2261666983u> { using type = physics::Collider3D; };
 template <> struct type_of<4092521363u> { using type = physics::CharacterBody; };
 template <> struct type_of<2902154581u> { using type = physics::Area; };
 template <> struct type_of<696546768u> { using type = physics::Joint; };

@@ -286,6 +286,12 @@ public:
         float physics_area_overlap_body(float area_id, float index) const {
             return c.api_ptr()->host_physics_area_overlap_body(c.host_ctx(), area_id, index);
         }
+        float physics_area_overlap_area_count(float area_id) const {
+            return c.api_ptr()->host_physics_area_overlap_area_count(c.host_ctx(), area_id);
+        }
+        float physics_area_overlap_area(float area_id, float index) const {
+            return c.api_ptr()->host_physics_area_overlap_area(c.host_ctx(), area_id, index);
+        }
         bool physics_contact_pair(float i) const {
             return c.api_ptr()->host_physics_contact_pair(c.host_ctx(), i);
         }
@@ -321,6 +327,72 @@ public:
         }
         float physics_set_sensor(float id, float sensor) const {
             return c.api_ptr()->host_physics_set_sensor(c.host_ctx(), id, sensor);
+        }
+        float physics_set_character_velocity(float id, float vx, float vy) const {
+            return c.api_ptr()->host_physics_set_character_velocity(c.host_ctx(), id, vx, vy);
+        }
+        float physics_character_on_floor(float id) const {
+            return c.api_ptr()->host_physics_character_on_floor(c.host_ctx(), id);
+        }
+        float physics_character_velocity_x(float id) const {
+            return c.api_ptr()->host_physics_character_velocity_x(c.host_ctx(), id);
+        }
+        float physics_character_velocity_y(float id) const {
+            return c.api_ptr()->host_physics_character_velocity_y(c.host_ctx(), id);
+        }
+        float physics3d_body_count() const {
+            return c.api_ptr()->host_physics3d_body_count(c.host_ctx());
+        }
+        float physics3d_apply_impulse(float id, math::Vec3 impulse) const {
+            const float _v0[3] = { impulse.x, impulse.y, impulse.z };
+            return c.api_ptr()->host_physics3d_apply_impulse(c.host_ctx(), id, _v0);
+        }
+        float physics3d_apply_force(float id, math::Vec3 force) const {
+            const float _v0[3] = { force.x, force.y, force.z };
+            return c.api_ptr()->host_physics3d_apply_force(c.host_ctx(), id, _v0);
+        }
+        float physics3d_set_velocity(float id, math::Vec3 velocity) const {
+            const float _v0[3] = { velocity.x, velocity.y, velocity.z };
+            return c.api_ptr()->host_physics3d_set_velocity(c.host_ctx(), id, _v0);
+        }
+        math::Vec3 physics3d_get_velocity(float id) const {
+            float _out[3] = { 0 };
+            c.api_ptr()->host_physics3d_get_velocity(c.host_ctx(), id, _out); return math::Vec3{ _out[0], _out[1], _out[2] };
+        }
+        math::Vec3 physics3d_get_angular_velocity(float id) const {
+            float _out[3] = { 0 };
+            c.api_ptr()->host_physics3d_get_angular_velocity(c.host_ctx(), id, _out); return math::Vec3{ _out[0], _out[1], _out[2] };
+        }
+        float physics3d_teleport(float id, math::Vec3 position) const {
+            const float _v0[3] = { position.x, position.y, position.z };
+            return c.api_ptr()->host_physics3d_teleport(c.host_ctx(), id, _v0);
+        }
+        float physics3d_raycast(float ox, float oy, float oz, float dx, float dy, float dz, float max_distance) const {
+            return c.api_ptr()->host_physics3d_raycast(c.host_ctx(), ox, oy, oz, dx, dy, dz, max_distance);
+        }
+        math::Vec3 physics3d_hit_point() const {
+            float _out[3] = { 0 };
+            c.api_ptr()->host_physics3d_hit_point(c.host_ctx(), _out); return math::Vec3{ _out[0], _out[1], _out[2] };
+        }
+        math::Vec3 physics3d_hit_normal() const {
+            float _out[3] = { 0 };
+            c.api_ptr()->host_physics3d_hit_normal(c.host_ctx(), _out); return math::Vec3{ _out[0], _out[1], _out[2] };
+        }
+        float physics3d_contact_count() const {
+            return c.api_ptr()->host_physics3d_contact_count(c.host_ctx());
+        }
+        bool physics3d_contact_pair(float i) const {
+            return c.api_ptr()->host_physics3d_contact_pair(c.host_ctx(), i);
+        }
+        float physics3d_contact_a(float i) const {
+            return c.api_ptr()->host_physics3d_contact_a(c.host_ctx(), i);
+        }
+        float physics3d_contact_b(float i) const {
+            return c.api_ptr()->host_physics3d_contact_b(c.host_ctx(), i);
+        }
+        math::Vec3 physics3d_contact_normal(float i) const {
+            float _out[3] = { 0 };
+            c.api_ptr()->host_physics3d_contact_normal(c.host_ctx(), i, _out); return math::Vec3{ _out[0], _out[1], _out[2] };
         }
         void ball_clear() const {
             c.api_ptr()->host_ball_clear(c.host_ctx());

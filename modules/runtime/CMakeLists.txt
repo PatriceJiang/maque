@@ -14,7 +14,7 @@ add_library(maque_runtime STATIC
     src/runtime_common.h src/runtime_scene.h src/runtime_engine.h src/runtime_math3d.h
     # 宿主 API（schema api_list 的 310 个实现）按前缀分域
     src/api/system.cpp src/api/node.cpp src/api/ui.cpp src/api/scene.cpp
-    src/api/spine.cpp src/api/dragonbones.cpp src/api/imgui.cpp src/api/physics.cpp src/api/nav.cpp
+    src/api/spine.cpp src/api/dragonbones.cpp src/api/imgui.cpp src/api/physics.cpp src/api/physics3d.cpp src/api/nav.cpp
     src/api/audio.cpp src/api/storage.cpp src/api/message.cpp src/api/particles.cpp
     # 控制面（schema control_list 的 57 个方法）按域
     src/control/system.cpp src/control/scene.cpp src/control/world.cpp
@@ -31,6 +31,7 @@ add_library(maque_runtime STATIC
     # 系统（动画/音频/粒子/导航/物理）
     src/systems/anim.cpp src/systems/audio.cpp src/systems/particles.cpp src/systems/nav.cpp
     src/systems/physics.cpp
+    src/systems/physics3d.cpp
     # 脚本宿主（模块 VM / 热重载 / 覆盖层 / 全局脚本 / native guest）与运行时控制
     src/script/module.cpp src/script/reload.cpp src/script/overlay.cpp src/script/global.cpp
     src/script/native.cpp
@@ -46,7 +47,8 @@ set(MAQUE_RUNTIME_DEPS
     maque::canvas maque::sim maque::text maque::persist maque::script
     maque::handle maque::vfs maque::storage maque::image maque::genbind maque::api
     maque::gencontrol maque::genevents maque::observability maque::control
-    maque::platform maque::input maque::watcher maque::physics maque::nav
+    maque::platform maque::input maque::watcher maque::physics maque::physics3d maque::nav
+    maque::math
     maque::spine2d maque::dragonbones maque::imgui maque::tracy maque::profile maque::audio)
 if(MAQUE_WASM OR EMSCRIPTEN OR MAQUE_HEADLESS_STUBS)
     list(APPEND MAQUE_RUNTIME_DEPS maque::renderer_null)

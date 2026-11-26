@@ -367,6 +367,7 @@ add_subdirectory(modules/input/simulator)
 add_subdirectory(modules/data/persist)
 add_subdirectory(modules/image)
 add_subdirectory(modules/world/physics)
+add_subdirectory(modules/world/physics3d)
 add_subdirectory(modules/world/nav)
 add_subdirectory(modules/world/audio)   # 音频：core（平台无关）+ 可替换设备后端（SDL/null）
 # Spine 2D 官方运行时接入（docs/assets/06 §2、docs/27）：vendored spine-cpp **4.2** + C ABI 封装。

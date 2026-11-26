@@ -75,6 +75,8 @@ typedef struct mq_field_desc {
 #define MQ_ROLE_UI_MASK     (1u << 23)   /* UI 裁剪（ui.Mask / ClippingNode）：Rect + invert */
 #define MQ_ROLE_UI_LIST     (1u << 24)   /* 大文本列表（ui.ListView）：滚动 + 视口裁剪 */
 #define MQ_ROLE_DRAGONBONES (1u << 25)   /* 骨骼动画（DragonBones）：装配期建实例，帧内步进 + 网格绘制 */
+#define MQ_ROLE_PHYSICS_BODY3D (1u << 26) /* 3D 刚体（maque.physics3d）：装配期入 3D 世界，帧内回写 Transform3D */
+#define MQ_ROLE_PHYSICS_COLLIDER3D (1u << 27) /* 3D 碰撞体：形状来自 Collider3D 组件 */
 
 /* 类型 id 常量（唯一性由 codegen 的 validateTypeIds 校验）。
  * 注意：MQ_TYPE_* 已被"类型标志"占用（MQ_TYPE_ENUM/POD/DYNAMIC，见 abi/reflect.h），
@@ -188,6 +190,7 @@ typedef struct mq_field_desc {
 #define MQ_TID_PHYSICS_BODYTYPE 2854855080u
 #define MQ_TID_PHYSICS_CHARACTERBODY 4092521363u
 #define MQ_TID_PHYSICS_COLLIDER 83304656u
+#define MQ_TID_PHYSICS_COLLIDER3D 2261666983u
 #define MQ_TID_PHYSICS_COMBINERULE 1641000163u
 #define MQ_TID_PHYSICS_CONSTANTFORCE 1703464867u
 #define MQ_TID_PHYSICS_DAMPINGOVERRIDE 3023214762u
@@ -197,7 +200,9 @@ typedef struct mq_field_desc {
 #define MQ_TID_PHYSICS_JOINTTYPE 551990008u
 #define MQ_TID_PHYSICS_LINEARVELOCITYLIMIT 4172167953u
 #define MQ_TID_PHYSICS_RIGIDBODY 2578252199u
+#define MQ_TID_PHYSICS_RIGIDBODY3D 836616872u
 #define MQ_TID_PHYSICS_SHAPETYPE 2760662513u
+#define MQ_TID_PHYSICS_SHAPETYPE3D 2781117830u
 #define MQ_TID_PHYSICS_SPACEOVERRIDE 2558817330u
 #define MQ_TID_RENDER_BILLBOARD 3395236688u
 #define MQ_TID_RENDER_BILLBOARDFACING 629135010u

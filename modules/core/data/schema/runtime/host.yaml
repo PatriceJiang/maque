@@ -70,6 +70,8 @@
     - { fn: physics_contact_count,    ctx: true, returns: float }
     - { fn: physics_area_overlap_count, ctx: true, args: [ { name: area_id, type: float } ], returns: float }
     - { fn: physics_area_overlap_body, ctx: true, args: [ { name: area_id, type: float }, { name: index, type: float } ], returns: float }
+    - { fn: physics_area_overlap_area_count, ctx: true, args: [ { name: area_id, type: float } ], returns: float }
+    - { fn: physics_area_overlap_area, ctx: true, args: [ { name: area_id, type: float }, { name: index, type: float } ], returns: float }
     - { fn: physics_contact_pair,     ctx: true, args: [ { name: i, type: float } ], returns: bool }
     - { fn: physics_contact_a,        ctx: true, args: [ { name: i, type: float } ], returns: float }
     - { fn: physics_contact_b,        ctx: true, args: [ { name: i, type: float } ], returns: float }
@@ -88,6 +90,33 @@
     - { fn: physics_get_rotation, ctx: true, args: [ { name: id, type: float } ], returns: float, doc: "弧度；无体/不支持 → 0" }
     - { fn: physics_set_rotation, ctx: true, args: [ { name: id, type: float }, { name: angle, type: float } ], returns: float }
     - { fn: physics_set_sensor, ctx: true, args: [ { name: id, type: float }, { name: sensor, type: float } ], returns: float }
+    - { fn: physics_set_character_velocity, ctx: true, args: [ { name: id, type: float }, { name: vx, type: float }, { name: vy, type: float } ], returns: float }
+    - { fn: physics_character_on_floor, ctx: true, args: [ { name: id, type: float } ], returns: float }
+    - { fn: physics_character_velocity_x, ctx: true, args: [ { name: id, type: float } ], returns: float }
+    - { fn: physics_character_velocity_y, ctx: true, args: [ { name: id, type: float } ], returns: float }
+    # ---- 3D 物理（maque.physics3d.v1；stub/native 构建全部返回 -1 / 0，不静默改状态）----
+    # 实体绑定来自 physics.RigidBody3D + physics.Collider3D（装配期建体，帧内回写 Transform3D）。
+    # 单位：米/秒/千克；世界 y 向上（与 3D 渲染同一坐标系）。
+    - { fn: physics3d_body_count, ctx: true, returns: float, doc: "3D 刚体数；后端未编译 → -1" }
+    - { fn: physics3d_apply_impulse, ctx: true, args: [ { name: id, type: float }, { name: impulse, type: math.Vec3 } ], returns: float }
+    - { fn: physics3d_apply_force, ctx: true, args: [ { name: id, type: float }, { name: force, type: math.Vec3 } ], returns: float, doc: "持续力（每帧重置；在本帧物理步进前调用才有本帧效果）" }
+    - { fn: physics3d_set_velocity, ctx: true, args: [ { name: id, type: float }, { name: velocity, type: math.Vec3 } ], returns: float }
+    - { fn: physics3d_get_velocity, ctx: true, args: [ { name: id, type: float } ], returns: math.Vec3, doc: "线速度；无体/不支持 → (0,0,0)" }
+    - { fn: physics3d_get_angular_velocity, ctx: true, args: [ { name: id, type: float } ], returns: math.Vec3 }
+    - { fn: physics3d_teleport, ctx: true, args: [ { name: id, type: float }, { name: position, type: math.Vec3 } ], returns: float, doc: "瞬移刚体并唤醒；下一次步进后同步到 Transform3D" }
+    # 射线：世界坐标 origin/direction（方向内部归一化），返回最近命中的实体 id（-1 未命中）。
+    # 后续 physics3d_hit_point/hit_normal 读**最近一次** physics3d_raycast 的结果（无命中 → 0 向量）。
+    - { fn: physics3d_raycast, ctx: true, args: [ { name: ox, type: float }, { name: oy, type: float }, { name: oz, type: float },
+                                                 { name: dx, type: float }, { name: dy, type: float }, { name: dz, type: float },
+                                                 { name: max_distance, type: float } ], returns: float }
+    - { fn: physics3d_hit_point, ctx: true, returns: math.Vec3 }
+    - { fn: physics3d_hit_normal, ctx: true, returns: math.Vec3 }
+    # 接触对（与 2D 同语义：本帧求解器结果，按 (a_index,b_index) 升序；只读）
+    - { fn: physics3d_contact_count, ctx: true, returns: float }
+    - { fn: physics3d_contact_pair, ctx: true, args: [ { name: i, type: float } ], returns: bool }
+    - { fn: physics3d_contact_a, ctx: true, args: [ { name: i, type: float } ], returns: float }
+    - { fn: physics3d_contact_b, ctx: true, args: [ { name: i, type: float } ], returns: float }
+    - { fn: physics3d_contact_normal, ctx: true, args: [ { name: i, type: float } ], returns: math.Vec3 }
     - { fn: ball_clear,    ctx: true }
     # 组件字段（脚本改文本等；引擎按 role 定位组件，不认具体类型名）
     - { fn: set_label,     ctx: true, args: [ { name: id, type: float }, { name: text, type: string } ] }

@@ -1,0 +1,25 @@
+[package]
+name = "maque_physics3d_rapier"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.86"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+# 与 2D 后端同一 Rapier 版本线（0.36.1）；3D 只用到 core 物理，无 FFI 生成依赖。
+rapier3d = { version = "=0.36.1", default-features = false, features = [
+    "dim3",
+    "f32",
+    "std",
+    "enhanced-determinism",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"

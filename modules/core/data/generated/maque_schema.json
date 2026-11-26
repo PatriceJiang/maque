@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "generated_by": "parser.js",
-  "type_count": 265,
-  "api_count": 397,
+  "type_count": 268,
+  "api_count": 418,
   "control_count": 64,
   "callback_count": 12,
-  "module_count": 28,
+  "module_count": 29,
   "types": [
     {
       "name": "anim.AnimatedSprite",
@@ -6729,6 +6729,143 @@
       ]
     },
     {
+      "name": "physics.Collider3D",
+      "namespace": "physics",
+      "kind": "struct",
+      "type_id": 2261666983,
+      "size": 88,
+      "align": 8,
+      "pod": true,
+      "has_dynamic": false,
+      "source": "world/physics.yaml",
+      "roles": [
+        "physics_collider3d"
+      ],
+      "fields": [
+        {
+          "name": "shape_type",
+          "type": "ShapeType3D",
+          "kind": "enum",
+          "type_id": 2781117830,
+          "count": 0,
+          "offset": 0,
+          "attrs": {}
+        },
+        {
+          "name": "half_extents",
+          "type": "math.Vec3",
+          "kind": "struct",
+          "type_id": 1859510476,
+          "count": 0,
+          "offset": 4,
+          "attrs": {}
+        },
+        {
+          "name": "radius",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 16,
+          "attrs": {}
+        },
+        {
+          "name": "half_height",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 20,
+          "attrs": {}
+        },
+        {
+          "name": "density",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 24,
+          "attrs": {
+            "unit": "kg/m3"
+          }
+        },
+        {
+          "name": "friction",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 28,
+          "attrs": {}
+        },
+        {
+          "name": "restitution",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 32,
+          "attrs": {}
+        },
+        {
+          "name": "is_sensor",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 36,
+          "attrs": {}
+        },
+        {
+          "name": "collision_layer",
+          "type": "uint32_t",
+          "kind": "u32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 40,
+          "attrs": {}
+        },
+        {
+          "name": "collision_mask",
+          "type": "uint32_t",
+          "kind": "u32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 44,
+          "attrs": {}
+        },
+        {
+          "name": "offset_position",
+          "type": "math.Vec3",
+          "kind": "struct",
+          "type_id": 1859510476,
+          "count": 0,
+          "offset": 48,
+          "attrs": {}
+        },
+        {
+          "name": "offset_rotation",
+          "type": "math.Quat",
+          "kind": "struct",
+          "type_id": 1809161124,
+          "count": 0,
+          "offset": 60,
+          "attrs": {}
+        },
+        {
+          "name": "collider_handle",
+          "type": "uint64_t",
+          "kind": "u64",
+          "type_id": 0,
+          "count": 0,
+          "offset": 80,
+          "attrs": {
+            "transient": true
+          }
+        }
+      ]
+    },
+    {
       "name": "physics.CombineRule",
       "namespace": "physics",
       "kind": "enum",
@@ -7378,6 +7515,168 @@
       ]
     },
     {
+      "name": "physics.RigidBody3D",
+      "namespace": "physics",
+      "kind": "struct",
+      "type_id": 836616872,
+      "size": 64,
+      "align": 8,
+      "pod": true,
+      "has_dynamic": false,
+      "source": "world/physics.yaml",
+      "roles": [
+        "physics_body3d"
+      ],
+      "fields": [
+        {
+          "name": "body_type",
+          "type": "BodyType",
+          "kind": "enum",
+          "type_id": 2854855080,
+          "count": 0,
+          "offset": 0,
+          "attrs": {}
+        },
+        {
+          "name": "mass",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 4,
+          "attrs": {
+            "unit": "kg"
+          }
+        },
+        {
+          "name": "linear_damping",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 8,
+          "attrs": {
+            "unit": "1/s"
+          }
+        },
+        {
+          "name": "angular_damping",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 12,
+          "attrs": {
+            "unit": "1/s"
+          }
+        },
+        {
+          "name": "gravity_scale",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 16,
+          "attrs": {}
+        },
+        {
+          "name": "ccd_enabled",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 20,
+          "attrs": {}
+        },
+        {
+          "name": "can_sleep",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 21,
+          "attrs": {}
+        },
+        {
+          "name": "locked_translation",
+          "type": "uint8_t",
+          "kind": "u8",
+          "type_id": 0,
+          "count": 0,
+          "offset": 22,
+          "attrs": {
+            "range": [
+              0,
+              7
+            ],
+            "tooltip": "bit0=x,bit1=y,bit2=z（2.5D 车辆锁 y）"
+          }
+        },
+        {
+          "name": "locked_rotation",
+          "type": "uint8_t",
+          "kind": "u8",
+          "type_id": 0,
+          "count": 0,
+          "offset": 23,
+          "attrs": {
+            "range": [
+              0,
+              7
+            ],
+            "tooltip": "bit0=rx,bit1=ry,bit2=rz"
+          }
+        },
+        {
+          "name": "linear_velocity",
+          "type": "math.Vec3",
+          "kind": "struct",
+          "type_id": 1859510476,
+          "count": 0,
+          "offset": 24,
+          "attrs": {
+            "readonly": true,
+            "transient": true
+          }
+        },
+        {
+          "name": "angular_velocity",
+          "type": "math.Vec3",
+          "kind": "struct",
+          "type_id": 1859510476,
+          "count": 0,
+          "offset": 36,
+          "attrs": {
+            "readonly": true,
+            "transient": true
+          }
+        },
+        {
+          "name": "sleeping",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 48,
+          "attrs": {
+            "readonly": true,
+            "transient": true
+          }
+        },
+        {
+          "name": "body_handle",
+          "type": "uint64_t",
+          "kind": "u64",
+          "type_id": 0,
+          "count": 0,
+          "offset": 56,
+          "attrs": {
+            "transient": true
+          }
+        }
+      ]
+    },
+    {
       "name": "physics.ShapeType",
       "namespace": "physics",
       "kind": "enum",
@@ -7416,6 +7715,37 @@
         {
           "name": "HeightField",
           "value": 6
+        }
+      ],
+      "fields": []
+    },
+    {
+      "name": "physics.ShapeType3D",
+      "namespace": "physics",
+      "kind": "enum",
+      "type_id": 2781117830,
+      "size": 4,
+      "align": 4,
+      "pod": true,
+      "has_dynamic": false,
+      "source": "world/physics.yaml",
+      "underlying": "int32_t",
+      "values": [
+        {
+          "name": "Sphere",
+          "value": 0
+        },
+        {
+          "name": "Cuboid",
+          "value": 1
+        },
+        {
+          "name": "Capsule",
+          "value": 2
+        },
+        {
+          "name": "Cylinder",
+          "value": 3
         }
       ],
       "fields": []
@@ -12780,6 +13110,17 @@
           "count": 0,
           "offset": null,
           "attrs": {}
+        },
+        {
+          "name": "gravity_3d",
+          "type": "math.Vec3",
+          "kind": "struct",
+          "type_id": 1859510476,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "unit": "m/s2"
+          }
         },
         {
           "name": "restitution",
@@ -18953,6 +19294,42 @@
       "manual": null
     },
     {
+      "name": "host.physics_area_overlap_area_count",
+      "namespace": "host",
+      "fn": "physics_area_overlap_area_count",
+      "global": true,
+      "args": [
+        {
+          "name": "area_id",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_area_overlap_area",
+      "namespace": "host",
+      "fn": "physics_area_overlap_area",
+      "global": true,
+      "args": [
+        {
+          "name": "area_id",
+          "type": "float"
+        },
+        {
+          "name": "index",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
       "name": "host.physics_contact_pair",
       "namespace": "host",
       "fn": "physics_contact_pair",
@@ -19188,6 +19565,382 @@
         }
       ],
       "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_set_character_velocity",
+      "namespace": "host",
+      "fn": "physics_set_character_velocity",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "vx",
+          "type": "float"
+        },
+        {
+          "name": "vy",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_character_on_floor",
+      "namespace": "host",
+      "fn": "physics_character_on_floor",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_character_velocity_x",
+      "namespace": "host",
+      "fn": "physics_character_velocity_x",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics_character_velocity_y",
+      "namespace": "host",
+      "fn": "physics_character_velocity_y",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_body_count",
+      "namespace": "host",
+      "fn": "physics3d_body_count",
+      "global": true,
+      "args": [],
+      "returns": "float",
+      "ctx": true,
+      "doc": "3D 刚体数；后端未编译 → -1",
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_apply_impulse",
+      "namespace": "host",
+      "fn": "physics3d_apply_impulse",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "impulse",
+          "type": "math.Vec3",
+          "value": {
+            "fqName": "math.Vec3",
+            "cpp": "math::Vec3",
+            "flat": [
+              "x",
+              "y",
+              "z"
+            ],
+            "count": 3,
+            "names": "x,y,z"
+          }
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_apply_force",
+      "namespace": "host",
+      "fn": "physics3d_apply_force",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "force",
+          "type": "math.Vec3",
+          "value": {
+            "fqName": "math.Vec3",
+            "cpp": "math::Vec3",
+            "flat": [
+              "x",
+              "y",
+              "z"
+            ],
+            "count": 3,
+            "names": "x,y,z"
+          }
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "持续力（每帧重置；在本帧物理步进前调用才有本帧效果）",
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_set_velocity",
+      "namespace": "host",
+      "fn": "physics3d_set_velocity",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "velocity",
+          "type": "math.Vec3",
+          "value": {
+            "fqName": "math.Vec3",
+            "cpp": "math::Vec3",
+            "flat": [
+              "x",
+              "y",
+              "z"
+            ],
+            "count": 3,
+            "names": "x,y,z"
+          }
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_get_velocity",
+      "namespace": "host",
+      "fn": "physics3d_get_velocity",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        }
+      ],
+      "returns": "math.Vec3",
+      "ctx": true,
+      "doc": "线速度；无体/不支持 → (0,0,0)",
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_get_angular_velocity",
+      "namespace": "host",
+      "fn": "physics3d_get_angular_velocity",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        }
+      ],
+      "returns": "math.Vec3",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_teleport",
+      "namespace": "host",
+      "fn": "physics3d_teleport",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "position",
+          "type": "math.Vec3",
+          "value": {
+            "fqName": "math.Vec3",
+            "cpp": "math::Vec3",
+            "flat": [
+              "x",
+              "y",
+              "z"
+            ],
+            "count": 3,
+            "names": "x,y,z"
+          }
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "瞬移刚体并唤醒；下一次步进后同步到 Transform3D",
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_raycast",
+      "namespace": "host",
+      "fn": "physics3d_raycast",
+      "global": true,
+      "args": [
+        {
+          "name": "ox",
+          "type": "float"
+        },
+        {
+          "name": "oy",
+          "type": "float"
+        },
+        {
+          "name": "oz",
+          "type": "float"
+        },
+        {
+          "name": "dx",
+          "type": "float"
+        },
+        {
+          "name": "dy",
+          "type": "float"
+        },
+        {
+          "name": "dz",
+          "type": "float"
+        },
+        {
+          "name": "max_distance",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_hit_point",
+      "namespace": "host",
+      "fn": "physics3d_hit_point",
+      "global": true,
+      "args": [],
+      "returns": "math.Vec3",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_hit_normal",
+      "namespace": "host",
+      "fn": "physics3d_hit_normal",
+      "global": true,
+      "args": [],
+      "returns": "math.Vec3",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_contact_count",
+      "namespace": "host",
+      "fn": "physics3d_contact_count",
+      "global": true,
+      "args": [],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_contact_pair",
+      "namespace": "host",
+      "fn": "physics3d_contact_pair",
+      "global": true,
+      "args": [
+        {
+          "name": "i",
+          "type": "float"
+        }
+      ],
+      "returns": "bool",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_contact_a",
+      "namespace": "host",
+      "fn": "physics3d_contact_a",
+      "global": true,
+      "args": [
+        {
+          "name": "i",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_contact_b",
+      "namespace": "host",
+      "fn": "physics3d_contact_b",
+      "global": true,
+      "args": [
+        {
+          "name": "i",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.physics3d_contact_normal",
+      "namespace": "host",
+      "fn": "physics3d_contact_normal",
+      "global": true,
+      "args": [
+        {
+          "name": "i",
+          "type": "float"
+        }
+      ],
+      "returns": "math.Vec3",
       "ctx": true,
       "doc": null,
       "manual": null
@@ -35678,6 +36431,27 @@
           ]
         },
         {
+          "name": "mq_physics_get_body_mass",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "mass",
+              "type": "float*",
+              "doc": null
+            }
+          ]
+        },
+        {
           "name": "mq_physics_set_body_ccd",
           "returns": "int",
           "args": [
@@ -36072,6 +36846,82 @@
             {
               "name": "count",
               "type": "uint32_t*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics_character_move",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics_body",
+              "doc": null
+            },
+            {
+              "name": "dx",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "dy",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "up_x",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "up_y",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "max_slope_deg",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "step_height",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "snap_length",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "out_dx",
+              "type": "float*",
+              "doc": null
+            },
+            {
+              "name": "out_dy",
+              "type": "float*",
+              "doc": null
+            },
+            {
+              "name": "flags",
+              "type": "uint32_t*",
+              "doc": null
+            },
+            {
+              "name": "nx",
+              "type": "float*",
+              "doc": null
+            },
+            {
+              "name": "ny",
+              "type": "float*",
               "doc": null
             }
           ]
@@ -36631,6 +37481,1090 @@
               "name": "MQ_PHYSICS_SHAPE_CAPSULE",
               "value": 2,
               "doc": "2D 胶囊：half_w 为半段长、radius 为半径（仅 Rapier 后端）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "physics3d",
+      "abi_name": "maque.physics3d",
+      "version": 1,
+      "language": "c",
+      "header": "abi/physics3d.h",
+      "fns": [
+        {
+          "name": "mq_physics3d_create",
+          "returns": "mq_physics3d_world*",
+          "args": [
+            {
+              "name": "cfg",
+              "type": "const mq_physics3d_config*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_destroy",
+          "returns": "void",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_features",
+          "returns": "uint32_t",
+          "args": []
+        },
+        {
+          "name": "mq_physics3d_add_body",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "d",
+              "type": "const mq_physics3d_body_desc*",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics3d_body*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_remove_body",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_body_count",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_body_valid",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_get_transform",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "position",
+              "type": "mq_physics3d_vec3*",
+              "doc": null
+            },
+            {
+              "name": "rotation",
+              "type": "mq_physics3d_quat*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_transform",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "position",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            },
+            {
+              "name": "rotation",
+              "type": "const mq_physics3d_quat*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_get_velocity",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "linear",
+              "type": "mq_physics3d_vec3*",
+              "doc": null
+            },
+            {
+              "name": "angular",
+              "type": "mq_physics3d_vec3*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_velocity",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "linear",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            },
+            {
+              "name": "angular",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_apply_force",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "force",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            },
+            {
+              "name": "point",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_apply_impulse",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "impulse",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            },
+            {
+              "name": "point",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_apply_torque",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "torque",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_apply_angular_impulse",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "impulse",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_body_properties",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "mass",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "linear_damping",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "angular_damping",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "gravity_scale",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_body_type",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "body_type",
+              "type": "uint32_t",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_body_ccd",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "enabled",
+              "type": "int",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_body_sleeping",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "sleeping",
+              "type": "int",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_collider_material",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "friction",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "restitution",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_collider_filter",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "layer",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "mask",
+              "type": "uint32_t",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_collider_sensor",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "sensor",
+              "type": "int",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_set_collider_offset",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "b",
+              "type": "mq_physics3d_body",
+              "doc": null
+            },
+            {
+              "name": "position",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            },
+            {
+              "name": "rotation",
+              "type": "const mq_physics3d_quat*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_step",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_step_count",
+          "returns": "uint32_t",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_checksum",
+          "returns": "uint64_t",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_contact_count",
+          "returns": "uint32_t",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_contact_at",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "i",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics3d_contact*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_raycast",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "ray",
+              "type": "const mq_physics3d_ray*",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics3d_ray_hit*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_raycast_filter",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "ray",
+              "type": "const mq_physics3d_ray*",
+              "doc": null
+            },
+            {
+              "name": "layer",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "mask",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics3d_ray_hit*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_overlap_sphere",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "center",
+              "type": "const mq_physics3d_vec3*",
+              "doc": null
+            },
+            {
+              "name": "radius",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "layer",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "mask",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics3d_body*",
+              "doc": null
+            },
+            {
+              "name": "cap",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "count",
+              "type": "uint32_t*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_stats",
+          "returns": "int",
+          "args": [
+            {
+              "name": "w",
+              "type": "mq_physics3d_world*",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_physics3d_world_stats*",
+              "doc": null
+            }
+          ]
+        }
+      ],
+      "structs": [
+        {
+          "name": "mq_physics3d_vec3",
+          "fields": [
+            {
+              "name": "x",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "y",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "z",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_quat",
+          "fields": [
+            {
+              "name": "x",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "y",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "z",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "w",
+              "type": "float",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_body",
+          "fields": [
+            {
+              "name": "index",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "generation",
+              "type": "uint32_t",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_config",
+          "fields": [
+            {
+              "name": "struct_size",
+              "type": "uint32_t",
+              "doc": "= sizeof；0 → 全部取默认"
+            },
+            {
+              "name": "gravity_x",
+              "type": "float",
+              "doc": "默认 0（m/s²）"
+            },
+            {
+              "name": "gravity_y",
+              "type": "float",
+              "doc": "默认 -9.81（y 向上）"
+            },
+            {
+              "name": "gravity_z",
+              "type": "float",
+              "doc": "默认 0"
+            },
+            {
+              "name": "fixed_dt",
+              "type": "float",
+              "doc": "默认 1/60；必须 > 0"
+            },
+            {
+              "name": "solver_iterations",
+              "type": "uint32_t",
+              "doc": "默认 4；每步恒跑该次数"
+            },
+            {
+              "name": "max_bodies",
+              "type": "uint32_t",
+              "doc": "容量，默认 512；0 = 默认"
+            },
+            {
+              "name": "seed",
+              "type": "uint64_t",
+              "doc": "引擎 seed（docs/10 D2）；Rapier 内部 RNG 用"
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_body_desc",
+          "fields": [
+            {
+              "name": "struct_size",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "type",
+              "type": "uint32_t",
+              "doc": "MQ_PHYSICS3D_BODY_*"
+            },
+            {
+              "name": "shape",
+              "type": "uint32_t",
+              "doc": "MQ_PHYSICS3D_SHAPE_*"
+            },
+            {
+              "name": "position",
+              "type": "mq_physics3d_vec3",
+              "doc": null
+            },
+            {
+              "name": "rotation",
+              "type": "mq_physics3d_quat",
+              "doc": null
+            },
+            {
+              "name": "linear_velocity",
+              "type": "mq_physics3d_vec3",
+              "doc": null
+            },
+            {
+              "name": "angular_velocity",
+              "type": "mq_physics3d_vec3",
+              "doc": null
+            },
+            {
+              "name": "radius",
+              "type": "float",
+              "doc": "SPHERE/CAPSULE/CYLINDER：> 0"
+            },
+            {
+              "name": "half_extents",
+              "type": "mq_physics3d_vec3",
+              "doc": "CUBOID：三轴半长"
+            },
+            {
+              "name": "half_height",
+              "type": "float",
+              "doc": "CAPSULE/CYLINDER：半段长（> 0）"
+            },
+            {
+              "name": "mass",
+              "type": "float",
+              "doc": "<= 0 → 由密度推导（默认质量 1）；静态体忽略"
+            },
+            {
+              "name": "friction",
+              "type": "float",
+              "doc": "0..1，默认 0.7"
+            },
+            {
+              "name": "restitution",
+              "type": "float",
+              "doc": "0..1，默认 0"
+            },
+            {
+              "name": "flags",
+              "type": "uint32_t",
+              "doc": "MQ_PHYSICS3D_BF_* 位或"
+            },
+            {
+              "name": "layer",
+              "type": "uint32_t",
+              "doc": "碰撞层（默认 1）"
+            },
+            {
+              "name": "mask",
+              "type": "uint32_t",
+              "doc": "碰撞掩码（默认 0xFFFFFFFF）"
+            },
+            {
+              "name": "sensor",
+              "type": "uint32_t",
+              "doc": "非 0 = 传感器（只检测不求解）"
+            },
+            {
+              "name": "can_sleep",
+              "type": "uint32_t",
+              "doc": "非 0 = 允许睡眠（默认 1）"
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_ray",
+          "fields": [
+            {
+              "name": "ox",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "oy",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "oz",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "dx",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "dy",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "dz",
+              "type": "float",
+              "doc": null
+            },
+            {
+              "name": "max_toi",
+              "type": "float",
+              "doc": "最大参数距离（米），必须 > 0"
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_ray_hit",
+          "fields": [
+            {
+              "name": "has_hit",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "body",
+              "type": "mq_physics3d_body",
+              "doc": "命中刚体句柄"
+            },
+            {
+              "name": "toi",
+              "type": "float",
+              "doc": "沿射线的参数距离（= 世界距离，dir 已归一化）"
+            },
+            {
+              "name": "point",
+              "type": "mq_physics3d_vec3",
+              "doc": "命中点（世界坐标）"
+            },
+            {
+              "name": "normal",
+              "type": "mq_physics3d_vec3",
+              "doc": "表面外法线（指向射线来源一侧）"
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_contact",
+          "fields": [
+            {
+              "name": "a_index",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "b_index",
+              "type": "uint32_t",
+              "doc": "恒有 a_index < b_index"
+            },
+            {
+              "name": "normal",
+              "type": "mq_physics3d_vec3",
+              "doc": "单位法线：a → b"
+            },
+            {
+              "name": "depth",
+              "type": "float",
+              "doc": "穿透深度 >= 0"
+            }
+          ]
+        },
+        {
+          "name": "mq_physics3d_world_stats",
+          "fields": [
+            {
+              "name": "body_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "collider_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "contact_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "awake_body_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "step_count",
+              "type": "uint64_t",
+              "doc": null
+            }
+          ]
+        }
+      ],
+      "enums": [
+        {
+          "name": null,
+          "values": [
+            {
+              "name": "MQ_PHYSICS3D_OK",
+              "value": 0,
+              "doc": null
+            },
+            {
+              "name": "MQ_PHYSICS3D_ERR_INVALID_ARG",
+              "value": 1,
+              "doc": "空指针 / 非法数值 / 越界参数"
+            },
+            {
+              "name": "MQ_PHYSICS3D_ERR_INVALID_HANDLE",
+              "value": 2,
+              "doc": "slot 空或 generation 过期"
+            },
+            {
+              "name": "MQ_PHYSICS3D_ERR_OUT_OF_MEMORY",
+              "value": 3,
+              "doc": null
+            },
+            {
+              "name": "MQ_PHYSICS3D_ERR_CAPACITY",
+              "value": 4,
+              "doc": "已达 max_bodies"
+            },
+            {
+              "name": "MQ_PHYSICS3D_ERR_NOT_SUPPORTED",
+              "value": 5,
+              "doc": "后端未编译 / 形状未支持"
+            }
+          ]
+        },
+        {
+          "name": null,
+          "values": [
+            {
+              "name": "MQ_PHYSICS3D_BODY_STATIC",
+              "value": 0,
+              "doc": null
+            },
+            {
+              "name": "MQ_PHYSICS3D_BODY_KINEMATIC",
+              "value": 1,
+              "doc": null
+            },
+            {
+              "name": "MQ_PHYSICS3D_BODY_DYNAMIC",
+              "value": 2,
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": null,
+          "values": [
+            {
+              "name": "MQ_PHYSICS3D_SHAPE_SPHERE",
+              "value": 0,
+              "doc": "radius"
+            },
+            {
+              "name": "MQ_PHYSICS3D_SHAPE_CUBOID",
+              "value": 1,
+              "doc": "half_extents (hx,hy,hz)"
+            },
+            {
+              "name": "MQ_PHYSICS3D_SHAPE_CAPSULE",
+              "value": 2,
+              "doc": "Y 轴胶囊：half_height 为半段长、radius 为半径"
+            },
+            {
+              "name": "MQ_PHYSICS3D_SHAPE_CYLINDER",
+              "value": 3,
+              "doc": "Y 轴圆柱：half_height、radius"
             }
           ]
         }
@@ -39888,6 +41822,13 @@
       ]
     },
     {
+      "path": "world/physics3d.yaml",
+      "namespaces": [
+        "physics3d"
+      ],
+      "imports": []
+    },
+    {
       "path": "world/nav.yaml",
       "namespaces": [
         "nav"
@@ -40002,6 +41943,7 @@
         "world/scn.yaml",
         "world/audio.yaml",
         "world/physics.yaml",
+        "world/physics3d.yaml",
         "world/nav.yaml",
         "render/render.yaml",
         "render/renderer.yaml",

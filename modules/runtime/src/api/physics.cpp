@@ -10,6 +10,39 @@ using namespace maque::rt;
 
 namespace host {
 
+static physics::CharacterBody* character_body_of(Engine* eng, int id) {
+    SceneNode* e = eng && eng->scene ? eng->scene->at(id) : nullptr;
+    if (!e) return nullptr;
+    for (auto& [tid, blob] : e->comps) {
+        (void)tid;
+        if (auto* cb = as_component_mut<physics::CharacterBody>(blob.desc, blob.data())) return cb;
+    }
+    return nullptr;
+}
+
+float physics_set_character_velocity(void* ctx, float id, float vx, float vy) {
+    auto* cb = character_body_of((Engine*)ctx, (int)id);
+    if (!cb) return -1.0F;
+    cb->desired_velocity.x = vx;
+    cb->desired_velocity.y = vy;
+    return 1.0F;
+}
+
+float physics_character_on_floor(void* ctx, float id) {
+    auto* cb = character_body_of((Engine*)ctx, (int)id);
+    return cb ? (cb->on_floor ? 1.0F : 0.0F) : -1.0F;
+}
+
+float physics_character_velocity_x(void* ctx, float id) {
+    auto* cb = character_body_of((Engine*)ctx, (int)id);
+    return cb ? cb->velocity.x : -1.0F;
+}
+
+float physics_character_velocity_y(void* ctx, float id) {
+    auto* cb = character_body_of((Engine*)ctx, (int)id);
+    return cb ? cb->velocity.y : -1.0F;
+}
+
 /* 物理步进（docs/15 §3）：无参数——固定步长由求解器配置决定（禁止脚本改变 dt）。
  * 求解器内部按 body.index 稳定排序、固定迭代 → 确定性；结果只读回写到组件。 */
 void bounce_step(void*, float) {
@@ -25,7 +58,6 @@ void physics_step(void* ctx) {
     eng->physics_stepped_frame = true;
     mq_physics_step(eng->physics);
     eng->physics_apply_velocity_limits();                      // step 后夹紧（与组件路径一致）
-    eng->physics_area_step();                                  // Area 重叠（本帧位置）
     eng->contacts_dirty = true;                                // 接触缓存下一帧/下次查询重建
     std::sort(eng->balls.begin(), eng->balls.end(),
               [](const Engine::Ball& a, const Engine::Ball& b) { return a.id < b.id; });
@@ -107,6 +139,27 @@ float physics_area_overlap_body(void* ctx, float area_id, float index) {
         if (s.area != id) continue;
         if (k < 0 || (size_t)k >= s.bodies.size()) return -1.0F;
         return (float)s.bodies[(size_t)k];
+    }
+    return -1.0F;
+}
+
+float physics_area_overlap_area_count(void* ctx, float area_id) {
+    auto* eng = (Engine*)ctx;
+    const int id = (int)area_id;
+    for (const auto& s : eng->physics_area_overlaps) {
+        if (s.area == id) return (float)s.areas.size();
+    }
+    return -1.0F;
+}
+
+float physics_area_overlap_area(void* ctx, float area_id, float index) {
+    auto* eng = (Engine*)ctx;
+    const int id = (int)area_id;
+    const int k = (int)index;
+    for (const auto& s : eng->physics_area_overlaps) {
+        if (s.area != id) continue;
+        if (k < 0 || (size_t)k >= s.areas.size()) return -1.0F;
+        return (float)s.areas[(size_t)k];
     }
     return -1.0F;
 }

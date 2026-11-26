@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **397** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **28** 个 · 插件接口 **1** 个。
+统计：脚本 API **418** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -102,6 +102,8 @@
 | `physics_contact_count` | — | float | ctx |
 | `physics_area_overlap_count` | area_id: float | float | ctx |
 | `physics_area_overlap_body` | area_id: float, index: float | float | ctx |
+| `physics_area_overlap_area_count` | area_id: float | float | ctx |
+| `physics_area_overlap_area` | area_id: float, index: float | float | ctx |
 | `physics_contact_pair` | i: float | bool | ctx |
 | `physics_contact_a` | i: float | float | ctx |
 | `physics_contact_b` | i: float | float | ctx |
@@ -114,6 +116,25 @@
 | `physics_get_rotation` | id: float | float | ctx · 弧度；无体/不支持 → 0 |
 | `physics_set_rotation` | id: float, angle: float | float | ctx |
 | `physics_set_sensor` | id: float, sensor: float | float | ctx |
+| `physics_set_character_velocity` | id: float, vx: float, vy: float | float | ctx |
+| `physics_character_on_floor` | id: float | float | ctx |
+| `physics_character_velocity_x` | id: float | float | ctx |
+| `physics_character_velocity_y` | id: float | float | ctx |
+| `physics3d_body_count` | — | float | ctx · 3D 刚体数；后端未编译 → -1 |
+| `physics3d_apply_impulse` | id: float, impulse: math.Vec3 | float | ctx |
+| `physics3d_apply_force` | id: float, force: math.Vec3 | float | ctx · 持续力（每帧重置；在本帧物理步进前调用才有本帧效果） |
+| `physics3d_set_velocity` | id: float, velocity: math.Vec3 | float | ctx |
+| `physics3d_get_velocity` | id: float | math.Vec3 | ctx · 线速度；无体/不支持 → (0,0,0) |
+| `physics3d_get_angular_velocity` | id: float | math.Vec3 | ctx |
+| `physics3d_teleport` | id: float, position: math.Vec3 | float | ctx · 瞬移刚体并唤醒；下一次步进后同步到 Transform3D |
+| `physics3d_raycast` | ox: float, oy: float, oz: float, dx: float, dy: float, dz: float, max_distance: float | float | ctx |
+| `physics3d_hit_point` | — | math.Vec3 | ctx |
+| `physics3d_hit_normal` | — | math.Vec3 | ctx |
+| `physics3d_contact_count` | — | float | ctx |
+| `physics3d_contact_pair` | i: float | bool | ctx |
+| `physics3d_contact_a` | i: float | float | ctx |
+| `physics3d_contact_b` | i: float | float | ctx |
+| `physics3d_contact_normal` | i: float | math.Vec3 | ctx |
 | `ball_clear` | — | void | ctx |
 | `set_label` | id: float, text: string | void | ctx |
 | `ui_hit_at` | x: float, y: float | float | ctx |
@@ -1285,6 +1306,7 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_physics_set_body_angular_velocity` | int | w: mq_physics_world*, b: mq_physics_body, angvel: float |
 | `mq_physics_set_body_type` | int | w: mq_physics_world*, b: mq_physics_body, body_type: uint32_t |
 | `mq_physics_set_body_properties` | int | w: mq_physics_world*, b: mq_physics_body, mass: float, linear_damping: float, angular_damping: float, gravity_scale: float |
+| `mq_physics_get_body_mass` | int | w: mq_physics_world*, b: mq_physics_body, mass: float* |
 | `mq_physics_set_body_ccd` | int | w: mq_physics_world*, b: mq_physics_body, enabled: int |
 | `mq_physics_set_body_sleeping` | int | w: mq_physics_world*, b: mq_physics_body, sleeping: int |
 | `mq_physics_apply_force` | int | w: mq_physics_world*, b: mq_physics_body, fx: float, fy: float, px: float, py: float |
@@ -1299,10 +1321,70 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_physics_stats` | int | w: mq_physics_world*, out: mq_physics_world_stats* |
 | `mq_physics_raycast_filter` | int | w: mq_physics_world*, ray: const mq_physics_ray*, layer: uint32_t, mask: uint32_t, out: mq_physics_ray_hit* |
 | `mq_physics_overlap_shape` | int | w: mq_physics_world*, x: float, y: float, shape: uint32_t, radius: float, half_w: float, half_h: float, layer: uint32_t, mask: uint32_t, out: mq_physics_body*, cap: uint32_t, count: uint32_t* |
+| `mq_physics_character_move` | int | w: mq_physics_world*, b: mq_physics_body, dx: float, dy: float, up_x: float, up_y: float, max_slope_deg: float, step_height: float, snap_length: float, out_dx: float*, out_dy: float*, flags: uint32_t*, nx: float*, ny: float* |
 | `mq_physics_add_joint` | int | w: mq_physics_world*, a: mq_physics_body, b: mq_physics_body, d: const mq_physics_joint_desc*, out: mq_physics_joint* |
 | `mq_physics_remove_joint` | int | w: mq_physics_world*, j: mq_physics_joint |
 | `mq_physics_joint_count` | int | w: mq_physics_world* |
 | `mq_physics_query` | const mq_physics_v1* | abi_version: uint32_t |
+
+### physics3d — `maque.physics3d` v1
+
+头文件：`build/modules/core/data/generated/abi/physics3d.h` · 宏：`MQ_PHYSICS3D_ABI_VERSION` / `_IFACE_NAME`
+
+确定性 3D 刚体/碰撞（Rapier3D；桌面可选后端，stub features=0）
+
+枚举：
+
+- (匿名)：MQ_PHYSICS3D_OK=0, MQ_PHYSICS3D_ERR_INVALID_ARG=1, MQ_PHYSICS3D_ERR_INVALID_HANDLE=2, MQ_PHYSICS3D_ERR_OUT_OF_MEMORY=3, MQ_PHYSICS3D_ERR_CAPACITY=4, MQ_PHYSICS3D_ERR_NOT_SUPPORTED=5
+- (匿名)：MQ_PHYSICS3D_BODY_STATIC=0, MQ_PHYSICS3D_BODY_KINEMATIC=1, MQ_PHYSICS3D_BODY_DYNAMIC=2
+- (匿名)：MQ_PHYSICS3D_SHAPE_SPHERE=0, MQ_PHYSICS3D_SHAPE_CUBOID=1, MQ_PHYSICS3D_SHAPE_CAPSULE=2, MQ_PHYSICS3D_SHAPE_CYLINDER=3
+
+结构体：
+
+- `mq_physics3d_vec3`：x: float, y: float, z: float
+- `mq_physics3d_quat`：x: float, y: float, z: float, w: float
+- `mq_physics3d_body`：index: uint32_t, generation: uint32_t
+- `mq_physics3d_config`：struct_size: uint32_t, gravity_x: float, gravity_y: float, gravity_z: float, fixed_dt: float, solver_iterations: uint32_t, max_bodies: uint32_t, seed: uint64_t
+- `mq_physics3d_body_desc`：struct_size: uint32_t, type: uint32_t, shape: uint32_t, position: mq_physics3d_vec3, rotation: mq_physics3d_quat, linear_velocity: mq_physics3d_vec3, angular_velocity: mq_physics3d_vec3, radius: float, half_extents: mq_physics3d_vec3, half_height: float, mass: float, friction: float, restitution: float, flags: uint32_t, layer: uint32_t, mask: uint32_t, sensor: uint32_t, can_sleep: uint32_t
+- `mq_physics3d_ray`：ox: float, oy: float, oz: float, dx: float, dy: float, dz: float, max_toi: float
+- `mq_physics3d_ray_hit`：has_hit: uint32_t, body: mq_physics3d_body, toi: float, point: mq_physics3d_vec3, normal: mq_physics3d_vec3
+- `mq_physics3d_contact`：a_index: uint32_t, b_index: uint32_t, normal: mq_physics3d_vec3, depth: float
+- `mq_physics3d_world_stats`：body_count: uint32_t, collider_count: uint32_t, contact_count: uint32_t, awake_body_count: uint32_t, step_count: uint64_t
+
+| 函数 | 返回 | 参数 |
+|------|------|------|
+| `mq_physics3d_create` | mq_physics3d_world* | cfg: const mq_physics3d_config* |
+| `mq_physics3d_destroy` | void | w: mq_physics3d_world* |
+| `mq_physics3d_features` | uint32_t | — |
+| `mq_physics3d_add_body` | int | w: mq_physics3d_world*, d: const mq_physics3d_body_desc*, out: mq_physics3d_body* |
+| `mq_physics3d_remove_body` | int | w: mq_physics3d_world*, b: mq_physics3d_body |
+| `mq_physics3d_body_count` | int | w: mq_physics3d_world* |
+| `mq_physics3d_body_valid` | int | w: mq_physics3d_world*, b: mq_physics3d_body |
+| `mq_physics3d_get_transform` | int | w: mq_physics3d_world*, b: mq_physics3d_body, position: mq_physics3d_vec3*, rotation: mq_physics3d_quat* |
+| `mq_physics3d_set_transform` | int | w: mq_physics3d_world*, b: mq_physics3d_body, position: const mq_physics3d_vec3*, rotation: const mq_physics3d_quat* |
+| `mq_physics3d_get_velocity` | int | w: mq_physics3d_world*, b: mq_physics3d_body, linear: mq_physics3d_vec3*, angular: mq_physics3d_vec3* |
+| `mq_physics3d_set_velocity` | int | w: mq_physics3d_world*, b: mq_physics3d_body, linear: const mq_physics3d_vec3*, angular: const mq_physics3d_vec3* |
+| `mq_physics3d_apply_force` | int | w: mq_physics3d_world*, b: mq_physics3d_body, force: const mq_physics3d_vec3*, point: const mq_physics3d_vec3* |
+| `mq_physics3d_apply_impulse` | int | w: mq_physics3d_world*, b: mq_physics3d_body, impulse: const mq_physics3d_vec3*, point: const mq_physics3d_vec3* |
+| `mq_physics3d_apply_torque` | int | w: mq_physics3d_world*, b: mq_physics3d_body, torque: const mq_physics3d_vec3* |
+| `mq_physics3d_apply_angular_impulse` | int | w: mq_physics3d_world*, b: mq_physics3d_body, impulse: const mq_physics3d_vec3* |
+| `mq_physics3d_set_body_properties` | int | w: mq_physics3d_world*, b: mq_physics3d_body, mass: float, linear_damping: float, angular_damping: float, gravity_scale: float |
+| `mq_physics3d_set_body_type` | int | w: mq_physics3d_world*, b: mq_physics3d_body, body_type: uint32_t |
+| `mq_physics3d_set_body_ccd` | int | w: mq_physics3d_world*, b: mq_physics3d_body, enabled: int |
+| `mq_physics3d_set_body_sleeping` | int | w: mq_physics3d_world*, b: mq_physics3d_body, sleeping: int |
+| `mq_physics3d_set_collider_material` | int | w: mq_physics3d_world*, b: mq_physics3d_body, friction: float, restitution: float |
+| `mq_physics3d_set_collider_filter` | int | w: mq_physics3d_world*, b: mq_physics3d_body, layer: uint32_t, mask: uint32_t |
+| `mq_physics3d_set_collider_sensor` | int | w: mq_physics3d_world*, b: mq_physics3d_body, sensor: int |
+| `mq_physics3d_set_collider_offset` | int | w: mq_physics3d_world*, b: mq_physics3d_body, position: const mq_physics3d_vec3*, rotation: const mq_physics3d_quat* |
+| `mq_physics3d_step` | int | w: mq_physics3d_world* |
+| `mq_physics3d_step_count` | uint32_t | w: mq_physics3d_world* |
+| `mq_physics3d_checksum` | uint64_t | w: mq_physics3d_world* |
+| `mq_physics3d_contact_count` | uint32_t | w: mq_physics3d_world* |
+| `mq_physics3d_contact_at` | int | w: mq_physics3d_world*, i: uint32_t, out: mq_physics3d_contact* |
+| `mq_physics3d_raycast` | int | w: mq_physics3d_world*, ray: const mq_physics3d_ray*, out: mq_physics3d_ray_hit* |
+| `mq_physics3d_raycast_filter` | int | w: mq_physics3d_world*, ray: const mq_physics3d_ray*, layer: uint32_t, mask: uint32_t, out: mq_physics3d_ray_hit* |
+| `mq_physics3d_overlap_sphere` | int | w: mq_physics3d_world*, center: const mq_physics3d_vec3*, radius: float, layer: uint32_t, mask: uint32_t, out: mq_physics3d_body*, cap: uint32_t, count: uint32_t* |
+| `mq_physics3d_stats` | int | w: mq_physics3d_world*, out: mq_physics3d_world_stats* |
 
 ### nav — `maque.nav` v1
 

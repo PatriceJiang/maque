@@ -1160,6 +1160,9 @@ extern "C" int mq_physics_set_body_properties(mq_physics_world*, mq_physics_body
                                                float, float) {
     return MQ_PHYSICS_ERR_NOT_SUPPORTED;
 }
+extern "C" int mq_physics_get_body_mass(mq_physics_world*, mq_physics_body, float*) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
 extern "C" int mq_physics_set_body_ccd(mq_physics_world*, mq_physics_body, int) {
     return MQ_PHYSICS_ERR_NOT_SUPPORTED;
 }
@@ -1204,6 +1207,11 @@ extern "C" int mq_physics_set_collider_combine(mq_physics_world*, mq_physics_bod
 extern "C" int mq_physics_overlap_shape(mq_physics_world*, float, float, uint32_t, float, float,
                                          float, uint32_t, uint32_t, mq_physics_body*, uint32_t,
                                          uint32_t*) {
+    return MQ_PHYSICS_ERR_NOT_SUPPORTED;
+}
+extern "C" int mq_physics_character_move(mq_physics_world*, mq_physics_body, float, float, float,
+                                          float, float, float, float, float*, float*, uint32_t*,
+                                          float*, float*) {
     return MQ_PHYSICS_ERR_NOT_SUPPORTED;
 }
 extern "C" int mq_physics_set_collider_filter(mq_physics_world*, mq_physics_body, uint32_t,

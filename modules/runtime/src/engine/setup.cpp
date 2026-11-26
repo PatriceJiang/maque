@@ -482,6 +482,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     win_last_w = win_w; win_last_h = win_h;   // resize 检测基线（首帧再按真实窗口校正）
     rng = scene->desc.seed * 2654435761u + 12345u;
     if (physics) { mq_physics_destroy(physics); physics = nullptr; }
+    if (physics3d) { mq_physics3d_destroy(physics3d); physics3d = nullptr; }
     {
         /* 物理装配（坐标约定权威说明见 docs/15 §3.1）：
          *   · 物理世界**就是世界坐标（y 向上）**，`scn.Scene.gravity_y` 是该坐标系下的 y 分量
@@ -558,6 +559,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     if (!scene->desc.global_script.empty()) (void)ensure_global_script(scene->desc.global_script);
     if (!scene->desc.overlay_script.empty()) (void)ensure_overlay_script(scene->desc.overlay_script);
     physics_components_setup();
+    physics3d_components_setup();                  // 3D 物理（Rapier3D 可选；stub 时静默跳过）
     /* 生命周期：on_start **后序**（子实例先 ready，根场景最后）；然后全局脚本，最后覆盖层
      * —— 全局服务在 HUD 之前拿到本场景状态（docs/32 §16.1）。 */
     const uint32_t err0 = instance_script_errors();
@@ -627,6 +629,7 @@ void Engine::teardown() {
     font_atlases.clear();
     mq_nav_destroy(nav); nav = nullptr;
     mq_physics_destroy(physics); physics = nullptr;
+    mq_physics3d_destroy(physics3d); physics3d = nullptr;
     spine_release();                     // Spine 实例/骨架数据（纹理归 tex_cache → 随渲染器销毁）
     dragonbones_release();               // DragonBones 实例/骨架数据（docs/36）
     mq_input_destroy(input); input = nullptr;
