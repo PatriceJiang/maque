@@ -398,6 +398,41 @@ if(MAQUE_BUILD_TESTS AND MAQUE_PHYSICS3D_BACKEND STREQUAL "rapier")
     set_tests_properties(physics3d_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
 endif()
 
+# 2D 物理 demo（scenes/physics2d/stack.scn）：四层方块 + 3 个弹跳球 + 脚本驱动 Kinematic 平台；
+# 自检（落定/接触/射线/平台位置）在 native 与 Rapier 2D 后端都成立；两次运行 [game] +
+# world_trail 一致；--shot 第 210 帧断言真的画出内容（非背景占比）。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
+    add_test(NAME physics2d_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/physics2d_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/physics2d/stack.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/physics2d_e2e")
+    set_tests_properties(physics2d_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+endif()
+
+# Rapier 2D 扩展 demo（scenes/physics2d/rapier_features.scn）：Revolute 关节摆 + 电机轮 +
+# CharacterBody 走平台 + Area/sensor 触发区；只在 MAQUE_PHYSICS_BACKEND=rapier 构建注册。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx AND MAQUE_PHYSICS_BACKEND STREQUAL "rapier")
+    add_test(NAME physics2d_rapier_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/physics2d_rapier_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/physics2d/rapier_features.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/physics2d_rapier_e2e")
+    set_tests_properties(physics2d_rapier_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+endif()
+
+# 3D 形状 demo（scenes/physics3d/shapes.scn）：Sphere/Cuboid/Capsule/Cylinder + 三层方块塔；
+# 只测 Rapier3D 构建。截图像素断言里额外检查「底部中央是地面、顶部中央是背景」——
+# 防止 plane(geometry=2) 忘记绕 X 转 -90° 又立成一堵墙。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx AND MAQUE_PHYSICS3D_BACKEND STREQUAL "rapier")
+    add_test(NAME physics3d_shapes_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/physics3d_shapes_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/physics3d/shapes.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/physics3d_shapes_e2e")
+    set_tests_properties(physics3d_shapes_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+endif()
+
 # 4x4 拾取 demo（scenes/pick_demo）：点击 cube/sphere → scene_pick 命中 → 换色 + 日志/HUD。
 #   ① 16 形状装配；② 世界空间模拟点击（设计坐标）；③ 二次点击 palette 递增且 base_color.r 改变；
 #   ④ 空隙 miss；⑤ 两次运行日志一致；⑥ --shot 非背景占比 / 颜色多样性。

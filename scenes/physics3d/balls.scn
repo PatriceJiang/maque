@@ -30,15 +30,24 @@
       "name": "ground",
       "components": [
         { "type": "scene.Transform3D", "local": {
-            "position": { "x": 0.0, "y": -0.5, "z": 0.0 },
-            "scale": { "x": 20.0, "y": 1.0, "z": 20.0 } } },
-        { "type": "render.MeshRenderer", "geometry": 2,
-          "geometry_size": { "x": 1.0, "y": 1.0, "z": 1.0 } },
-        { "type": "asset.PbrMaterial", "metallic": 0.0, "roughness": 0.85,
-          "base_color": { "r": 0.32, "g": 0.34, "b": 0.38, "a": 1.0 } },
+            "position": { "x": 0.0, "y": -0.5, "z": 0.0 } } },
         { "type": "physics.RigidBody3D", "body_type": 0 },
         { "type": "physics.Collider3D", "shape_type": 1, "friction": 0.9,
           "half_extents": { "x": 10.0, "y": 0.5, "z": 10.0 } }
+      ],
+      "children": [
+        {
+          "name": "ground_visual",
+          "components": [
+            { "type": "scene.Transform3D", "local": {
+                "rotation": { "x": -1.5707963267948966, "y": 0.0, "z": 0.0 },
+                "scale": { "x": 20.0, "y": 20.0, "z": 1.0 } } },
+            { "type": "render.MeshRenderer", "geometry": 2,
+              "geometry_size": { "x": 1.0, "y": 1.0, "z": 1.0 } },
+            { "type": "asset.PbrMaterial", "metallic": 0.0, "roughness": 0.85,
+              "base_color": { "r": 0.32, "g": 0.34, "b": 0.38, "a": 1.0 } }
+          ]
+        }
       ]
     },
     {

@@ -375,7 +375,10 @@ tools\win\build.cmd -Sanitize address -RunTests
   runtime 组件映射：`RigidBody`、`Collider`、`ConstantForce`、`DampingOverride`、
   `LinearVelocityLimit`、`Joint`（Fixed/Revolute/Prismatic）、`Area`（重叠 + Area-Area 互检测 +
   重力/阻尼覆盖 + 脚本查询）、`CharacterBody`（2D Kinematic 角色控制器）。
-  测试：`ctest -R '^physics(_rapier)?$'`（native 单测 + Rapier 后端测试）。
+  测试：`ctest -R '^physics(_rapier)?$|physics2d'`（native 单测 + Rapier 后端测试 + 2D demo e2e）。
+  样例：`scenes/physics2d/stack.scn`（native/Rapier 通用：堆叠/弹跳/Kinematic 平台/射线，自检
+  `physics2d: PASS`；`ctest -R physics2d_e2e`）、`scenes/physics2d/rapier_features.scn`
+  （关节摆/电机轮/角色/Area，需 Rapier 2D，`physics2d_rapier: PASS`；`ctest -R physics2d_rapier_e2e`）。
 - **3D 物理（maque.physics3d，docs/15 §3.4）**：**独立模块/ABI**（2D `maque.physics.v1` 已冻结），
   `modules/world/physics3d` + Rust crate `rapier3d = 0.36.1`（`enhanced-determinism`，桌面 only）。
   默认 `-DMAQUE_PHYSICS3D_BACKEND=none` = stub（链接面齐全、`mq_physics3d_features()==0`，runtime 不建世界）；
@@ -392,8 +395,13 @@ tools\win\build.cmd -Sanitize address -RunTests
   句柄 `(index,generation)`；脚本 `physics3d_{body_count,apply_impulse,apply_force,set_velocity,
   get_velocity,get_angular_velocity,teleport,raycast,hit_point,hit_normal,contact_count,contact_pair,
   contact_a/b,contact_normal}`（stub 返回 -1/0）。
-  样例 `scenes/physics3d/balls.scn`（JS 自检 `physics3d: PASS`），
-  测试 `ctest -R physics3d`（C++ 后端单测 + `physics3d_e2e`；默认 stub 构建不注册 e2e）。
+  样例 `scenes/physics3d/balls.scn`（JS 自检 `physics3d: PASS`）与 `scenes/physics3d/shapes.scn`
+  （Sphere/Cuboid/Capsule/Cylinder + 三层方块塔，`physics3d_shapes: PASS`；
+  `ctest -R physics3d_shapes_e2e`），
+  测试 `ctest -R physics3d`（C++ 后端单测 + `physics3d_e2e` + `physics3d_shapes_e2e`；默认 stub 构建不注册 e2e）。
+  ⚠️ 地面视觉：`render.MeshRenderer.geometry=2`（Plane）是 **XY 平面**（法线 +Z），要水平必须绕 X
+  转 −90°，且**只放在子实体上**（父节点给 physics.Collider3D）——直接转物理根节点会把 Collider 一起
+  转成竖墙（3D 建体用节点世界矩阵）。
   后续项：3D 关节/角色控制器/三角网格/物理快照回滚；WASM/Android 保持 stub。
 - **2D raycast / 3D 拾取（docs/15 §3.2、docs/19 §4）**：物理 `mq_physics_raycast`（2D 球/盒精确求交，
   `dir` 必须已归一化、`max_toi>0`；只读，不改模拟状态/checksum）；脚本 `physics_raycast(x,y,dx,dy,max)`

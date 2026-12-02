@@ -1,0 +1,122 @@
+{
+  "title": "physics2d_stack",
+  "script": "stack.js",
+  "width": 320,
+  "height": 240,
+  "seed": 7,
+  "gravity_y": -600,
+  "restitution": 0.86,
+  "entities": [
+    {
+      "name": "ground",
+      "components": [
+        { "type": "scn.Transform2D", "x": 160, "y": 16 },
+        { "type": "scn.Sprite", "width": 320, "height": 32, "r": 0.26, "g": 0.28, "b": 0.34 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Static" },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 160.0, "y": 16.0, "z": 0.5 }, "friction": 0.8 }
+      ]
+    },
+    {
+      "name": "stack0",
+      "components": [
+        { "type": "scn.Transform2D", "x": 90, "y": 46 },
+        { "type": "scn.Sprite", "width": 28, "height": 28, "r": 0.92, "g": 0.72, "b": 0.26 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 14.0, "y": 14.0, "z": 0.5 }, "friction": 0.7, "restitution": 0.0 }
+      ]
+    },
+    {
+      "name": "stack1",
+      "components": [
+        { "type": "scn.Transform2D", "x": 90, "y": 74 },
+        { "type": "scn.Sprite", "width": 28, "height": 28, "r": 0.92, "g": 0.58, "b": 0.26 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 14.0, "y": 14.0, "z": 0.5 }, "friction": 0.7, "restitution": 0.0 }
+      ]
+    },
+    {
+      "name": "stack2",
+      "components": [
+        { "type": "scn.Transform2D", "x": 90, "y": 102 },
+        { "type": "scn.Sprite", "width": 28, "height": 28, "r": 0.92, "g": 0.44, "b": 0.28 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 14.0, "y": 14.0, "z": 0.5 }, "friction": 0.7, "restitution": 0.0 }
+      ]
+    },
+    {
+      "name": "stack3",
+      "components": [
+        { "type": "scn.Transform2D", "x": 90, "y": 130 },
+        { "type": "scn.Sprite", "width": 28, "height": 28, "r": 0.92, "g": 0.30, "b": 0.30 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 14.0, "y": 14.0, "z": 0.5 }, "friction": 0.7, "restitution": 0.0 }
+      ]
+    },
+    {
+      "name": "ball0",
+      "components": [
+        { "type": "scn.Transform2D", "x": 240, "y": 120 },
+        { "type": "scn.Sprite", "radius": 10, "r": 0.95, "g": 0.35, "b": 0.30 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Circle", "radius": 10.0,
+          "friction": 0.3, "restitution": 0.65 }
+      ]
+    },
+    {
+      "name": "ball1",
+      "components": [
+        { "type": "scn.Transform2D", "x": 265, "y": 140 },
+        { "type": "scn.Sprite", "radius": 10, "r": 0.35, "g": 0.90, "b": 0.45 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Circle", "radius": 10.0,
+          "friction": 0.3, "restitution": 0.65 }
+      ]
+    },
+    {
+      "name": "ball2",
+      "components": [
+        { "type": "scn.Transform2D", "x": 290, "y": 160 },
+        { "type": "scn.Sprite", "radius": 10, "r": 0.35, "g": 0.55, "b": 0.95 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Circle", "radius": 10.0,
+          "friction": 0.3, "restitution": 0.65 }
+      ]
+    },
+    {
+      "name": "platform",
+      "components": [
+        { "type": "scn.Transform2D", "x": 160, "y": 160 },
+        { "type": "scn.Sprite", "width": 60, "height": 12, "r": 0.42, "g": 0.52, "b": 0.92 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Kinematic" },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 30.0, "y": 6.0, "z": 0.5 }, "friction": 0.8 }
+      ]
+    },
+    {
+      "name": "hud_title",
+      "components": [
+        { "type": "scn.Label", "x": 8, "y": 224, "z": 10, "text": "2D Physics Demo",
+          "font_size": 14, "r": 0.92, "g": 0.95, "b": 1.0 }
+      ]
+    },
+    {
+      "name": "hud_status",
+      "components": [
+        { "type": "scn.Label", "x": 8, "y": 208, "z": 10, "text": "",
+          "font_size": 10, "r": 0.65, "g": 0.75, "b": 0.85 }
+      ]
+    },
+    {
+      "name": "hud_hint",
+      "components": [
+        { "type": "scn.Label", "x": 8, "y": 8, "z": 10, "text": "click: drop a ball",
+          "font_size": 10, "r": 0.55, "g": 0.60, "b": 0.68 }
+      ]
+    }
+  ]
+}

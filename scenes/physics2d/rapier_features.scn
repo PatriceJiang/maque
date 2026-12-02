@@ -1,0 +1,132 @@
+{
+  "title": "physics2d_rapier_features",
+  "script": "rapier_features.js",
+  "width": 320,
+  "height": 240,
+  "seed": 11,
+  "gravity_y": -600,
+  "entities": [
+    {
+      "name": "anchor",
+      "components": [
+        { "type": "scn.Transform2D", "x": 64, "y": 200 },
+        { "type": "scn.Sprite", "radius": 4, "r": 0.85, "g": 0.85, "b": 0.9 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Static" },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 4.0, "y": 4.0, "z": 0.5 } },
+        { "type": "physics.Joint", "joint_type": "JointType::Revolute",
+          "body_b": 1,
+          "anchor_a": { "x": 0.0, "y": 0.0, "z": 0.0 },
+          "anchor_b": { "x": -60.0, "y": 0.0, "z": 0.0 } }
+      ]
+    },
+    {
+      "name": "bob",
+      "components": [
+        { "type": "scn.Transform2D", "x": 124, "y": 200 },
+        { "type": "scn.Sprite", "radius": 12, "r": 0.95, "g": 0.62, "b": 0.22 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Circle", "radius": 12.0,
+          "restitution": 0.1 }
+      ]
+    },
+    {
+      "name": "ground",
+      "components": [
+        { "type": "scn.Transform2D", "x": 160, "y": 16 },
+        { "type": "scn.Sprite", "width": 320, "height": 32, "r": 0.26, "g": 0.28, "b": 0.34 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Static" },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 160.0, "y": 16.0, "z": 0.5 } }
+      ]
+    },
+    {
+      "name": "platform",
+      "components": [
+        { "type": "scn.Transform2D", "x": 110, "y": 72 },
+        { "type": "scn.Sprite", "width": 180, "height": 16, "r": 0.32, "g": 0.36, "b": 0.44 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Static" },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 90.0, "y": 8.0, "z": 0.5 } }
+      ]
+    },
+    {
+      "name": "axle",
+      "components": [
+        { "type": "scn.Transform2D", "x": 236, "y": 180 },
+        { "type": "scn.Sprite", "radius": 4, "r": 0.85, "g": 0.85, "b": 0.9 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Static" },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Box",
+          "half_extents": { "x": 4.0, "y": 4.0, "z": 0.5 }, "is_sensor": true },
+        { "type": "physics.Joint", "joint_type": "JointType::Revolute",
+          "body_b": 5,
+          "anchor_a": { "x": 0.0, "y": 0.0, "z": 0.0 },
+          "anchor_b": { "x": 0.0, "y": 0.0, "z": 0.0 },
+          "motor_enabled": true, "motor_target_vel": 6.0, "motor_max_force": 1000.0 }
+      ]
+    },
+    {
+      "name": "wheel",
+      "components": [
+        { "type": "scn.Transform2D", "x": 236, "y": 180 },
+        { "type": "scn.Sprite", "radius": 24, "r": 0.30, "g": 0.70, "b": 0.95 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Circle", "radius": 24.0,
+          "restitution": 0.0 }
+      ]
+    },
+    {
+      "name": "walker",
+      "components": [
+        { "type": "scn.Transform2D", "x": 30, "y": 120 },
+        { "type": "scn.Sprite", "width": 16, "height": 32, "r": 0.45, "g": 0.90, "b": 0.55 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Kinematic" },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Capsule",
+          "radius": 8.0, "half_height": 8.0 },
+        { "type": "physics.CharacterBody", "auto_apply_gravity": true, "step_height": 4.0 }
+      ]
+    },
+    {
+      "name": "sensor",
+      "components": [
+        { "type": "scn.Transform2D", "x": 270, "y": 120 },
+        { "type": "scn.Sprite", "radius": 34, "r": 0.30, "g": 0.80, "b": 0.90 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Static" },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Circle", "radius": 34.0,
+          "is_sensor": true },
+        { "type": "physics.Area", "monitoring": true, "monitorable": true }
+      ]
+    },
+    {
+      "name": "faller",
+      "components": [
+        { "type": "scn.Transform2D", "x": 270, "y": 220 },
+        { "type": "scn.Sprite", "radius": 8, "r": 0.95, "g": 0.35, "b": 0.40 },
+        { "type": "physics.RigidBody", "body_type": "BodyType::Dynamic", "mass": 1.0 },
+        { "type": "physics.Collider", "shape_type": "ShapeType::Circle", "radius": 8.0,
+          "restitution": 0.2 }
+      ]
+    },
+    {
+      "name": "hud_title",
+      "components": [
+        { "type": "scn.Label", "x": 8, "y": 224, "z": 10, "text": "2D Physics — Rapier features",
+          "font_size": 14, "r": 0.92, "g": 0.95, "b": 1.0 }
+      ]
+    },
+    {
+      "name": "hud_status",
+      "components": [
+        { "type": "scn.Label", "x": 8, "y": 208, "z": 10, "text": "",
+          "font_size": 10, "r": 0.65, "g": 0.75, "b": 0.85 }
+      ]
+    },
+    {
+      "name": "hud_hint",
+      "components": [
+        { "type": "scn.Label", "x": 8, "y": 8, "z": 10, "text": "click: push the pendulum",
+          "font_size": 10, "r": 0.55, "g": 0.60, "b": 0.68 }
+      ]
+    }
+  ]
+}
