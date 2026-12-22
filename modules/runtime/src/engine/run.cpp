@@ -7,8 +7,8 @@ namespace maque::rt {
 
 /* 载入回放日志（MAQUE_REPLAY）：此后所有步进都只消费记录（设备输入被忽略）。 */
 bool Engine::prepare_replay() {
-    const char* rp = std::getenv("MAQUE_REPLAY");
-    if (!rp || !input) return false;
+    if (cfg.replay.empty() || !input) return false;
+    const char* rp = cfg.replay.c_str();
     std::ifstream f(rp, std::ios::binary);
     if (!f) { std::print("runtime: cannot open replay log '{}'\n", rp); return false; }
     std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
@@ -53,23 +53,27 @@ void Engine::checkpoint_push() {
 /* 把崩溃上下文预渲染进信号安全缓冲并确保报告 fd 已打开（每帧边界调用）。 */
 void Engine::refresh_crash_buffer() {
     if (g_crash_fd < 0) {
-        const char* out = std::getenv("MAQUE_CRASH_REPORT");
-        if (!out || !*out) return;
-        g_crash_fd = maque::compat::open_fd(out, maque::compat::kOpenWriteCreate);
+        if (cfg.crash_report.empty()) return;
+        g_crash_fd = maque::compat::open_fd(cfg.crash_report.c_str(), maque::compat::kOpenWriteCreate);
         if (g_crash_fd < 0) return;
     }
     uint64_t cp_frame = 0, cp_sum = 0;
     for (auto* s : checkpoints)
         if (s && mq_snapshot_frame(s) > cp_frame) { cp_frame = mq_snapshot_frame(s); cp_sum = mq_snapshot_checksum(s); }
+    std::string esc_scene;
+    write_json_string_pub(esc_scene, scn_full_path.empty() ? scn_vfs_path : scn_full_path);
+    std::string esc_cmd;
+    write_json_string_pub(esc_cmd, std::string("MAQUE_REPLAY=<log> ") + (scn_full_path.empty() ? scn_vfs_path : scn_full_path));
+    g_crash_len = 0;   /* 写入缓冲期间置 0，避免并发致命信号写出半撕裂 JSON */
     const int n = std::snprintf(g_crash_buf, sizeof g_crash_buf,
-        "{\"reason\":\"fatal signal\",\"scene\":\"%s\",\"frame\":%llu,\"seed\":%u,"
+        "{\"reason\":\"fatal signal\",\"scene\":%s,\"frame\":%llu,\"seed\":%u,"
         "\"world_trail\":\"%llu\",\"checkpoint\":{\"frame\":%llu,\"checksum\":\"%llu\"},\n"
-        " \"replay\":{\"command\":\"MAQUE_REPLAY=<log> %s\"},\n \"metrics\":%s}\n",
-        (scn_full_path.empty() ? scn_vfs_path : scn_full_path).c_str(),
+        " \"replay\":{\"command\":%s},\n \"metrics\":%s}\n",
+        esc_scene.c_str(),
         (unsigned long long)frame, scene ? scene->desc.seed : 0u,
         (unsigned long long)world_trail(),
         (unsigned long long)cp_frame, (unsigned long long)cp_sum,
-        (scn_full_path.empty() ? scn_vfs_path : scn_full_path).c_str(),
+        esc_cmd.c_str(),
         mq_obs_dump_json(obs));
     g_crash_len = n > 0 ? (n < (int)sizeof g_crash_buf ? n : (int)sizeof g_crash_buf - 1) : 0;
     if (g_crash_fd >= 0 && g_crash_len > 0) {          // 同步落盘（保证即使不崩也有当前快照）
@@ -80,8 +84,8 @@ void Engine::refresh_crash_buffer() {
 }
 
 void Engine::write_crash_context(const char* why) {
-    const char* out = std::getenv("MAQUE_CRASH_REPORT");
-    if (!out || !*out) return;
+    if (cfg.crash_report.empty()) return;
+    const char* out = cfg.crash_report.c_str();
     std::ofstream f(out, std::ios::binary);
     if (!f) return;
     uint64_t trail = world_trail();
@@ -111,8 +115,8 @@ void Engine::write_crash_context(const char* why) {
 
 /* 导出世界快照（崩溃复现/AI undo 的落点，docs/10 §7）。控制面每次 step 后也会调用。 */
 void Engine::export_final_snapshot() {
-    const char* sp = std::getenv("MAQUE_SNAPSHOT");
-    if (!sp || !snaps) return;
+    if (cfg.snapshot.empty() || !snaps) return;
+    const char* sp = cfg.snapshot.c_str();
     if (!snap_last) snap_last = mq_snapshot_pool_acquire(snaps);
     if (!world_snapshot(snap_last)) return;
     size_t n = 0;
@@ -130,8 +134,8 @@ void Engine::finalize_run() {
     checksum_init();
     /* 默认没有逐帧 checksum：退出前算一次终局指纹，保留 world_trail 日志/测试的可用性。 */
     if (scene && !checksum_track) last_checksum = world_checksum();
-    if (const char* td = std::getenv("MAQUE_TRAIL_OUT"); td && *td) {   // 失步定位：逐帧校验和（docs/10 §5）
-        std::ofstream f(td, std::ios::binary);
+    if (!cfg.trail_out.empty()) {   // 失步定位：逐帧校验和（docs/10 §5）
+        std::ofstream f(cfg.trail_out, std::ios::binary);
         for (auto& [fr, sum] : trail) f << fr << " " << sum << "\n";
     }
     if (snaps) { snap_last = mq_snapshot_pool_acquire(snaps); world_snapshot(snap_last); }
@@ -140,7 +144,8 @@ void Engine::finalize_run() {
         mq_input_log_set_meta(input, "frames", std::to_string(frame).c_str());
         char tb[32]; std::snprintf(tb, sizeof tb, "%llu", (unsigned long long)world_trail());
         mq_input_log_set_meta(input, "trail", tb);
-        if (const char* rp = std::getenv("MAQUE_RECORD")) {
+        if (cfg.record_set) {
+            const char* rp = cfg.record.c_str();
             std::ofstream f(rp, std::ios::binary);
             const char* json = mq_input_log_json(input);
             if (f && json) f << json;
@@ -158,8 +163,8 @@ void Engine::main_loop(const std::string& frames_dir, const std::string& name) {
      * `--frames`/`MAQUE_MAX_FRAMES` 或 `MAQUE_STOP_FRAME` 才设上限。
      * （旧实现 cap=3600 = 60s，普通运行会被莫名截断，已移除。） */
     uint64_t cap = 0;   // 0 = 无上限
-    if (const char* mf = std::getenv("MAQUE_MAX_FRAMES")) { long v = std::strtol(mf, nullptr, 10); if (v > 0) cap = (uint64_t)v; }
-    if (const char* sf = std::getenv("MAQUE_STOP_FRAME")) { long v = std::strtol(sf, nullptr, 10); if (v > 0) { cap = (uint64_t)v + 1; stop_frame = (uint64_t)v; } }
+    if (cfg.max_frames > 0) cap = cfg.max_frames;
+    if (cfg.stop_frame > 0) { cap = cfg.stop_frame + 1; stop_frame = cfg.stop_frame; }
 
     /* 回放（docs/10 §3/§5）：输入是数据 → 同一日志应逐帧复现 */
     std::string replay_trail;
@@ -172,9 +177,10 @@ void Engine::main_loop(const std::string& frames_dir, const std::string& name) {
             if (n > 0) cap = n;
         }
     }
-    if (input && std::getenv("MAQUE_RECORD")) mq_input_record_begin(input);
+    if (input && cfg.record_set) mq_input_record_begin(input);
 
     mq_obs_event(obs, "runtime", 1, "loop_start");
+    std::fflush(stdout);
     frame = 0;
 
     /* 墙钟限速（见 pace_wall_clock 注释）：只在"真窗口 + 非自动化"时启用。
@@ -184,13 +190,12 @@ void Engine::main_loop(const std::string& frames_dir, const std::string& name) {
      *   · 录制/回放（docs/10 §3/§5：要求逐帧复现，不该受墙钟影响）
      * 注意 `MAQUE_MAX_FRAMES`/`MAQUE_STOP_FRAME` **不算**自动化信号 —— 它们只是"跑多少帧"
      * 的上限，与"要不要按真实时间跑"无关（无头跑它们本来就是全速的）。 */
-    const bool shot_mode = std::getenv("MAQUE_SHOT") != nullptr;
-    const bool recorded = std::getenv("MAQUE_RECORD") != nullptr || !replay_trail.empty();
+    const bool shot_mode = cfg.shot_set;
+    const bool recorded = cfg.record_set || !replay_trail.empty();
     pace_wall_clock = window && !shot_mode && !recorded;
-    if (const char* pc = std::getenv("MAQUE_PACE")) {          // 显式覆盖：0/off 关闭，1/on 强制开启
-        const std::string v(pc);
-        if (v == "0" || v == "off") pace_wall_clock = false;
-        else if (v == "1" || v == "on") pace_wall_clock = true;
+    if (!cfg.pace.empty()) {          // 显式覆盖：0/off 关闭，1/on 强制开启
+        if (cfg.pace == "0" || cfg.pace == "off") pace_wall_clock = false;
+        else if (cfg.pace == "1" || cfg.pace == "on") pace_wall_clock = true;
     }
     /* 墙钟限速：**绝对时间基准**（仿真时间 = frame × dt，目标墙钟时刻 = pace_start + 仿真时间）。
      * 每轮按"落后多少"决定补几步（1..8），跑完睡到"下一帧应开始"的时刻：
@@ -202,11 +207,10 @@ void Engine::main_loop(const std::string& frames_dir, const std::string& name) {
     double pace_sleep = 0.0;
     double pace_step_cost = 0.0;                  // 上一轮实测的"单步成本"（秒）→ 补步预算
     uint64_t pace_reanchor = 0;
-    uint64_t pace_steps = 0;
     /* 逐帧输出（截图/抓帧/逐帧导出）必须**每帧都成帧**，不允许把两步合成一帧 —— 否则
      * `--shot-frame N` / `MAQUE_CAPTURE` 的帧号与画面会对不上。 */
     const bool per_frame_output = !shot_path.empty() || !shot_seq.empty() || !frames_dir.empty() ||
-                                  std::getenv("MAQUE_CAPTURE") != nullptr;
+                                  cfg.capture_set;
 
     for (; (cap == 0 || frame < cap) && !quit; ) {
         MQ_TRACY_ZONE_N(runtime, "loop");   // Tracy：一轮主循环（含可能的多步补偿 + 墙钟 sleep）
@@ -259,7 +263,6 @@ void Engine::main_loop(const std::string& frames_dir, const std::string& name) {
              * 旧实现每步都完整 render+present → 补 2 步 = 渲染两帧，越补越慢；
              * Tracy 里就表现为 22.25/15.32/21.42/11.59ms 这种"长短帧成对"的抖动。 */
             step_frame(s + 1 == steps_this_frame);
-            ++pace_steps;
             ++pace_ran;
         }
         if (pace_wall_clock && pace_ran > 0)
@@ -288,10 +291,6 @@ void Engine::main_loop(const std::string& frames_dir, const std::string& name) {
 
     finalize_run();
 
-    if (const char* td = std::getenv("MAQUE_TRAIL_OUT"); td && *td) {   // 失步定位（docs/10 §5）
-        std::ofstream f(td, std::ios::binary);
-        for (auto& [fr, sum] : trail) f << fr << " " << sum << "\n";
-    }
     // 失步检测：回放必须有记录里的校验和（docs/10 §5）
     if (!replay_trail.empty()) {
         char tb[32]; std::snprintf(tb, sizeof tb, "%llu", (unsigned long long)world_trail());
@@ -299,8 +298,7 @@ void Engine::main_loop(const std::string& frames_dir, const std::string& name) {
         else std::print("runtime: DESYNC — replay trail {} != recorded {}\n", tb, replay_trail);
     }
     mq_obs_gauge_set(obs, "frames_total", (double)frame);
-    if (const char* pt = std::getenv("MAQUE_TRACE_PACE")) {
-        (void)pt;
+    if (cfg.trace_pace) {
         /* 墙钟从**真实起点**算（pace_start 会因重锚前移，用它算速率会虚高）。 */
         const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - pace_t0).count();
         std::print("[pace] frames={} 墙钟={:.3f}s 仿真={:.3f}s 速率={:.2f}x wall_clock={} 睡觉={:.3f}s 重锚定={} 次\n",

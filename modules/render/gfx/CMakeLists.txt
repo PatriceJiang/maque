@@ -15,11 +15,22 @@ if(WGPU_NATIVE_LIB)
                           "${CMAKE_BINARY_DIR}/generated/builtin_shaders"
                           BUILTIN_SHADER_SOURCES BUILTIN_SHADER_DIR)
 
+    set(MAQUE_GFX_SOURCES
+        src/gfx_device.cpp
+        src/gfx_pipelines.cpp
+        src/gfx_resources.cpp
+        src/gfx_shader_passes.cpp
+        src/gfx_render_3d.cpp
+        src/gfx_render_2d.cpp
+        src/gfx_api.cpp
+        src/gfx_internal.h
+        src/ui_batch.cpp
+        src/ui_atlas.cpp)
     if(MAQUE_ANDROID)
-        add_library(maque_gfx STATIC src/gfx.cpp src/ui_batch.cpp src/ui_atlas.cpp)
+        add_library(maque_gfx STATIC ${MAQUE_GFX_SOURCES})
         add_library(maque::gfx ALIAS maque_gfx)
     else()
-        add_library(maque_gfx MODULE src/gfx.cpp src/ui_batch.cpp src/ui_atlas.cpp)
+        add_library(maque_gfx MODULE ${MAQUE_GFX_SOURCES})
     endif()
     target_include_directories(maque_gfx PRIVATE "${WGPU_NATIVE_ROOT}/include")
     if(MAQUE_ANDROID)

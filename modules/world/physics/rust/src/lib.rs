@@ -1091,7 +1091,11 @@ pub unsafe extern "C" fn mq_physics_set_transform(
     s.x = x; s.y = y; s.prev_x = x; s.prev_y = y;
     if let Some(bh) = s.body {
         if let Some(body) = world.world.bodies.get_mut(bh) {
-            body.set_translation(Vector::new(x, y), true);
+            if s.body_type == BODY_KINEMATIC {
+                body.set_next_kinematic_translation(Vector::new(x, y));
+            } else {
+                body.set_translation(Vector::new(x, y), true);
+            }
         }
     }
     MQ_PHYSICS_OK
@@ -1862,7 +1866,10 @@ pub unsafe extern "C" fn mq_physics_overlap_shape(
     let query: SharedShape = match shape {
         0 if radius > 0.0 => SharedShape::ball(radius),
         1 if half_w > 0.0 && half_h > 0.0 => SharedShape::cuboid(half_w, half_h),
-        2 if half_h > 0.0 && radius > 0.0 => SharedShape::capsule_y(half_h, radius),
+        2 if (half_w > 0.0 || half_h > 0.0) && radius > 0.0 => {
+            let hh = if half_h > 0.0 { half_h } else { half_w };
+            SharedShape::capsule_y(hh, radius)
+        }
         _ => return MQ_PHYSICS_ERR_INVALID_ARG,
     };
     let pose = Pose::from_translation(Vector::new(x, y));

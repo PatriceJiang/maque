@@ -92,7 +92,7 @@ bool Engine::load_env_image_linear(const std::string& path, int& w, int& h, std:
             std::print(stderr, "runtime: env_texture '{}' HDR(RGBE) 解析失败，回退 analytic\n", path);
             return false;
         }
-        if (const char* info = std::getenv("MAQUE_RENDER3D_INFO"); info && info[0] == '1') {
+        if (cfg.render3d_info_one) {
             const size_t c = ((size_t)(h / 2) * (size_t)w + (size_t)(w / 2)) * 4;
             std::print(stderr, "runtime: env HDR {}x{} p0=({:.4f},{:.4f},{:.4f}) "
                                "pc=({:.4f},{:.4f},{:.4f})\n",
@@ -108,7 +108,7 @@ bool Engine::load_env_image_linear(const std::string& path, int& w, int& h, std:
                                "half/float 通道），回退 analytic\n", path);
             return false;
         }
-        if (const char* info = std::getenv("MAQUE_RENDER3D_INFO"); info && info[0] == '1') {
+        if (cfg.render3d_info_one) {
             float mx = 0.0F;
             for (float v : base) mx = std::max(mx, v);
             const size_t c = ((size_t)(h / 2) * (size_t)w + (size_t)(w / 2)) * 4;
@@ -254,7 +254,8 @@ static uint16_t f32_to_f16(float f) {
     const int32_t exponent = (int32_t)((x >> 23) & 0xffu) - 127;
     uint32_t mantissa = x & 0x7fffffu;
     if (exponent == 128) return (uint16_t)(sign | 0x7c00u | (mantissa ? 0x200u : 0u));
-    if (exponent > 15) return (uint16_t)(sign | 0x7c00u);
+    /* 钳制到最大有限 half(65504.0 = 0x7bff)，避免强光 HDRI 转为 +Inf 污染 PMREM 过滤结果。 */
+    if (exponent > 15) return (uint16_t)(sign | 0x7bffu);
     if (exponent < -14) {
         if (exponent < -24) return (uint16_t)sign;
         mantissa |= 0x800000u;
@@ -692,19 +693,19 @@ static void env_face_uv_from_dir(const float d[3], int& face, float& u, float& v
         if (d[0] >= 0.0f) {
             face = 0; u = 0.5f * (1.0f - d[2] / ma); v = 0.5f * (1.0f - d[1] / ma);
         } else {
-            face = 1; u = 0.5f * (1.0f - d[2] / ma); v = 0.5f * (1.0f + d[1] / ma);
+            face = 1; u = 0.5f * (1.0f + d[2] / ma); v = 0.5f * (1.0f - d[1] / ma);
         }
     } else if (ay >= az) {
         if (d[1] >= 0.0f) {
             face = 2; u = 0.5f * (1.0f + d[0] / ma); v = 0.5f * (1.0f + d[2] / ma);
         } else {
-            face = 3; u = 0.5f * (1.0f - d[0] / ma); v = 0.5f * (1.0f + d[2] / ma);
+            face = 3; u = 0.5f * (1.0f + d[0] / ma); v = 0.5f * (1.0f - d[2] / ma);
         }
     } else {
         if (d[2] >= 0.0f) {
             face = 4; u = 0.5f * (1.0f + d[0] / ma); v = 0.5f * (1.0f - d[1] / ma);
         } else {
-            face = 5; u = 0.5f * (1.0f + d[0] / ma); v = 0.5f * (1.0f + d[1] / ma);
+            face = 5; u = 0.5f * (1.0f - d[0] / ma); v = 0.5f * (1.0f - d[1] / ma);
         }
     }
 }

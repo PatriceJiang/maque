@@ -42,6 +42,8 @@ uint64_t mq_vfs_hash(const void* data, size_t size);
 uint64_t mq_vfs_hash_path(mq_vfs* vfs, const char* path);
 int mq_vfs_read_verified(mq_vfs* vfs, const char* path, uint64_t expect, void** out, size_t* out_size);
 int mq_vfs_resolve(mq_vfs* vfs, const char* path, char* out, size_t out_cap);
+/* 控制是否允许绕过挂载表的 file:// 直读（远程不可信场景设为 0） */
+void mq_vfs_set_allow_local_file(mq_vfs* vfs, int allow);
 
 #ifdef __cplusplus
 }

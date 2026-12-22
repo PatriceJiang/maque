@@ -11,6 +11,7 @@
 #include "core/module/mq_module.h"
 
 #include <vector>
+#include <string>
 #include <cstring>
 
 #if defined(_WIN32)
@@ -30,6 +31,7 @@
 struct mq_loaded_module {
     void*              handle = nullptr;   /* Windows: HMODULE；Linux: dlopen 句柄 */
     mq_module_query_fn query = nullptr;
+    bool               skip_win_free = false;   /* Windows: wgpu_native 宿主 DLL 跳过 FreeLibrary */
 };
 
 struct mq_host {
@@ -41,6 +43,12 @@ namespace {
 /* 动态库句柄统一以 void* 保存（Windows 侧即 HMODULE）：三个薄封装让调用点平台无关 */
 void* platform_open(const char* path) {
 #if defined(_WIN32)
+    const int wlen = ::MultiByteToWideChar(CP_UTF8, 0, path, -1, nullptr, 0);
+    if (wlen > 0) {
+        std::vector<wchar_t> wpath((size_t)wlen, L'\0');
+        if (::MultiByteToWideChar(CP_UTF8, 0, path, -1, wpath.data(), wlen) > 0)
+            return reinterpret_cast<void*>(::LoadLibraryW(wpath.data()));
+    }
     return reinterpret_cast<void*>(::LoadLibraryA(path));
 #else
     return ::dlopen(path, RTLD_NOW | RTLD_LOCAL);
@@ -73,17 +81,24 @@ mq_module_query_fn platform_query(void* handle, const char* symbol) {
  * 需要强制卸载的场景（如测试 DLL 生命周期）用环境变量
  *   MAQUE_MODULE_FORCE_UNLOAD=1
  * 打开，并自行承担上述崩溃风险。 */
-void platform_close(void* handle) {
+void platform_close(void* handle, bool skip_win_free) {
 #if defined(_WIN32)
     const char* force = std::getenv("MAQUE_MODULE_FORCE_UNLOAD");
-    if (force && *force && *force != '0') {
+    if (!skip_win_free || (force && *force && *force != '0')) {
         ::FreeLibrary(static_cast<HMODULE>(handle));
     } else {
-        (void)handle;   /* 故意不 FreeLibrary：见上方说明 */
+        (void)handle;   /* wgpu_native 所在渲染插件跳过 FreeLibrary：见上方说明 */
     }
 #else
+    (void)skip_win_free;
     ::dlclose(handle);
 #endif
+}
+
+bool is_wgpu_plugin_path(const char* path) {
+    if (!path) return false;
+    const std::string s(path);
+    return s.find("maque_gfx") != std::string::npos || s.find("wgpu") != std::string::npos;
 }
 
 } // namespace
@@ -95,7 +110,7 @@ mq_host* mq_host_create(void) { return new mq_host(); }
 void mq_host_destroy(mq_host* host) {
     if (!host) return;
     for (auto* m : host->modules) {
-        if (m->handle) platform_close(m->handle);
+        if (m->handle) platform_close(m->handle, m->skip_win_free);
         delete m;
     }
     delete host;
@@ -107,10 +122,12 @@ int mq_host_load(mq_host* host, const char* path, mq_loaded_module** out_module)
     void* handle = platform_open(path);
     if (!handle) return 2;
     mq_module_query_fn query = platform_query(handle, MQ_MODULE_QUERY_SYMBOL);
-    if (!query) { platform_close(handle); return 3; }
+    const bool skip_free = is_wgpu_plugin_path(path);
+    if (!query) { platform_close(handle, skip_free); return 3; }
     auto* m = new mq_loaded_module();
     m->handle = handle;
     m->query = query;
+    m->skip_win_free = skip_free;
     host->modules.push_back(m);
     if (out_module) *out_module = m;
     return 0;
@@ -118,13 +135,16 @@ int mq_host_load(mq_host* host, const char* path, mq_loaded_module** out_module)
 
 void mq_host_unload(mq_host* host, mq_loaded_module* module) {
     if (!host || !module) return;
+    bool found = false;
     for (size_t i = 0; i < host->modules.size(); ++i) {
         if (host->modules[i] == module) {
             host->modules.erase(host->modules.begin() + i);
+            found = true;
             break;
         }
     }
-    if (module->handle) platform_close(module->handle);
+    if (!found) return;   /* 防止误卸载不属于本 host 的模块或重复释放 */
+    if (module->handle) platform_close(module->handle, module->skip_win_free);
     delete module;
 }
 

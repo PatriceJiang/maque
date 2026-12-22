@@ -1356,6 +1356,8 @@ typedef struct mq_field_desc {
     void*      (*container_elem)(void* field, uint32_t i);
     /* 生成的直读/直写访问器（无 offset、无类型分支）；容器字段为 0。 */
     const mq_field_accessor* accessor;
+    /* 定长/动态数组与 optional 的元素种类（供标量/引用数组反射与持久化使用）。 */
+    mq_type_kind elem_kind;
 } mq_field_desc;
 
 /* 组件语义角色（由 schema 的 roles 声明；引擎据此通用处理，不硬编码类型）。 */
@@ -1387,6 +1389,7 @@ typedef struct mq_field_desc {
 #define MQ_ROLE_DRAGONBONES (1u << 25)   /* 骨骼动画（DragonBones）：装配期建实例，帧内步进 + 网格绘制 */
 #define MQ_ROLE_PHYSICS_BODY3D (1u << 26) /* 3D 刚体（maque.physics3d）：装配期入 3D 世界，帧内回写 Transform3D */
 #define MQ_ROLE_PHYSICS_COLLIDER3D (1u << 27) /* 3D 碰撞体：形状来自 Collider3D 组件 */
+#define MQ_ROLE_PBR_MATERIAL (1u << 28)   /* PBR 材质组件（asset.PbrMaterial） */
 
 /* 类型 id 常量（唯一性由 codegen 的 validateTypeIds 校验）。
  * 注意：MQ_TYPE_* 已被"类型标志"占用（MQ_TYPE_ENUM/POD/DYNAMIC，见 abi/reflect.h），
@@ -1413,6 +1416,8 @@ typedef struct mq_type_desc {
     /* 默认构造：placement-new 生成的 C++ 类型（应用 schema 默认值 + 正确构造 string/vector）。
      * 组件/资源实例必须先调用它，否则字段是零字节而非 schema 默认值（docs/06）。 */
     void               (*init_defaults)(void* obj);
+    /* 析构器：显式调用 ~T()，完整释放 string/vector/map/optional 及嵌套结构堆内存。 */
+    void               (*destroy)(void* obj);
 } mq_type_desc;
 
 /* registry (lookup by type_id / name) */
@@ -1458,6 +1463,7 @@ const ROLE_BIT = {
   dragonbones_skeleton: 'MQ_ROLE_DRAGONBONES',
   physics_body3d: 'MQ_ROLE_PHYSICS_BODY3D',
   physics_collider3d: 'MQ_ROLE_PHYSICS_COLLIDER3D',
+  pbr_material: 'MQ_ROLE_PBR_MATERIAL',
 }
 function roleBits(t) {
   const parts = (t.roles || []).map((r) => ROLE_BIT[r]).filter(Boolean)
@@ -1490,12 +1496,26 @@ function genDescSource(types) {
   lines.push('#endif')
   lines.push('')
 
-  // 动态数组（T[]）的容器算子元素：具名 struct，或字符串（元素类型由哨兵表示）
+  // 动态数组（T[]）的容器算子元素：字符串 / 具名 struct·enum / 非 bool 标量 / entity_ref·asset_ref
   const dynElem = (node) => {
     if (!node || node.cat !== 'array_dyn' || !node.elem) return null
-    if (node.elem.cat === 'string') return { sentinel: true, fqName: 'std::string', typeId: 0 }
-    if (node.elem.cat === 'named' && node.elem.resolved) return node.elem.resolved
+    if (node.elem.cat === 'string') {
+      return { elemCpp: 'std::string', elemId: 'MQ_ELEM_TYPE_STRING' }
+    }
+    if (node.elem.cat === 'named' && node.elem.resolved) {
+      return { elemCpp: cppTypeName(node.elem), elemId: `${node.elem.resolved.typeId}u` }
+    }
+    if ((node.elem.cat === 'scalar' && node.elem.name !== 'bool') ||
+        node.elem.cat === 'entity_ref' || node.elem.cat === 'asset_ref') {
+      return { elemCpp: cppTypeName(node.elem), elemId: '0u' }
+    }
     return null
+  }
+
+  const fieldElemKind = (node) => {
+    if (node.cat === 'array_fixed' || node.cat === 'array_dyn') return fieldKind(node.elem)
+    if (node.cat === 'optional') return fieldKind(node.inner)
+    return 'BOOL'
   }
 
   for (const t of types) {
@@ -1546,7 +1566,7 @@ function genDescSource(types) {
       const de = dynElem(f.typeNode)
       if (!de) continue
       const base = `mq_dyn_${mangle(t.fqName)}_${mangle(f.name)}`
-      const elemCpp = de.sentinel ? 'std::string' : de.fqName.replace(/\./g, '::')
+      const elemCpp = de.elemCpp
       lines.push(`static void ${base}_clear(void* f) { static_cast<std::vector<${elemCpp}>*>(f)->clear(); }`)
       lines.push(`static uint32_t ${base}_size(const void* f) { return (uint32_t)static_cast<const std::vector<${elemCpp}>*>(f)->size(); }`)
       lines.push(`static void ${base}_resize(void* f, uint32_t n) { static_cast<std::vector<${elemCpp}>*>(f)->resize(n); }`)
@@ -1560,17 +1580,17 @@ function genDescSource(types) {
       const count = fieldCount(f.typeNode)
       const attrs = attrsFlags(f.attrs)
       const de = dynElem(f.typeNode)
+      const elemKind = fieldElemKind(f.typeNode)
       let extra
       if (de) {
         const base = `mq_dyn_${mangle(t.fqName)}_${mangle(f.name)}`
-        const elemId = de.sentinel ? 'MQ_ELEM_TYPE_STRING' : `${de.typeId}u`
-        extra = `${elemId}, ${base}_clear, ${base}_size, ${base}_resize, ${base}_elem`
+        extra = `${de.elemId}, ${base}_clear, ${base}_size, ${base}_resize, ${base}_elem`
       } else {
         extra = `0u, 0, 0, 0, 0`
       }
       lines.push(
         `    { "${f.name}", (uint32_t)offsetof(${cpp}, ${f.name}), ` +
-        `MQ_TK_${kind}, ${typeId}u, ${count}u, ${attrs}u, ${extra}, &${accSym}[${fi}] },`
+        `MQ_TK_${kind}, ${typeId}u, ${count}u, ${attrs}u, ${extra}, &${accSym}[${fi}], MQ_TK_${elemKind} },`
       )
     }
     lines.push('};')
@@ -1586,10 +1606,15 @@ function genDescSource(types) {
     lines.push('')
   }
 
-  /* 默认构造器：直接调用生成类型的 C++ 默认构造（字段默认值 + 动态成员构造一次到位） */
+  /* 默认构造器与析构器：直接调用生成类型的 C++ 构造/析构（默认值 + 完整容器释放一次到位） */
   for (const t of types) {
     const cpp = t.fqName.replace(/\./g, '::')
     lines.push(`static void mq_defaults_${mangle(t.fqName)}(void* p) { new (p) ${cpp}{}; }`)
+    if (t.kind === 'struct') {
+      lines.push(`static void mq_destroy_${mangle(t.fqName)}(void* p) { using T = ${cpp}; static_cast<T*>(p)->~T(); }`)
+    } else {
+      lines.push(`static void mq_destroy_${mangle(t.fqName)}(void*) {}`)
+    }
   }
   lines.push('')
 
@@ -1612,6 +1637,7 @@ function genDescSource(types) {
     lines.push(`    ${valuesSym},`)
     lines.push(`    ${valueCount}u,`)
     lines.push(`    mq_defaults_${mangle(t.fqName)},`)
+    lines.push(`    mq_destroy_${mangle(t.fqName)},`)
     lines.push('};')
     lines.push('')
   }
@@ -2289,17 +2315,17 @@ function genBindingsSource(namespaces) {
       let ni = 0, bi = 0
       for (const a of fn.args) {
         parts.push(a.type === 'bytes'
-          ? `mq_script_bytes_view{b[${bi}], z[${bi++}]}`
-          : apiCast(a.type, `a[${ni++}]`))
+          ? `mq_script_bytes_view{(${bi} < nb && b) ? b[${bi}] : nullptr, (${bi} < nb && z) ? z[${bi++}] : 0}`
+          : apiCast(a.type, `(${ni} < na && a ? a[${ni++}] : 0.0)`))
       }
-      lines.push(`int ${sym}(void* user, int, const double* a, int, const void** b, const size_t* z, mq_script_bytes_result* ret) {`)
+      lines.push(`int ${sym}(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {`)
       lines.push('  if (!ret) return 1;')
       lines.push(`  *ret = ${ns}::${fn.name}(${parts.join(', ')});`)
       lines.push('  return ret->size != 0 && !ret->data ? 1 : 0;')
       lines.push(`}  /* kinds=${fn.args.map((a) => (a.type === 'bytes' ? 'b' : 'n')).join('')} */`)
     } else if (strBinding) {
       lines.push(`int ${sym}(void* user, const char* s, double* ret) {`)
-      const args = fn.ctx ? 'user, s' : 's'
+      const args = fn.ctx ? 'user, (s ? s : "")' : '(s ? s : "")'
       const call = `${ns}::${fn.name}(${args})`
       if (fn.returns === 'void') lines.push(`  ${call}; return 0;`)
       else lines.push(`  *ret = (double)${call}; return 0;`)
@@ -2308,8 +2334,10 @@ function genBindingsSource(namespaces) {
       const parts = []
       if (fn.ctx) parts.push('user')
       let ai = 0
-      for (const a of fn.args) parts.push(a.type === 'string' ? 's' : apiCast(a.type, `a[${ai++}]`))
-      lines.push(`int ${sym}(void* user, int, const double* a, const char* s, double* ret) {`)
+      for (const a of fn.args) {
+        parts.push(a.type === 'string' ? '(s ? s : "")' : apiCast(a.type, `(${ai} < argc && a ? a[${ai++}] : 0.0)`))
+      }
+      lines.push(`int ${sym}(void* user, int argc, const double* a, const char* s, double* ret) {`)
       const call = `${ns}::${fn.name}(${parts.join(', ')})`
       if (fn.returns === 'void') lines.push(`  ${call}; return 0;`)
       else lines.push(`  *ret = (double)${call}; return 0;`)
@@ -2324,16 +2352,16 @@ function genBindingsSource(namespaces) {
           const comps = []
           // JS/Lua 侧数值是 double；值类型构造（math::Vec3 等）的成员是 float →
           // 显式转换，否则 clang-cl 报 -Wc++11-narrowing（init-list 不允许窄化）。
-          for (let k = 0; k < a.value.count; ++k) comps.push(`(float)a[${ni++}]`)
+          for (let k = 0; k < a.value.count; ++k) comps.push(`(float)(${ni} < na && a ? a[${ni++}] : 0.0)`)
           parts.push(`${a.value.cpp}{${comps.join(', ')}}`)
         } else if (a.type === 'string') {
-          parts.push(`s[${si++}]`)
+          parts.push(`(${si} < ns && s && s[${si}] ? s[${si++}] : "")`)
         } else {
-          parts.push(apiCast(a.type, `a[${ni++}]`))
+          parts.push(apiCast(a.type, `(${ni} < na && a ? a[${ni++}] : 0.0)`))
         }
       }
       const call = `${ns}::${fn.name}(${parts.join(', ')})`
-      lines.push(`int ${sym}(void* user, int, const double* a, int, const char** s, double* ret) {`)
+      lines.push(`int ${sym}(void* user, int na, const double* a, int ns, const char** s, double* ret) {`)
       if (fn.retValue) {
         lines.push(`  const ${fn.retValue.cpp} r = ${call};`)
         fn.retValue.flat.forEach((f, i) => lines.push(`  ret[${i}] = (double)r.${f};`))
@@ -2350,15 +2378,17 @@ function genBindingsSource(namespaces) {
       if (fn.ctx) parts.push('user')
       let ni = 0, si = 0
       for (const a of fn.args) {
-        parts.push(a.type === 'string' ? `s[${si++}]` : apiCast(a.type, `a[${ni++}]`))
+        parts.push(a.type === 'string'
+          ? `(${si} < ns && s && s[${si}] ? s[${si++}] : "")`
+          : apiCast(a.type, `(${ni} < na && a ? a[${ni++}] : 0.0)`))
       }
       const call = `${ns}::${fn.name}(${parts.join(', ')})`
       const retStrMulti = fn.returns === 'string'
       if (retStrMulti) {
-        lines.push(`int ${sym}(void* user, int, const double* a, int, const char** s, char* ret, int cap) {`)
-        lines.push(`  std::snprintf(ret, (size_t)cap, "%s", ${call}); return 0;`)
+        lines.push(`int ${sym}(void* user, int na, const double* a, int ns, const char** s, char* ret, int cap) {`)
+        lines.push(`  const char* r = ${call}; std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;`)
       } else {
-        lines.push(`int ${sym}(void* user, int, const double* a, int, const char** s, double* ret) {`)
+        lines.push(`int ${sym}(void* user, int na, const double* a, int ns, const char** s, double* ret) {`)
         if (fn.returns === 'void') lines.push(`  ${call}; return 0;`)
         else lines.push(`  *ret = (double)${call}; return 0;`)
       }
@@ -2366,15 +2396,15 @@ function genBindingsSource(namespaces) {
     } else if (fn.returns === 'string') {
       const parts = []
       if (fn.ctx) parts.push('user')
-      fn.args.forEach((a, i) => parts.push(apiCast(a.type, `a[${i}]`)))
-      lines.push(`int ${sym}(void* user, int, const double* a, char* ret, int cap) {`)
-      lines.push(`  std::snprintf(ret, (size_t)cap, "%s", ${ns}::${fn.name}(${parts.join(', ')})); return 0;`)
+      fn.args.forEach((a, i) => parts.push(apiCast(a.type, `(${i} < argc && a ? a[${i}] : 0.0)`)))
+      lines.push(`int ${sym}(void* user, int argc, const double* a, char* ret, int cap) {`)
+      lines.push(`  const char* r = ${ns}::${fn.name}(${parts.join(', ')}); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;`)
       lines.push('}')
     } else {
       const parts = []
       if (fn.ctx) parts.push('user')
-      fn.args.forEach((a, i) => parts.push(apiCast(a.type, `a[${i}]`)))
-      lines.push(`int ${sym}(void* user, int, const double* a, double* ret) {`)
+      fn.args.forEach((a, i) => parts.push(apiCast(a.type, `(${i} < argc && a ? a[${i}] : 0.0)`)))
+      lines.push(`int ${sym}(void* user, int argc, const double* a, double* ret) {`)
       const call = `${ns}::${fn.name}(${parts.join(', ')})`
       if (fn.returns === 'void') lines.push(`  ${call}; return 0;`)
       else lines.push(`  *ret = (double)${call}; return 0;`)
@@ -3550,6 +3580,15 @@ function main() {
   const importCheck = checkSchemaImports(tree, namespaces)
   errors.push(...importCheck.errors)
   warnings.push(...importCheck.warnings)
+  const interfaces = parseInterfaces(tree.entries)
+  // 接口校验（最小）：方法名唯一（必须在错误处理前执行，否则死代码）
+  for (const it of interfaces) {
+    const seen = new Set()
+    for (const m of it.methods) {
+      if (seen.has(m.fn)) errors.push(`interface ${it.name}: duplicate method ${m.fn}`)
+      seen.add(m.fn)
+    }
+  }
   for (const w of warnings) console.warn(`warning: ${w}`)
   if (sizeMismatches.length > 0) {
     console.error('POD size mismatches (name | declared | computed):')
@@ -3568,16 +3607,6 @@ function main() {
     console.log(
       `ok: ${registry.byFq.size} type(s) across ${namespaces.length} namespace(s), ${tree.files.length} file(s) valid`)
     return 0
-  }
-
-  const interfaces = parseInterfaces(tree.entries)
-  // 接口校验（最小）：方法名/参数名唯一
-  for (const it of interfaces) {
-    const seen = new Set()
-    for (const m of it.methods) {
-      if (seen.has(m.fn)) errors.push(`interface ${it.name}: duplicate method ${m.fn}`)
-      seen.add(m.fn)
-    }
   }
 
   const defaultOutDir = tree.dirMode

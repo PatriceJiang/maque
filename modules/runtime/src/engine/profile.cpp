@@ -36,21 +36,6 @@ std::string json_escape(const std::string& s) {
     return o;
 }
 
-uint64_t env_u64(const char* name, uint64_t def) {
-    const char* v = std::getenv(name);
-    if (!v || !*v) return def;
-    char* end = nullptr;
-    errno = 0;
-    const unsigned long long n = std::strtoull(v, &end, 10);
-    if (end == v || errno != 0) return def;
-    return (uint64_t)n;
-}
-
-std::string env_str(const char* name, const std::string& def) {
-    if (const char* v = std::getenv(name); v && *v) return v;
-    return def;
-}
-
 bool valid_callgraph(const std::string& v) {
     return v == "fp" || v == "dwarf" || v == "none" || v == "lbr";
 }
@@ -62,14 +47,14 @@ std::string default_profile_dir() {
     return ".maque/profile/run-" + std::to_string(us);
 }
 
-maque::profile::Options options_from_env(const std::string& label) {
+maque::profile::Options options_from_cfg(const EngineConfig& cfg, const std::string& label) {
     maque::profile::Options o;
     o.label = label;
-    o.output_dir = env_str("MAQUE_PROFILE_DIR", "");
-    o.frequency = (int)env_u64("MAQUE_PROFILE_FREQ", 999);
-    o.callgraph = env_str("MAQUE_PROFILE_CALLGRAPH", "fp");
+    o.output_dir = cfg.profile_dir;
+    o.frequency = (int)cfg.profile_freq;
+    o.callgraph = cfg.profile_callgraph;
     if (!valid_callgraph(o.callgraph)) o.callgraph = "fp";
-    o.exclude_kernel = env_u64("MAQUE_PROFILE_KERNEL", 1) == 0;
+    o.exclude_kernel = cfg.profile_exclude_kernel;
     return o;
 }
 
@@ -97,8 +82,8 @@ std::string Engine::profile_context_json() const {
 #else
     o += ",\"build\":\"debug\"";
 #endif
-    o += ",\"present\":\"" + json_escape(env_str("MAQUE_PRESENT", "auto")) + "\"";
-    o += ",\"render_scale\":\"" + json_escape(env_str("MAQUE_RENDER_SCALE", "1")) + "\"";
+    o += ",\"present\":\"" + json_escape(cfg.present.empty() ? "auto" : cfg.present) + "\"";
+    o += ",\"render_scale\":\"" + json_escape(cfg.render_scale > 0.0F ? std::to_string(cfg.render_scale) : "1") + "\"";
     o += "}";
     return o;
 }
@@ -112,13 +97,13 @@ bool Engine::profile_start(const maque::profile::Options& in, std::string* error
     }
     maque::profile::Options o = in;
     if (o.output_dir.empty()) {
-        if (const char* d = std::getenv("MAQUE_PROFILE_DIR"); d && *d) o.output_dir = d;
+        if (!cfg.profile_dir.empty()) o.output_dir = cfg.profile_dir;
         else o.output_dir = default_profile_dir();
     }
     if (o.label.empty()) o.label = scene_label(*this);
     if (o.frequency <= 0) o.frequency = 999;
     if (!valid_callgraph(o.callgraph)) o.callgraph = "fp";
-    if (const char* pe = std::getenv("MAQUE_PROFILE_PERF"); pe && *pe) o.perf_exe = pe;
+    if (!cfg.profile_perf.empty()) o.perf_exe = cfg.profile_perf;
     if (o.context_json.empty()) o.context_json = profile_context_json();
     o.start_frame = frame;
 
@@ -178,10 +163,10 @@ void Engine::profile_toggle() {
         profile_stop(true, &err);
         return;
     }
-    maque::profile::Options o = options_from_env(scene_label(*this));
+    maque::profile::Options o = options_from_cfg(cfg, scene_label(*this));
     std::string err;
     if (profile_start(o, &err)) {
-        const uint64_t frames = env_u64("MAQUE_PROFILE_FRAMES", 0);
+        const uint64_t frames = cfg.profile_frames;
         if (frames > 0) profile_stop_frame = frame + frames;
     }
 }
@@ -189,25 +174,24 @@ void Engine::profile_toggle() {
 void Engine::profile_tick() {
     if (!profile_env_checked) {
         profile_env_checked = true;
-        const char* e = std::getenv("MAQUE_PROFILE");
-        if (!e || !*e || std::strcmp(e, "0") == 0 || std::strcmp(e, "off") == 0) return;
+        if (!cfg.profile_auto) return;
         if (!maque::profile::supported()) {
             std::print(stderr, "runtime: [profile] MAQUE_PROFILE 已设置但本构建不可用：{}\n",
                        maque::profile::support_reason());
             return;
         }
         profile_armed = true;
-        profile_auto_start_frame = env_u64("MAQUE_PROFILE_START", 0);
+        profile_auto_start_frame = cfg.profile_start;
     }
     if (!profile_armed) return;
 
     /* 环境自动启动：只尝试一次（失败后由 F5/控制面重试；不每帧刷错误）。 */
     if (!profile_auto_started && frame >= profile_auto_start_frame) {
         profile_auto_started = true;
-        maque::profile::Options o = options_from_env(scene_label(*this));
+        maque::profile::Options o = options_from_cfg(cfg, scene_label(*this));
         std::string err;
         if (profile_start(o, &err)) {
-            const uint64_t frames = env_u64("MAQUE_PROFILE_FRAMES", 0);
+            const uint64_t frames = cfg.profile_frames;
             if (frames > 0) profile_stop_frame = frame + frames;
             std::print("runtime: [profile] auto profile started (frame {}, {} frames)\n",
                        (unsigned long long)frame, (unsigned long long)frames);
@@ -226,8 +210,7 @@ void Engine::profile_shutdown() {
      * "关窗口卡死"。perf.data 已落盘，agent 可以事后用
      * `tools/perf/maque_perf.py report --data <dir>` 生成；需要旧行为时显式
      * `MAQUE_PROFILE_REPORT_ON_EXIT=1`。停止等待也压到 2s（超时 SIGKILL）。 */
-    const char* rv = std::getenv("MAQUE_PROFILE_REPORT_ON_EXIT");
-    const bool report = rv && *rv && std::strcmp(rv, "0") != 0;
+    const bool report = cfg.profile_report_on_exit;
     std::string err;
     profile_stop(report, &err, 2000);
     if (!report) {

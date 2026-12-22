@@ -33,10 +33,8 @@ static void fit_present_rect(int tw, int th, int sw, int sh,
  * 把合成指针压进**本帧设备队列**（与真实 SDL 鼠标同一条 imgui→世界坐标→OrbitControls 路径），
  * 用于 headless/CI 验证中键平移/右键环绕。坐标是窗口像素；button 0=左/1=右/2=中。 */
 static void sim_pointer_at(mq_platform_pointer_event* ptrs, uint32_t& count, uint32_t cap,
-                           uint64_t frame) {
-    const char* spec = std::getenv("MAQUE_SIM_POINTER_AT");
-    if (!spec || !*spec) return;
-    const std::string s(spec);
+                           uint64_t frame, const std::string& s) {
+    if (s.empty()) return;
     size_t i = 0;
     while (i <= s.size()) {
         const size_t semi = s.find(';', i);
@@ -152,13 +150,13 @@ void Engine::orbit_touch_event(const mq_platform_pointer_event& pe) {
         orbit_touch_dist = dist;
         orbit_touch_mid_x = mid_x;
         orbit_touch_mid_y = mid_y;
-        if (std::getenv("MAQUE_TRACE_ORBIT"))
+        if (cfg.trace_orbit)
             std::print("runtime: orbit touch count={} yaw={:.3f} pitch={:.3f} dist={:.3f}\n",
                        orbit_touch_count, orbit_yaw, orbit_pitch, orbit_dist);
         return;
     }
     orbit_touch_dist = 0.0F;
-    if (std::getenv("MAQUE_TRACE_ORBIT"))
+    if (cfg.trace_orbit)
         std::print("runtime: orbit touch count={} yaw={:.3f} pitch={:.3f} dist={:.3f}\n",
                    orbit_touch_count, orbit_yaw, orbit_pitch, orbit_dist);
 }
@@ -167,10 +165,8 @@ void Engine::orbit_touch_event(const mq_platform_pointer_event& pe) {
  * 触摸事件与真实 SDL_FINGER 同一条指针流（pointer_type=TOUCH），用于 headless 验证
  * 单指环绕/双指平移/捏合缩放；坐标是窗口像素。 */
 static void sim_touch_at(mq_platform_pointer_event* ptrs, uint32_t& count, uint32_t cap,
-                         uint64_t frame) {
-    const char* spec = std::getenv("MAQUE_SIM_TOUCH_AT");
-    if (!spec || !*spec) return;
-    const std::string s(spec);
+                         uint64_t frame, const std::string& s) {
+    if (s.empty()) return;
     size_t i = 0;
     while (i <= s.size()) {
         const size_t semi = s.find(';', i);
@@ -210,7 +206,7 @@ void Engine::step_frame(bool render_frame) {
     if (render_factor_apply_pending) apply_render_factor();   // F4 RenderFactor（帧首重建 target）
     /* 输入帧缓冲：**必须预分配**（平台按 pointer_cap/key_cap 写入；容量 0 = 静默丢弃全部设备事件）。
      * 这是"真实鼠标/键盘事件永远到不了脚本"的根因（docs/19 §3：宿主预分配语义）。 */
-    static constexpr uint32_t kMaxPointers = 16, kMaxKeys = 32;
+    static constexpr uint32_t kMaxPointers = 128, kMaxKeys = 128;
     static thread_local mq_input_frame iframe{};
     static thread_local mq_platform_pointer_event iframe_pointers[kMaxPointers]{};
     static thread_local mq_platform_key_event iframe_keys[kMaxKeys]{};
@@ -231,10 +227,10 @@ void Engine::step_frame(bool render_frame) {
         stat_t0 = now;
     }
     // ① 采样（设备事件随时入队，固定处理点统一消费，docs/19 §3）
-    /* 帧首清零设备队列：有窗口时 `mq_platform_poll` 会重填，但**无窗口/headless**
-     * 没有平台轮询 → 不清零会让上一帧的事件永远滞留（表现为同一个按键每帧都触发）。 */
-    iframe.pointer_count = 0;
-    iframe.key_count = 0;
+    /* 帧首完整清零输入帧头，防止 headless 或同线程多实例残留上一帧/另一实例的尺寸或手柄态。 */
+    iframe = mq_input_frame{};
+    iframe.pointers = iframe_pointers; iframe.pointer_cap = kMaxPointers;
+    iframe.keys = iframe_keys;         iframe.key_cap = kMaxKeys;
     if (platform) {
         MQ_TRACY_ZONE_N(runtime, "input.sample");    // Tracy：平台事件泵 + 原始事件（窗口像素）
         window_event_hooks();                        // CI/演示：MAQUE_WINDOW_EVENT_AT → 真实 SDL 窗口事件
@@ -246,15 +242,15 @@ void Engine::step_frame(bool render_frame) {
         if (window) sync_window_size(iframe.width, iframe.height);
         /* 测试注入：MAQUE_IMGUI_POINTER（合成指针 → 本帧设备队列，与真实鼠标同路径） */
         imgui_fake_input(iframe.pointers, iframe.pointer_count, iframe.pointer_cap);
-        sim_pointer_at(iframe.pointers, iframe.pointer_count, iframe.pointer_cap, frame);
-        sim_touch_at(iframe.pointers, iframe.pointer_count, iframe.pointer_cap, frame);
+        sim_pointer_at(iframe.pointers, iframe.pointer_count, iframe.pointer_cap, frame, cfg.sim_pointer_at);
+        sim_touch_at(iframe.pointers, iframe.pointer_count, iframe.pointer_cap, frame, cfg.sim_touch_at);
         /* ImGui 先吃**窗口像素**事件（它工作在窗口空间）；之后才把同一批转成世界坐标。
          * 顺序不能反：转成世界坐标后就没有原始窗口坐标了。 */
         imgui_input_feed(iframe.pointers, iframe.pointer_count, iframe.keys, iframe.key_count);
         /* 设备事件：窗口像素 → 世界坐标（只在此处转换一次；引擎内部一律世界坐标） */
         for (uint32_t i = 0; i < iframe.pointer_count; ++i)
             device_event_to_world(*this, &iframe.pointers[i]);
-        if (std::getenv("MAQUE_TRACE_INPUT") && (iframe.pointer_count || iframe.key_count))
+        if (cfg.trace_input && (iframe.pointer_count || iframe.key_count))
             std::print("runtime: polled pointers={} keys={} (frame {})\n",
                        iframe.pointer_count, iframe.key_count, frame);
     }
@@ -301,8 +297,9 @@ void Engine::step_frame(bool render_frame) {
      * 注入一次"按下"事件（走与真实键盘完全相同的路径：iframe → imgui_input_feed → 热键判断）。
      * headless/CI 没有真实键盘，这是回归"按 F2 开关面板"这条路径的唯一手段。
      * 例：MAQUE_SIM_KEY_AT="30:1002"（第 30 帧按下 F2）。 */
-    if (const char* sk = std::getenv("MAQUE_SIM_KEY_AT"); sk && *sk) {
-        std::string s(sk), item;
+    if (!cfg.sim_key_at.empty()) {
+        const std::string& s = cfg.sim_key_at;
+        std::string item;
         for (size_t k = 0; k <= s.size(); ++k) {
             if (k < s.size() && s[k] != ',') { item.push_back(s[k]); continue; }
             const size_t colon = item.find(':');
@@ -417,8 +414,24 @@ void Engine::step_frame(bool render_frame) {
     /* 指针只让 ImGui **真正命中窗口**的区域被捕获：面板外的空白区域仍交给场景/UI。
      * 判断用本帧 NewFrame 的 WantCaptureMouse（pointer 已在上面逐事件喂给 ImGui）。 */
     const bool imgui_pointer_capture = imgui_on && imgui_inited && mq_imgui_want_mouse();
-    if (imgui_pointer_capture) iframe.pointer_count = 0;
-    if (imgui_on && imgui_inited && mq_imgui_want_keyboard()) iframe.key_count = 0;
+    /* ImGui 捕获时仅屏蔽 DOWN/MOVE/WHEEL，放行 UP/CANCEL 事件，防止拖进面板或切焦点后按键/拖拽卡死。 */
+    if (imgui_pointer_capture) {
+        uint32_t kept = 0;
+        for (uint32_t i = 0; i < iframe.pointer_count; ++i) {
+            const uint32_t t = iframe.pointers[i].type;
+            if (t == MQ_PLATFORM_POINTER_UP || t == MQ_PLATFORM_POINTER_CANCEL)
+                iframe.pointers[kept++] = iframe.pointers[i];
+        }
+        iframe.pointer_count = kept;
+    }
+    if (imgui_on && imgui_inited && mq_imgui_want_keyboard()) {
+        uint32_t kept = 0;
+        for (uint32_t i = 0; i < iframe.key_count; ++i) {
+            if (!iframe.keys[i].down && iframe.keys[i].key != MQ_KEY_TEXT)
+                iframe.keys[kept++] = iframe.keys[i];
+        }
+        iframe.key_count = kept;
+    }
     /* OrbitControls：与 ImGui 同帧时，只有**没被面板命中**的指针才驱动相机。
      *   右键拖拽 = 环绕（platform 按钮编码：0=左 / 1=右 / 2=中）
      *   中键拖拽 = 平移（沿相机右/上轴移动 orbit_target，模型跟随鼠标）
@@ -570,7 +583,7 @@ void Engine::step_frame(bool render_frame) {
             !systems.particles3d.empty() || has_shader_pass || has_shader_graph ||
             imgui_on || imgui_backend || !shot_path.empty() || !shot_seq.empty() ||
             !frames_dir.empty() || !camera_captures.empty() || frame_capture_requested ||
-            std::getenv("MAQUE_CAPTURE_WGPU") != nullptr;
+            cfg.capture_wgpu_set;
         bool rt_dirty = false;
         for (const auto& rt : render_textures)
             if (rt.enabled && (rt.dirty || !rt.ready)) { rt_dirty = true; break; }
@@ -624,7 +637,7 @@ void Engine::step_frame(bool render_frame) {
     mq_obs_counter_add(obs, "frames", 1.0);
     mq_obs_gauge_set(obs, "entities", scene ? (double)scene->count() : 0.0);
     mq_obs_gauge_set(obs, "draws", (double)draws.size());
-    if (std::getenv("MAQUE_TRACE_TEXT")) {
+    if (cfg.trace_text) {
         int textured = 0, solid = 0;
         for (const auto& it : draws) (it.texture >= 0 ? textured : solid)++;
         std::print("[text] draws={} textured={} solid={}\n", draws.size(), textured, solid);
@@ -766,71 +779,7 @@ void Engine::step_frame(bool render_frame) {
         fr.env.sky_mode = 1;
         /* 环境光：scn.Scene.env_color/env_intensity + analytic studio IBL 参数（plans/19）。
          * env_sky_color/env_ground_color 全 0 = 由 env_color 派生（旧场景不改也有半球环境）。 */
-        float env_col[3] = { 0.27F, 0.28F, 0.31F };
-        float env_int = 1.6F;
-        float sky_col[3] = { 0.0F, 0.0F, 0.0F };
-        float ground_col[3] = { 0.0F, 0.0F, 0.0F };
-        float env_hi = 1.0F;
-        float env_rot_deg = 0.0F;
-        if (scene) {
-            env_col[0] = scene->desc.env_color.r;
-            env_col[1] = scene->desc.env_color.g;
-            env_col[2] = scene->desc.env_color.b;
-            env_int = scene->desc.env_intensity;
-            sky_col[0] = scene->desc.env_sky_color.r;
-            sky_col[1] = scene->desc.env_sky_color.g;
-            sky_col[2] = scene->desc.env_sky_color.b;
-            ground_col[0] = scene->desc.env_ground_color.r;
-            ground_col[1] = scene->desc.env_ground_color.g;
-            ground_col[2] = scene->desc.env_ground_color.b;
-            env_hi = scene->desc.env_highlight;
-            env_rot_deg = scene->desc.env_rotation;
-        }
-        const bool sky_zero = (sky_col[0] == 0.0F && sky_col[1] == 0.0F && sky_col[2] == 0.0F);
-        const bool ground_zero = (ground_col[0] == 0.0F && ground_col[1] == 0.0F && ground_col[2] == 0.0F);
-        for (int i = 0; i < 3; ++i) {
-            if (sky_zero) sky_col[i] = env_col[i] * 1.15F;
-            if (ground_zero) ground_col[i] = env_col[i] * 0.45F;
-            fr.env.env_color[i] = env_col[i];
-            fr.env.env_sky_color[i] = sky_col[i];
-            fr.env.env_ground_color[i] = ground_col[i];
-        }
-        fr.env.env_sky_color[3] = 1.0F;
-        fr.env.env_ground_color[3] = 1.0F;
-        fr.env.env_color[3] = 1.0F;
-        fr.env.intensity = env_int;
-        fr.env.env_highlight = env_hi;
-        fr.env.env_rotation = env_rot_deg * 3.14159265F / 180.0F;
-    /* envmap/IBL：显式 scene.env_texture 才启用（默认保留 analytic studio IBL 基线）；
-     * MAQUE_ENV_IBL=1 强制用内建 studio_env，MAQUE_ENV_IBL=0 强制关闭。 */
-    int32_t env_tex_id = -1, env_irr_id = -1;
-    std::string env_path = scene->desc.env_texture;
-    const char* env_force = std::getenv("MAQUE_ENV_IBL");
-    if (env_force && env_force[0] == '1') env_path = "builtin:/textures/studio_env";
-    if (env_force && env_force[0] == '0') env_path.clear();
-    if (!env_path.empty()) {
-        load_env_textures(env_path, env_tex_id, env_irr_id);
-        if (env_tex_id < 0) {
-            std::print(stderr, "runtime: env_texture '{}' 加载失败，回退 analytic IBL\n", env_path);
-            env_tex_id = -1; env_irr_id = -1;
-        }
-    }
-    /* 立方体环境贴图（第 26 轮）：env_cubemap 非空 → 6 面 cube（优先于 equirect），sky_mode=2。 */
-    int32_t env_cube_id = -1, env_cube_irr_id = -1;
-    if (!scene->desc.env_cubemap.empty()) {
-        load_env_cubemap(scene->desc.env_cubemap, env_cube_id, env_cube_irr_id);
-        if (env_cube_id < 0)
-            std::print(stderr, "runtime: env_cubemap '{}' 不可用，回退 {} IBL\n",
-                       scene->desc.env_cubemap, env_tex_id >= 0 ? "equirect" : "analytic");
-    }
-    fr.env.env_texture = env_tex_id;
-    fr.env.env_irradiance_texture = env_irr_id;
-    fr.env.env_cubemap = env_cube_id;
-    fr.env.env_cubemap_irradiance = env_cube_irr_id;
-    if (env_cube_id >= 0)
-        fr.env.sky_mode = scene->desc.env_background ? 2 : 1;
-    else
-        fr.env.sky_mode = (env_tex_id >= 0 && scene->desc.env_background) ? 3 : 1;
+        fill_frame_environment(fr);
     /* plans/27 M1-2/M1-3：雾/色调映射（同一帧的 low3d 复制体一并继承）。 */
     fill_atmosphere(fr);
         /* 低分辨率 3D 离屏 pass（RenderFactor<100%）。主 target 仍 TW×SHpx：
@@ -923,7 +872,7 @@ void Engine::step_frame(bool render_frame) {
         {
             const bool idle_ok =
                 direct_present && !need_pixels && !frame_capture_requested &&
-                !std::getenv("MAQUE_CAPTURE_WGPU") &&
+                !cfg.capture_wgpu_set &&
                 !imgui_on && !imgui_backend && !has_shader_pass && !has_shader_graph &&
                 !gltf_dynamic && spine_rt.items.empty() && dragonbones_rt.items.empty() && systems.particles.empty() &&
                 systems.particles3d.empty() && particle_fields.empty() &&
@@ -1015,12 +964,14 @@ void Engine::step_frame(bool render_frame) {
         f.env.sky_mode = 1;                       /* M1：背景色直出（3D 天空盒在 M3） */
         f.env.env_texture = -1;                   /* 2D 直呈路径无 3D env（避免 0 号纹理被误当 env） */
         f.env.env_irradiance_texture = -1;
+        f.env.env_cubemap = -1;
+        f.env.env_cubemap_irradiance = -1;
         for (int i = 0; i < 4; ++i) f.env.sky_color[i] = bg[i];
         bool skip2d = false;
         {
             const bool idle_ok =
                 direct_present && !need_pixels && !frame_capture_requested &&
-                !std::getenv("MAQUE_CAPTURE_WGPU") &&
+                !cfg.capture_wgpu_set &&
                 !imgui_on && !imgui_backend && !has_shader_pass && !has_shader_graph &&
                 spine_meshes.empty() && systems.particles.empty() && render_textures.empty() &&
                 iframe.pointer_count == 0 && iframe.key_count == 0 && !iframe.resized;
@@ -1079,7 +1030,7 @@ void Engine::step_frame(bool render_frame) {
         else
             rapi->render_views(rself, TW, SHpx, views.data(), (uint32_t)views.size(),
                                draws.data(), (uint32_t)draws.size(), bg, pixels.data(), (uint32_t)pixels.size());
-        if (std::getenv("MAQUE_TRACE_SPINE") && (frame % 20 == 0))
+        if (cfg.trace_spine && (frame % 20 == 0))
             std::print("[spine] render frame={} items={} meshes={}\n",
                        (long long)frame, draws.size(), spine_meshes.size());
     }
@@ -1104,7 +1055,8 @@ void Engine::step_frame(bool render_frame) {
      *   ③ mq_platform_present_ui：抓帧（MAQUE_CAPTURE）+ 单次 SDL_RenderPresent → 一起上屏
      * 这样不会再出现「先写窗口表面、又被 renderer present 覆盖 → 游戏画面不上屏」。
      * 无窗口 / MAQUE_PRESENT=off 时各步骤均为安全空操作。 */
-    if (!direct_present && platform && window && rapi && rself) {
+    /* 若本帧直呈失败回退 SDL，pixels 为空 → 跳过空指针上屏，下一帧起走完整 SDL 回读路径。 */
+    if (!direct_present && platform && window && rapi && rself && !pixels.empty()) {
         MQ_TRACY_ZONE_N(platform, "present");   // Tracy：上传纹理 + ImGui pass + 单次 present
         /* 渲染目标已经包含 Canvas viewport/留边；这里只做目标到 drawable 的最终输出缩放。 */
         int dx = 0, dy = 0;
@@ -1121,7 +1073,7 @@ void Engine::step_frame(bool render_frame) {
         const double pms = std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - stat_present0).count();
         stat_present_ms = stat_present_ms > 0 ? (float)(stat_present_ms * 0.9 + pms * 0.1) : (float)pms;
-        if (const char* ts = std::getenv("MAQUE_TRACE_STATS"); ts && *ts && *ts != '0' && frame % 30 == 0)
+        if (cfg.trace_stats && frame % 30 == 0)
             std::print("[stats] frame={} fps={:.1f} total={:.1f}ms logic={:.1f} render={:.1f} present={:.1f} "
                        "draws={} ui_draws={} 3d_draws={} tris={} verts={} vram_bytes={} target={}x{} imgui={}\n",
                        (long long)frame, stat_fps,

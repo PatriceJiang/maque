@@ -154,6 +154,12 @@
       - { fn: mq_control_set_tools_json, returns: "void", args: [ { name: c, type: "mq_control*" }, { name: fn, type: "mq_control_tools_json_fn" }, { name: user, type: "void*" } ] }
       - { fn: mq_control_is_mutating, returns: int, args: [ { name: method, type: "const char*" } ],
           doc: "该方法是否为变更类（权限判定；由 control_list 的 mutating 标记生成）" }
+      - { fn: mq_control_set_read_only, returns: void, args: [ { name: c, type: "mq_control*" }, { name: read_only, type: int } ],
+          doc: "切换只读会话门控（由 JSON DOM 解析后统一拦截变更类方法，含 MCP tools/call）" }
+      - { fn: mq_control_read_only, returns: int, args: [ { name: c, type: "mq_control*" } ],
+          doc: "查询当前是否处于只读会话" }
+      - { fn: mq_control_rejected, returns: uint32_t, args: [ { name: c, type: "mq_control*" } ],
+          doc: "因只读权限被拒绝的累计请求数" }
       # ---- 控制端点（inspector 用；docs/09/11、plans/17 §3）：单线程、非阻塞、帧边界轮询 ----
       - { fn: mq_control_server_create, returns: "mq_control_server*", args: [ { name: c, type: "mq_control*" }, { name: spec, type: "const char*" }, { name: read_only, type: "int" } ],
           doc: "监听端点：spec = \"tcp:7777\" / \"uds:/tmp/x.sock\" / \"7777\"（仅回环）；read_only=1 时拒绝变更类方法" }

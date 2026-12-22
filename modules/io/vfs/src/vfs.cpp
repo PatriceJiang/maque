@@ -8,6 +8,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <mutex>
 
 using namespace maque::vfs;
 
@@ -19,6 +20,8 @@ struct Vfs {
     BlobTable          mems;            // mem:// 内容（键 = "命名空间/rel"）
     ZipStore           zips;            // 已解析归档
     UrlCache           urls;            // http(s) 会话内容缓存
+    std::mutex         mu;              // 保护并发预载访问共享状态（urls/zips）
+    bool               allow_local_file = true;   // 远程不可信场景设为 false 禁止 file:// 直读
 };
 
 /* 找到匹配 path（最长前缀）的挂载；返回相对路径。 */
@@ -106,7 +109,34 @@ void mq_vfs_register_builtin(mq_vfs* vfs, const char* logical, const void* data,
     b.assign((const uint8_t*)data, (const uint8_t*)data + size);
 }
 
+void mq_vfs_set_allow_local_file(mq_vfs* vfs, int allow) {
+    if (!vfs) return;
+    auto* v = reinterpret_cast<Vfs*>(vfs);
+    std::lock_guard<std::mutex> lk(v->mu);
+    v->allow_local_file = allow != 0;
+}
+
 int mq_vfs_exists(mq_vfs* vfs, const char* path) {
+    if (!vfs || !path) return 0;
+    auto* v = reinterpret_cast<Vfs*>(vfs);
+    /* 本地目录挂载直接走轻量 stat，避免为大文件分配完整堆缓冲。 */
+    if (std::strncmp(path, "file://", 7) == 0) {
+        std::lock_guard<std::mutex> lk(v->mu);
+        if (!v->allow_local_file || !path_is_safe(path + 7)) return 0;
+        return file_exists("", path + 7) ? 1 : 0;
+    }
+    if (std::strncmp(path, "builtin:", 8) != 0 && std::strncmp(path, "asset://", 8) != 0) {
+        std::string p = path;
+        if (p.rfind("res://", 0) == 0) p = p.substr(5);
+        if (path_is_safe(p) && p.find("://") == std::string::npos) {
+            std::string rel;
+            const Mount* m = resolve(v, p, rel);
+            if (m && m->backend == Backend::File) {
+                if (v->mems.find(rel.empty() ? m->source : rel) != v->mems.end()) return 1;
+                return file_exists(m->source, rel) ? 1 : 0;
+            }
+        }
+    }
     void* data = nullptr; size_t size = 0;
     if (mq_vfs_read(vfs, path, &data, &size) != MQ_VFS_OK) return 0;
     mq_vfs_free(data);
@@ -123,7 +153,12 @@ int mq_vfs_read(mq_vfs* vfs, const char* path, void** out, size_t* out_size) {
     // builtin: 内建资源（引擎提供，区分于 assets）
     if (std::strncmp(path, "builtin:", 8) == 0) return builtin_read(v->builtins, path + 8, out, out_size);
     // file:// 直读本地文件、asset:// 直读 APK asset（不经挂载）；res:// 为资源根别名
-    if (std::strncmp(path, "file://", 7) == 0) return file_read("", path + 7, out, out_size);
+    if (std::strncmp(path, "file://", 7) == 0) {
+        bool allow_local = true;
+        { std::lock_guard<std::mutex> lk(v->mu); allow_local = v->allow_local_file; }
+        if (!allow_local || !path_is_safe(path + 7)) return MQ_VFS_ERR_ARG;
+        return file_read("", path + 7, out, out_size);
+    }
     if (std::strncmp(path, "asset://", 8) == 0) return asset_read("", path + 8, out, out_size);
     std::string p = path;
     if (p.rfind("res://", 0) == 0) p = p.substr(5);
@@ -131,9 +166,12 @@ int mq_vfs_read(mq_vfs* vfs, const char* path, void** out, size_t* out_size) {
     // 路径穿越防护（docs/04 §9）：所有后端统一拦截 ".." 段
     if (!path_is_safe(p)) return MQ_VFS_ERR_ARG;
 
-    // 直接 URL（http(s)/file）→ 经 libcurl 抓取（浏览器式，docs/04/16）
-    if (p.find("://") != std::string::npos && p.rfind("file://", 0) != 0)
+    // 直接 URL：仅允许严格 http:// 或 https://，拒绝 gopher/dict/ftp/大写 FILE:// 等任意协议
+    if (p.find("://") != std::string::npos) {
+        if (!is_url(p)) return MQ_VFS_ERR_UNSUPPORTED;
+        std::lock_guard<std::mutex> lk(v->mu);
         return url_read(v->urls, p, out, out_size);
+    }
 
     std::string rel;
     const Mount* m = resolve(v, p, rel);
@@ -144,12 +182,16 @@ int mq_vfs_read(mq_vfs* vfs, const char* path, void** out, size_t* out_size) {
             /* mem 挂载：source 即"内存命名空间"，条目键为 "namespace/rel"（docs/04 内存后端） */
             return mem_read(v->mems, m->source, rel, out, out_size);
         case Backend::Zip:
+        {
+            std::lock_guard<std::mutex> lk(v->mu);
             return zip_read(v->zips, m->source, rel, out, out_size);
+        }
         case Backend::Url: {
             /* URL 目录挂载：基址 + 逐段编码的相对路径（docs/04 §4 http(s) 后端） */
             std::string encoded;
             const int rc = url_encode_rel(rel, encoded);
             if (rc != MQ_VFS_OK) return rc;
+            std::lock_guard<std::mutex> lk(v->mu);
             return url_read(v->urls, m->source + encoded, out, out_size);
         }
         case Backend::Asset:

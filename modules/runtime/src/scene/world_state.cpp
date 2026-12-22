@@ -77,52 +77,55 @@ void Engine::world_restore(const mq_snapshot* snap) {
     const void* bytes = mq_snapshot_bytes(const_cast<mq_snapshot*>(snap), &n);
     if (!bytes || !n) return;
     const size_t used = scene->decode(*this, (const uint8_t*)bytes, n);
-    if (used && used + 8 <= n) {
+    if (used && 8 <= n - used) {
         uint64_t phys_size = 0;
         std::memcpy(&phys_size, (const uint8_t*)bytes + used, 8);
         const uint8_t* ps = (const uint8_t*)bytes + used + 8;
         size_t off = used + 8;
-        if (physics && phys_size && off + phys_size <= n) {
-            mq_physics_load_state(physics, ps, phys_size);
-            /* 关节不在 Rapier 快照里：body 恢复后按 physics.Joint 组件重建。 */
-            physics_role_joints.clear();
-            physics_components_sync_joints();
-            physics_area_step();
-            off += phys_size;
+        if (phys_size && phys_size <= (uint64_t)(n - off)) {
+            if (physics) {
+                mq_physics_load_state(physics, ps, (size_t)phys_size);
+                /* 关节不在 Rapier 快照里：body 恢复后按 physics.Joint 组件重建。 */
+                physics_role_joints.clear();
+                physics_components_sync_joints();
+                physics_area_step();
+            }
+            off += (size_t)phys_size;
         }
         systems.particles.clear();
-        if (off + 8 <= n) {                                  // 模拟帧号
+        if (8 <= n - off) {                                  // 模拟帧号
             uint64_t fr = 0;
             std::memcpy(&fr, (const uint8_t*)bytes + off, 8);
             off += 8;
             frame = fr;
         }
-        if (off + 4 <= n) {                                  // 引擎 RNG 状态
+        if (4 <= n - off) {                                  // 引擎 RNG 状态
             uint32_t rng_state = 0;
             std::memcpy(&rng_state, (const uint8_t*)bytes + off, 4);
             off += 4;
             rng = rng_state;
         }
-        if (off + 4 <= n) {                                  // 发射累加器（发射相位，确定性）
+        if (4 <= n - off) {                                  // 发射累加器（发射相位，确定性）
             uint32_t acount = 0;
             std::memcpy(&acount, (const uint8_t*)bytes + off, 4);
             off += 4;
             systems.emitter_accum.clear();
-            for (uint32_t i = 0; i < acount && off + 4 <= n; ++i) {
+            for (uint32_t i = 0; i < acount && 4 <= n - off; ++i) {
                 int32_t v = 0;
                 std::memcpy(&v, (const uint8_t*)bytes + off, 4);
                 off += 4;
                 systems.emitter_accum.push_back(v);
             }
         }
-        if (off + 4 <= n) {
+        if (4 <= n - off) {
             uint32_t pcount = 0;
             std::memcpy(&pcount, (const uint8_t*)bytes + off, 4);
             off += 4;
             if (pcount < 100000) {
                 systems.particles.reserve(pcount);
+                constexpr size_t kP2DBytes = 11 * 4;         // owner(4) + 10 float(40) = 44B
                 for (uint32_t i = 0; i < pcount; ++i) {
-                    if (off + sizeof(SystemsRuntime::Particle) - sizeof(int) > n) break;
+                    if (kP2DBytes > n - off) break;
                     SystemsRuntime::Particle p{};
                     std::memcpy(&p.owner, (const uint8_t*)bytes + off, 4); off += 4;
                     std::memcpy(&p.x, (const uint8_t*)bytes + off, 4); off += 4;
@@ -142,16 +145,16 @@ void Engine::world_restore(const mq_snapshot* snap) {
         /* 3D 粒子（'P3D1' 块；plans/28 §4.7）。旧快照没有该块：只清空状态、不消费字节。 */
         systems.particles3d.clear();
         systems.particle3d_accum.clear();
-        if (off + 4 <= n) {
+        if (4 <= n - off) {
             uint32_t magic = 0;
             std::memcpy(&magic, (const uint8_t*)bytes + off, 4);
             if (magic == kP3D1Magic) {
                 off += 4;
                 uint32_t acount = 0;
-                if (off + 4 <= n) {
+                if (4 <= n - off) {
                     std::memcpy(&acount, (const uint8_t*)bytes + off, 4);
                     off += 4;
-                    for (uint32_t i = 0; i < acount && off + 8 <= n; ++i) {
+                    for (uint32_t i = 0; i < acount && 8 <= n - off; ++i) {
                         int32_t owner = 0;
                         uint32_t value = 0;
                         std::memcpy(&owner, (const uint8_t*)bytes + off, 4); off += 4;
@@ -160,7 +163,7 @@ void Engine::world_restore(const mq_snapshot* snap) {
                     }
                 }
                 uint32_t count = 0;
-                if (off + 4 <= n) {
+                if (4 <= n - off) {
                     std::memcpy(&count, (const uint8_t*)bytes + off, 4);
                     off += 4;
                     if (count < 100000) {
@@ -168,7 +171,7 @@ void Engine::world_restore(const mq_snapshot* snap) {
                         /* 每粒子固定 96B：owner(4) + 15 float(60) + 8 color float(32)。 */
                         constexpr size_t kP3D1Bytes = 4 + 15 * 4 + 8 * 4;
                         for (uint32_t i = 0; i < count; ++i) {
-                            if (off + kP3D1Bytes > n) break;
+                            if (kP3D1Bytes > n - off) break;
                             SystemsRuntime::Particle3D p{};
                             const uint8_t* q = (const uint8_t*)bytes + off;
                             std::memcpy(&p.owner, q + 0, 4);
@@ -203,8 +206,8 @@ void Engine::world_restore(const mq_snapshot* snap) {
         const int inst_mode = restore_instances((const uint8_t*)bytes, n, off);
         if (inst_mode == 1) {
             (void)dispatch_instance_on_start(0);
-            if (global_bus) (void)call_global_event("on_start", 0.0, 0.0, 0.0, nullptr);
-            if (overlay_bus) (void)call_overlay_event("on_start", 0.0, 0.0, 0.0, nullptr);
+            if (global_bus || global_script_instance) (void)call_global_event("on_start", 0.0, 0.0, 0.0, nullptr);
+            if (overlay_bus || overlay_script_instance) (void)call_overlay_event("on_start", 0.0, 0.0, 0.0, nullptr);
         }
     }
     scene->update_world(*this);
@@ -245,21 +248,16 @@ uint64_t Engine::global_checksum() {
 void Engine::checksum_init() {
     if (checksum_checked) return;
     checksum_checked = true;
-    auto env_on = [](const char* name) {
-        const char* v = std::getenv(name);
-        if (!v || !*v) return false;
-        return std::strcmp(v, "0") != 0 && std::strcmp(v, "off") != 0 &&
-               std::strcmp(v, "false") != 0;
-    };
-    const char* c = std::getenv("MAQUE_CHECKSUM");
-    if (c && *c)
-        checksum_track = std::strcmp(c, "0") != 0 && std::strcmp(c, "off") != 0 &&
-                         std::strcmp(c, "false") != 0;
+    if (!cfg.checksum.empty())
+        checksum_track = cfg.checksum != "0" && cfg.checksum != "off" && cfg.checksum != "false";
     /* 这些路径没有逐帧 checksum 就无法判断 replay 是否失步 / 崩溃现场是否可复现。 */
-    if (env_on("MAQUE_REPLAY") || env_on("MAQUE_RECORD") || env_on("MAQUE_TRAIL_OUT") ||
-        env_on("MAQUE_CRASH_REPORT"))
+    auto active_path = [](const std::string& v) {
+        return !v.empty() && v != "0" && v != "off" && v != "false";
+    };
+    if (active_path(cfg.replay) || active_path(cfg.record) ||
+        active_path(cfg.trail_out) || active_path(cfg.crash_report))
         checksum_track = true;
-    if (env_on("MAQUE_CHECKSUM_INFO")) {
+    if (cfg.checksum_info) {
         if (checksum_track) std::print("runtime: checksum per-frame=on\n");
         else std::print("runtime: checksum per-frame=off (final fingerprint at exit)\n");
     }
@@ -271,6 +269,8 @@ uint64_t Engine::world_checksum() {
     h ^= instance_checksum() * 1099511628211ull;      // 实例结构（docs/32 §6.3/§8）
     h ^= global_checksum() * 1099511628211ull;        // 全局状态（空 → 0，零回归）
     if (physics) h ^= mq_physics_checksum(physics) * 1099511628211ull;
+    if (physics3d && mq_physics3d_features() != 0)
+        h ^= mq_physics3d_checksum(physics3d) * 1099511628211ull;
     for (auto& p : systems.particles) {
         h ^= (uint64_t)(int64_t)(p.x * 4096.0F); h *= 1099511628211ull;
         h ^= (uint64_t)(int64_t)(p.y * 4096.0F); h *= 1099511628211ull;

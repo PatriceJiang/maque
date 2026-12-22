@@ -22,17 +22,52 @@ struct Parser {
     const char* p;
     const char* end;
     bool ok = true;
+    int  depth = 0;
+    static constexpr int kMaxDepth = 256;
 
     void skip() { while (p < end && (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r')) ++p; }
     bool fail() { ok = false; return false; }
+
+    static bool hex4(const char* q, uint32_t& out) {
+        uint32_t v = 0;
+        for (int i = 0; i < 4; ++i) {
+            const char c = q[i];
+            v <<= 4;
+            if (c >= '0' && c <= '9') v |= (uint32_t)(c - '0');
+            else if (c >= 'a' && c <= 'f') v |= (uint32_t)(10 + c - 'a');
+            else if (c >= 'A' && c <= 'F') v |= (uint32_t)(10 + c - 'A');
+            else return false;
+        }
+        out = v;
+        return true;
+    }
+
+    static void append_utf8(std::string& s, uint32_t cp) {
+        if (cp <= 0x7Fu) {
+            s.push_back((char)cp);
+        } else if (cp <= 0x7FFu) {
+            s.push_back((char)(0xC0u | (cp >> 6)));
+            s.push_back((char)(0x80u | (cp & 0x3Fu)));
+        } else if (cp <= 0xFFFFu) {
+            s.push_back((char)(0xE0u | (cp >> 12)));
+            s.push_back((char)(0x80u | ((cp >> 6) & 0x3Fu)));
+            s.push_back((char)(0x80u | (cp & 0x3Fu)));
+        } else if (cp <= 0x10FFFFu) {
+            s.push_back((char)(0xF0u | (cp >> 18)));
+            s.push_back((char)(0x80u | ((cp >> 12) & 0x3Fu)));
+            s.push_back((char)(0x80u | ((cp >> 6) & 0x3Fu)));
+            s.push_back((char)(0x80u | (cp & 0x3Fu)));
+        }
+    }
 
     JVal parse() {
         skip();
         JVal v;
         if (p >= end) { fail(); return v; }
+        if (depth >= kMaxDepth) { fail(); return v; }
         char c = *p;
-        if (c == '{') v = parse_obj();
-        else if (c == '[') v = parse_arr();
+        if (c == '{') { ++depth; v = parse_obj(); --depth; }
+        else if (c == '[') { ++depth; v = parse_arr(); --depth; }
         else if (c == '"') { v.kind = JVal::Str; v.str = parse_str(); }
         else if (c == 't' || c == 'f') v = parse_bool();
         else if (c == 'n') v = parse_null();
@@ -62,8 +97,28 @@ struct Parser {
                 switch (*p) {
                     case 'n': s.push_back('\n'); break;
                     case 't': s.push_back('\t'); break;
+                    case 'r': s.push_back('\r'); break;
+                    case 'b': s.push_back('\b'); break;
+                    case 'f': s.push_back('\f'); break;
                     case '"': s.push_back('"'); break;
                     case '\\': s.push_back('\\'); break;
+                    case '/': s.push_back('/'); break;
+                    case 'u': {
+                        if (end - (p + 1) < 4) { fail(); return s; }
+                        uint32_t cp = 0;
+                        if (!hex4(p + 1, cp)) { fail(); return s; }
+                        p += 4;
+                        if (cp >= 0xD800u && cp <= 0xDBFFu && end - (p + 1) >= 6 &&
+                            p[1] == '\\' && p[2] == 'u') {
+                            uint32_t lo = 0;
+                            if (hex4(p + 3, lo) && lo >= 0xDC00u && lo <= 0xDFFFu) {
+                                cp = 0x10000u + (((cp - 0xD800u) << 10) | (lo - 0xDC00u));
+                                p += 6;
+                            }
+                        }
+                        append_utf8(s, cp);
+                        break;
+                    }
                     default: s.push_back(*p); break;
                 }
             } else s.push_back(*p);
@@ -74,10 +129,21 @@ struct Parser {
     }
     JVal parse_num() {
         JVal v; v.kind = JVal::Num;
+        /* 严格限制在 [p, end) 内拷贝到 NUL 终止栈缓冲再调 strtod，杜绝非 NUL 缓冲越界读。 */
+        char tmp[128];
+        size_t n = 0;
+        while (p + n < end && n + 1 < sizeof(tmp)) {
+            const char c = p[n];
+            if ((c >= '0' && c <= '9') || c == '-' || c == '+' || c == '.' || c == 'e' || c == 'E')
+                tmp[n++] = c;
+            else break;
+        }
+        if (n == 0) { fail(); return v; }
+        tmp[n] = '\0';
         char* endp = nullptr;
-        v.num = std::strtod(p, &endp);
-        if (endp == p) { fail(); return v; }
-        p = endp;
+        v.num = std::strtod(tmp, &endp);
+        if (endp == tmp) { fail(); return v; }
+        p += (size_t)(endp - tmp);
         return v;
     }
     JVal parse_arr() {
@@ -134,17 +200,17 @@ void write_scalar(mq_reflect_ctx* ctx, void* p, mq_type_kind kind, uint32_t type
     if (kind == MQ_TK_ENUM) { const mq_type_desc* e = mq_reflect_type_by_id(ctx, type_id); w = e ? e->size : 4; }
     if (w == 0) return;
     switch (kind) {
-        case MQ_TK_F32: *(float*)p = (float)num; return;
-        case MQ_TK_F64: *(double*)p = num; return;
-        case MQ_TK_BOOL: *(uint8_t*)p = num != 0.0; return;
+        case MQ_TK_F32: { float x = (float)num; std::memcpy(p, &x, 4); return; }
+        case MQ_TK_F64: { std::memcpy(p, &num, 8); return; }
+        case MQ_TK_BOOL: { uint8_t x = num != 0.0 ? 1 : 0; std::memcpy(p, &x, 1); return; }
         default: break;
     }
     const bool uns = (kind == MQ_TK_U8 || kind == MQ_TK_U16 || kind == MQ_TK_U32 || kind == MQ_TK_U64);
     switch (w) {
-        case 1: if (uns) *(uint8_t*)p = (uint8_t)num; else *(int8_t*)p = (int8_t)num; return;
-        case 2: if (uns) *(uint16_t*)p = (uint16_t)num; else *(int16_t*)p = (int16_t)num; return;
-        case 4: if (uns) *(uint32_t*)p = (uint32_t)num; else *(int32_t*)p = (int32_t)num; return;
-        case 8: if (uns) *(uint64_t*)p = (uint64_t)num; else *(int64_t*)p = (int64_t)num; return;
+        case 1: { if (uns) { uint8_t x = (uint8_t)num; std::memcpy(p, &x, 1); } else { int8_t x = (int8_t)num; std::memcpy(p, &x, 1); } return; }
+        case 2: { if (uns) { uint16_t x = (uint16_t)num; std::memcpy(p, &x, 2); } else { int16_t x = (int16_t)num; std::memcpy(p, &x, 2); } return; }
+        case 4: { if (uns) { uint32_t x = (uint32_t)num; std::memcpy(p, &x, 4); } else { int32_t x = (int32_t)num; std::memcpy(p, &x, 4); } return; }
+        case 8: { if (uns) { uint64_t x = (uint64_t)num; std::memcpy(p, &x, 8); } else { int64_t x = (int64_t)num; std::memcpy(p, &x, 8); } return; }
         default: return;
     }
 }
@@ -198,12 +264,31 @@ void apply_field(mq_reflect_ctx* ctx, const mq_field_desc* f, void* fp, const JV
             if (v.kind == JVal::Str) *reinterpret_cast<std::string*>(fp) = v.str;
             return;
         case MQ_TK_ARRAY_FIXED: {
-            /* 仅处理"具名 struct 元素"的定长数组（元素类型由 type_id 提供）。 */
-            if (v.kind != JVal::Arr) return;
             const mq_type_desc* et = mq_reflect_type_by_id(ctx, f->type_id);
-            if (!et) return;
-            for (uint32_t i = 0; i < f->count && i < v.arr.size(); ++i)
-                apply_struct(ctx, et, (uint8_t*)fp + (size_t)i * et->size, v.arr[i]);
+            if (!et && f->elem_kind == MQ_TK_I8 && v.kind == JVal::Str) {
+                /* char[N] 兼容 JSON 字符串输入：零填充后拷贝并保留 NUL 终止（若空间允许）。 */
+                std::memset(fp, 0, f->count);
+                const size_t copy_n = v.str.size() < f->count ? v.str.size() : (f->count ? f->count - 1 : 0);
+                if (copy_n) std::memcpy(fp, v.str.data(), copy_n);
+                return;
+            }
+            if (v.kind != JVal::Arr) return;
+            if (et) {
+                for (uint32_t i = 0; i < f->count && i < v.arr.size(); ++i)
+                    apply_struct(ctx, et, (uint8_t*)fp + (size_t)i * et->size, v.arr[i]);
+                return;
+            }
+            const size_t ew = kind_width(f->elem_kind);
+            if (!ew) return;
+            for (uint32_t i = 0; i < f->count && i < v.arr.size(); ++i) {
+                uint8_t* ep = (uint8_t*)fp + (size_t)i * ew;
+                if (f->elem_kind == MQ_TK_ASSET_REF || f->elem_kind == MQ_TK_ENTITY_REF)
+                    apply_ref(ctx, f, ep, v.arr[i]);
+                else if (v.arr[i].kind == JVal::Num)
+                    write_scalar(ctx, ep, f->elem_kind, 0, v.arr[i].num);
+                else if (v.arr[i].kind == JVal::Bool)
+                    write_scalar(ctx, ep, f->elem_kind, 0, v.arr[i].b ? 1.0 : 0.0);
+            }
             return;
         }
         case MQ_TK_ARRAY_DYN: {
@@ -220,10 +305,25 @@ void apply_field(mq_reflect_ctx* ctx, const mq_field_desc* f, void* fp, const JV
                 return;
             }
             const mq_type_desc* et = mq_reflect_type_by_id(ctx, f->elem_type_id);
-            if (!et) return;
+            if (et) {
+                f->container_resize(fp, (uint32_t)v.arr.size());
+                for (uint32_t i = 0; i < (uint32_t)v.arr.size(); ++i)
+                    apply_struct(ctx, et, f->container_elem(fp, i), v.arr[i]);
+                return;
+            }
+            const size_t ew = kind_width(f->elem_kind);
+            if (!ew) return;
             f->container_resize(fp, (uint32_t)v.arr.size());
-            for (uint32_t i = 0; i < (uint32_t)v.arr.size(); ++i)
-                apply_struct(ctx, et, f->container_elem(fp, i), v.arr[i]);
+            for (uint32_t i = 0; i < (uint32_t)v.arr.size(); ++i) {
+                void* ep = f->container_elem(fp, i);
+                if (!ep) continue;
+                if (f->elem_kind == MQ_TK_ASSET_REF || f->elem_kind == MQ_TK_ENTITY_REF)
+                    apply_ref(ctx, f, ep, v.arr[i]);
+                else if (v.arr[i].kind == JVal::Num)
+                    write_scalar(ctx, ep, f->elem_kind, 0, v.arr[i].num);
+                else if (v.arr[i].kind == JVal::Bool)
+                    write_scalar(ctx, ep, f->elem_kind, 0, v.arr[i].b ? 1.0 : 0.0);
+            }
             return;
         }
         default:
@@ -238,31 +338,30 @@ size_t kind_width(mq_type_kind k);
 
 void write_json_scalar(std::string& out, const void* p, mq_type_kind kind) {
     switch (kind) {
-        case MQ_TK_BOOL: out += (*(const uint8_t*)p) ? "true" : "false"; return;
+        case MQ_TK_BOOL: { uint8_t v = 0; std::memcpy(&v, p, 1); out += v ? "true" : "false"; return; }
         case MQ_TK_F32: {
+            float v = 0.0F; std::memcpy(&v, p, 4);
             char buf[64];
-            std::snprintf(buf, sizeof buf, "%.9g", (double)*(const float*)p);
+            std::snprintf(buf, sizeof buf, "%.9g", (double)v);
             out += buf;
             return;
         }
         case MQ_TK_F64: {
+            double v = 0.0; std::memcpy(&v, p, 8);
             char buf[64];
-            std::snprintf(buf, sizeof buf, "%.17g", *(const double*)p);
+            std::snprintf(buf, sizeof buf, "%.17g", v);
             out += buf;
             return;
         }
-        case MQ_TK_I8:  out += std::to_string((int)*(const int8_t*)p); return;
-        case MQ_TK_U8:  out += std::to_string((unsigned)*(const uint8_t*)p); return;
-        case MQ_TK_I16: out += std::to_string(*(const int16_t*)p); return;
-        case MQ_TK_U16: out += std::to_string(*(const uint16_t*)p); return;
-        case MQ_TK_I32: out += std::to_string(*(const int32_t*)p); return;
-        case MQ_TK_U32: out += std::to_string(*(const uint32_t*)p); return;
-        case MQ_TK_I64: out += std::to_string(*(const int64_t*)p); return;
-        case MQ_TK_U64: out += std::to_string(*(const uint64_t*)p); return;
-        case MQ_TK_ENUM: {
-            out += std::to_string((long long)(*(const int32_t*)p));
-            return;
-        }
+        case MQ_TK_I8:  { int8_t v = 0; std::memcpy(&v, p, 1); out += std::to_string((int)v); return; }
+        case MQ_TK_U8:  { uint8_t v = 0; std::memcpy(&v, p, 1); out += std::to_string((unsigned)v); return; }
+        case MQ_TK_I16: { int16_t v = 0; std::memcpy(&v, p, 2); out += std::to_string((int)v); return; }
+        case MQ_TK_U16: { uint16_t v = 0; std::memcpy(&v, p, 2); out += std::to_string((unsigned)v); return; }
+        case MQ_TK_I32: { int32_t v = 0; std::memcpy(&v, p, 4); out += std::to_string(v); return; }
+        case MQ_TK_U32: { uint32_t v = 0; std::memcpy(&v, p, 4); out += std::to_string(v); return; }
+        case MQ_TK_I64: { int64_t v = 0; std::memcpy(&v, p, 8); out += std::to_string(v); return; }
+        case MQ_TK_U64: { uint64_t v = 0; std::memcpy(&v, p, 8); out += std::to_string(v); return; }
+        case MQ_TK_ENUM: { int32_t v = 0; std::memcpy(&v, p, 4); out += std::to_string((long long)v); return; }
         /* 引用（{u32,u32} / {u64}）：输出 **十六进制字符串** —— 64 位内容哈希超出 double 精度
          * （2^53），走数值会在文本往返时丢位（docs/06 §3 稳定 ID）。 */
         case MQ_TK_ENTITY_REF:
@@ -298,6 +397,16 @@ void write_json_string(std::string& out, const std::string& s) {
     out += '"';
 }
 
+mq_type_kind enum_scalar_kind(const mq_type_desc* et) {
+    if (!et) return MQ_TK_I32;
+    switch (et->size) {
+        case 1: return MQ_TK_I8;
+        case 2: return MQ_TK_I16;
+        case 8: return MQ_TK_I64;
+        default: return MQ_TK_I32;
+    }
+}
+
 void write_json_value(mq_reflect_ctx* ctx, const mq_type_desc* t, const void* obj, std::string& out);
 
 void write_json_field(mq_reflect_ctx* ctx, const mq_field_desc* f, const void* fp, std::string& out) {
@@ -309,20 +418,20 @@ void write_json_field(mq_reflect_ctx* ctx, const mq_field_desc* f, const void* f
         }
         case MQ_TK_ENUM: {
             const mq_type_desc* et = mq_reflect_type_by_id(ctx, f->type_id);
-            const size_t w = kind_width(f->kind);
-            (void)w;
-            if (et) write_json_scalar(out, fp, et->size == 8 ? MQ_TK_I64 : MQ_TK_I32);
+            if (et) write_json_scalar(out, fp, enum_scalar_kind(et));
             else out += "0";
             return;
         }
         case MQ_TK_STRING: write_json_string(out, *reinterpret_cast<const std::string*>(fp)); return;
         case MQ_TK_ARRAY_FIXED: {
             const mq_type_desc* et = mq_reflect_type_by_id(ctx, f->type_id);
+            const size_t ew = et ? 0 : kind_width(f->elem_kind);
             out += '[';
             for (uint32_t i = 0; i < f->count; ++i) {
                 if (i) out += ',';
                 if (et) write_json_value(ctx, et, (const uint8_t*)fp + (size_t)i * et->size, out);
-                else write_json_scalar(out, (const uint8_t*)fp + (size_t)i * kind_width(f->kind), f->kind);
+                else if (ew) write_json_scalar(out, (const uint8_t*)fp + (size_t)i * ew, f->elem_kind);
+                else out += "0";
             }
             out += ']';
             return;
@@ -335,7 +444,7 @@ void write_json_field(mq_reflect_ctx* ctx, const mq_field_desc* f, const void* f
                     for (uint32_t i = 0; i < n; ++i) {
                         if (i) out += ',';
                         const auto* e = (const std::string*)f->container_elem(const_cast<void*>(fp), i);
-                        out += '"'; out += e ? *e : std::string(); out += '"';
+                        write_json_string(out, e ? *e : std::string());
                     }
                 }
                 out += ']';
@@ -349,6 +458,12 @@ void write_json_field(mq_reflect_ctx* ctx, const mq_field_desc* f, const void* f
                     if (i) out += ',';
                     write_json_value(ctx, et, f->container_elem(const_cast<void*>(fp), i), out);
                 }
+            } else if (!et && kind_width(f->elem_kind) && f->container_size && f->container_elem) {
+                const uint32_t n = f->container_size(fp);
+                for (uint32_t i = 0; i < n; ++i) {
+                    if (i) out += ',';
+                    write_json_scalar(out, f->container_elem(const_cast<void*>(fp), i), f->elem_kind);
+                }
             }
             out += ']';
             return;
@@ -358,7 +473,7 @@ void write_json_field(mq_reflect_ctx* ctx, const mq_field_desc* f, const void* f
 }
 
 void write_json_value(mq_reflect_ctx* ctx, const mq_type_desc* t, const void* obj, std::string& out) {
-    if (t->flags & MQ_TYPE_ENUM) { write_json_scalar(out, obj, t->size == 8 ? MQ_TK_I64 : MQ_TK_I32); return; }
+    if (t->flags & MQ_TYPE_ENUM) { write_json_scalar(out, obj, enum_scalar_kind(t)); return; }
     out += '{';
     bool first = true;
     for (uint32_t i = 0; i < t->field_count; ++i) {

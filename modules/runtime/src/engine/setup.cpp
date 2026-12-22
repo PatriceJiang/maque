@@ -15,9 +15,8 @@ struct StartupTrace {
     std::chrono::steady_clock::time_point t0{};
     std::chrono::steady_clock::time_point last{};
 
-    void begin() {
-        const char* e = std::getenv("MAQUE_TRACE_STARTUP");
-        on = e && *e && std::strcmp(e, "0") != 0;
+    void begin(bool enabled) {
+        on = enabled;
         if (!on) return;
         t0 = last = std::chrono::steady_clock::now();
         std::print("[startup] {:>7.1f} ms  begin\n", 0.0);
@@ -88,14 +87,14 @@ bool mount_scene_source(mq_vfs* vfs, const std::string& scn_path, std::string& v
  *   scenes/khronos/          -> ../../.deps/khronos-env
  *   CWD/.deps/khronos-env
  * 显式 MAQUE_MOUNT 里已有 /khronos_env= 时尊重用户设置（不覆盖）。 */
-void apply_khronos_env_mount(mq_vfs* vfs, const std::string& scn_dir, const std::string& scene_text) {
+void apply_khronos_env_mount(mq_vfs* vfs, const std::string& scn_dir, const std::string& scene_text,
+                             const std::string& mount_spec) {
     if (!vfs || scn_dir.empty()) return;
     if (scene_text.find("/khronos_env") == std::string::npos) return;   // 只有用到 HDRI 的场景才挂
     if (scn_dir.rfind("http://", 0) == 0 || scn_dir.rfind("https://", 0) == 0 ||
         scn_dir.rfind("asset://", 0) == 0)
         return;
-    if (const char* spec = std::getenv("MAQUE_MOUNT");
-        spec && std::string(spec).find("/khronos_env=") != std::string::npos)
+    if (mount_spec.find("/khronos_env=") != std::string::npos)
         return;
     const std::filesystem::path base(scn_dir);
     const std::filesystem::path cwd = std::filesystem::current_path();
@@ -120,10 +119,8 @@ void apply_khronos_env_mount(mq_vfs* vfs, const std::string& scn_dir, const std:
 
 /* MAQUE_MOUNT="/cdn=https://host/assets/,/extra=../shared"：额外挂载（后挂载优先，docs/04 §5）。
  * 场景目录挂载之后应用：本地开发时把资源指向 CDN，或从 URL 场景挂本地补丁目录。 */
-void apply_env_mounts(mq_vfs* vfs) {
-    const char* spec = std::getenv("MAQUE_MOUNT");
-    if (!spec || !*spec || !vfs) return;
-    const std::string s(spec);
+void apply_env_mounts(mq_vfs* vfs, const std::string& s) {
+    if (s.empty() || !vfs) return;
     size_t i = 0;
     while (i <= s.size()) {
         const size_t comma = s.find(',', i);
@@ -146,29 +143,29 @@ void apply_env_mounts(mq_vfs* vfs) {
  * 两条入口（命令行 / 嵌入宿主）共用，保证行为一致。 */
 bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
     MQ_TRACY_ZONE_N(runtime, "engine.setup");   // Tracy：装配阶段（VFS/反射/插件/场景/平台/脚本）
-    g_startup.begin();
+    cfg = EngineConfig::from_env();
+    g_startup.begin(cfg.trace_startup);
     /* 优雅退出：**无条件**安装（宿主 kill / CI 超时清理）——
      * 注意 SDL_HINT_NO_SIGNAL_HANDLERS 已阻止 SDL 接管；这里必须在平台创建之后仍持有处理器。 */
     signal(SIGTERM, on_quit_signal);
     signal(SIGINT, on_quit_signal);
-    if (const char* cr = std::getenv("MAQUE_CRASH_REPORT"); cr && *cr) {   // 两条入口共用
+    if (!cfg.crash_report.empty()) {   // 两条入口共用
         signal(SIGSEGV, on_fatal_signal);
         signal(SIGABRT, on_fatal_signal);
         signal(SIGFPE, on_fatal_signal);
         signal(SIGINT, on_fatal_signal);
-        if (g_crash_fd < 0) g_crash_fd = maque::compat::open_fd(cr, maque::compat::kOpenWriteCreate);
+        if (g_crash_fd < 0) g_crash_fd = maque::compat::open_fd(cfg.crash_report.c_str(), maque::compat::kOpenWriteCreate);
     }
     vfs = mq_vfs_create();
-    if (const char* lim = std::getenv("MAQUE_SCENE_INSTANCE_LIMIT")) {
-        const int v = std::atoi(lim);
-        if (v > 0) instance_limit = v;              // 实例数预算（CI/诊断可调，docs/32 §8）
+    if (cfg.scene_instance_limit > 0) {
+        instance_limit = cfg.scene_instance_limit;  // 实例数预算（CI/诊断可调，docs/32 §8）
     }
     std::string scn_vfs;
     if (!mount_scene_source(vfs, scn_path, scn_vfs, scn_dir)) {
         std::print("runtime: bad scene source '{}'\n", scn_path);
         return false;
     }
-    apply_env_mounts(vfs);
+    apply_env_mounts(vfs, cfg.mount);
 
     std::string text;
     { void* d = nullptr; size_t n = 0;
@@ -203,7 +200,8 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
         return false;
     }
 #else
-    const char* plugin = renderer_override ? renderer_override : std::getenv("MAQUE_RENDERER");
+    const char* plugin = renderer_override ? renderer_override
+                       : (!cfg.renderer.empty() ? cfg.renderer.c_str() : nullptr);
 #ifdef MQ_RENDERER_DEFAULT
     if (!plugin) plugin = MQ_RENDERER_DEFAULT;
 #endif
@@ -239,9 +237,7 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
         mq_renderer_caps caps{};
         if (rapi->caps(rself, &caps) == 0) {
             caps_morph_max_targets = caps.morph_max_targets;
-            const char* mg = std::getenv("MAQUE_MORPH_GPU");
-            const bool off = mg && (std::strcmp(mg, "0") == 0 || std::strcmp(mg, "off") == 0);
-            morph_gpu = caps.morph_max_targets >= 8 && !off;
+            morph_gpu = caps.morph_max_targets >= 8 && cfg.morph_gpu;
         }
     }
     read_gltf_env();
@@ -258,7 +254,7 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
     g_startup.mark("scene load total");
     /* 窗口标题：MAQUE_TITLE 覆盖场景标题（默认用场景 title） */
     std::string win_title = scene->desc.title;
-    if (const char* ts = std::getenv("MAQUE_TITLE"); ts && *ts) win_title = ts;
+    if (!cfg.title.empty()) win_title = cfg.title;
     platform = mq_platform_create(win_title.c_str(), win_w, win_h);
     window = mq_platform_has_window(platform) != 0;
     g_startup.mark("platform create");
@@ -267,8 +263,7 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
      * 尺寸缩放默认值，并用 content_scale 抵消 OS DPI 缩放（Windows 200% 时屏幕逻辑尺寸已是
      * 1920x1200，content_scale=2 → 仍旧 800x650 逻辑 = 1600x1300 物理，观感一致）。
      * 例：3840x2400 @1x → 1600x1300；1920x1080 @1x → 800x650（保持原默认）。 */
-    if (window && !std::getenv("MAQUE_WINDOW") &&
-        !(std::getenv("MAQUE_WINDOW_MAXIMIZED") && *std::getenv("MAQUE_WINDOW_MAXIMIZED") != '0')) {
+    if (window && !cfg.window_set && !cfg.window_maximized) {
         int32_t sw = 0, sh = 0, cw = 0, ch = 0;
         mq_platform_screen_size(platform, &sw, &sh);
         mq_platform_window_size(platform, &cw, &ch);
@@ -304,16 +299,13 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
      *       - sdl：强制 SDL_Renderer 呈现（老行为，像素可抓）。
      *       - wgpu：强制直呈（render3d_present 用例）。 */
     if (rapi->caps && rself) {
-        const bool want_wgpu = [] {
-            const char* p = std::getenv("MAQUE_PRESENT");
-            if (p && (std::strcmp(p, "wgpu") == 0)) return true;
-            if (p && *p && std::strcmp(p, "auto") != 0) return false;   // off/software/accelerated/sdl
-            const char* cap = std::getenv("MAQUE_CAPTURE");             // SDL 抓帧：必须走 renderer
-            return !(cap && *cap);
+        const bool want_wgpu = [&] {
+            if (cfg.present == "wgpu") return true;
+            if (!cfg.present.empty() && cfg.present != "auto") return false;
+            return cfg.capture.empty();
         }();
-        const char* info = std::getenv("MAQUE_RENDER3D_INFO");
         mq_renderer_caps caps{};
-        if (rapi->caps(rself, &caps) == 0 && (want_wgpu || (info && *info && *info != '0')))
+        if (rapi->caps(rself, &caps) == 0 && (want_wgpu || cfg.render3d_info))
             std::print("runtime: renderer caps tex={} lights={} target_fmt={} depth_fmt={} direct_present={} hdr={}\n",
                        caps.max_texture_size, caps.max_lights, caps.target_format, caps.depth_format,
                        caps.direct_present, caps.hdr);
@@ -345,17 +337,18 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
     mq_input_set_hit_test(input, runtime_hit_test, this);
     mq_input_set_parent_fn(input, runtime_parent, this);
     mq_input_add_handler(input, runtime_input_handler, this);
-    { const char* hs = std::getenv("MAQUE_HITS"); if (hs && *hs && *hs != '0') trace_hits = true; }
-    { const char* ko = std::getenv("MAQUE_KEEP_OPEN"); if (ko && *ko && *ko != '0') keep_open = true; }
-    if (const char* sp = std::getenv("MAQUE_SHOT"); sp && *sp) shot_path = sp;
-    if (const char* sf = std::getenv("MAQUE_SHOT_FRAME"); sf && *sf) shot_frame = std::atoi(sf);
+    if (cfg.trace_hits) trace_hits = true;
+    if (cfg.keep_open) keep_open = true;
+    if (!cfg.shot.empty()) shot_path = cfg.shot;
+    if (cfg.shot_frame >= 0) shot_frame = cfg.shot_frame;
     /* 批量截图：一条命令拍多帧（动画/物理只拍首帧看不出对错）。 
      *   MAQUE_SHOT_SEQ   输出模板（`{}` → 帧号；无 `{}` 则插在扩展名前）
      *   MAQUE_SHOT_FRAMES 精确帧号，逗号分隔（如 "1,30,60"）
      *   MAQUE_SHOT_EVERY  每 N 帧拍一张；MAQUE_SHOT_COUNT 最多几张（默认到 shot_last 为止） */
-    if (const char* sq = std::getenv("MAQUE_SHOT_SEQ"); sq && *sq) shot_seq = sq;
-    if (const char* sl = std::getenv("MAQUE_SHOT_FRAMES"); sl && *sl) {
-        std::string s(sl), cur;
+    if (!cfg.shot_seq.empty()) shot_seq = cfg.shot_seq;
+    if (!cfg.shot_frames.empty()) {
+        const std::string& s = cfg.shot_frames;
+        std::string cur;
         for (size_t i = 0; i <= s.size(); ++i) {
             if (i == s.size() || s[i] == ',') {
                 if (!cur.empty()) shot_list.push_back(std::atoi(cur.c_str()));
@@ -363,10 +356,10 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
             } else if (s[i] != ' ') cur.push_back(s[i]);
         }
     }
-    if (const char* se = std::getenv("MAQUE_SHOT_EVERY"); se && *se) shot_every = std::atoi(se);
-    if (const char* scn = std::getenv("MAQUE_SHOT_COUNT"); scn && *scn) shot_count = std::atoi(scn);
+    if (cfg.shot_every > 0) shot_every = cfg.shot_every;
+    if (cfg.shot_count > 0) shot_count = cfg.shot_count;
     snaps = mq_snapshot_pool_create(8, 1 << 16);
-    { const char* cp = std::getenv("MAQUE_CHECKPOINTS"); if (cp && *cp && *cp != '0') cp_active = true; }
+    if (cfg.checkpoints) cp_active = true;
     /* 场景/脚本/资源/物理装配统一走 load_scene_into（与 director.loadScene 同一条路径） */
     control = mq_control_create();
     /* 控制面方法由 DSL（schema/ control_list）声明、codegen 生成注册表 —— 引擎零手写注册
@@ -400,15 +393,17 @@ bool Engine::load_scene_into(const std::string& scn_path) {
         orbit_touch_mid_x = orbit_touch_mid_y = 0.0F;
     }
     /* 场景来源挂载（本地目录 / http(s) URL 目录）——后挂载者优先 → 新场景来源生效 */
+    const bool remote_src = scn_path.rfind("http://", 0) == 0 || scn_path.rfind("https://", 0) == 0;
+    mq_vfs_set_allow_local_file(vfs, remote_src ? 0 : 1);
     std::string scn_vfs;
     if (!mount_scene_source(vfs, scn_path, scn_vfs, scn_dir)) return false;
-    apply_env_mounts(vfs);        // MAQUE_MOUNT 覆盖目录保持最高优先级（幂等，不重复追加）
+    apply_env_mounts(vfs, cfg.mount);   // MAQUE_MOUNT 覆盖目录保持最高优先级（幂等，不重复追加）
 
     std::string text;
     { void* d = nullptr; size_t n = 0;
       if (mq_vfs_read(vfs, scn_vfs.c_str(), &d, &n) == MQ_VFS_OK) {
           text.assign((char*)d, n); mq_vfs_free(d); } }
-    apply_khronos_env_mount(vfs, scn_dir, text);   // 场景引用 /khronos_env 时才自动挂载
+    apply_khronos_env_mount(vfs, scn_dir, text, cfg.mount);   // 场景引用 /khronos_env 时才自动挂载
     if (text.empty()) return false;
     smark("scene: mount + read");
 
@@ -423,7 +418,27 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     systems.agent_paths.clear();
     node_events.clear();
     physics_role_bodies.clear();
+    physics_role_joints.clear();
+    physics_area_overlaps.clear();
+    physics3d_role_bodies.clear();
+    balls.clear();
     systems.particles.clear();
+    systems.particles3d.clear();
+    systems.particle3d_accum.clear();
+    systems.emitter_accum.clear();
+    systems.tweens.clear();
+    systems.schedules.clear();
+    systems.pending_destroy.clear();
+    if (reflect && !systems.clips.empty()) {
+        const mq_type_desc* ct = mq_reflect_type_by_name(reflect, "asset.AnimationClip");
+        if (ct) for (auto& c : systems.clips) destroy_blob(*this, ct->type_id, c.blob);
+    }
+    systems.clips.clear();
+    hover = -1;
+    capture = -1;
+    snap_last = nullptr;
+    if (snap_manual) { mq_snapshot_destroy(snap_manual); snap_manual = nullptr; }
+    for (auto* s : checkpoints) if (s) mq_snapshot_set_frame(s, 0);
     if (audio) {
         for (auto& kv : audio_clips) mq_audio_clip_release(kv.second);
         audio_clips.clear();
@@ -471,7 +486,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     }
     /* 窗口标题跟随场景（director.loadScene 切 demo 时标题栏同步；首次装配时 platform 尚未创建，
      * 起点标题由 setup 用场景 title 建窗）。MAQUE_TITLE 显式覆盖时不动。 */
-    if (platform && !std::getenv("MAQUE_TITLE")) mq_platform_set_title(platform, scene->desc.title.c_str());
+    if (platform && cfg.title.empty()) mq_platform_set_title(platform, scene->desc.title.c_str());
 
     W = scene->desc.width > 0 ? scene->desc.width : 320;
     H = scene->desc.height > 0 ? scene->desc.height : 240;
@@ -498,7 +513,8 @@ bool Engine::load_scene_into(const std::string& scn_path) {
                    std::min((float)win_w / (float)W, (float)win_h / (float)H));
     } else {
         win_w = 800; win_h = 650;
-        if (const char* ws = std::getenv("MAQUE_WINDOW")) {
+        if (cfg.window_set) {
+            const char* ws = cfg.window.c_str();
             int ow = 0, oh = 0;
             if (std::sscanf(ws, "%dx%d", &ow, &oh) == 2) {
                 win_w = ow; win_h = oh;             // 只改窗口；世界/目标不变 → 窗口内等比缩放显示
@@ -518,9 +534,8 @@ bool Engine::load_scene_into(const std::string& scn_path) {
                        std::min((float)win_w / (float)W, (float)win_h / (float)H));
         }
     }
-    if (const char* vs = std::getenv("MAQUE_VIEWS")) {
-        const int v = std::atoi(vs);
-        if (v >= 1 && v <= 4) nviews = v;
+    if (cfg.views >= 1 && cfg.views <= 4) {
+        nviews = cfg.views;
     }
     canvas_setup();                             // 先定位当前场景画布；render_scale 兼容入口依赖它
     resolve_render_scale();
@@ -564,8 +579,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
 
     if (watcher) { mq_watcher_destroy(watcher); watcher = nullptr; }
     const bool remote_scene = scn_path.rfind("http://", 0) == 0 || scn_path.rfind("https://", 0) == 0;
-    const char* watch = std::getenv("MAQUE_WATCH");
-    if (watch && *watch && *watch != '0') {
+    if (!cfg.watch.empty() && cfg.watch != "0") {
         if (remote_scene) {
             // 远程场景没有本地文件可监视：热重载不可用（用 MAQUE_MOUNT 挂本地覆盖目录做开发迭代）
             std::print("runtime: hot reload disabled for remote scene '{}'\n", scn_path);
@@ -583,6 +597,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
                     mq_watcher_add(watcher, (fs::path(scn_dir) / vfs_join(up->base, sp).substr(1)).string().c_str());
             }
             std::print("runtime: hot reload watching {} file(s)\n", mq_watcher_count(watcher));
+            std::fflush(stdout);
         }
     }
     setup_render_textures();                       /* 相机离屏目标先分配：消费者预载时 URI 已可解析 */
@@ -599,9 +614,9 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     sim_setup();                                // 输入模拟器（MAQUE_SIM / MAQUE_SIM_CLICK）
     storage_setup();                            // 键值存储（docs/25：默认 <场景目录>/.maque）
     smark("scene: sim/storage");
-    if (const char* sa = std::getenv("MAQUE_SAFE_AREA")) {   // "l,t,r,b"（设备像素；测试/刘海屏）
+    if (!cfg.safe_area.empty()) {   // "l,t,r,b"（设备像素；测试/刘海屏）
         float l = 0, t = 0, r = 0, b = 0;
-        if (std::sscanf(sa, "%f,%f,%f,%f", &l, &t, &r, &b) == 4) {
+        if (std::sscanf(cfg.safe_area.c_str(), "%f,%f,%f,%f", &l, &t, &r, &b) == 4) {
             canvas_safe[0] = l; canvas_safe[1] = t; canvas_safe[2] = r; canvas_safe[3] = b;
             if (platform) mq_platform_set_safe_area(platform, l, t, r, b);
         }
@@ -678,8 +693,20 @@ void Engine::teardown() {
     scene = nullptr;
     if (reflect) { mq_reflect_destroy(reflect); reflect = nullptr; }
     if (sim) { mq_sim_destroy(sim); sim = nullptr; }
-    if (font) { mq_font_destroy(font); font = nullptr; }
+    /* 释放全部已加载字体（含默认字体 fonts[0] 与所有按需加载的自定义字体）。 */
+    bool default_freed = false;
+    for (auto& fe : fonts) {
+        if (fe.font) {
+            if (fe.font == font) default_freed = true;
+            mq_font_destroy(fe.font);
+            fe.font = nullptr;
+        }
+    }
+    fonts.clear();
+    if (font && !default_freed) mq_font_destroy(font);
+    font = nullptr;
     font_atlases.clear();
+    if (g_crash_fd >= 0) { maque::compat::close_fd(g_crash_fd); g_crash_fd = -1; g_crash_len = 0; }
     mq_nav_destroy(nav); nav = nullptr;
     mq_physics_destroy(physics); physics = nullptr;
     mq_physics3d_destroy(physics3d); physics3d = nullptr;

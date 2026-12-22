@@ -91,11 +91,7 @@ void Scene::extract(Engine& eng, std::vector<mq_renderer_item>& out) {
         /* 程序化 alpha mask：ListView 把视口 + 四边 fade + content_alpha 推入链；
          * 子节点继承，嵌套 ListView 自动相乘。滚动条/百分比使用父 mask（不随内容淡出）。 */
         int self_mask = parent_mask, child_mask = parent_mask;
-        static const bool alpha_mask_enabled = [] {
-            const char* v = std::getenv("MAQUE_UI_ALPHA_MASK");
-            return !v || std::strcmp(v, "0") != 0;
-        }();
-        if (const auto* lv = component<ui::ListView>(e); lv && alpha_mask_enabled) {
+        if (const auto* lv = component<ui::ListView>(e); lv && eng.cfg.ui_alpha_mask) {
             const auto* ctl = component<ui::Control>(e);
             const bool has_fade = lv->fade_top > 0.0F || lv->fade_bottom > 0.0F ||
                                   lv->fade_left > 0.0F || lv->fade_right > 0.0F ||

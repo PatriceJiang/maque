@@ -70,7 +70,17 @@ bool Engine::ensure_overlay_script(const std::string& rel) {
         return false;
     }
     const char* eval_name = is_native ? vpath.c_str() : rel.c_str();
-    if (mq_script_eval(one, src.c_str(), eval_name) != 0) {
+    SceneInstanceRuntime* prev = active_instance;
+    const bool prev_ov = in_overlay;
+    const bool prev_g = in_global;
+    active_instance = nullptr;
+    in_overlay = true;
+    in_global = false;
+    const int eval_rc = mq_script_eval(one, src.c_str(), eval_name);
+    active_instance = prev;
+    in_overlay = prev_ov;
+    in_global = prev_g;
+    if (eval_rc != 0) {
         char ebuf[512] = { 0 };
         mq_script_last_error(one, ebuf, (int)sizeof ebuf);
         std::print(stderr, "runtime: overlay script eval failed '{}': {}\n", rel, ebuf);
@@ -105,7 +115,17 @@ bool Engine::reload_overlay_script() {
     mq_script_vm* fresh = make_script_vm(lang, vpath);
     if (!fresh) return false;
     const char* eval_name = is_native ? vpath.c_str() : overlay_rel.c_str();
-    if (mq_script_eval(fresh, src.c_str(), eval_name) != 0) {
+    SceneInstanceRuntime* eval_prev = active_instance;
+    const bool eval_prev_ov = in_overlay;
+    const bool eval_prev_g = in_global;
+    active_instance = nullptr;
+    in_overlay = true;
+    in_global = false;
+    const int eval_rc = mq_script_eval(fresh, src.c_str(), eval_name);
+    active_instance = eval_prev;
+    in_overlay = eval_prev_ov;
+    in_global = eval_prev_g;
+    if (eval_rc != 0) {
         char ebuf[512] = { 0 };
         std::string e = mq_script_last_error(fresh, ebuf, (int)sizeof ebuf) == 0 ? ebuf : "eval failed";
         mq_script_vm_destroy(fresh);                 // 保留旧 VM：写坏脚本不打断运行时

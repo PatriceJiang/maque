@@ -74,13 +74,8 @@ void Engine::engine_options_log_post() {
                opt_post_include_2d ? "all" : "3d");
 }
 
-static std::string engine_options_file_path() {
-    const char* p = std::getenv("MAQUE_ENGINE_OPTIONS_FILE");
-    return p && *p ? std::string(p) : std::string();
-}
-
 void Engine::engine_options_save_file() {
-    const std::string path = engine_options_file_path();
+    const std::string& path = cfg.engine_options_file;
     if (path.empty()) return;
     std::ofstream f(path, std::ios::trunc);
     if (!f) return;
@@ -89,7 +84,7 @@ void Engine::engine_options_save_file() {
 }
 
 void Engine::engine_options_load_file() {
-    const std::string path = engine_options_file_path();
+    const std::string& path = cfg.engine_options_file;
     if (path.empty()) return;
     std::ifstream f(path);
     if (!f) return;
@@ -109,11 +104,11 @@ void Engine::engine_options_load_file() {
 void Engine::engine_options_parse_env() {
     if (opt_env_parsed) return;
     opt_env_parsed = true;
-    const char* e = std::getenv("MAQUE_ENGINE_OPTIONS");
     /* 出现任何后处理键 → 自动打开总开关（只要没显式写 post=0）。 */
     bool post_touched = false;
     bool post_explicit = false;
-    std::string s(e && *e ? e : ""), item;
+    const std::string& s = cfg.engine_options;
+    std::string item;
     for (size_t i = 0; i <= s.size(); ++i) {
         const char c = i < s.size() ? s[i] : ',';
         if (c != ',') { if (c != ' ' && c != '\t') item.push_back(c); continue; }

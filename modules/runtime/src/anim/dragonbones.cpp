@@ -262,7 +262,8 @@ void Engine::dragonbones_step(float dt) {
          *   · local y 已经是"屏幕向下" → 不翻 y（与 spine 的唯一区别）；
          *   · 累计节点角度绕实体原点旋转（与引擎 2D 图元的 rotation 同式），再平移到世界位置；
          *   · world 是 y 向上的世界坐标 → 屏幕 y = H - world_y。 */
-        const float rad = angle * 3.14159265358979323846F / 180.0F;
+        /* y 向下屏幕空间旋转需取负，与 Sprite / Label / Spine 保持一致的逆时针约定。 */
+        const float rad = -angle * 3.14159265358979323846F / 180.0F;
         const float cs = std::cos(rad), sn = std::sin(rad);
         const float ox = e->world_x, oy = (float)H - e->world_y;
         const int vc = out.vertex_count;
@@ -274,7 +275,7 @@ void Engine::dragonbones_step(float dt) {
             db.tverts[(size_t)i * 2] = ox + rx;
             db.tverts[(size_t)i * 2 + 1] = oy + ry;
         }
-        if (std::getenv("MAQUE_TRACE_DRAGONBONES") && (frame % 20 == 0)) {
+        if (cfg.trace_dragonbones && (frame % 20 == 0)) {
             float minx = 0, maxx = 0, miny = 0, maxy = 0;
             int uv_zero = 0; float u0 = 2, u1 = -1, v0 = 2, v1 = -1;
             for (int i = 0; i < vc; ++i) {

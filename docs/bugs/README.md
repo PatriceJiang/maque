@@ -25,7 +25,7 @@
 | [002](002-node-on-hot-reload-leak.md) | 脚本热重载 `node_on` 注册泄漏 / 重复派发 | 内存 + 正确性 | fixed | `script_reload_e2e` |
 | [003](003-lua-mixed-binding.md) | Lua mixed 绑定参数错位（`node_emit` 等） | 正确性 | fixed | `bindings_e2e` |
 | [004](004-render-target-attachment-churn.md) | RenderTexture 多尺寸导致 depth/MSAA 每帧重建 | 性能 + 内存 | fixed | `render_texture_e2e` |
-| [005](005-windows-scene-watch-path.md) | Windows 场景热重载路径分隔符不匹配 | 功能 | open | 待补 |
+| [005](005-windows-scene-watch-path.md) | Windows 场景热重载路径分隔符不匹配 | 功能 | fixed | `script_reload_e2e` |
 | [006](006-imgui-present-clipping-font-glyph.md) | WGPU 直呈 ImGui 裁剪错误与静态图集缺字 | 正确性 | fixed | `imgui`、`imgui_present_e2e` |
 | [007](007-scene-instance-slot-leak.md) | 场景实例槽位 / 动态壳映射泄漏（卸载不回收） | 内存 + 正确性 | fixed | `scene_instance_e2e` |
 | [008](008-wgpu-direct-present-no-poll.md) | wgpu 直呈路径不排空事件队列 → 延迟销毁资源累积 | 内存 | fixed | 手动 RSS（直呈 1280×720） |
@@ -37,6 +37,7 @@
 | [014](014-reflection-component-hotpath.md) | 反射/组件访问热路径：每帧遍历的查表与分配开销（checksum/视觉哈希/逐帧系统） | 性能 | fixed | 19–20 场景回归 + `world_trail` 确定性；端到端 profile 待复测 |
 | [015](015-texture-load-parallel.md) | 纹理/网格装配期单线程：decode / mip / mesh JSON（ABeautifulGame 11.0s → 3.9s） | 性能 | fixed | `texture_preload_e2e`（串行/并行像素逐字节一致）+ PBR/glTF e2e |
 | [016](016-wgpu-startup-backend.md) | wgpu 启动期枚举全部后端：Vulkan+DX12 驱动都初始化（setup 1.04s → 0.39s） | 性能 | fixed | `MAQUE_TRACE_STARTUP` A/B + 像素一致 + `gfx`/`render3d_*`/`shot_e2e` |
+| [017](017-audit-memory-safety-and-hotpath.md) | 系统性审计发现的内存泄漏、越界、UAF、安全绕过与热路径性能缺陷 | 内存 + 崩溃 + 安全 + 性能 | fixed | `reflect`/`persist`/`snapshot`/`control`/`vfs`/`storage`/`script`/`lua`/`nav`/`input`/`math`/`physics3d` + 全量 CTest |
 
 ## 模板
 

@@ -38,9 +38,7 @@ Engine::GltfGpuModel* Engine::load_gltf_model(const std::string& path) {
      * 只 decode **被材质引用** 的 image，避免为未使用图付 4K RGBA 内存。
      * 失败仍由 lazy 路径的同一 Decoded 缓存记录（w=-1），错误在主线程按索引顺序打印。 */
     {
-        const char* pv = std::getenv("MAQUE_TEX_PRELOAD");
-        const bool preload = !(pv && (std::strcmp(pv, "0") == 0 || std::strcmp(pv, "off") == 0));
-        const int threads = preload ? asset_worker_count() : 1;
+        const int threads = cfg.tex_preload ? asset_worker_count(cfg.tex_threads) : 1;
 #if !defined(__EMSCRIPTEN__) && !defined(MQ_PLATFORM_WASM)
         if (threads > 1 && !cpu.images.empty()) {
             std::vector<char> need(cpu.images.size(), 0);
@@ -592,18 +590,5 @@ Engine::GltfGpuModel* Engine::load_gltf_model(const std::string& path) {
 /* ---- glTF 片段 / 蒙皮 / morph 解析与采样（plans/22 §6）----
  * 资产是派生文本 JSON（.skel.json / .clip.json），按 VFS 路径缓存；失败也缓存（failed=true），
  * 成功/失败都只告警一次。装配期预解析（setup_gltf_assets）→ 模拟帧内只读缓存。 */
-
-/* 读组件里的 string[] 字段（反射 container 算子；用于 scn.AnimationPlayer.clips）。 */
-static std::vector<std::string> read_string_array(const mq_field_desc* f, void* field) {
-    std::vector<std::string> out;
-    if (!f || f->kind != MQ_TK_ARRAY_DYN || !f->container_size || !f->container_elem) return out;
-    const uint32_t n = f->container_size(field);
-    out.reserve(n);
-    for (uint32_t i = 0; i < n; ++i) {
-        const std::string* s = (const std::string*)f->container_elem(field, i);
-        if (s && !s->empty()) out.push_back(*s);
-    }
-    return out;
-}
 
 }  // namespace maque::rt

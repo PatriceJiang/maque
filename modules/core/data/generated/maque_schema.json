@@ -28057,6 +28057,22 @@
               "doc": null
             }
           ]
+        },
+        {
+          "name": "mq_vfs_set_allow_local_file",
+          "returns": "void",
+          "args": [
+            {
+              "name": "vfs",
+              "type": "mq_vfs*",
+              "doc": null
+            },
+            {
+              "name": "allow",
+              "type": "int",
+              "doc": null
+            }
+          ]
         }
       ],
       "structs": [],
@@ -41134,6 +41150,44 @@
             {
               "name": "method",
               "type": "const char*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_control_set_read_only",
+          "returns": "void",
+          "args": [
+            {
+              "name": "c",
+              "type": "mq_control*",
+              "doc": null
+            },
+            {
+              "name": "read_only",
+              "type": "int",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_control_read_only",
+          "returns": "int",
+          "args": [
+            {
+              "name": "c",
+              "type": "mq_control*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_control_rejected",
+          "returns": "uint32_t",
+          "args": [
+            {
+              "name": "c",
+              "type": "mq_control*",
               "doc": null
             }
           ]

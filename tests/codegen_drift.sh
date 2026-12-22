@@ -5,15 +5,18 @@ set -u
 : "${MAQUE_SCHEMA:?}" "${MAQUE_PARSER:?}" "${MAQUE_TRACKED:?}"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
+OUT="$TMP/out"
+DIFF_OUT="$TMP/codegen_drift.diff"
+mkdir -p "$OUT"
 
 cd "$(dirname "$MAQUE_PARSER")"
-node "$(basename "$MAQUE_PARSER")" --schema "$MAQUE_SCHEMA" --out "$TMP" >/dev/null || {
+node "$(basename "$MAQUE_PARSER")" --schema "$MAQUE_SCHEMA" --out "$OUT" >/dev/null || {
   echo "codegen_drift: codegen 失败" >&2; exit 1; }
 
-if diff -r -q "$TMP" "$MAQUE_TRACKED" > /tmp/codegen_drift.diff 2>&1; then
+if diff -r -q "$OUT" "$MAQUE_TRACKED" > "$DIFF_OUT" 2>&1; then
   echo "codegen_drift: ok（生成物与 schema/ 一致）"
   exit 0
 fi
 echo "codegen_drift: FAIL —— generated/ 与 schema/ 不一致（请提交重新生成的结果）" >&2
-sed -n '1,20p' /tmp/codegen_drift.diff >&2
+sed -n '1,20p' "$DIFF_OUT" >&2
 exit 1

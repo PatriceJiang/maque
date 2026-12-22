@@ -28,7 +28,7 @@ static void read_local_pos(Engine& eng, const SceneNode& e, float* lx, float* ly
  * 不再对每个节点沿父链重复上溯，也不再重建 "id→父" 的扁平索引。
  * 顺序确定：根 id 升序、兄弟 id 升序（children 有序）→ 与快照/校验和一致（docs/10 D4）。 */
 void Scene::update_world(Engine& eng) {
-    static const bool tv_on = [] { const char* e = std::getenv("MAQUE_TRACE_FLATTEN"); return e && *e && *e != '0'; }();
+    const bool tv_on = eng.cfg.trace_flatten;
     const auto t0 = tv_on ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
     visit([&](int idx, SceneNode& e, int depth) {
         (void)idx;

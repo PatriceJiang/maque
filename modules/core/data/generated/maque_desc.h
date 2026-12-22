@@ -46,6 +46,8 @@ typedef struct mq_field_desc {
     void*      (*container_elem)(void* field, uint32_t i);
     /* 生成的直读/直写访问器（无 offset、无类型分支）；容器字段为 0。 */
     const mq_field_accessor* accessor;
+    /* 定长/动态数组与 optional 的元素种类（供标量/引用数组反射与持久化使用）。 */
+    mq_type_kind elem_kind;
 } mq_field_desc;
 
 /* 组件语义角色（由 schema 的 roles 声明；引擎据此通用处理，不硬编码类型）。 */
@@ -77,6 +79,7 @@ typedef struct mq_field_desc {
 #define MQ_ROLE_DRAGONBONES (1u << 25)   /* 骨骼动画（DragonBones）：装配期建实例，帧内步进 + 网格绘制 */
 #define MQ_ROLE_PHYSICS_BODY3D (1u << 26) /* 3D 刚体（maque.physics3d）：装配期入 3D 世界，帧内回写 Transform3D */
 #define MQ_ROLE_PHYSICS_COLLIDER3D (1u << 27) /* 3D 碰撞体：形状来自 Collider3D 组件 */
+#define MQ_ROLE_PBR_MATERIAL (1u << 28)   /* PBR 材质组件（asset.PbrMaterial） */
 
 /* 类型 id 常量（唯一性由 codegen 的 validateTypeIds 校验）。
  * 注意：MQ_TYPE_* 已被"类型标志"占用（MQ_TYPE_ENUM/POD/DYNAMIC，见 abi/reflect.h），
@@ -370,6 +373,8 @@ typedef struct mq_type_desc {
     /* 默认构造：placement-new 生成的 C++ 类型（应用 schema 默认值 + 正确构造 string/vector）。
      * 组件/资源实例必须先调用它，否则字段是零字节而非 schema 默认值（docs/06）。 */
     void               (*init_defaults)(void* obj);
+    /* 析构器：显式调用 ~T()，完整释放 string/vector/map/optional 及嵌套结构堆内存。 */
+    void               (*destroy)(void* obj);
 } mq_type_desc;
 
 /* registry (lookup by type_id / name) */

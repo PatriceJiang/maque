@@ -26,16 +26,12 @@ void Engine::resolve_render_scale() {
             }
         }
     }
-    if (const char* e = std::getenv("MAQUE_RENDER_SCALE")) {
-        const float value = (float)std::atof(e);
-        if (value > 0.0F) render_scale_req = value;
-    }
+    if (cfg.render_scale > 0.0F) render_scale_req = cfg.render_scale;
 #ifdef MQ_RENDERER_STATIC_NULL
     window_intent = false;
 #else
-    const char* present_env = std::getenv("MAQUE_PRESENT");
-    window_intent = !std::getenv("MAQUE_HEADLESS") && !std::getenv("MAQUE_SHOT") &&
-                    !(present_env && (std::strcmp(present_env, "off") == 0 || std::strcmp(present_env, "0") == 0));
+    window_intent = !cfg.headless && !cfg.shot_set &&
+                    !(cfg.present == "off" || cfg.present == "0");
 #endif
 }
 
@@ -96,7 +92,13 @@ void Engine::update_main_views() {
         v.zoom = design_zoom_x;
         v.zoom_y = design_zoom_y;
     }
+    std::vector<int> cam_ids;
     for (auto& [idx, e] : scene->nodes) {
+        if (!component<render::RenderTexture>(e) && component<scn::Camera>(e)) cam_ids.push_back(idx);
+    }
+    std::sort(cam_ids.begin(), cam_ids.end());
+    for (int idx : cam_ids) {
+        SceneNode& e = scene->nodes[idx];
         if (component<render::RenderTexture>(e)) continue;
         const auto* cam = component<scn::Camera>(e);
         if (!cam || !cam->active) continue;
@@ -193,9 +195,9 @@ void Engine::sync_window_size(int32_t log_w, int32_t log_h) {
  * 与用户拖拽标题栏/点最大化按钮**同一条链路**。 */
 void Engine::window_event_hooks() {
     if (!platform || !window) return;
-    const char* spec = std::getenv("MAQUE_WINDOW_EVENT_AT");
-    if (!spec || !*spec) return;
-    std::string s(spec), item;
+    if (cfg.window_event_at.empty()) return;
+    const std::string& s = cfg.window_event_at;
+    std::string item;
     for (size_t i = 0; i <= s.size(); ++i) {
         if (i < s.size() && s[i] != ';') { item.push_back(s[i]); continue; }
         const size_t colon = item.find(':');

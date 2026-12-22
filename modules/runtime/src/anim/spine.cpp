@@ -336,7 +336,7 @@ void Engine::spine_step(float dt) {
         }
         /* 诊断（MAQUE_TRACE_SPINE=1）：绘制数据规模 / 变换前后包围盒 / UV 统计 —— 排查"看不见"的第一手证据
          * （实测靠它定位过两个坑：mesh.vertex_count 忘填 → 渲染器静默不画；UV 取错 accessor → 全采样到空白） */
-        if (std::getenv("MAQUE_TRACE_SPINE") && (frame % 20 == 0)) {
+        if (cfg.trace_spine && (frame % 20 == 0)) {
             float minx = 0, maxx = 0, miny = 0, maxy = 0;
             int uv_zero = 0; float u0 = 2, u1 = -1, v0 = 2, v1 = -1;
             for (int i = 0; i < vc; ++i) {

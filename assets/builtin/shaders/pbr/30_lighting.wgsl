@@ -55,6 +55,16 @@ fn light_standard(s: Surface, f0: vec3f, n_cc: vec3f, cc_factor: f32, cc_roughne
       }
     }
     let ndl = max(dot(s.n, dir), 0.0);
+    /* KHR_materials_diffuse_transmission 近似：不透明薄壁材质 + 背光穿透（必须在 ndl<=0 跳过前计算，
+     * 否则背面光源全部被 continue 跳过，导致 back = dot(-n, dir) 恒为 0 成死代码）。 */
+    if (s.trans_diff > 0.001) {
+      let back = max(dot(-s.n, dir), 0.0);
+      if (back > 0.0) {
+        let wrap = back * back * (1.5 - 0.5 * back);
+        let att = volume_transmittance(s.thickness, s.atten, s.atten_dist);
+        color = color + s.trans_diff_color * att / PI * L.color.rgb * (s.trans_diff * wrap * 1.6) * atten;
+      }
+    }
     if (ndl <= 0.0) {
       continue;
     }
@@ -90,15 +100,6 @@ fn light_standard(s: Surface, f0: vec3f, n_cc: vec3f, cc_factor: f32, cc_roughne
       cc = cc_factor * cc_d * cc_g * cc_fres / (4.0 * ndv_cc * ndl + 1e-4);
     }
     color = color + (kdl * s.base / PI + sp + cc) * L.color.rgb * ndl * atten * shade;
-    /* KHR_materials_diffuse_transmission 近似：不透明薄壁材质 + 背光穿透（back-lit wrap diffuse；
-     * 无散射/厚度/吸收。旧实现用 alpha BLEND 会让陶瓷/叶片变"幽灵玻璃"，官方参考图是实心+透光）。 */
-    if (s.trans_diff > 0.001) {
-      let back = max(dot(-s.n, dir), 0.0);
-      let wrap = back * back * (1.5 - 0.5 * back);
-      /* KHR_materials_volume：背光透射先经 Beer-Lambert 吸收（tint 乘 attenuationColor 透过率） */
-      let att = volume_transmittance(s.thickness, s.atten, s.atten_dist);
-      color = color + s.trans_diff_color * att / PI * L.color.rgb * (s.trans_diff * wrap * 1.6) * atten;
-    }
   }
   /* analytic studio IBL：漫反射半球 + 镜面环境（Karis env BRDF）+ 清漆环境反射（plans/19）。
    * 各向异性时按规范附录的 bent-normal 近似：把反射方向向"切线方向的弧"拉偏，并沿切线多采 2 个点

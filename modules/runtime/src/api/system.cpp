@@ -98,19 +98,29 @@ float camera_capture(void* ctx, float camera, const char* path) {
     auto* e = (Engine*)ctx;
     const int id = (int)camera;
     if (!path || !*path || !comp_by_name(*e, id, "render.RenderTexture", nullptr)) return 0.0F;
+    /* 远程不可信场景禁止脚本向宿主机磁盘任意路径写文件。 */
+    if (e->scn_full_path.rfind("http://", 0) == 0 || e->scn_full_path.rfind("https://", 0) == 0) {
+        std::print(stderr, "runtime: camera_capture blocked for remote scene\n");
+        return 0.0F;
+    }
     if (Engine::RenderTextureState* rt = e->render_texture_for(id)) rt->dirty = true;
     e->camera_captures.push_back({ id, path });
     return 1.0F;
 }
 
 /* 运行期配置：读宿主环境变量（不存在 → ""）。返回 std::string 的 c_str，绑定侧立即拷贝。 */
-const char* env(void*, const char* name) {
-    static std::string scratch;
-    scratch.clear();
-    if (name && *name) {
-        if (const char* v = std::getenv(name)) scratch = v;
+const char* env(void* ctx, const char* name) {
+    auto* e = static_cast<Engine*>(ctx);
+    if (!e) return "";
+    e->script_ret.clear();
+    if (!name || !*name) return e->script_ret.c_str();
+    const bool remote = e->scn_full_path.rfind("http://", 0) == 0 || e->scn_full_path.rfind("https://", 0) == 0;
+    if (remote && std::strncmp(name, "MAQUE_GAME_", 11) != 0) {
+        /* 远程场景只允许读 MAQUE_GAME_* 白名单，防止窃取宿主敏感环境变量。 */
+        return e->script_ret.c_str();
     }
-    return scratch.c_str();
+    if (const char* v = std::getenv(name)) e->script_ret = v;
+    return e->script_ret.c_str();
 }
 
 /* 输入状态（事件发生时；docs/19 §9：不读设备，回放一致） */

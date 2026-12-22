@@ -101,6 +101,7 @@ private:
     struct Bucket {
         BatchKey key;
         std::vector<BatchInstance> insts;
+        int tx0 = 1 << 30, ty0 = 1 << 30, tx1 = -1, ty1 = -1;
     };
 
     bool tiles_for(const BatchInstance& inst, const float* clip,

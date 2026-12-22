@@ -57,6 +57,22 @@ int main() {
     // 确定性：同输入同输出
     CHECK(vnear(transform_point(m, {1, 0, 0}), transform_point(m, {1, 0, 0})));
 
+    // 3D 欧拉角往返一致性（多轴旋转 + 万向锁极点：to_euler_xyz → mat4_from_transform == mat4_from_quat）
+    {
+        const Quat cases[] = {
+            quat_normalize(Quat{0.3F, 0.4F, 0.5F, 0.7071F}),
+            quat_from_axis_angle({0, 1, 0}, kPi * 0.5F) * quat_from_axis_angle({1, 0, 0}, 0.7F),
+            quat_from_axis_angle({0, 1, 0}, -kPi * 0.5F) * quat_from_axis_angle({1, 0, 0}, -1.1F),
+        };
+        for (const Quat& qc : cases) {
+            const Mat4 orig = mat4_from_quat(qc);
+            Transform3D rt{};
+            rt.rotation = to_euler_xyz(qc);
+            const Mat4 back = mat4_from_transform(rt);
+            for (int i = 0; i < 16; ++i) CHECK(near(orig.m[i], back.m[i], 1e-3F));
+        }
+    }
+
     if (g_failures == 0) { std::print("math_test: all checks passed\n"); return 0; }
     std::print("math_test: {} failure(s)\n", g_failures);
     return 1;

@@ -62,6 +62,57 @@ int main() {
     scn::Scene s3{};
     CHECK(mq_persist_load_json(C, t, bad, std::strlen(bad), &s3) != 0);
 
+    // 深层嵌套 JSON 防栈溢出（> 256 层必须安全失败）
+    {
+        std::string deep(400, '[');
+        deep.append(400, ']');
+        mq_json* dom = mq_json_parse(deep.c_str(), deep.size());
+        CHECK(dom == nullptr);
+    }
+
+    // 非 NUL 结尾缓冲数字解析（不得越界读后续字节）
+    {
+        char raw[6] = { '1', '2', '3', '9', '9', '9' };
+        mq_json* dom = mq_json_parse(raw, 3);
+        CHECK(dom != nullptr);
+        CHECK(dom && std::fabs(mq_json_num(dom, 0.0) - 123.0) < 1e-6);
+        mq_json_free(dom);
+    }
+
+    // JSON 转义往返：\r 与 \uXXXX
+    {
+        const char* esc = R"({"title":"a\rb\u0041\u4e2d"})";
+        scn::Scene sc{};
+        CHECK(mq_persist_load_json(C, t, esc, std::strlen(esc), &sc) == 0);
+        CHECK(sc.title == std::string("a\rbA\xe4\xb8\xad"));
+    }
+
+    // 标量定长数组（math.Mat4）JSON 往返
+    {
+        const mq_type_desc* m4t = mq_reflect_type_by_name(C, "math.Mat4");
+        CHECK(m4t != nullptr);
+        math::Mat4 a{};
+        for (int i = 0; i < 16; ++i) a.m[i] = (float)(i + 1) * 0.5F;
+        char buf[512];
+        size_t n = mq_persist_write_json(C, m4t, &a, buf, sizeof buf);
+        CHECK(n > 0 && n < sizeof buf);
+        math::Mat4 b{};
+        CHECK(mq_persist_load_json(C, m4t, buf, n, &b) == 0);
+        for (int i = 0; i < 16; ++i) CHECK(std::fabs(b.m[i] - a.m[i]) < 1e-5F);
+    }
+
+    // string[] JSON 转义往返（含引号与换行）
+    {
+        scn::Scene a{};
+        a.scripts = { "a\"b\\c.js", "line1\nline2.js" };
+        char buf[4096];
+        size_t n = mq_persist_write_json(C, t, &a, buf, sizeof buf);
+        CHECK(n > 0 && n < sizeof buf);
+        scn::Scene b{};
+        CHECK(mq_persist_load_json(C, t, buf, n, &b) == 0);
+        CHECK(b.scripts.size() == 2 && b.scripts[0] == a.scripts[0] && b.scripts[1] == a.scripts[1]);
+    }
+
     mq_reflect_destroy(C);
     if (g_failures == 0) { std::print("persist_test: all checks passed\n"); return 0; }
     std::print("persist_test: {} failure(s)\n", g_failures);

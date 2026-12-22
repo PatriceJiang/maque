@@ -36,9 +36,9 @@
   color = color + s.emissive;
   /* transmission：有 scene color 拷贝（离屏路径）→ 屏幕空间折射；否则回退旧的 Fresnel alpha。 */
   if ((flags2_bits() & 0x100000) != 0 && cam.env_info.w > 0.5) {
+    /* transmission_refraction 返回值已完成 tone_output + sRGB 编码，不再二次 tonemap/sRGB。 */
     let refr = transmission_refraction(in, s, color, f0);
-    let c = scene_tonemap(apply_fog(refr, in.w) * cam.eye.w);
-    return vec4f(srgb_encode(c), 1.0);
+    return vec4f(refr, 1.0);
   }
   return final_lit(color, s.alpha, in.w);
 }

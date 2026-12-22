@@ -20,6 +20,16 @@ float director_frame(void* ctx) { return (float)((Engine*)ctx)->frame; }
 float director_load_scene(void* ctx, const char* path) {
     auto* eng = (Engine*)ctx;
     if (!path || !*path) return 0.0F;
+    /* 远程场景不得通过 director_load_scene 跳回宿主机本地路径或 file:// 信任域。 */
+    const bool cur_remote = eng->scn_full_path.rfind("http://", 0) == 0 || eng->scn_full_path.rfind("https://", 0) == 0;
+    if (cur_remote) {
+        const std::string p(path);
+        const bool dst_http = p.rfind("http://", 0) == 0 || p.rfind("https://", 0) == 0;
+        if (!dst_http) {
+            std::print(stderr, "runtime: director_load_scene blocked non-http target '{}' from remote scene\n", p);
+            return 0.0F;
+        }
+    }
     eng->pending_scene = path;                     // 帧边界生效（docs/10：帧内不加载资源）
     return 1.0F;
 }

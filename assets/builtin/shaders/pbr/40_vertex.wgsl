@@ -163,12 +163,12 @@ fn vs_common(pos: vec3f, nrm: vec3f) -> VSCommon {
  * 法线用 skin 的 3×3 线性部分近似 —— 关节逆绑定以旋转为主时正确；非均匀缩放/剪切下不是严格
  * 逆转置（本批 glTF 资产无此情形）。 */
 fn vs_common_skin(pos: vec3f, nrm: vec3f, skin: mat4x4f) -> VSCommon {
-  let wp = dr.model * (skin * vec4f(pos, 1.0));
-  /* WGSL 不允许 mat4→mat3 直接转换 → 取前三列的上三行构造 3×3 线性部分。 */
-  let rot = mat3x3f(skin[0].xyz, skin[1].xyz, skin[2].xyz);
-  var nn = rot * nrm;
+  let ms = dr.model * skin;
+  let wp = ms * vec4f(pos, 1.0);
+  /* 法线必须同时经过 dr.model * skin 的逆转置（此前漏乘 dr.model，旋转蒙皮实体光照方向全错）。 */
+  var nn = model_normal_matrix(ms) * nrm;
   if (dot(nn, nn) < 1e-20) {                 /* 退化时退回 4x4 线性部分并靠 normalize 防御 */
-    nn = (skin * vec4f(nrm, 0.0)).xyz;
+    nn = (ms * vec4f(nrm, 0.0)).xyz;
   }
   var o: VSCommon;
   o.clip = cam.vp * wp;

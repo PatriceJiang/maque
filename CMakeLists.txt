@@ -85,7 +85,7 @@ endif()
 
 # 确定性 D8（docs/10 §2）：关闭 FMA 收缩 —— 浮点结果不随编译器/优化级别变化。
 # 符号可见性 R8（docs/02）：默认 hidden，跨模块导出只经 MQ_MODULE_EXPORT / extern "C"。
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT MSVC)
     add_compile_options(-ffp-contract=off)
 endif()
 # MSVC 风格命令行（cl.exe / clang-cl）：-fvisibility / -ffp-contract 是 GCC 风格 flag，不适用。
@@ -118,7 +118,7 @@ if(MAQUE_SANITIZE)
         if(NOT MAQUE_SANITIZE MATCHES "address")
             message(WARNING "maque: Windows 上 -fsanitize 仅支持 address；已忽略 '${MAQUE_SANITIZE}' 中的其它项")
         endif()
-        add_compile_options(-fsanitize=address -fno-omit-frame-pointer)
+        add_compile_options(-fsanitize=address /Oy-)
         add_link_options(-fsanitize=address)
         # ASan 与**调试版 CRT** 不兼容：clang 直接拒绝
         #   "invalid argument '/MDd' not allowed with '-fsanitize=address'"

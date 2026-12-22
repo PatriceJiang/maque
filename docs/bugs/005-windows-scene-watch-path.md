@@ -1,7 +1,7 @@
 # 005 · Windows 场景热重载路径分隔符不匹配
 
 - **类型**：功能（热重载不可用；**不是内存/崩溃**，记录以免再次误导复现）
-- **状态**：open
+- **状态**：fixed
 - **影响面**：Windows + `MAQUE_WATCH=1` 时**改 `.scn` 文件不触发重载**；脚本热重载不受影响
 - **发现版本**：`d517096` 之后；调查 001 时尝试用 `MAQUE_WATCH` 复现，发现场景永远不会 reload
 
@@ -41,18 +41,13 @@ MAQUE_WATCH=1 MAQUE_PACE=1 ./build/samples/player/maque_player <scene.scn>
 
 代码：`Engine::poll_watcher`（`modules/runtime/src/script/reload.cpp`）的 `ends_with(p, c->eng->scn_vfs_path)`。
 
-## 修复建议（未实现）
+## 修复
 
-- 只对**场景文件**这一路比较做分隔符归一化：
-  ```cpp
-  const std::string norm = fs::path(p).lexically_normal().generic_string();
-  const bool scene_hit = ends_with(norm, scn_vfs_path) || ends_with(p, scn_vfs_path);
-  ```
-  或比较 `fs::path(p).filename()` / 场景的相对路径；脚本与嵌套实例的匹配保持原逻辑，避免把
-  `local` 的反斜杠也改掉；
-- 回归：新增 Windows 可跑的 e2e（`MAQUE_WATCH=1` + 追加场景内容 + 断言出现 `hot reload scene`），
-  可并入 `script_reload_e2e` 或单独 `scene_watch_e2e`；
-- 验收：Windows 上改场景能触发热重载，且 Linux 行为不变。
+- 在 `Engine::poll_watcher`（`modules/runtime/src/script/reload.cpp`）中对监视路径与目标路径统一以
+  `std::filesystem::path(...).lexically_normal().generic_string()` 归一化后再比对，同时修复同源多嵌套实例
+  只重载首个的 `break` 缺陷；
+- 在 `Engine::load_scene_into` 打印 `hot reload watching` 后显式 `std::fflush(stdout)`，避免块缓冲吞掉启动信号；
+- 回归：已在 `tests/script_reload_e2e.sh` 补入 `.scn` 文件变动断言（Windows `ctest -R script_reload_e2e` 通过）。
 
 ## 回归与证据
 

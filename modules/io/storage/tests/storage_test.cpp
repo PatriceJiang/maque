@@ -284,6 +284,10 @@ int main() {
 
         // 非法 uid/session 与未知模式 → create 返回 nullptr
         CHECK(mq_storage_create("mem://", "bad/uid", "main") == nullptr);
+        CHECK(mq_storage_create("mem://", "C:", "main") == nullptr);
+        CHECK(mq_storage_create("mem://", "CON", "main") == nullptr);
+        CHECK(put_str(s, "foo:ads", "x") == MQ_STORAGE_ERR_ARG);
+        CHECK(put_str(s, "NUL.txt", "x") == MQ_STORAGE_ERR_ARG);
         CHECK(mq_storage_create("ftp://host/x", "u", "s") == nullptr);
         mq_storage_destroy(s);
     }

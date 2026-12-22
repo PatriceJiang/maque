@@ -325,6 +325,37 @@ int main() {
         mq_vfs_destroy(apk);
     }
 
+    // ---- 安全边界：远程场景禁止 file:// 直读、禁止非 http(s) URL、拦截盘符逃逸与畸形 ZIP ----
+    {
+        mq_vfs* sec = mq_vfs_create();
+        CHECK(mq_vfs_mount(sec, "/", ("file://" + (root / "base").string()).c_str()) == MQ_VFS_OK);
+        mq_vfs_set_allow_local_file(sec, 0);
+        void* data = nullptr; size_t size = 0;
+        std::string furi = "file://" + (root / "base" / "a.txt").string();
+        CHECK(mq_vfs_read(sec, furi.c_str(), &data, &size) == MQ_VFS_ERR_ARG);
+        CHECK(mq_vfs_exists(sec, furi.c_str()) == 0);
+        CHECK(mq_vfs_read(sec, "gopher://127.0.0.1:7777/_x", &data, &size) == MQ_VFS_ERR_UNSUPPORTED);
+        CHECK(mq_vfs_read(sec, "FILE:///etc/passwd", &data, &size) == MQ_VFS_ERR_UNSUPPORTED);
+        CHECK(mq_vfs_read(sec, "/C:/Windows/win.ini", &data, &size) == MQ_VFS_ERR_ARG);
+        CHECK(mq_vfs_read(sec, "/\\Windows\\win.ini", &data, &size) == MQ_VFS_ERR_ARG);
+
+        // 畸形 ZIP：name_len 超出中央目录长度，必须安全报错而非越界读
+        const fs::path badz = root / "bad.zip";
+        {
+            std::vector<uint8_t> z(46 + 22, 0);
+            z[0] = 0x50; z[1] = 0x4b; z[2] = 0x01; z[3] = 0x02;
+            z[28] = 0xFF; z[29] = 0xFF;   // name_len = 65535 > cd_size(46)
+            const size_t e = 46;
+            z[e+0] = 0x50; z[e+1] = 0x4b; z[e+2] = 0x05; z[e+3] = 0x06;
+            z[e+10] = 1;                  // count = 1
+            z[e+12] = 46;                 // cd_size = 46
+            std::ofstream f(badz, std::ios::binary);
+            f.write((const char*)z.data(), (std::streamsize)z.size());
+        }
+        CHECK(mq_vfs_mount_zip(sec, "/badz", badz.string().c_str()) == MQ_VFS_ERR_FORMAT);
+        mq_vfs_destroy(sec);
+    }
+
     mq_vfs_destroy(vfs);
     fs::remove_all(root);
 

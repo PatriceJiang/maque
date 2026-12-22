@@ -87,6 +87,10 @@ struct LuaVm : mq_script_vm {
     void* rng_user = nullptr;
     std::string last_error;
     mq_script_module* current_module = nullptr;
+    size_t mem_used = 0;
+    size_t mem_limit = size_t(256) << 20;
+    uint64_t exec_steps = 0;
+    uint64_t exec_limit = 20000000ull;
 };
 
 struct LuaModule : mq_script_module {
@@ -98,6 +102,52 @@ const LuaVm* S(const mq_script_vm* vm) { return static_cast<const LuaVm*>(vm); }
 
 /* 从 lua_State 取回 VM：extraspace 存 mq_script_vm*（公共指针） */
 mq_script_vm* vm_of(lua_State* L) { return *static_cast<mq_script_vm**>(lua_getextraspace(L)); }
+
+int l_math_randomseed_noop(lua_State*) { return 0; }
+
+void lua_timeout_hook(lua_State* L, lua_Debug*) {
+    auto* vm = *static_cast<mq_script_vm**>(lua_getextraspace(L));
+    if (!vm) return;
+    auto* v = S(vm);
+    v->exec_steps += 100000u;
+    if (v->exec_limit && v->exec_steps > v->exec_limit) {
+        luaL_error(L, "script instruction budget exceeded");
+    }
+}
+
+void* lua_budget_alloc(void* ud, void* ptr, size_t osize, size_t nsize) {
+    auto* v = static_cast<LuaVm*>(ud);
+    const size_t old_sz = ptr ? osize : 0;
+    if (nsize == 0) {
+        if (v && v->mem_used >= old_sz) v->mem_used -= old_sz;
+#if MQ_TRACY_MEMORY_ENABLED
+        maque::script::mem::tracked_free(ptr);
+#else
+        std::free(ptr);
+#endif
+        return nullptr;
+    }
+    if (v && v->mem_limit) {
+        const size_t next = (v->mem_used >= old_sz ? v->mem_used - old_sz : 0) + nsize;
+        if (next > v->mem_limit) return nullptr;
+    }
+#if MQ_TRACY_MEMORY_ENABLED
+    void* p = ptr ? maque::script::mem::tracked_realloc(ptr, nsize)
+                  : maque::script::mem::tracked_malloc(nsize);
+#else
+    void* p = ptr ? std::realloc(ptr, nsize) : std::malloc(nsize);
+#endif
+    if (p && v) {
+        v->mem_used = (v->mem_used >= old_sz ? v->mem_used - old_sz : 0) + nsize;
+    }
+    return p;
+}
+
+int lua_panic_handler(lua_State* L) {
+    const char* msg = lua_tostring(L, -1);
+    std::print(stderr, "[script] lua PANIC: {}\n", msg ? msg : "(unknown)");
+    return 0;
+}
 
 /* ---- 宿主函数 trampoline（与 js 后端的编组规则一致）---- */
 
@@ -161,13 +211,15 @@ int trampoline(lua_State* L) {
     for (size_t k = 0; k < nkinds; ++k) {
         const char kind = h->kinds[k] ? h->kinds[k] : 'n';
         if (kind == 's') {
-            if (ai > argc) break;
-            strs[nstr++] = lua_tostring(L, ai++);
+            if (nstr >= 16) break;
+            if (ai > argc) { strs[nstr++] = ""; continue; }
+            const char* cs = lua_tostring(L, ai++);
+            strs[nstr++] = cs ? cs : "";
             continue;
         }
         if (kind >= '2' && kind <= '4') {
             const int count = kind - '0';
-            if (ai > argc) break;
+            if (nnum + count > 16 || ai > argc) break;
             if (lua_istable(L, ai)) {
                 static const char* const kNames[4] = { "x", "y", "z", "w" };
                 static const char* const kColors[4] = { "r", "g", "b", "a" };
@@ -189,30 +241,34 @@ int trampoline(lua_State* L) {
                 }
                 ++ai;
             } else {
-                for (int c = 0; c < count && ai <= argc; ++c) nums[nnum++] = lua_tonumber(L, ai++);
+                for (int c = 0; c < count && ai <= argc && nnum < 16; ++c) nums[nnum++] = lua_tonumber(L, ai++);
             }
             continue;
         }
-        if (ai > argc) break;
+        if (nnum >= 16 || ai > argc) break;
         nums[nnum++] = lua_tonumber(L, ai++);
     }
     double ret[16] = { 0 };
-    char sbuf[1024] = { 0 };
+    std::vector<char> sbuf;
     int rc = 0;
     switch (h->kind) {
-        case HostFn::RetStr:    rc = h->ret_str ? h->ret_str(h->user, nnum, nums, sbuf, (int)sizeof sbuf) : 0; break;
+        case HostFn::RetStr:
+            sbuf.assign(65536, '\0');
+            rc = h->ret_str ? h->ret_str(h->user, nnum, nums, sbuf.data(), (int)sbuf.size()) : 0;
+            break;
         case HostFn::Mixed:     rc = h->mixed ? h->mixed(h->user, nnum, nums, nstr ? strs[0] : "", ret) : 0; break;
         case HostFn::Str:       rc = h->str ? h->str(h->user, nstr ? strs[0] : "", ret) : 0; break;
         case HostFn::Multi:     rc = h->multi ? h->multi(h->user, nnum, nums, nstr, strs, ret) : 0; break;
         case HostFn::Value:     rc = h->multi ? h->multi(h->user, nnum, nums, nstr, strs, ret) : 0; break;
         case HostFn::MultiRetStr:
-            rc = h->multi_ret_str ? h->multi_ret_str(h->user, nnum, nums, nstr, strs, sbuf, (int)sizeof sbuf) : 0;
+            sbuf.assign(65536, '\0');
+            rc = h->multi_ret_str ? h->multi_ret_str(h->user, nnum, nums, nstr, strs, sbuf.data(), (int)sbuf.size()) : 0;
             break;
         case HostFn::Num:       rc = h->num ? h->num(h->user, nnum, nums, ret) : 0; break;
         case HostFn::Bytes:     rc = 1; break;
     }
     if (rc != 0) { lua_pushnil(L); lua_pushstring(L, "host function failed"); return 2; }
-    if (h->kind == HostFn::RetStr || h->kind == HostFn::MultiRetStr) { lua_pushstring(L, sbuf); return 1; }
+    if (h->kind == HostFn::RetStr || h->kind == HostFn::MultiRetStr) { lua_pushstring(L, sbuf.data()); return 1; }
     if (h->kind == HostFn::Value) {
         lua_createtable(L, 0, h->value_count);
         const char* p = h->value_names.c_str();
@@ -296,11 +352,15 @@ void set_error(LuaVm* vm, const char* msg) {
 /* 受保护调用：错误写入 last_error 并打印（与 js 后端的 throw_and_print 对应） */
 bool pcall_fn(LuaVm* vm, int nargs, int nresults, const char* what) {
     lua_State* L = vm->L;
+    vm->exec_steps = 0;
+    lua_sethook(L, lua_timeout_hook, LUA_MASKCOUNT, 100000);
     if (lua_pcall(L, nargs, nresults, 0) != LUA_OK) {
+        lua_sethook(L, nullptr, 0, 0);
         set_error(vm, lua_tostring(L, -1));
         lua_pop(L, 1);
         return false;
     }
+    lua_sethook(L, nullptr, 0, 0);
     (void)what;
     return true;
 }
@@ -353,6 +413,12 @@ int call_with_str(mq_script_vm* vm, const char* fn, int n, const double* nums,
 /* 沙箱：移除触达外部世界与影响确定性的入口 */
 void sandbox(LuaVm* vm) {
     lua_State* L = vm->L;
+    /* 白名单加载：仅打开 base/table/string/math/utf8，从未加载 io/os/package/debug/coroutine。 */
+    luaL_requiref(L, LUA_GNAME, luaopen_base, 1);       lua_pop(L, 1);
+    luaL_requiref(L, LUA_TABLIBNAME, luaopen_table, 1); lua_pop(L, 1);
+    luaL_requiref(L, LUA_STRLIBNAME, luaopen_string, 1); lua_pop(L, 1);
+    luaL_requiref(L, LUA_MATHLIBNAME, luaopen_math, 1);  lua_pop(L, 1);
+    luaL_requiref(L, LUA_UTF8LIBNAME, luaopen_utf8, 1);  lua_pop(L, 1);
     static const char* kRemoved[] = {
         "dofile", "loadfile", "load", "loadstring", "require", "collectgarbage",
         "os", "io", "package", "debug", "coroutine", "print",
@@ -361,56 +427,26 @@ void sandbox(LuaVm* vm) {
         lua_pushnil(L);
         lua_setglobal(L, name);
     }
-    /* 只保留安全的基础库（base 已开；表/字符串/math/utf8 显式打开） */
-    luaL_requiref(L, LUA_TABLIBNAME, luaopen_table, 0); lua_pop(L, 1);
-    luaL_requiref(L, LUA_STRLIBNAME, luaopen_string, 0); lua_pop(L, 1);
-    luaL_requiref(L, LUA_MATHLIBNAME, luaopen_math, 0);  lua_pop(L, 1);
-    luaL_requiref(L, LUA_UTF8LIBNAME, luaopen_utf8, 0);  lua_pop(L, 1);
     /* math.random / math.randomseed → 引擎 RNG */
     lua_getglobal(L, "math");
     if (lua_istable(L, -1)) {
         lua_pushcfunction(L, l_math_random);
         lua_setfield(L, -2, "random");
-        lua_pushcfunction(L, l_math_random);
-        lua_setfield(L, -2, "randomseed");     // 幂等：种子由引擎决定（确定性）
+        lua_pushcfunction(L, l_math_randomseed_noop);
+        lua_setfield(L, -2, "randomseed");     // no-op：不消耗引擎 RNG（确定性）
     }
     lua_pop(L, 1);
 }
 
 } // namespace
 
-#if MQ_TRACY_MEMORY_ENABLED
-/* Lua 自定义分配器（docs/29 §10.2）：签名 (ud, ptr, osize, nsize)，osize 由 Lua 提供；
- * 这里仍用 malloc usable size 记账，与 QuickJS 口径一致（跨 VM 相加不会错位）。 */
-static void* lua_tracked_alloc(void* /*ud*/, void* ptr, size_t /*osize*/, size_t nsize) {
-    if (nsize == 0) {
-        maque::script::mem::tracked_free(ptr);
-        return nullptr;
-    }
-    if (!ptr) return maque::script::mem::tracked_malloc(nsize);
-    return maque::script::mem::tracked_realloc(ptr, nsize);
-}
-
-/* luaL_newstate 会装 panic handler；用 lua_newstate 时自己补一个，行为保持一致。 */
-static int lua_panic(lua_State* L) {
-    const char* msg = lua_tostring(L, -1);
-    std::print(stderr, "[script] lua PANIC: {}\n", msg ? msg : "(unknown)");
-    return 0;
-}
-#endif
-
 mq_script_vm* vm_create(void) {
     auto* vm = new LuaVm();
     vm->lang = "lua";
-#if MQ_TRACY_MEMORY_ENABLED
-    vm->L = lua_newstate(lua_tracked_alloc, nullptr);
-    if (vm->L) lua_atpanic(vm->L, lua_panic);
-#else
-    vm->L = luaL_newstate();
-#endif
+    vm->L = lua_newstate(lua_budget_alloc, vm);
     if (!vm->L) { delete vm; return nullptr; }
+    lua_atpanic(vm->L, lua_panic_handler);
     *static_cast<mq_script_vm**>(lua_getextraspace(vm->L)) = vm;   /* 反向指针：宿主函数取回 VM */
-    luaL_openlibs(vm->L);                            /* 先开标准库，再按白名单收窄 */
     sandbox(vm);
     lua_gc(vm->L, LUA_GCSTOP, 0);                    /* GC 只在帧边界步进（确定性） */
     return vm;
@@ -434,7 +470,8 @@ mq_script_module* module_load(mq_script_vm* vm, const char* src, const char* fil
     LuaVm* v = S(vm);
     lua_State* L = v->L;
     const std::string chunk_name = filename ? std::string("@") + filename : "@<module>";
-    if (luaL_loadbuffer(L, src, std::strlen(src), chunk_name.c_str()) != LUA_OK) {
+    /* "t" 仅接受 Lua 文本源码，拒绝未校验的二进制字节码（防 VM 内存破坏/RCE）。 */
+    if (luaL_loadbufferx(L, src, std::strlen(src), chunk_name.c_str(), "t") != LUA_OK) {
         set_error(v, lua_tostring(L, -1));
         lua_pop(L, 1);
         return nullptr;
@@ -600,7 +637,8 @@ int eval(mq_script_vm* vm, const char* src, const char* filename) {
     LuaVm* v = S(vm);
     if (!v || !v->L || !src) return 1;
     const std::string chunk = filename ? std::string("@") + filename : "@<script>";
-    if (luaL_loadbuffer(v->L, src, std::strlen(src), chunk.c_str()) != LUA_OK) {
+    /* "t" 仅接受 Lua 文本源码，拒绝二进制字节码。 */
+    if (luaL_loadbufferx(v->L, src, std::strlen(src), chunk.c_str(), "t") != LUA_OK) {
         set_error(v, lua_tostring(v->L, -1));
         lua_pop(v->L, 1);
         return 2;

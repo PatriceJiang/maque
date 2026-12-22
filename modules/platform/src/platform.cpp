@@ -458,7 +458,7 @@ void queue_key(mq_platform* p, const mq_platform_key_event& in) {
 static bool maque_should_force_headless() {
     const char* hl = std::getenv("MAQUE_HEADLESS");
     if (hl && *hl && *hl != '0') return true;
-#if defined(_WIN32) || defined(__ANDROID__)
+#if defined(_WIN32) || defined(__ANDROID__) || defined(__APPLE__)
     return false;
 #else
     return !std::getenv("DISPLAY") && !std::getenv("WAYLAND_DISPLAY");
@@ -911,7 +911,10 @@ void mq_platform_pump(mq_platform* p) {
                 }
                 /* 换显示器（不同 DPI）同样要求重解析画布（docs/17 多显示器适配） */
                 if (e.window.event == SDL_WINDOWEVENT_DISPLAY_CHANGED) p->display_dirty = 1; else if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) p->focused = 1;
-                else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) p->focused = 0;
+                else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
+                    p->focused = 0;
+                    p->mouse_down = 0;
+                }
                 break;
             case SDL_MOUSEMOTION: {
                 mq_platform_pointer_event ev{};
@@ -928,8 +931,10 @@ void mq_platform_pump(mq_platform* p) {
                 ev.pointer_id = 0;
                 ev.type = down ? MQ_PLATFORM_POINTER_DOWN : MQ_PLATFORM_POINTER_UP;
                 ev.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
-                ev.button = e.button.button == SDL_BUTTON_LEFT ? 0
-                          : e.button.button == SDL_BUTTON_RIGHT ? 1 : 2;
+                ev.button = e.button.button == SDL_BUTTON_LEFT   ? 0u
+                          : e.button.button == SDL_BUTTON_RIGHT  ? 1u
+                          : e.button.button == SDL_BUTTON_MIDDLE ? 2u
+                          : e.button.button == SDL_BUTTON_X1     ? 3u : 4u;
                 ev.x = (float)e.button.x; ev.y = (float)e.button.y;
                 ev.pressure = down ? 1.0F : 0.0F;
                 queue_pointer(p, ev);
@@ -949,7 +954,8 @@ void mq_platform_pump(mq_platform* p) {
             case SDL_FINGERUP:
             case SDL_FINGERMOTION: {
                 mq_platform_pointer_event ev{};
-                ev.pointer_id = (uint32_t)(e.tfinger.fingerId + 1);   // 触摸 id 从 1 起（鼠标恒 0）
+                const uint32_t tid = (uint32_t)((uint64_t)e.tfinger.fingerId + 1ull);
+                ev.pointer_id = tid == 0 ? 1u : tid;                  // 触摸 id 永不与鼠标(0)冲突
                 ev.type = e.type == SDL_FINGERDOWN ? MQ_PLATFORM_POINTER_DOWN
                         : e.type == SDL_FINGERUP   ? MQ_PLATFORM_POINTER_UP
                                                    : MQ_PLATFORM_POINTER_MOVE;
@@ -974,7 +980,21 @@ void mq_platform_pump(mq_platform* p) {
                 mq_platform_key_event ev{};
                 ev.key = MQ_KEY_TEXT;
                 ev.down = 1;
-                std::strncpy(ev.text, e.text.text, sizeof(ev.text) - 1);
+                /* 按 UTF-8 码点边界安全截断进 ev.text[16]，避免从多字节中文中间切断产生非法 UTF-8。 */
+                const char* src = e.text.text;
+                size_t len = 0;
+                while (src[len] && len < sizeof(ev.text) - 1) {
+                    const unsigned char b = (unsigned char)src[len];
+                    const size_t clen = (b < 0x80) ? 1 : ((b & 0xE0) == 0xC0) ? 2 :
+                                        ((b & 0xF0) == 0xE0) ? 3 : ((b & 0xF8) == 0xF0) ? 4 : 1;
+                    if (len + clen > sizeof(ev.text) - 1) break;
+                    bool valid = true;
+                    for (size_t k = 1; k < clen; ++k) if (!src[len + k]) { valid = false; break; }
+                    if (!valid) break;
+                    len += clen;
+                }
+                if (len) std::memcpy(ev.text, src, len);
+                ev.text[len] = '\0';
                 queue_key(p, ev);
                 break;
             }
@@ -1010,18 +1030,31 @@ uint32_t mq_platform_poll(mq_platform* p, mq_input_frame* out) {
     std::memcpy(out->gamepad_buttons, p->pad_buttons, sizeof p->pad_buttons);
 
     uint32_t total = 0;
+    /* 消费队列：超出容量时优先丢弃多余 MOVE，但 UP/CANCEL 永不丢弃（替换尾部 MOVE 或留待下帧）。 */
+    std::deque<mq_platform::PEv> deferred_ptrs;
     while (!p->queued_pointers.empty()) {
-        if (out->pointer_count < out->pointer_cap)
-            out->pointers[out->pointer_count++] = p->queued_pointers.front().ev;
+        const auto item = p->queued_pointers.front();
         p->queued_pointers.pop_front();
         ++total;
+        if (out->pointer_count < out->pointer_cap) {
+            out->pointers[out->pointer_count++] = item.ev;
+        } else if (item.ev.type == MQ_PLATFORM_POINTER_UP || item.ev.type == MQ_PLATFORM_POINTER_CANCEL) {
+            deferred_ptrs.push_back(item);
+        }
     }
+    p->queued_pointers.swap(deferred_ptrs);
+    std::deque<mq_platform::KEv> deferred_keys;
     while (!p->queued_keys.empty()) {
-        if (out->key_count < out->key_cap)
-            out->keys[out->key_count++] = p->queued_keys.front().ev;
+        const auto item = p->queued_keys.front();
         p->queued_keys.pop_front();
         ++total;
+        if (out->key_count < out->key_cap) {
+            out->keys[out->key_count++] = item.ev;
+        } else if (!item.ev.down && item.ev.key != MQ_KEY_TEXT) {
+            deferred_keys.push_back(item);
+        }
     }
+    p->queued_keys.swap(deferred_keys);
     out->quit = p->quit; out->focused = p->focused; out->resized = p->resized;
     out->mouse_down = p->mouse_down;
     out->mouse_x = p->mouse_x; out->mouse_y = p->mouse_y;
@@ -1091,8 +1124,11 @@ int mq_platform_spawn_detached(mq_platform* p, const char* exe, const char* args
     cmd += exe;
     cmd += "\"";
     if (args && *args) { cmd += ' '; cmd += args; }
-    std::vector<wchar_t> wcmd(cmd.begin(), cmd.end());
-    wcmd.push_back(L'\0');
+    /* 正确执行 UTF-8 → UTF-16 转换（支持含中文/非 ASCII 路径与用户名）。 */
+    const int wlen = MultiByteToWideChar(CP_UTF8, 0, cmd.c_str(), -1, nullptr, 0);
+    if (wlen <= 0) return 2;
+    std::vector<wchar_t> wcmd((size_t)wlen, L'\0');
+    if (MultiByteToWideChar(CP_UTF8, 0, cmd.c_str(), -1, wcmd.data(), wlen) <= 0) return 2;
     STARTUPINFOW si{};
     si.cb = sizeof si;
     PROCESS_INFORMATION pi{};
@@ -1121,9 +1157,16 @@ int mq_platform_spawn_detached(mq_platform* p, const char* exe, const char* args
     if (pid < 0) return 2;
     if (pid == 0) {
         setsid();
-        execvp(argv[0], argv.data());
-        _exit(127);
+        /* double-fork 脱离父进程托管，消除子进程退出后的僵尸进程。 */
+        const pid_t grand = fork();
+        if (grand == 0) {
+            execvp(argv[0], argv.data());
+            _exit(127);
+        }
+        _exit(0);
     }
+    int st = 0;
+    (void)waitpid(pid, &st, 0);
     return 0;
 #endif
 }
@@ -1168,7 +1211,11 @@ int mq_platform_process_stats(mq_platform* p, double* out_cpu_percent, uint64_t*
         std::fclose(f);
         if (rss_pages > 0) mem_bytes = (uint64_t)rss_pages * (uint64_t)sysconf(_SC_PAGESIZE);
     }
+#if defined(__APPLE__)
+    if (mem_bytes == 0) mem_bytes = (uint64_t)ru.ru_maxrss;          /* macOS/BSD ru_maxrss 单位是字节 */
+#else
     if (mem_bytes == 0) mem_bytes = (uint64_t)ru.ru_maxrss * 1024ull;
+#endif
     struct timespec ts{};
     clock_gettime(CLOCK_MONOTONIC, &ts);
     wall_ns = (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;

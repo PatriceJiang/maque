@@ -90,9 +90,10 @@ extern "C" int mq_script_bus_call3(mq_script_bus* bus, const char* fn, double a,
     for (const auto& e : bus->vms) {
         if (!mq_script_has(e.vm, fn)) continue;
         ++hits;
-        const int rc = text ? mq_script_call3(e.vm, fn, a, b, c, nullptr)   /* 3 参数 + 文本：先按 3 数值调用 */
+        const int rc = text ? (std::strcmp(fn, "on_text") == 0
+                                   ? mq_script_call1s(e.vm, fn, a, text, nullptr)
+                                   : mq_script_call2s(e.vm, fn, a, b, text, nullptr))
                             : mq_script_call3(e.vm, fn, a, b, c, nullptr);
-        (void)text;
         if (rc != 0) { ++bus->errors; bus->last_error_vm = e.vm; }
     }
     return hits;

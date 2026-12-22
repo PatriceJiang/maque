@@ -24,7 +24,7 @@ struct Surface {
 };
 
 fn flags2_bits() -> i32 {
-  return i32(dr.model_params.z + 0.5);
+  return i32(dr.flags2);
 }
 
 /* uv1_mask 对应位：bit0=baseColor, 1=MR, 2=AO, 3=normal, 4=emissive, 5=matcap,
@@ -100,7 +100,7 @@ fn surface_common(in: VOut, front_facing: bool) -> Surface {
   /* glTF COLOR_0：顶点色 ⊗ baseColor（layout0 的 vs 输出 (1,1,1,1)，旧场景不变） */
   s.base = dr.base_color.rgb * alb_s.rgb * in.color.rgb;
   s.alpha_mask = clamp(dr.base_color.a * in.color.a * alb_s.a, 0.0, 1.0);
-  s.alpha = clamp(s.alpha_mask * dr.model_params.w, 0.0, 1.0);
+  s.alpha = clamp(s.alpha_mask * dr.opacity, 0.0, 1.0);
   /* 有效透射率：transmissionFactor（gfx 复用 Draw.phys2.w）× transmissionTexture.R
    * （flags2 bit23 presence；glTF 的 transmissionTexture 用 TEXCOORD_0，故用原始 in.uv）。
    * 黑 = 不透（例如 CompareDispersion 的 glTF logo 区域 → 白色不透明白 logo）。 */

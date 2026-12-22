@@ -117,8 +117,10 @@ bool Engine::physics3d_add_entity_body(int id) {
         return false;
     }
 
-    // 世界变换：装配期/帧内都先确保派生矩阵是最新的。
-    scene->update_world3d(*this);
+    // 仅在该实体 Transform3D 标记脏时刷新派生矩阵（批量建体由调用方统一刷新，避免 O(N^2)）。
+    if (auto* t3 = component_of<scene::Transform3D>(e); t3 && t3->world_dirty) {
+        scene->update_world3d(*this);
+    }
     const math::Vec3 wp = node_world_position(e);
     const math::Quat wq = quat_from_m4(e->world_m);
 
@@ -244,6 +246,7 @@ void Engine::physics3d_components_setup() {
 
 void Engine::physics3d_components_sync() {
     if (!scene || !physics3d) return;
+    scene->update_world3d(*this);
     std::vector<int> ids;
     scene->collect_preorder(ids);
     for (int id : ids) physics3d_add_entity_body(id);
@@ -278,9 +281,8 @@ void Engine::physics3d_sync_kinematic() {
 
 void Engine::physics3d_components_step(float) {
     if (!scene || !physics3d) return;
-    std::vector<int> ids;
-    scene->collect_preorder(ids);
-    for (int id : ids) physics3d_add_entity_body(id);
+    /* 同步增删刚体：清理已销毁/卸载实体的 3D 物理刚体，杜绝幽灵碰撞体与槽位泄漏。 */
+    physics3d_components_sync();
     if (physics3d_role_bodies.empty()) return;
 
     // Kinematic 由实体驱动；step 前同步，避免求解器用上一帧位姿。

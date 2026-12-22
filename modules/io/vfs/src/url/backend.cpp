@@ -21,6 +21,8 @@ constexpr long kRequestTimeoutSec = 60;
 /* 会话缓存预算：单条目上限 32 MiB、总量上限 256 MiB（超过则不入缓存，直接返回本次结果）。 */
 constexpr size_t kUrlCacheMaxBody = size_t(32) << 20;
 constexpr size_t kUrlCacheLimit   = size_t(256) << 20;
+/* 单次 HTTP 响应体硬上限（防 gzip/br 解压炸弹或无限流撑爆内存）。 */
+constexpr size_t kUrlMaxBody      = size_t(64) << 20;
 
 static void curl_ensure_init() {
     static std::once_flag once;
@@ -29,8 +31,10 @@ static void curl_ensure_init() {
 
 static size_t curl_write(char* ptr, size_t sz, size_t nm, void* ud) {
     auto* out = (Blob*)ud;
-    out->insert(out->end(), (uint8_t*)ptr, (uint8_t*)ptr + sz * nm);
-    return sz * nm;
+    const size_t bytes = sz * nm;
+    if (bytes > kUrlMaxBody || out->size() > kUrlMaxBody - bytes) return 0;   /* 中止传输 */
+    out->insert(out->end(), (uint8_t*)ptr, (uint8_t*)ptr + bytes);
+    return bytes;
 }
 
 /* 抓取 URL → body。HTTP 状态码映射到 VFS 错误码（404/410 → NOTFOUND，其余 4xx/5xx → IO）。 */
@@ -44,6 +48,13 @@ static int curl_fetch_bytes(const std::string& url, Blob& body) {
     curl_easy_setopt(c, CURLOPT_WRITEDATA, &body);
     curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(c, CURLOPT_MAXREDIRS, 5L);
+#if defined(LIBCURL_VERSION_NUM) && LIBCURL_VERSION_NUM >= 0x075500
+    curl_easy_setopt(c, CURLOPT_PROTOCOLS_STR, "http,https");
+    curl_easy_setopt(c, CURLOPT_REDIR_PROTOCOLS_STR, "http,https");
+#else
+    curl_easy_setopt(c, CURLOPT_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
+    curl_easy_setopt(c, CURLOPT_REDIR_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
+#endif
     curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L);              // 不装信号处理器（可在任意线程用）
     curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, "");       // gzip/deflate/br（若 libcurl 支持）
     curl_easy_setopt(c, CURLOPT_USERAGENT, "maque-vfs/1");

@@ -10,16 +10,22 @@ namespace maque::rt {
  * 实际颜色附件。没有 ui.Canvas 实体时按 ShowAll + 居中兜底。 */
 void Engine::canvas_setup() {
     canvas_entity = -1;
+    canvas_active = false;
     canvas_design_warned = false;
     if (!scene) return;
+    /* 按实体 id 升序取首个 ui.Canvas，避免 unordered_map 哈希序造成非确定性。 */
+    int best = -1;
     for (auto& [idx, e] : scene->nodes) {
         auto* cv = component<ui::Canvas>(e);
         if (!cv) continue;
-        canvas_entity = idx;                       /* 升序首个画布 */
+        if (best < 0 || idx < best) best = idx;
+    }
+    if (best >= 0) {
+        const auto* cv = component<ui::Canvas>(*scene->at(best));
+        canvas_entity = best;
         canvas_active = true;
-        std::print("runtime: canvas on entity {} (design {}x{})\n", idx,
+        std::print("runtime: canvas on entity {} (design {}x{})\n", best,
                    cv->design_width, cv->design_height);
-        break;
     }
 }
 
@@ -71,7 +77,7 @@ void Engine::canvas_resolve() {
         if (dw > 0 && dh > 0) { desc.window_w = (float)dw; desc.window_h = (float)dh; }
     }
     const int rc = mq_canvas_resolve(&desc, &canvas);
-    if (rc != 0 && std::getenv("MAQUE_TRACE_CANVAS"))
+    if (rc != 0 && cfg.trace_canvas)
         std::print(stderr, "runtime: canvas resolve fallback (rc={})\n", rc);
     update_main_views();
     /* 回写 transient 字段 */
@@ -90,7 +96,7 @@ void Engine::canvas_resolve() {
             cv->device_scale = canvas.device_scale;
         }
     }
-    if (std::getenv("MAQUE_TRACE_CANVAS"))
+    if (cfg.trace_canvas)
         std::print("[canvas] design={}x{} win={}x{} fit={} scale=({:.3f},{:.3f}) off=({:.1f},{:.1f}) dpi={:.2f}\n",
                    desc.design_w, desc.design_h, desc.window_w, desc.window_h, desc.fit,
                    canvas.scale_x, canvas.scale_y, canvas.offset_x, canvas.offset_y, canvas.device_scale);

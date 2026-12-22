@@ -223,8 +223,17 @@ int mq_nav_line_of_sight(mq_nav_world* w, float ax, float ay, float bx, float by
         if (!w->walkable((uint32_t)ix0, (uint32_t)iy0)) return 0;
         if (ix0 == ix1 && iy0 == iy1) return 1;
         const int e2 = 2 * err;
-        if (e2 > -dy) { err -= dy; ix0 += sx; }
-        if (e2 < dx)  { err += dx; iy0 += sy; }
+        const int prev_x = ix0, prev_y = iy0;
+        const bool step_x = e2 > -dy;
+        const bool step_y = e2 < dx;
+        if (step_x) { err -= dy; ix0 += sx; }
+        if (step_y) { err += dx; iy0 += sy; }
+        /* 超覆盖：对角步同时检查相邻两正交格，防止路径平滑穿过对角墙角。 */
+        if (step_x && step_y) {
+            if (!w->walkable((uint32_t)(prev_x + sx), (uint32_t)prev_y) ||
+                !w->walkable((uint32_t)prev_x, (uint32_t)(prev_y + sy)))
+                return 0;
+        }
     }
 }
 

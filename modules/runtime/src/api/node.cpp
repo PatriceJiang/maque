@@ -636,7 +636,9 @@ float node_emit_number(void* ctx, float id, const char* event, float value) {
     for (int cur = (int)id; cur >= 0; ) {
         auto it = eng->node_events.find(cur);
         if (it != eng->node_events.end()) {
-            for (const Engine::NodeHandler& h : it->second) {
+            /* 拷贝快照后派发：防止处理器内调用 node_on/node_off/node_destroy 引发 vector 重分配 UAF。 */
+            const std::vector<Engine::NodeHandler> snapshot = it->second;
+            for (const Engine::NodeHandler& h : snapshot) {
                 if (h.event != ev) continue;
                 if (h.script_inst) {
                     const double args[3] = { (double)cur, (double)value, 0.0 };

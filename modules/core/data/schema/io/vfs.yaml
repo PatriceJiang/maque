@@ -33,3 +33,5 @@
       - { fn: mq_vfs_hash_path,     returns: uint64_t,  args: [ { name: vfs, type: "mq_vfs*" }, { name: path, type: "const char*" } ] }
       - { fn: mq_vfs_read_verified, returns: int,       args: [ { name: vfs, type: "mq_vfs*" }, { name: path, type: "const char*" }, { name: expect, type: "uint64_t" }, { name: out, type: "void**" }, { name: out_size, type: "size_t*" } ] }
       - { fn: mq_vfs_resolve,       returns: int,       args: [ { name: vfs, type: "mq_vfs*" }, { name: path, type: "const char*" }, { name: out, type: "char*" }, { name: out_cap, type: "size_t" } ] }
+      - { fn: mq_vfs_set_allow_local_file, returns: void, args: [ { name: vfs, type: "mq_vfs*" }, { name: allow, type: int } ],
+          doc: "控制是否允许绕过挂载表的 file:// 直读（远程不可信场景设为 0）" }

@@ -55,6 +55,7 @@ static int decode_with(wuffs_base__image_decoder* dec, const void* data, size_t 
     uint64_t wlen = wuffs_base__image_decoder__workbuf_len(dec).max_incl;
     if (wlen > MQ_MAX_PIXELS) { set_err(err, err_cap, "workbuf too large"); free(pix); return 1; }
     uint8_t* work = wlen ? (uint8_t*)malloc(wlen) : NULL;
+    if (wlen && !work) { set_err(err, err_cap, "oom"); free(pix); return 1; }
     wuffs_base__slice_u8 workbuf = wuffs_base__make_slice_u8(work, wlen);
 
     bool seen_ok = false;

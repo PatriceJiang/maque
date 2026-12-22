@@ -3,6 +3,7 @@
 #include "../storage_internal.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -35,24 +36,34 @@ int file_apply(const std::string& dir, const Request& req, Response& out) {
     const fs::path root(dir);
     const fs::path target = root / rel_path(req.ns, req.key);
     std::error_code ec;
+    static std::atomic<uint64_t> tmp_seq{ 0 };
 
     switch (req.op) {
+        case Op::Exists: {
+            if (fs::is_symlink(target, ec)) return MQ_STORAGE_ERR_IO;
+            return (fs::is_regular_file(target, ec) && !ec) ? MQ_STORAGE_OK : MQ_STORAGE_ERR_NOTFOUND;
+        }
         case Op::Get: {
+            if (fs::is_symlink(target, ec)) return MQ_STORAGE_ERR_IO;
             std::ifstream f(target, std::ios::binary);
             if (!f) return MQ_STORAGE_ERR_NOTFOUND;
             f.seekg(0, std::ios::end);
             const std::streamoff n = f.tellg();
             f.seekg(0, std::ios::beg);
             if (n < 0) return MQ_STORAGE_ERR_IO;
+            if ((uint64_t)n > kMaxValueBytes) return MQ_STORAGE_ERR_IO;
             out.value.resize((size_t)n);
             if (n) f.read((char*)out.value.data(), n);
             return f.good() || f.eof() ? MQ_STORAGE_OK : MQ_STORAGE_ERR_IO;
         }
         case Op::Put: {
+            if (req.size > kMaxValueBytes) return MQ_STORAGE_ERR_ARG;
+            if (fs::is_symlink(target, ec)) return MQ_STORAGE_ERR_IO;
             fs::create_directories(target.parent_path(), ec);
             if (ec) return MQ_STORAGE_ERR_IO;
-            /* 原子写：先写同目录临时文件，再 rename（同文件系统内 rename 原子） */
-            const fs::path tmp = target.string() + ".tmp";
+            /* 原子写：先写同目录唯一临时文件，再 rename（同文件系统内 rename 原子） */
+            const uint64_t seq = ++tmp_seq;
+            const fs::path tmp = target.string() + ".tmp." + std::to_string(seq);
             {
                 std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
                 if (!f) return MQ_STORAGE_ERR_IO;

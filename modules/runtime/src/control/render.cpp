@@ -26,8 +26,7 @@ std::string b64_encode(const uint8_t* data, size_t n) {
 /* Font.info：所有已栅格化的 (字体, 字号) 图集（inspector 字体面板的数据源）*/
 extern "C" int mq_control_Font_info(void* u, const mq_json*, char* out, size_t cap) {
     auto* eng = (Engine*)u;
-    size_t n = 0;
-    n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "[");
+    std::string js = "[";
     bool first_font = true;
     for (size_t fi = 0; fi < eng->fonts.size(); ++fi) {
         mq_font* f = eng->fonts[fi].font;
@@ -40,22 +39,27 @@ extern "C" int mq_control_Font_info(void* u, const mq_json*, char* out, size_t c
             mq_font_atlas_size(f, fa.size, &aw, &ah);
             const uint32_t glyphs = mq_font_glyph_count(f, fa.size);
             if (first) {
-                n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0,
-                                           "%s{\"path\":\"%s\",\"primary\":%s,\"atlases\":[",
-                                           first_font ? "" : ",", eng->fonts[fi].path.c_str(),
-                                           fi == 0 ? "true" : "false");
+                if (!first_font) js += ",";
+                js += "{\"path\":";
+                write_json_string_pub(js, eng->fonts[fi].path);
+                js += ",\"primary\":";
+                js += (fi == 0 ? "true" : "false");
+                js += ",\"atlases\":[";
                 first_font = false;
             }
-            n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0,
-                                       "%s{\"index\":%zu,\"size\":%.1f,\"w\":%u,\"h\":%u,"
-                                       "\"glyphs\":%u,\"generation\":%u,\"texture\":%d}",
-                                       first ? "" : ",", fi, (double)fa.size, aw, ah, glyphs,
-                                       mq_font_atlas_generation(f, fa.size), fa.texture);
+            char item[192];
+            std::snprintf(item, sizeof item,
+                          "%s{\"index\":%zu,\"size\":%.1f,\"w\":%u,\"h\":%u,"
+                          "\"glyphs\":%u,\"generation\":%u,\"texture\":%d}",
+                          first ? "" : ",", fi, (double)fa.size, aw, ah, glyphs,
+                          mq_font_atlas_generation(f, fa.size), fa.texture);
+            js += item;
             first = false;
         }
-        if (!first) n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "]}");
+        if (!first) js += "]}";
     }
-    n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "]");
+    js += "]";
+    std::snprintf(out, cap, "%s", js.c_str());
     return 0;
 }
 
@@ -70,16 +74,19 @@ extern "C" int mq_control_Font_glyphs(void* u, const mq_json* params, char* out,
     }
     mq_font* f = eng->fonts[(size_t)idx].font;
     const uint32_t cnt = mq_font_glyph_count(f, size);
-    size_t n = 0;
-    n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "{\"ok\":true,\"glyphs\":[");
-    for (uint32_t i = 0; i < cnt && n + 128 < cap; ++i) {
+    std::string js = "{\"ok\":true,\"glyphs\":[";
+    bool first = true;
+    for (uint32_t i = 0; i < cnt; ++i) {
         mq_text_glyph g{};
         if (mq_font_glyph_at(f, size, i, &g) != MQ_TEXT_OK) continue;
-        n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0,
-                                   "%s{\"cp\":%u,\"ax\":%d,\"ay\":%d,\"w\":%d,\"h\":%d}",
-                                   i ? "," : "", g.codepoint, g.ax, g.ay, (int)g.w, (int)g.h);
+        char item[128];
+        std::snprintf(item, sizeof item, "%s{\"cp\":%u,\"ax\":%d,\"ay\":%d,\"w\":%d,\"h\":%d}",
+                      first ? "" : ",", g.codepoint, g.ax, g.ay, (int)g.w, (int)g.h);
+        js += item;
+        first = false;
     }
-    n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "]}");
+    js += "]}";
+    std::snprintf(out, cap, "%s", js.c_str());
     return 0;
 }
 

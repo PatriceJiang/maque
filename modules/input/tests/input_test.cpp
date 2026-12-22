@@ -212,13 +212,19 @@ int main() {
     // JSON 日志往返
     mq_input* i3 = mq_input_create();
     mq_input_event d = ev(MQ_INPUT_POINTER_DOWN, 3, 4);
+    mq_input_event te{}; te.type = MQ_INPUT_TEXT; std::snprintf(te.text, sizeof te.text, "hi\"!");
     mq_input_record_begin(i3);
     mq_input_begin_frame(i3, nullptr, 0);
     mq_input_inject(i3, &d);
+    mq_input_inject(i3, &te);
     mq_input_dispatch(i3);
+    // 纯 DOWN 事件也应更新指针位置
+    float px = 0, py = 0;
+    mq_input_pointer_pos(i3, 0, &px, &py);
+    CHECK(px == 3.0F && py == 4.0F);
     mq_input_end_frame(i3, 0);
     const char* json = mq_input_log_json(i3);
-    CHECK(json && json[0] == '{');
+    CHECK(json && json[0] == '{' && std::strstr(json, "\"text\":\"hi\\\"!\"") != nullptr);
     mq_input* i4 = mq_input_create();
     CHECK(mq_input_log_load_json(i4, json) == 0);
     CHECK(mq_input_replaying(i4) == 1);

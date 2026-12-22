@@ -51,11 +51,15 @@ std::string strip_scheme(const std::string& src, Backend* backend);
 /* 路径穿越防护（docs/04 §9）：拒绝 ".." 段（'/' 与 '\' 都当分隔符）—— 所有后端统一在此拦截。
  * 注意：'\' 本身是合法文件名字符（Linux），只有构成 ".." 段时才拒绝（asset 用例 back\slash.scn）。 */
 bool path_is_safe(const std::string& p);
+/* 挂载内相对路径收口：额外拦截前导 '/'/'\'、Windows 盘符（C:...）与冒号/控制字符。 */
+bool rel_is_confined(const std::string& rel);
 
 /* ---- file://（file/backend.cpp）---- */
 
 /* 读 <dir>/<rel>；不存在 → NOTFOUND，打不开 → IO。 */
 int file_read(const std::string& dir, const std::string& rel, void** out, size_t* out_size);
+/* 仅探测普通文件是否存在（不把整个文件读进内存）。 */
+bool file_exists(const std::string& dir, const std::string& rel);
 
 /* ---- asset://（asset/backend.cpp，Android APK assets）---- */
 

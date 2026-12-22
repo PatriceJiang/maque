@@ -222,7 +222,8 @@ bool Engine::physics_add_entity_body(int id) {
     desc.mass = rb->mass > 0.0F ? rb->mass : 1.0F;
     desc.restitution = (float)restitution;
     desc.friction = (float)friction;
-    if ((rb->locked_rotation & 1u) != 0) desc.flags |= MQ_PHYSICS_BF_LOCK_ROTATION;
+    /* schema 规定 bit0=rx, bit2=rz(4)；2D 绕 Z 旋转兼容 bit0(历史) 与 bit2(规范)。 */
+    if ((rb->locked_rotation & (1u | 4u)) != 0) desc.flags |= MQ_PHYSICS_BF_LOCK_ROTATION;
     if (rb->gravity_scale == 0.0F) desc.flags |= MQ_PHYSICS_BF_DISABLE_GRAVITY;
     if (rb->ccd_enabled) desc.flags |= MQ_PHYSICS_BF_CCD;
 
@@ -570,9 +571,15 @@ void Engine::physics_apply_component_effects() {
                         fx = lx * c - ly * s;
                         fy = lx * s + ly * c;
                     }
-                    if (impulse) cf->impulse_consumed = true;
-                    mq_physics_apply_force(physics, body, fx, fy, 0.0F, 0.0F);
-                    if (cf->torque.z != 0.0F) mq_physics_apply_torque(physics, body, cf->torque.z);
+                    if (impulse) {
+                        cf->impulse_consumed = true;
+                        mq_physics_apply_impulse(physics, body, fx, fy, 0.0F, 0.0F);
+                        if (cf->torque.z != 0.0F)
+                            mq_physics_apply_angular_impulse(physics, body, cf->torque.z);
+                    } else {
+                        mq_physics_apply_force(physics, body, fx, fy, 0.0F, 0.0F);
+                        if (cf->torque.z != 0.0F) mq_physics_apply_torque(physics, body, cf->torque.z);
+                    }
                 }
             }
         }
@@ -705,7 +712,7 @@ void Engine::physics_components_step(float) {
     physics_apply_velocity_limits();                // step 后夹紧，保证本帧速度不超过上限
 
     /* 诊断（MAQUE_TRACE_PHYSICS=1）：逐帧打印实体位置 + 本帧接触对 */
-    if (std::getenv("MAQUE_TRACE_PHYSICS")) {
+    if (cfg.trace_physics) {
         static int trace_n = 0;
         if (trace_n < 40) {
             std::print(stderr, "[phys] f{}", trace_n);
@@ -736,7 +743,11 @@ void Engine::physics_components_step(float) {
         if (mq_physics_get_transform(physics, body, &x, &y) == MQ_PHYSICS_OK) {
             e->world_x = x;
             e->world_y = y;
-            host::entity_set_pos(this, (float)id, x, y);   // 写回 Transform2D（否则被 update_world 覆盖）
+            float lx = x, ly = y;
+            if (e->parent >= 0) {
+                if (SceneNode* p = scene->at(e->parent)) { lx -= p->world_x; ly -= p->world_y; }
+            }
+            host::entity_set_pos(this, (float)id, lx, ly);   // 写回局部 Transform2D（扣除父世界偏移）
         }
         if ((physics_features & MQ_PHYSICS_FEATURE_ROTATION) &&
             entity_body_type(e) == MQ_PHYSICS_BODY_DYNAMIC) {
@@ -773,6 +784,12 @@ void Engine::refresh_contacts() {
         for (const auto& [id, body] : physics_role_bodies) {
             if (body.index == c.a_index) ea = id;
             if (body.index == c.b_index) eb = id;
+        }
+        if (ea < 0 || eb < 0) {
+            for (const auto& b : balls) {
+                if (ea < 0 && b.body.index == c.a_index) ea = b.id;
+                if (eb < 0 && b.body.index == c.b_index) eb = b.id;
+            }
         }
         contact_entities.emplace_back(ea, eb);
     }

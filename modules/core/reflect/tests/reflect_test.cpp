@@ -91,6 +91,31 @@ int main() {
     CHECK(mq_reflect_type_by_name(C, "game.Health") == &my_type);
     CHECK(mq_reflect_register(C, &my_type) == 0);  // 幂等
 
+    // 10. 64 位整型反射不经 double 截断（> 2^53）
+    {
+        struct BigI64 { int64_t v; };
+        static const mq_field_desc bf[] = { { "v", offsetof(BigI64, v), MQ_TK_I64, 0, 0, 0 } };
+        static const mq_type_desc bt = { "game.BigI64", 0x1234ABCEu, (uint32_t)sizeof(BigI64), 8, 1, bf, MQ_TYPE_POD };
+        CHECK(mq_reflect_register(C, &bt) == 0);
+        BigI64 obj{ 0 };
+        const int64_t exact = (1LL << 60) + 1234567LL;
+        CHECK(mq_reflect_set_i64(C, &obj, &bf[0], exact) == 0);
+        CHECK(obj.v == exact);
+        int64_t got = 0;
+        CHECK(mq_reflect_get_i64(C, &obj, &bf[0], &got) == 0);
+        CHECK(got == exact);
+    }
+
+    // 11. 生成描述符含 destroy 析构器与 elem_kind
+    {
+        const mq_type_desc* m4 = mq_reflect_type_by_name(C, "math.Mat4");
+        CHECK(m4 && m4->destroy != nullptr);
+        const mq_field_desc* mf = m4 ? mq_reflect_field(m4, "m") : nullptr;
+        CHECK(mf && mf->kind == MQ_TK_ARRAY_FIXED && mf->elem_kind == MQ_TK_F32 && mf->count == 16u);
+        const mq_type_desc* pbr = mq_reflect_type_by_name(C, "asset.PbrMaterial");
+        CHECK(pbr && (pbr->role & MQ_ROLE_PBR_MATERIAL) != 0);
+    }
+
     mq_reflect_destroy(C);
     if (g_failures == 0) { std::print("reflect_test: all checks passed\n"); return 0; }
     std::print("reflect_test: {} failure(s)\n", g_failures);

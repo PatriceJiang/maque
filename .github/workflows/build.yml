@@ -124,6 +124,11 @@ jobs:
         working-directory: modules/core/data
         run: node parser.js --check
 
+      - name: Run CPU unit tests (no GPU required)
+        run: |
+          ctest --test-dir build --output-on-failure --timeout 120 \
+            -R '^(math|handle|module|reflect|persist|snapshot|asset|vfs|storage|watcher|net|obs|control|platform|input|sim|script|lua|native|image|canvas|nav|physics|physics3d|audio|spine2d|dragonbones|text|imgui|ui_batch|null_renderer|builtin_shaders|primitives|morph_layout|nine_patch|tracy|profile|compression|schema_imports|codegen_drift)$'
+
   # ---------------------------------------------------------------- WASM P0
   wasm:
     name: wasm / emscripten-4.0.10 / p0
@@ -287,3 +292,8 @@ jobs:
       - name: Validate schema / codegen
         working-directory: modules/core/data
         run: node parser.js --check
+
+      - name: Run CPU unit tests (no GPU required)
+        run: |
+          ctest --test-dir build-win --output-on-failure --timeout 120 `
+            -R '^(math|handle|module|reflect|persist|snapshot|asset|vfs|storage|watcher|net|obs|control|platform|input|sim|script|lua|native|image|canvas|nav|physics|physics3d|audio|spine2d|dragonbones|text|imgui|ui_batch|null_renderer|builtin_shaders|primitives|morph_layout|nine_patch|tracy|profile|compression|schema_imports|codegen_drift)$'

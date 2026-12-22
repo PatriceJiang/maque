@@ -750,6 +750,7 @@ JSON-RPC（`{"jsonrpc":"2.0","id":N,"method":"<方法>","params":{…}}`）；
 | `mq_vfs_hash_path` | uint64_t | vfs: mq_vfs*, path: const char* |
 | `mq_vfs_read_verified` | int | vfs: mq_vfs*, path: const char*, expect: uint64_t, out: void**, out_size: size_t* |
 | `mq_vfs_resolve` | int | vfs: mq_vfs*, path: const char*, out: char*, out_cap: size_t |
+| `mq_vfs_set_allow_local_file` | void | vfs: mq_vfs*, allow: int |
 
 ### watcher — `maque.watcher` v1
 
@@ -1586,6 +1587,9 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_control_set_tools_handler` | void | c: mq_control*, fn: mq_control_handler, user: void* |
 | `mq_control_set_tools_json` | void | c: mq_control*, fn: mq_control_tools_json_fn, user: void* |
 | `mq_control_is_mutating` | int | method: const char* |
+| `mq_control_set_read_only` | void | c: mq_control*, read_only: int |
+| `mq_control_read_only` | int | c: mq_control* |
+| `mq_control_rejected` | uint32_t | c: mq_control* |
 | `mq_control_server_create` | mq_control_server* | c: mq_control*, spec: const char*, read_only: int |
 | `mq_control_server_poll` | int | s: mq_control_server* |
 | `mq_control_server_clients` | uint32_t | s: mq_control_server* |

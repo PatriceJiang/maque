@@ -208,6 +208,63 @@ int main() {
         CHECK(((math::Vec2*)pts->container_elem(&b.points, 1))->y == -2.5F);
     }
 
+    // ---- 6) 定长标量数组（Mat4）、string[]、标量动态数组、测量模式与畸形溢出防御 ----
+    {
+        const mq_type_desc* m4t = mq_reflect_type_by_name(C, "math.Mat4");
+        CHECK(m4t != nullptr);
+        math::Mat4 a{};
+        for (int i = 0; i < 16; ++i) a.m[i] = (float)(i * 3 - 7);
+        const size_t need = mq_persist_encode(C, m4t, &a, nullptr, 0);
+        CHECK(need == 64u);
+        std::vector<uint8_t> buf(need);
+        CHECK(mq_persist_encode(C, m4t, &a, buf.data(), buf.size()) == need);
+        math::Mat4 b{};
+        CHECK(mq_persist_decode(C, m4t, buf.data(), buf.size(), &b) == (long)need);
+        for (int i = 0; i < 16; ++i) CHECK(b.m[i] == a.m[i]);
+    }
+    {
+        // string[] 二进制往返 + 大字符串测量模式（超过 sizeof + 64）
+        const mq_type_desc* st = mq_reflect_type_by_name(C, "scn.Scene");
+        scn::Scene a{};
+        a.title = std::string(2048, 'Z');
+        a.scripts = { "game.js", "ai.lua", "ui/hud.js" };
+        const size_t need = mq_persist_encode(C, st, &a, nullptr, 0);
+        CHECK(need > 2048u);
+        std::vector<uint8_t> buf(need);
+        CHECK(mq_persist_encode(C, st, &a, buf.data(), buf.size()) == need);
+        scn::Scene b{};
+        CHECK(mq_persist_decode(C, st, buf.data(), buf.size(), &b) == (long)need);
+        CHECK(b.title == a.title);
+        CHECK(b.scripts == a.scripts);
+    }
+    {
+        // 标量动态数组（asset.Mesh.indices）二进制与 JSON 往返
+        const mq_type_desc* mt = mq_reflect_type_by_name(C, "asset.Mesh");
+        CHECK(mt != nullptr);
+        asset::Mesh a{};
+        a.indices = { 0u, 1u, 2u, 2u, 3u, 0u };
+        const size_t need = mq_persist_encode(C, mt, &a, nullptr, 0);
+        CHECK(need > 24u);
+        std::vector<uint8_t> buf(need);
+        CHECK(mq_persist_encode(C, mt, &a, buf.data(), buf.size()) == need);
+        asset::Mesh b{};
+        CHECK(mq_persist_decode(C, mt, buf.data(), buf.size(), &b) == (long)need);
+        CHECK(b.indices == a.indices);
+    }
+    {
+        // 4B 畸形 OOM 计数与 u64 字符串长度溢出回绕防御
+        const mq_type_desc* ac = mq_reflect_type_by_name(C, "asset.AudioCurve");
+        uint8_t oom_cnt[4] = { 0x00, 0x00, 0xFF, 0x00 };   // n = 16,711,680 > remaining 0 bytes
+        asset::AudioCurve acv{};
+        CHECK(mq_persist_decode(C, ac, oom_cnt, sizeof oom_cnt, &acv) < 0);
+
+        const mq_type_desc* lt = mq_reflect_type_by_name(C, "scn.Label");
+        uint8_t str_wrap[32] = {};
+        std::memset(str_wrap, 0xFF, sizeof str_wrap);      // n = 0xFFFFFFFFFFFFFFFF
+        scn::Label lb{};
+        CHECK(mq_persist_decode(C, lt, str_wrap, sizeof str_wrap, &lb) < 0);
+    }
+
     mq_reflect_destroy(C);
     if (g_failures == 0) { std::print("snapshot_test: all checks passed\n"); return 0; }
     std::print("snapshot_test: {} failure(s)\n", g_failures);

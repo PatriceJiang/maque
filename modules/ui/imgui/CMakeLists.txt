@@ -60,7 +60,8 @@ if(MAQUE_WASM OR EMSCRIPTEN OR MAQUE_HEADLESS_STUBS)
 endif()
 
 target_compile_options(maque_imgui PRIVATE
-    $<$<CXX_COMPILER_ID:Clang,AppleClang,GNUCXX>:-Wno-everything>
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wno-everything>
+    $<$<CXX_COMPILER_ID:GNU>:-w>
     $<$<CXX_COMPILER_ID:MSVC>:/W0>)
 
 if(MAQUE_BUILD_TESTS)

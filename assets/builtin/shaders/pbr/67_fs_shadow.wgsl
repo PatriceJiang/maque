@@ -14,7 +14,7 @@
   let uv0 = uv_base(in.uv);
   let uv1 = uv_base(in.uv1);
   let uv = select(uv0, uv1, ((flags2_bits() >> u32(4)) & 1) != 0);
-  let a = clamp(dr.base_color.a * in.color.a * dr.model_params.w
+  let a = clamp(dr.base_color.a * in.color.a * dr.opacity
                 * textureSample(albedo_tex, albedo_smp, uv).a, 0.0, 1.0);
   if (i32(dr.alpha.y + 0.5) == 1 && a < dr.alpha.x) {
     discard;

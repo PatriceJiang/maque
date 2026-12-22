@@ -23,26 +23,26 @@ void Engine::nav_step() {
         /* 路径缺失/目标变化 → 重新寻路（确定性：与实体 id 顺序无关的单点查询） */
         const bool need_path = ap.path.empty() || ap.index >= ap.path.size() / 2;
         if (need_path || (repath && !ap.path.empty())) {
-            const uint32_t idx_last = ap.path.empty() ? 0 : (uint32_t)(ap.path.size() / 2 - 1);
-            const float goal_x = ap.path.empty() ? tx : ap.path[idx_last * 2];
-            const float goal_y = ap.path.empty() ? ty : ap.path[idx_last * 2 + 1];
-            if (need_path || (repath && (goal_x != tx || goal_y != ty))) {
+            /* 用上次寻路输入的原始目标坐标比较，避免目标不在精确格中心时每帧触发全图重寻路。 */
+            if (need_path || (repath && (!ap.has_goal || ap.goal_x != tx || ap.goal_y != ty))) {
                 std::vector<float> buf(2 * 4096);
                 uint32_t n = 0, need = 0;
-                const int rc = mq_nav_find_path(nav, e->world_x, e->world_y, tx, ty, buf.data(),
-                                               (uint32_t)buf.size() / 2, &n, &need);
-                if (rc == MQ_NAV_ERR_CAPACITY) {
-                    buf.resize(need);
-                    mq_nav_find_path(nav, e->world_x, e->world_y, tx, ty, buf.data(), need, &n, &need);
+                int rc = mq_nav_find_path(nav, e->world_x, e->world_y, tx, ty, buf.data(),
+                                          (uint32_t)(buf.size() / 2), &n, &need);
+                if (rc == MQ_NAV_ERR_CAPACITY && need >= 2) {
+                    buf.resize(need);   /* need = 所需浮点总数（点数 × 2），传容量参数为 need / 2 且接收返回值 */
+                    rc = mq_nav_find_path(nav, e->world_x, e->world_y, tx, ty, buf.data(), need / 2, &n, &need);
                 }
                 if (rc == MQ_NAV_OK) {
                     n = mq_nav_smooth(nav, buf.data(), n);
                     ap.path.assign(buf.begin(), buf.begin() + (size_t)n * 2);
                     ap.index = 0;
+                    ap.goal_x = tx; ap.goal_y = ty; ap.has_goal = true;
                     na->state = 1;   // Moving
                 } else {
                     ap.path.clear();
                     ap.index = 0;
+                    ap.has_goal = false;
                     na->state = 3;   // NoPath
                     continue;
                 }
@@ -54,7 +54,11 @@ void Engine::nav_step() {
         const int rc = mq_nav_step_towards(nav, &x, &y, ap.path.data(),
                                            (uint32_t)(ap.path.size() / 2), &ap.index,
                                            speed, dt, arrive);
-        host::entity_set_pos(this, (float)id, x, y);
+        float lx = x, ly = y;
+        if (e->parent >= 0) {
+            if (SceneNode* p = scene->at(e->parent)) { lx -= p->world_x; ly -= p->world_y; }
+        }
+        host::entity_set_pos(this, (float)id, lx, ly);
         e->world_x = x; e->world_y = y;
         if (rc == 1) na->state = 2;    // Arrived
     }

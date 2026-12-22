@@ -60,6 +60,8 @@ struct JsVm : mq_script_vm {
     std::string      last_error;         /* 最近错误（per-instance，ADR-0014） */
     std::vector<std::string*> kinds_store;   /* kinds 字符串存储（VM 释放时一并回收） */
     mq_script_module* current_module = nullptr; /* 当前模块加载/调用栈顶 */
+    uint64_t         exec_ticks = 0;     /* 单次脚本调用的指令检查点计数（防死循环锁死主线程） */
+    uint64_t         exec_limit = 5000ull;   /* 每次检查点 = 10000 QuickJS 字节码 → ~5000 万条字节码上限 */
     /* 原生 ESM（docs/34 P0）：loader 回调 + 模块缓存；键由 runtime 定义。 */
     mq_script_module_resolve_fn resolver = nullptr;
     mq_script_module_read_fn    reader = nullptr;
@@ -118,22 +120,36 @@ static int read_value_arg(JSContext* ctx, JSValueConst v, int count, double* out
     return 1;
 }
 
+static int js_interrupt_cb(JSContext*, void* opaque) {
+    auto* vm = static_cast<JsVm*>(opaque);
+    if (!vm || vm->exec_limit == 0) return 0;
+    if (++vm->exec_ticks > vm->exec_limit) return 1;
+    return 0;
+}
+
 /* kinds 编组核心：'s' 字符串、'2'/'3'/'4' 值类型（对象/数组，或连续数字）、其余数值。 */
 static int marshal_args(JSContext* ctx, const HostFn& h, int argc, JSValueConst* argv,
-                        double* nums, int* nnum, const char** strs, int* nstr) {
+                        double* nums, int* nnum, const char** strs, bool* str_owned, int* nstr) {
     const size_t nkinds = std::strlen(h.kinds ? h.kinds : "");
     int ai = 0;
     for (size_t k = 0; k < nkinds; ++k) {
         const char kind = h.kinds[k];
         if (kind == 's') {
-            if (ai >= argc) return 1;
+            if (*nstr >= 16) return 1;
+            if (ai >= argc || JS_IsUndefined(argv[ai])) {
+                if (ai < argc) ++ai;
+                str_owned[*nstr] = false;
+                strs[(*nstr)++] = "";
+                continue;
+            }
             const char* cs = JS_ToCString(ctx, argv[ai++]);
+            str_owned[*nstr] = (cs != nullptr);
             strs[(*nstr)++] = cs ? cs : "";
             continue;
         }
         if (kind >= '2' && kind <= '4') {
             const int count = kind - '0';
-            if (ai >= argc) return 1;
+            if (*nnum + count > 16 || ai >= argc) return 1;
             double v[4] = { 0, 0, 0, 0 };
             if (read_value_arg(ctx, argv[ai], count, v) == 0) {
                 ++ai;
@@ -148,7 +164,11 @@ static int marshal_args(JSContext* ctx, const HostFn& h, int argc, JSValueConst*
             }
             continue;
         }
-        if (ai >= argc) return 1;
+        if (*nnum >= 16) return 1;
+        if (ai >= argc) {
+            nums[(*nnum)++] = 0.0;
+            continue;
+        }
         double d = 0.0;
         JS_ToFloat64(ctx, &d, argv[ai++]);
         nums[(*nnum)++] = d;
@@ -182,23 +202,27 @@ static JSValue value_result(JSContext* ctx, const HostFn& h, const double* ret) 
  * '2'/'3'/'4' = 具名 struct 值（Vec2/Vec3/Vec4），对象/数组或连续数字两种写法。 */
 static JSValue multi_trampoline(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv, int magic) {
     auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
-    if (!vm) return JS_UNDEFINED;
+    if (!vm || magic < 0 || magic >= (int)S(vm)->fns.size()) return JS_UNDEFINED;
     HostFn& h = S(vm)->fns[(size_t)magic];
     double nums[16] = { 0 };
     const char* strs[16] = { nullptr };
+    bool str_owned[16] = { false };
     int nnum = 0, nstr = 0;
-    if (marshal_args(ctx, h, argc, argv, nums, &nnum, strs, &nstr) != 0) {
-        for (int i = 0; i < nstr; ++i) if (strs[i]) JS_FreeCString(ctx, strs[i]);
+    if (marshal_args(ctx, h, argc, argv, nums, &nnum, strs, str_owned, &nstr) != 0) {
+        for (int i = 0; i < nstr; ++i) if (str_owned[i] && strs[i]) JS_FreeCString(ctx, strs[i]);
         return JS_ThrowTypeError(ctx, "not enough arguments");
     }
     double ret[16] = { 0 };
     int rc = 0;
-    char sbuf[1024] = { 0 };
-    if (h.kind == HostFn::MultiRetStr) rc = h.multi_ret_str(h.user, nnum, nums, nstr, strs, sbuf, (int)sizeof sbuf);
+    std::vector<char> sbuf;
+    if (h.kind == HostFn::MultiRetStr) {
+        sbuf.assign(65536, '\0');
+        rc = h.multi_ret_str(h.user, nnum, nums, nstr, strs, sbuf.data(), (int)sbuf.size());
+    }
     else rc = h.multi(h.user, nnum, nums, nstr, strs, ret);
-    for (int i = 0; i < nstr; ++i) if (strs[i]) JS_FreeCString(ctx, strs[i]);
+    for (int i = 0; i < nstr; ++i) if (str_owned[i] && strs[i]) JS_FreeCString(ctx, strs[i]);
     if (rc != 0) return JS_EXCEPTION;
-    if (h.kind == HostFn::MultiRetStr) return JS_NewString(ctx, sbuf);
+    if (h.kind == HostFn::MultiRetStr) return JS_NewString(ctx, sbuf.data());
     if (h.kind == HostFn::Value) return value_result(ctx, h, ret);
     return JS_NewFloat64(ctx, ret[0]);
 }
@@ -271,11 +295,10 @@ static JSValue host_trampoline(JSContext* ctx, JSValueConst, int argc, JSValueCo
             if (JS_ToFloat64(ctx, &d, argv[i])) { JS_ThrowTypeError(ctx, "numeric arg required"); return JS_EXCEPTION; }
             args[i] = d;
         }
-        char buf[1024];
-        buf[0] = '\0';
-        rc = h.ret_str ? h.ret_str(h.user, argc, args.data(), buf, (int)sizeof buf) : 0;
+        std::vector<char> buf(65536, '\0');
+        rc = h.ret_str ? h.ret_str(h.user, argc, args.data(), buf.data(), (int)buf.size()) : 0;
         if (rc) return JS_EXCEPTION;
-        return JS_NewString(ctx, buf);
+        return JS_NewString(ctx, buf.data());
     } else if (h.kind == HostFn::Mixed) {
         std::vector<double> args(argc > 0 ? argc - 1 : 0);
         for (int i = 0; i + 1 < argc; ++i) {
@@ -355,6 +378,10 @@ mq_script_vm* vm_create(void) {
     S(vm)->rt = JS_NewRuntime();
 #endif
     if (!S(vm)->rt) { delete vm; return nullptr; }
+    /* 沙箱资源预算：单 VM 内存上限 256 MiB、调用栈 1 MiB、死循环中断保护。 */
+    JS_SetMemoryLimit(S(vm)->rt, size_t(256) << 20);
+    JS_SetMaxStackSize(S(vm)->rt, size_t(1) << 20);
+    JS_SetInterruptHandler(S(vm)->rt, js_interrupt_cb, vm);
     S(vm)->ctx = JS_NewContext(S(vm)->rt);
     if (!S(vm)->ctx) { JS_FreeRuntime(S(vm)->rt); delete vm; return nullptr; }
     JS_SetContextOpaque(S(vm)->ctx, vm);
@@ -506,14 +533,19 @@ mq_script_module* module_load(mq_script_vm* vm, const char* src, const char* fil
      * 末尾返回的 has/call 通过直接 eval 解析该闭包内的任意处理器名（包括动态 node_on 名称）。 */
     const std::string prefix = "(function(globalThis) {\"use strict\";";
     const std::string suffix = R"JS(
+const __mqIdent = /^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*$/;
 return {
   has: function(name) {
+    if (typeof name !== "string" || !__mqIdent.test(name)) return false;
     let f;
     try { f = eval(name); } catch (_) { f = undefined; }
     if (typeof f !== "function" && !name.includes(".")) f = globalThis[name];
     return typeof f === "function";
   },
   call: function(name, args) {
+    if (typeof name !== "string" || !__mqIdent.test(name)) {
+      throw new TypeError("invalid script function name: " + String(name));
+    }
     let f;
     try { f = eval(name); } catch (_) { f = undefined; }
     if (typeof f !== "function" && !name.includes(".")) f = globalThis[name];
@@ -522,6 +554,7 @@ return {
   }
 };
 }))JS";
+    v->exec_ticks = 0;
     const std::string wrapped = prefix + src + suffix;
     JSValue factory = JS_Eval(v->ctx, wrapped.c_str(), wrapped.size(),
                               filename ? filename : "<module>", JS_EVAL_TYPE_GLOBAL);
@@ -604,6 +637,7 @@ int module_call(mq_script_module* base, const char* fn, int nnum, const double* 
     JSValue argv[2] = { name, args };
     mq_script_module* prev = v->current_module;
     v->current_module = base;
+    v->exec_ticks = 0;
     JSValue result = JS_Call(v->ctx, call, module->exports, 2, argv);
     v->current_module = prev;
     JS_FreeValue(v->ctx, args);
@@ -618,6 +652,7 @@ int module_call(mq_script_module* base, const char* fn, int nnum, const double* 
 int eval(mq_script_vm* vm, const char* src, const char* filename) {
     MQ_TRACY_ZONE_N(script, "js.eval");
     if (!vm || !src) return 1;
+    S(vm)->exec_ticks = 0;
     JSValue v = JS_Eval(S(vm)->ctx, src, std::strlen(src), filename ? filename : "<script>",
                         JS_EVAL_TYPE_GLOBAL);
     if (JS_IsException(v)) { throw_and_print(S(vm)->ctx); return 2; }
@@ -639,6 +674,7 @@ static int call_impl(mq_script_vm* vm, const char* fn, int argc, double* argv, d
     MQ_TRACY_ZONE_NAMED(mq_zone, script, "js.call");
     MQ_TRACY_ZONE_TEXT(mq_zone, fn);
     if (ret) *ret = 0.0;
+    S(vm)->exec_ticks = 0;
     JSValue global = JS_GetGlobalObject(S(vm)->ctx);
     JSValue f = JS_GetPropertyStr(S(vm)->ctx, global, fn);
     JS_FreeValue(S(vm)->ctx, global);
@@ -904,14 +940,15 @@ int instance_call(mq_script_instance* instance, const char* fn, int nnum, const 
     if (argc > 8) { JS_FreeValue(ctx, f); return 2; }
     for (int i = 0; i < nnum; ++i) args[i] = JS_NewFloat64(ctx, nums[i]);
     if (text) args[nnum] = JS_NewString(ctx, text);
+    v->exec_ticks = 0;
     JSValue r = JS_Call(ctx, f, inst->obj, argc, argc ? args : nullptr);
     for (int i = 0; i < argc; ++i) JS_FreeValue(ctx, args[i]);
     JS_FreeValue(ctx, f);
     if (JS_IsException(r)) {
+        throw_and_print(ctx);
         char buf[512] = { 0 };
         last_error(instance->vm, buf, (int)sizeof buf);
         inst->last_error = buf;
-        throw_and_print(ctx);
         return 2;
     }
     if (ret) { double d = 0; JS_ToFloat64(ctx, &d, r); *ret = d; }

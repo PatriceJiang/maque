@@ -7,1317 +7,1317 @@
 
 namespace {
 
-int b_math_clamp(void* user, int, const double* a, double* ret) {
-  *ret = (double)math::clamp((float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_math_clamp(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)math::clamp((float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_math_lerp(void* user, int, const double* a, double* ret) {
-  *ret = (double)math::lerp((float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_math_lerp(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)math::lerp((float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_math_saturate(void* user, int, const double* a, double* ret) {
-  *ret = (double)math::saturate((float)a[0]); return 0;
+int b_math_saturate(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)math::saturate((float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_storage_get(void* user, int, const double* a, int, const char** s, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", storage::get(user, s[0])); return 0;
+int b_storage_get(void* user, int na, const double* a, int ns, const char** s, char* ret, int cap) {
+  const char* r = storage::get(user, (0 < ns && s && s[0] ? s[0] : "")); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }  /* kinds=s */
-int b_storage_set(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)storage::set(user, s[0], s[1]); return 0;
+int b_storage_set(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)storage::set(user, (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=ss */
 int b_storage_remove(void* user, const char* s, double* ret) {
-  *ret = (double)storage::remove(user, s); return 0;
+  *ret = (double)storage::remove(user, (s ? s : "")); return 0;
 }
 int b_storage_exists(void* user, const char* s, double* ret) {
-  *ret = (double)storage::exists(user, s); return 0;
+  *ret = (double)storage::exists(user, (s ? s : "")); return 0;
 }
-int b_storage_keys(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", storage::keys(user)); return 0;
+int b_storage_keys(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = storage::keys(user); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_storage_info(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", storage::info(user)); return 0;
+int b_storage_info(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = storage::info(user); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_zstd_available(void* user, int, const double* a, double* ret) {
+int b_zstd_available(void* user, int argc, const double* a, double* ret) {
   *ret = (double)zstd::available(); return 0;
 }
-int b_zstd_compress(void* user, int, const double* a, int, const void** b, const size_t* z, mq_script_bytes_result* ret) {
+int b_zstd_compress(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {
   if (!ret) return 1;
-  *ret = zstd::compress(mq_script_bytes_view{b[0], z[0]}, (int32_t)a[0]);
+  *ret = zstd::compress(mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0}, (int32_t)(0 < na && a ? a[0] : 0.0));
   return ret->size != 0 && !ret->data ? 1 : 0;
 }  /* kinds=bn */
-int b_zstd_decompress(void* user, int, const double* a, int, const void** b, const size_t* z, mq_script_bytes_result* ret) {
+int b_zstd_decompress(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {
   if (!ret) return 1;
-  *ret = zstd::decompress(mq_script_bytes_view{b[0], z[0]});
+  *ret = zstd::decompress(mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0});
   return ret->size != 0 && !ret->data ? 1 : 0;
 }  /* kinds=b */
-int b_zlib_available(void* user, int, const double* a, double* ret) {
+int b_zlib_available(void* user, int argc, const double* a, double* ret) {
   *ret = (double)zlib::available(); return 0;
 }
-int b_zlib_compress(void* user, int, const double* a, int, const void** b, const size_t* z, mq_script_bytes_result* ret) {
+int b_zlib_compress(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {
   if (!ret) return 1;
-  *ret = zlib::compress(mq_script_bytes_view{b[0], z[0]}, (int32_t)a[0]);
+  *ret = zlib::compress(mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0}, (int32_t)(0 < na && a ? a[0] : 0.0));
   return ret->size != 0 && !ret->data ? 1 : 0;
 }  /* kinds=bn */
-int b_zlib_decompress(void* user, int, const double* a, int, const void** b, const size_t* z, mq_script_bytes_result* ret) {
+int b_zlib_decompress(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {
   if (!ret) return 1;
-  *ret = zlib::decompress(mq_script_bytes_view{b[0], z[0]});
+  *ret = zlib::decompress(mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0});
   return ret->size != 0 && !ret->data ? 1 : 0;
 }  /* kinds=b */
-int b_host_screen_w(void* user, int, const double* a, double* ret) {
+int b_host_screen_w(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::screen_w(user); return 0;
 }
-int b_host_screen_h(void* user, int, const double* a, double* ret) {
+int b_host_screen_h(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::screen_h(user); return 0;
 }
-int b_host_rng(void* user, int, const double* a, double* ret) {
+int b_host_rng(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::rng(user); return 0;
 }
-int b_host_quit(void* user, int, const double* a, double* ret) {
+int b_host_quit(void* user, int argc, const double* a, double* ret) {
   host::quit(user); return 0;
 }
-int b_host_clear(void* user, int, const double* a, double* ret) {
-  host::clear(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_clear(void* user, int argc, const double* a, double* ret) {
+  host::clear(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
 int b_host_log(void* user, const char* s, double* ret) {
-  host::log(user, s); return 0;
+  host::log(user, (s ? s : "")); return 0;
 }
 int b_host_cfg(void* user, const char* s, double* ret) {
-  *ret = (double)host::cfg(user, s); return 0;
+  *ret = (double)host::cfg(user, (s ? s : "")); return 0;
 }
 int b_host_load_texture(void* user, const char* s, double* ret) {
-  *ret = (double)host::load_texture(user, s); return 0;
+  *ret = (double)host::load_texture(user, (s ? s : "")); return 0;
 }
-int b_host_camera_texture(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::camera_texture(user, (float)a[0])); return 0;
+int b_host_camera_texture(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::camera_texture(user, (float)(0 < argc && a ? a[0] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_camera_update(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::camera_update(user, (float)a[0]); return 0;
+int b_host_camera_update(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::camera_update(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_camera_capture(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::camera_capture(user, (float)a[0], s); return 0;
+int b_host_camera_capture(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::camera_capture(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_entity_spawn(void* user, int, const double* a, double* ret) {
+int b_host_entity_spawn(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::entity_spawn(user); return 0;
 }
-int b_host_entity_set_pos(void* user, int, const double* a, double* ret) {
-  host::entity_set_pos(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_entity_set_pos(void* user, int argc, const double* a, double* ret) {
+  host::entity_set_pos(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_entity_x(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::entity_x(user, (float)a[0]); return 0;
+int b_host_entity_x(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::entity_x(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_entity_y(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::entity_y(user, (float)a[0]); return 0;
+int b_host_entity_y(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::entity_y(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_entity_count(void* user, int, const double* a, double* ret) {
+int b_host_entity_count(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::entity_count(user); return 0;
 }
-int b_host_entity_destroy(void* user, int, const double* a, double* ret) {
-  host::entity_destroy(user, (float)a[0]); return 0;
+int b_host_entity_destroy(void* user, int argc, const double* a, double* ret) {
+  host::entity_destroy(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_entity_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::entity_name(user, (float)a[0])); return 0;
+int b_host_entity_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::entity_name(user, (float)(0 < argc && a ? a[0] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_env(void* user, int, const double* a, int, const char** s, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::env(user, s[0])); return 0;
+int b_host_env(void* user, int na, const double* a, int ns, const char** s, char* ret, int cap) {
+  const char* r = host::env(user, (0 < ns && s && s[0] ? s[0] : "")); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }  /* kinds=s */
 int b_host_entity_find(void* user, const char* s, double* ret) {
-  *ret = (double)host::entity_find(user, s); return 0;
+  *ret = (double)host::entity_find(user, (s ? s : "")); return 0;
 }
-int b_host_entity_valid(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::entity_valid(user, (float)a[0]); return 0;
+int b_host_entity_valid(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::entity_valid(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_input_x(void* user, int, const double* a, double* ret) {
+int b_host_input_x(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::input_x(user); return 0;
 }
-int b_host_input_y(void* user, int, const double* a, double* ret) {
+int b_host_input_y(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::input_y(user); return 0;
 }
-int b_host_input_target(void* user, int, const double* a, double* ret) {
+int b_host_input_target(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::input_target(user); return 0;
 }
-int b_host_input_down(void* user, int, const double* a, double* ret) {
+int b_host_input_down(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::input_down(user); return 0;
 }
-int b_host_input_key(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::input_key(user, (float)a[0]); return 0;
+int b_host_input_key(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::input_key(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_input_axis(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::input_axis(user, (float)a[0]); return 0;
+int b_host_input_axis(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::input_axis(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_input_axis_pad(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::input_axis_pad(user, (float)a[0], (float)a[1]); return 0;
+int b_host_input_axis_pad(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::input_axis_pad(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_input_gamepad_button(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::input_gamepad_button(user, (float)a[0]); return 0;
+int b_host_input_gamepad_button(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::input_gamepad_button(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_input_gamepad_buttons(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::input_gamepad_buttons(user, (float)a[0]); return 0;
+int b_host_input_gamepad_buttons(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::input_gamepad_buttons(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_input_gamepad_connected(void* user, int, const double* a, double* ret) {
+int b_host_input_gamepad_connected(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::input_gamepad_connected(user); return 0;
 }
-int b_host_input_focus(void* user, int, const double* a, double* ret) {
+int b_host_input_focus(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::input_focus(user); return 0;
 }
-int b_host_input_set_focus(void* user, int, const double* a, double* ret) {
-  host::input_set_focus(user, (float)a[0]); return 0;
+int b_host_input_set_focus(void* user, int argc, const double* a, double* ret) {
+  host::input_set_focus(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_ui_hit(void* user, int, const double* a, double* ret) {
+int b_host_ui_hit(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::ui_hit(user); return 0;
 }
-int b_host_ui_hover(void* user, int, const double* a, double* ret) {
+int b_host_ui_hover(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::ui_hover(user); return 0;
 }
-int b_host_ui_pressed(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::ui_pressed(user, (float)a[0]); return 0;
+int b_host_ui_pressed(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::ui_pressed(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_entity_z(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::entity_z(user, (float)a[0]); return 0;
+int b_host_entity_z(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::entity_z(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_entity_set_z(void* user, int, const double* a, double* ret) {
-  host::entity_set_z(user, (float)a[0], (float)a[1]); return 0;
+int b_host_entity_set_z(void* user, int argc, const double* a, double* ret) {
+  host::entity_set_z(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spawn_ball(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spawn_ball(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4]); return 0;
+int b_host_spawn_ball(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spawn_ball(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0)); return 0;
 }
-int b_host_bounce_step(void* user, int, const double* a, double* ret) {
-  host::bounce_step(user, (float)a[0]); return 0;
+int b_host_bounce_step(void* user, int argc, const double* a, double* ret) {
+  host::bounce_step(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_step(void* user, int, const double* a, double* ret) {
+int b_host_physics_step(void* user, int argc, const double* a, double* ret) {
   host::physics_step(user); return 0;
 }
-int b_host_physics_contact_count(void* user, int, const double* a, double* ret) {
+int b_host_physics_contact_count(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::physics_contact_count(user); return 0;
 }
-int b_host_physics_area_overlap_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_area_overlap_count(user, (float)a[0]); return 0;
+int b_host_physics_area_overlap_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_area_overlap_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_area_overlap_body(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_area_overlap_body(user, (float)a[0], (float)a[1]); return 0;
+int b_host_physics_area_overlap_body(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_area_overlap_body(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_physics_area_overlap_area_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_area_overlap_area_count(user, (float)a[0]); return 0;
+int b_host_physics_area_overlap_area_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_area_overlap_area_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_area_overlap_area(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_area_overlap_area(user, (float)a[0], (float)a[1]); return 0;
+int b_host_physics_area_overlap_area(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_area_overlap_area(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_physics_contact_pair(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_contact_pair(user, (float)a[0]); return 0;
+int b_host_physics_contact_pair(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_contact_pair(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_contact_a(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_contact_a(user, (float)a[0]); return 0;
+int b_host_physics_contact_a(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_contact_a(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_contact_b(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_contact_b(user, (float)a[0]); return 0;
+int b_host_physics_contact_b(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_contact_b(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_contact_normal_x(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_contact_normal_x(user, (float)a[0]); return 0;
+int b_host_physics_contact_normal_x(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_contact_normal_x(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_contact_normal_y(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_contact_normal_y(user, (float)a[0]); return 0;
+int b_host_physics_contact_normal_y(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_contact_normal_y(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_raycast(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_raycast(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4]); return 0;
+int b_host_physics_raycast(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_raycast(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0)); return 0;
 }
-int b_host_physics_set_velocity(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_set_velocity(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_physics_set_velocity(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_set_velocity(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_physics_apply_impulse(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_apply_impulse(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_physics_apply_impulse(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_apply_impulse(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_physics_apply_force(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_apply_force(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_physics_apply_force(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_apply_force(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_physics_get_rotation(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_get_rotation(user, (float)a[0]); return 0;
+int b_host_physics_get_rotation(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_get_rotation(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_set_rotation(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_set_rotation(user, (float)a[0], (float)a[1]); return 0;
+int b_host_physics_set_rotation(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_set_rotation(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_physics_set_sensor(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_set_sensor(user, (float)a[0], (float)a[1]); return 0;
+int b_host_physics_set_sensor(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_set_sensor(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_physics_set_character_velocity(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_set_character_velocity(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_physics_set_character_velocity(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_set_character_velocity(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_physics_character_on_floor(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_character_on_floor(user, (float)a[0]); return 0;
+int b_host_physics_character_on_floor(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_character_on_floor(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_character_velocity_x(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_character_velocity_x(user, (float)a[0]); return 0;
+int b_host_physics_character_velocity_x(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_character_velocity_x(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics_character_velocity_y(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics_character_velocity_y(user, (float)a[0]); return 0;
+int b_host_physics_character_velocity_y(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics_character_velocity_y(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics3d_body_count(void* user, int, const double* a, double* ret) {
+int b_host_physics3d_body_count(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::physics3d_body_count(user); return 0;
 }
-int b_host_physics3d_apply_impulse(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::physics3d_apply_impulse(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]}); return 0;
+int b_host_physics3d_apply_impulse(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::physics3d_apply_impulse(user, (float)(0 < na && a ? a[0] : 0.0), math::Vec3{(float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)}); return 0;
 }  /* kinds=n3 */
-int b_host_physics3d_apply_force(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::physics3d_apply_force(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]}); return 0;
+int b_host_physics3d_apply_force(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::physics3d_apply_force(user, (float)(0 < na && a ? a[0] : 0.0), math::Vec3{(float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)}); return 0;
 }  /* kinds=n3 */
-int b_host_physics3d_set_velocity(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::physics3d_set_velocity(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]}); return 0;
+int b_host_physics3d_set_velocity(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::physics3d_set_velocity(user, (float)(0 < na && a ? a[0] : 0.0), math::Vec3{(float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)}); return 0;
 }  /* kinds=n3 */
-int b_host_physics3d_get_velocity(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::physics3d_get_velocity(user, (float)a[0]);
+int b_host_physics3d_get_velocity(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::physics3d_get_velocity(user, (float)(0 < na && a ? a[0] : 0.0));
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n */
-int b_host_physics3d_get_angular_velocity(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::physics3d_get_angular_velocity(user, (float)a[0]);
+int b_host_physics3d_get_angular_velocity(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::physics3d_get_angular_velocity(user, (float)(0 < na && a ? a[0] : 0.0));
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n */
-int b_host_physics3d_teleport(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::physics3d_teleport(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]}); return 0;
+int b_host_physics3d_teleport(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::physics3d_teleport(user, (float)(0 < na && a ? a[0] : 0.0), math::Vec3{(float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)}); return 0;
 }  /* kinds=n3 */
-int b_host_physics3d_raycast(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics3d_raycast(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6]); return 0;
+int b_host_physics3d_raycast(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics3d_raycast(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0), (float)(5 < argc && a ? a[5] : 0.0), (float)(6 < argc && a ? a[6] : 0.0)); return 0;
 }
-int b_host_physics3d_hit_point(void* user, int, const double* a, int, const char** s, double* ret) {
+int b_host_physics3d_hit_point(void* user, int na, const double* a, int ns, const char** s, double* ret) {
   const math::Vec3 r = host::physics3d_hit_point(user);
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds= */
-int b_host_physics3d_hit_normal(void* user, int, const double* a, int, const char** s, double* ret) {
+int b_host_physics3d_hit_normal(void* user, int na, const double* a, int ns, const char** s, double* ret) {
   const math::Vec3 r = host::physics3d_hit_normal(user);
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds= */
-int b_host_physics3d_contact_count(void* user, int, const double* a, double* ret) {
+int b_host_physics3d_contact_count(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::physics3d_contact_count(user); return 0;
 }
-int b_host_physics3d_contact_pair(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics3d_contact_pair(user, (float)a[0]); return 0;
+int b_host_physics3d_contact_pair(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics3d_contact_pair(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics3d_contact_a(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics3d_contact_a(user, (float)a[0]); return 0;
+int b_host_physics3d_contact_a(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics3d_contact_a(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics3d_contact_b(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::physics3d_contact_b(user, (float)a[0]); return 0;
+int b_host_physics3d_contact_b(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::physics3d_contact_b(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_physics3d_contact_normal(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::physics3d_contact_normal(user, (float)a[0]);
+int b_host_physics3d_contact_normal(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::physics3d_contact_normal(user, (float)(0 < na && a ? a[0] : 0.0));
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n */
-int b_host_ball_clear(void* user, int, const double* a, double* ret) {
+int b_host_ball_clear(void* user, int argc, const double* a, double* ret) {
   host::ball_clear(user); return 0;
 }
-int b_host_set_label(void* user, int, const double* a, const char* s, double* ret) {
-  host::set_label(user, (float)a[0], s); return 0;
+int b_host_set_label(void* user, int argc, const double* a, const char* s, double* ret) {
+  host::set_label(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_ui_hit_at(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::ui_hit_at(user, (float)a[0], (float)a[1]); return 0;
+int b_host_ui_hit_at(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::ui_hit_at(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_nav_setup(void* user, int, const double* a, double* ret) {
-  host::nav_setup(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_nav_setup(void* user, int argc, const double* a, double* ret) {
+  host::nav_setup(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_nav_block(void* user, int, const double* a, double* ret) {
-  host::nav_block(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_nav_block(void* user, int argc, const double* a, double* ret) {
+  host::nav_block(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
 }
-int b_host_nav_goto(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::nav_goto(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_nav_goto(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::nav_goto(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_nav_path_len(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::nav_path_len(user, (float)a[0]); return 0;
+int b_host_nav_path_len(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::nav_path_len(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_nav_tick(void* user, int, const double* a, double* ret) {
+int b_host_nav_tick(void* user, int argc, const double* a, double* ret) {
   host::nav_tick(user); return 0;
 }
-int b_host_node_set_parent(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_set_parent(user, (float)a[0], (float)a[1]); return 0;
+int b_host_node_set_parent(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_set_parent(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_node_parent(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_parent(user, (float)a[0]); return 0;
+int b_host_node_parent(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_parent(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_child_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_child_count(user, (float)a[0]); return 0;
+int b_host_node_child_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_child_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_child_at(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_child_at(user, (float)a[0], (float)a[1]); return 0;
+int b_host_node_child_at(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_child_at(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_node_find_child(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::node_find_child(user, (float)a[0], s); return 0;
+int b_host_node_find_child(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::node_find_child(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_node_set_name(void* user, int, const double* a, const char* s, double* ret) {
-  host::node_set_name(user, (float)a[0], s); return 0;
+int b_host_node_set_name(void* user, int argc, const double* a, const char* s, double* ret) {
+  host::node_set_name(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_node_set_active(void* user, int, const double* a, double* ret) {
-  host::node_set_active(user, (float)a[0], (float)a[1]); return 0;
+int b_host_node_set_active(void* user, int argc, const double* a, double* ret) {
+  host::node_set_active(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_node_active(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_active(user, (float)a[0]); return 0;
+int b_host_node_active(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_active(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_set_scale(void* user, int, const double* a, double* ret) {
-  host::node_set_scale(user, (float)a[0], (float)a[1]); return 0;
+int b_host_node_set_scale(void* user, int argc, const double* a, double* ret) {
+  host::node_set_scale(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_node_scale(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_scale(user, (float)a[0]); return 0;
+int b_host_node_scale(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_scale(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_set_angle(void* user, int, const double* a, double* ret) {
-  host::node_set_angle(user, (float)a[0], (float)a[1]); return 0;
+int b_host_node_set_angle(void* user, int argc, const double* a, double* ret) {
+  host::node_set_angle(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_node_angle(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_angle(user, (float)a[0]); return 0;
+int b_host_node_angle(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_angle(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_set_opacity(void* user, int, const double* a, double* ret) {
-  host::node_set_opacity(user, (float)a[0], (float)a[1]); return 0;
+int b_host_node_set_opacity(void* user, int argc, const double* a, double* ret) {
+  host::node_set_opacity(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_node_opacity(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_opacity(user, (float)a[0]); return 0;
+int b_host_node_opacity(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_opacity(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_set_z_index(void* user, int, const double* a, double* ret) {
-  host::node_set_z_index(user, (float)a[0], (float)a[1]); return 0;
+int b_host_node_set_z_index(void* user, int argc, const double* a, double* ret) {
+  host::node_set_z_index(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_node_z_index(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_z_index(user, (float)a[0]); return 0;
+int b_host_node_z_index(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_z_index(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_width(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_width(user, (float)a[0]); return 0;
+int b_host_node_width(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_width(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_height(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_height(user, (float)a[0]); return 0;
+int b_host_node_height(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_height(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_set_position(void* user, int, const double* a, double* ret) {
-  host::node_set_position(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_node_set_position(void* user, int argc, const double* a, double* ret) {
+  host::node_set_position(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_node_position_x(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_position_x(user, (float)a[0]); return 0;
+int b_host_node_position_x(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_position_x(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_position_y(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_position_y(user, (float)a[0]); return 0;
+int b_host_node_position_y(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_position_y(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_set_local_position(void* user, int, const double* a, double* ret) {
-  host::node_set_local_position(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_node_set_local_position(void* user, int argc, const double* a, double* ret) {
+  host::node_set_local_position(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
 }
-int b_host_node_set_local_rotation(void* user, int, const double* a, double* ret) {
-  host::node_set_local_rotation(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_node_set_local_rotation(void* user, int argc, const double* a, double* ret) {
+  host::node_set_local_rotation(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
 }
-int b_host_node_set_local_scale(void* user, int, const double* a, double* ret) {
-  host::node_set_local_scale(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_node_set_local_scale(void* user, int argc, const double* a, double* ret) {
+  host::node_set_local_scale(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
 }
-int b_host_node_local_position(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::node_local_position(user, (float)a[0]);
+int b_host_node_local_position(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::node_local_position(user, (float)(0 < na && a ? a[0] : 0.0));
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n */
-int b_host_node_local_rotation(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::node_local_rotation(user, (float)a[0]);
+int b_host_node_local_rotation(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::node_local_rotation(user, (float)(0 < na && a ? a[0] : 0.0));
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n */
-int b_host_node_local_scale(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::node_local_scale(user, (float)a[0]);
+int b_host_node_local_scale(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::node_local_scale(user, (float)(0 < na && a ? a[0] : 0.0));
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n */
-int b_host_node_world_position(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::node_world_position(user, (float)a[0]);
+int b_host_node_world_position(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::node_world_position(user, (float)(0 < na && a ? a[0] : 0.0));
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n */
-int b_host_node_world_rotation(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::node_world_rotation(user, (float)a[0]);
+int b_host_node_world_rotation(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::node_world_rotation(user, (float)(0 < na && a ? a[0] : 0.0));
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n */
-int b_host_node_local_to_world(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::node_local_to_world(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]});
+int b_host_node_local_to_world(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::node_local_to_world(user, (float)(0 < na && a ? a[0] : 0.0), math::Vec3{(float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)});
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n3 */
-int b_host_node_world_to_local(void* user, int, const double* a, int, const char** s, double* ret) {
-  const math::Vec3 r = host::node_world_to_local(user, (float)a[0], math::Vec3{(float)a[1], (float)a[2], (float)a[3]});
+int b_host_node_world_to_local(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  const math::Vec3 r = host::node_world_to_local(user, (float)(0 < na && a ? a[0] : 0.0), math::Vec3{(float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)});
   ret[0] = (double)r.x;
   ret[1] = (double)r.y;
   ret[2] = (double)r.z;
   return 0;
 }  /* kinds=n3 */
-int b_host_node_look_at(void* user, int, const double* a, double* ret) {
-  host::node_look_at(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_node_look_at(void* user, int argc, const double* a, double* ret) {
+  host::node_look_at(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
 }
-int b_host_node_set_content_size(void* user, int, const double* a, double* ret) {
-  host::node_set_content_size(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_node_set_content_size(void* user, int argc, const double* a, double* ret) {
+  host::node_set_content_size(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_node_set_anchor(void* user, int, const double* a, double* ret) {
-  host::node_set_anchor(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_node_set_anchor(void* user, int argc, const double* a, double* ret) {
+  host::node_set_anchor(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_node_has_component(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::node_has_component(user, (float)a[0], s); return 0;
+int b_host_node_has_component(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::node_has_component(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_node_add_component(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::node_add_component(user, (float)a[0], s); return 0;
+int b_host_node_add_component(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::node_add_component(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_node_remove_component(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::node_remove_component(user, (float)a[0], s); return 0;
+int b_host_node_remove_component(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::node_remove_component(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_node_component_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_component_count(user, (float)a[0]); return 0;
+int b_host_node_component_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_component_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_component_at(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::node_component_at(user, (float)a[0], (float)a[1])); return 0;
+int b_host_node_component_at(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::node_component_at(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_node_child_with_component(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::node_child_with_component(user, (float)a[0], s); return 0;
+int b_host_node_child_with_component(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::node_child_with_component(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_node_get_number(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::node_get_number(user, (float)a[0], s[0], s[1]); return 0;
+int b_host_node_get_number(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::node_get_number(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=nss */
-int b_host_node_set_number(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::node_set_number(user, (float)a[0], s[0], s[1], (float)a[1]); return 0;
+int b_host_node_set_number(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::node_set_number(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : ""), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=nssn */
-int b_host_node_get_bool(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::node_get_bool(user, (float)a[0], s[0], s[1]); return 0;
+int b_host_node_get_bool(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::node_get_bool(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=nss */
-int b_host_node_set_bool(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::node_set_bool(user, (float)a[0], s[0], s[1], (float)a[1]); return 0;
+int b_host_node_set_bool(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::node_set_bool(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : ""), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=nssn */
-int b_host_node_get_string(void* user, int, const double* a, int, const char** s, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::node_get_string(user, (float)a[0], s[0], s[1])); return 0;
+int b_host_node_get_string(void* user, int na, const double* a, int ns, const char** s, char* ret, int cap) {
+  const char* r = host::node_get_string(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }  /* kinds=nss */
-int b_host_node_set_string(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::node_set_string(user, (float)a[0], s[0], s[1], s[2]); return 0;
+int b_host_node_set_string(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::node_set_string(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : ""), (2 < ns && s && s[2] ? s[2] : "")); return 0;
 }  /* kinds=nsss */
-int b_host_node_on(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::node_on(user, (float)a[0], s[0], s[1]); return 0;
+int b_host_node_on(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::node_on(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=nss */
-int b_host_node_off(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::node_off(user, (float)a[0], s); return 0;
+int b_host_node_off(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::node_off(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_node_emit(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::node_emit(user, (float)a[0], s); return 0;
+int b_host_node_emit(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::node_emit(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_node_emit_number(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::node_emit_number(user, (float)a[0], s[0], (float)a[1]); return 0;
+int b_host_node_emit_number(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::node_emit_number(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=nsn */
-int b_host_msg_subscribe(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::msg_subscribe(user, s[0], s[1], s[2], s[3]); return 0;
+int b_host_msg_subscribe(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::msg_subscribe(user, (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : ""), (2 < ns && s && s[2] ? s[2] : ""), (3 < ns && s && s[3] ? s[3] : "")); return 0;
 }  /* kinds=ssss */
-int b_host_msg_unsubscribe(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::msg_unsubscribe(user, (float)a[0]); return 0;
+int b_host_msg_unsubscribe(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::msg_unsubscribe(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_msg_publish(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::msg_publish(user, s[0], s[1], s[2], (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_msg_publish(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::msg_publish(user, (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : ""), (2 < ns && s && s[2] ? s[2] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0)); return 0;
 }  /* kinds=sssnnn */
-int b_host_ui_set_value(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::ui_set_value(user, (float)a[0], (float)a[1]); return 0;
+int b_host_ui_set_value(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::ui_set_value(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_ui_get_value(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::ui_get_value(user, (float)a[0]); return 0;
+int b_host_ui_get_value(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::ui_get_value(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_ui_set_checked(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::ui_set_checked(user, (float)a[0], (float)a[1]); return 0;
+int b_host_ui_set_checked(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::ui_set_checked(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_ui_get_checked(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::ui_get_checked(user, (float)a[0]); return 0;
+int b_host_ui_get_checked(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::ui_get_checked(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_window_w(void* user, int, const double* a, double* ret) {
+int b_host_window_w(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::window_w(user); return 0;
 }
-int b_host_window_h(void* user, int, const double* a, double* ret) {
+int b_host_window_h(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::window_h(user); return 0;
 }
-int b_host_canvas_scale(void* user, int, const double* a, double* ret) {
+int b_host_canvas_scale(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::canvas_scale(user); return 0;
 }
-int b_host_canvas_scale_x(void* user, int, const double* a, double* ret) {
+int b_host_canvas_scale_x(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::canvas_scale_x(user); return 0;
 }
-int b_host_canvas_scale_y(void* user, int, const double* a, double* ret) {
+int b_host_canvas_scale_y(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::canvas_scale_y(user); return 0;
 }
-int b_host_canvas_offset_x(void* user, int, const double* a, double* ret) {
+int b_host_canvas_offset_x(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::canvas_offset_x(user); return 0;
 }
-int b_host_canvas_offset_y(void* user, int, const double* a, double* ret) {
+int b_host_canvas_offset_y(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::canvas_offset_y(user); return 0;
 }
-int b_host_canvas_device_scale(void* user, int, const double* a, double* ret) {
+int b_host_canvas_device_scale(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::canvas_device_scale(user); return 0;
 }
-int b_host_canvas_safe_area(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::canvas_safe_area(user, (float)a[0]); return 0;
+int b_host_canvas_safe_area(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::canvas_safe_area(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_ui_set_text(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::ui_set_text(user, (float)a[0], s); return 0;
+int b_host_ui_set_text(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::ui_set_text(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_ui_get_text(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::ui_get_text(user, (float)a[0])); return 0;
+int b_host_ui_get_text(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::ui_get_text(user, (float)(0 < argc && a ? a[0] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_ui_text_width(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::ui_text_width(user, (float)a[0]); return 0;
+int b_host_ui_text_width(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::ui_text_width(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_ui_text_height(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::ui_text_height(user, (float)a[0]); return 0;
+int b_host_ui_text_height(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::ui_text_height(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_ui_text_lines(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::ui_text_lines(user, (float)a[0]); return 0;
+int b_host_ui_text_lines(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::ui_text_lines(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_director_pause(void* user, int, const double* a, double* ret) {
+int b_host_director_pause(void* user, int argc, const double* a, double* ret) {
   host::director_pause(user); return 0;
 }
-int b_host_director_resume(void* user, int, const double* a, double* ret) {
+int b_host_director_resume(void* user, int argc, const double* a, double* ret) {
   host::director_resume(user); return 0;
 }
-int b_host_director_paused(void* user, int, const double* a, double* ret) {
+int b_host_director_paused(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::director_paused(user); return 0;
 }
-int b_host_director_frame(void* user, int, const double* a, double* ret) {
+int b_host_director_frame(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::director_frame(user); return 0;
 }
 int b_host_director_load_scene(void* user, const char* s, double* ret) {
-  *ret = (double)host::director_load_scene(user, s); return 0;
+  *ret = (double)host::director_load_scene(user, (s ? s : "")); return 0;
 }
-int b_host_scene_title(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::scene_title(user)); return 0;
+int b_host_scene_title(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::scene_title(user); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_scene_dir(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::scene_dir(user)); return 0;
+int b_host_scene_dir(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::scene_dir(user); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_scene_path(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::scene_path(user)); return 0;
+int b_host_scene_path(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::scene_path(user); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_scene_pick(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_pick(user, (float)a[0], (float)a[1]); return 0;
+int b_host_scene_pick(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_pick(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_scene_raycast(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_raycast(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6]); return 0;
+int b_host_scene_raycast(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_raycast(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0), (float)(5 < argc && a ? a[5] : 0.0), (float)(6 < argc && a ? a[6] : 0.0)); return 0;
 }
-int b_host_scene_sphere_overlap(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_sphere_overlap(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_scene_sphere_overlap(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_sphere_overlap(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
 }
-int b_host_scene_sphere_cast(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_sphere_cast(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7]); return 0;
+int b_host_scene_sphere_cast(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_sphere_cast(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0), (float)(5 < argc && a ? a[5] : 0.0), (float)(6 < argc && a ? a[6] : 0.0), (float)(7 < argc && a ? a[7] : 0.0)); return 0;
 }
-int b_host_scene_obb_overlap(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_obb_overlap(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6]); return 0;
+int b_host_scene_obb_overlap(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_obb_overlap(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0), (float)(5 < argc && a ? a[5] : 0.0), (float)(6 < argc && a ? a[6] : 0.0)); return 0;
 }
-int b_host_scene_cast_distance(void* user, int, const double* a, double* ret) {
+int b_host_scene_cast_distance(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::scene_cast_distance(user); return 0;
 }
-int b_host_scene_cast_point_x(void* user, int, const double* a, double* ret) {
+int b_host_scene_cast_point_x(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::scene_cast_point_x(user); return 0;
 }
-int b_host_scene_cast_point_y(void* user, int, const double* a, double* ret) {
+int b_host_scene_cast_point_y(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::scene_cast_point_y(user); return 0;
 }
-int b_host_scene_cast_point_z(void* user, int, const double* a, double* ret) {
+int b_host_scene_cast_point_z(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::scene_cast_point_z(user); return 0;
 }
-int b_host_scene_instantiate(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::scene_instantiate(user, (float)a[0], s[0], s[1]); return 0;
+int b_host_scene_instantiate(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::scene_instantiate(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=nss */
-int b_host_scene_unload(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_unload(user, (float)a[0]); return 0;
+int b_host_scene_unload(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_unload(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_scene_reload(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_reload(user, (float)a[0]); return 0;
+int b_host_scene_reload(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_reload(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_scene_set_instance_paused(void* user, int, const double* a, double* ret) {
-  host::scene_set_instance_paused(user, (float)a[0], (float)a[1]); return 0;
+int b_host_scene_set_instance_paused(void* user, int argc, const double* a, double* ret) {
+  host::scene_set_instance_paused(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_scene_set_instance_active(void* user, int, const double* a, double* ret) {
-  host::scene_set_instance_active(user, (float)a[0], (float)a[1]); return 0;
+int b_host_scene_set_instance_active(void* user, int argc, const double* a, double* ret) {
+  host::scene_set_instance_active(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_scene_instance_valid(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_instance_valid(user, (float)a[0]); return 0;
+int b_host_scene_instance_valid(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_instance_valid(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_scene_instance_root(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_instance_root(user, (float)a[0]); return 0;
+int b_host_scene_instance_root(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_instance_root(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_scene_instance_parent(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_instance_parent(user, (float)a[0]); return 0;
+int b_host_scene_instance_parent(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_instance_parent(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_scene_instance_source(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::scene_instance_source(user, (float)a[0])); return 0;
+int b_host_scene_instance_source(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::scene_instance_source(user, (float)(0 < argc && a ? a[0] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_scene_instance_paused(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_instance_paused(user, (float)a[0]); return 0;
+int b_host_scene_instance_paused(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_instance_paused(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_scene_instance_count(void* user, int, const double* a, double* ret) {
+int b_host_scene_instance_count(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::scene_instance_count(user); return 0;
 }
-int b_host_scene_instance_at(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_instance_at(user, (float)a[0]); return 0;
+int b_host_scene_instance_at(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_instance_at(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_scene_instance_of(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::scene_instance_of(user, (float)a[0]); return 0;
+int b_host_scene_instance_of(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::scene_instance_of(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_scene_self(void* user, int, const double* a, double* ret) {
+int b_host_scene_self(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::scene_self(user); return 0;
 }
-int b_host_scene_self_root(void* user, int, const double* a, double* ret) {
+int b_host_scene_self_root(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::scene_self_root(user); return 0;
 }
-int b_host_scene_self_params(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::scene_self_params(user)); return 0;
+int b_host_scene_self_params(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::scene_self_params(user); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_scene_instance_params(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::scene_instance_params(user, (float)a[0])); return 0;
+int b_host_scene_instance_params(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::scene_instance_params(user, (float)(0 < argc && a ? a[0] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_scene_set_instance_params(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::scene_set_instance_params(user, (float)a[0], s); return 0;
+int b_host_scene_set_instance_params(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::scene_set_instance_params(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_scene_emit(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::scene_emit(user, (float)a[0], s[0], (float)a[1]); return 0;
+int b_host_scene_emit(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::scene_emit(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=nsn */
-int b_host_scene_last_error(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::scene_last_error(user)); return 0;
+int b_host_scene_last_error(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::scene_last_error(user); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_global_emit(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::global_emit(user, s[0], (float)a[0]); return 0;
+int b_host_global_emit(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::global_emit(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_global_set(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::global_set(user, s[0], (float)a[0]); return 0;
+int b_host_global_set(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::global_set(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
 int b_host_global_get(void* user, const char* s, double* ret) {
-  *ret = (double)host::global_get(user, s); return 0;
+  *ret = (double)host::global_get(user, (s ? s : "")); return 0;
 }
-int b_host_global_set_text(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::global_set_text(user, s[0], s[1]); return 0;
+int b_host_global_set_text(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::global_set_text(user, (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=ss */
-int b_host_global_get_text(void* user, int, const double* a, int, const char** s, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::global_get_text(user, s[0])); return 0;
+int b_host_global_get_text(void* user, int na, const double* a, int ns, const char** s, char* ret, int cap) {
+  const char* r = host::global_get_text(user, (0 < ns && s && s[0] ? s[0] : "")); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }  /* kinds=s */
 int b_host_global_has(void* user, const char* s, double* ret) {
-  *ret = (double)host::global_has(user, s); return 0;
+  *ret = (double)host::global_has(user, (s ? s : "")); return 0;
 }
 int b_host_global_remove(void* user, const char* s, double* ret) {
-  *ret = (double)host::global_remove(user, s); return 0;
+  *ret = (double)host::global_remove(user, (s ? s : "")); return 0;
 }
-int b_host_global_clear(void* user, int, const double* a, double* ret) {
+int b_host_global_clear(void* user, int argc, const double* a, double* ret) {
   host::global_clear(user); return 0;
 }
-int b_host_global_keys(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::global_keys(user)); return 0;
+int b_host_global_keys(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::global_keys(user); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_tween_start(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::tween_start(user, (float)a[0], s[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_tween_start(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::tween_start(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)); return 0;
 }  /* kinds=nsnnn */
-int b_host_tween_stop(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::tween_stop(user, (float)a[0]); return 0;
+int b_host_tween_stop(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::tween_stop(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_tween_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::tween_count(user, (float)a[0]); return 0;
+int b_host_tween_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::tween_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_tween_progress(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::tween_progress(user, (float)a[0]); return 0;
+int b_host_tween_progress(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::tween_progress(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_schedule_once(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::schedule_once(user, s[0], (float)a[0]); return 0;
+int b_host_schedule_once(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::schedule_once(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_schedule(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::schedule(user, s[0], (float)a[0]); return 0;
+int b_host_schedule(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::schedule(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
 int b_host_unschedule(void* user, const char* s, double* ret) {
-  *ret = (double)host::unschedule(user, s); return 0;
+  *ret = (double)host::unschedule(user, (s ? s : "")); return 0;
 }
-int b_host_schedule_count(void* user, int, const double* a, double* ret) {
+int b_host_schedule_count(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::schedule_count(user); return 0;
 }
-int b_host_node_destroy(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_destroy(user, (float)a[0]); return 0;
+int b_host_node_destroy(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_destroy(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_valid(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::node_valid(user, (float)a[0]); return 0;
+int b_host_node_valid(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::node_valid(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_node_find_path(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::node_find_path(user, (float)a[0], s); return 0;
+int b_host_node_find_path(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::node_find_path(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_spine_animation_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_animation_count(user, (float)a[0]); return 0;
+int b_host_spine_animation_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_animation_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_animation_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_animation_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_animation_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_animation_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_animation_index(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::spine_animation_index(user, (float)a[0], s); return 0;
+int b_host_spine_animation_index(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::spine_animation_index(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_spine_play(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::spine_play(user, (float)a[0], s[0], (float)a[1]); return 0;
+int b_host_spine_play(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::spine_play(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=nsn */
-int b_host_spine_current_animation(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_current_animation(user, (float)a[0])); return 0;
+int b_host_spine_current_animation(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_current_animation(user, (float)(0 < argc && a ? a[0] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_set_skin(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::spine_set_skin(user, (float)a[0], s); return 0;
+int b_host_spine_set_skin(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::spine_set_skin(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_spine_skin_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_skin_count(user, (float)a[0]); return 0;
+int b_host_spine_skin_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_skin_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_skin_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_skin_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_skin_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_skin_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_time(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_time(user, (float)a[0]); return 0;
+int b_host_spine_time(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_time(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_set_time(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_time(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_set_time(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_time(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_pages(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_pages(user, (float)a[0]); return 0;
+int b_host_spine_pages(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_pages(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_page_texture(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_page_texture(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_page_texture(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_page_texture(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_set_animation(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::spine_set_animation(user, (float)a[0], (float)a[1], s[0], (float)a[2]); return 0;
+int b_host_spine_set_animation(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::spine_set_animation(user, (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (float)(2 < na && a ? a[2] : 0.0)); return 0;
 }  /* kinds=nnsn */
-int b_host_spine_add_animation(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::spine_add_animation(user, (float)a[0], (float)a[1], s[0], (float)a[2], (float)a[3]); return 0;
+int b_host_spine_add_animation(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::spine_add_animation(user, (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)); return 0;
 }  /* kinds=nnsnn */
-int b_host_spine_track_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_track_count(user, (float)a[0]); return 0;
+int b_host_spine_track_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_track_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_track_animation(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_track_animation(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_track_animation(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_track_animation(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_queue_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_queue_count(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_queue_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_queue_count(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_clear_track(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_clear_track(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_clear_track(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_clear_track(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_track_time(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_track_time(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_track_time(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_track_time(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_set_track_time(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_track_time(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_spine_set_track_time(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_track_time(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_spine_track_time_scale(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_track_time_scale(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_track_time_scale(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_track_time_scale(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_set_track_time_scale(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_track_time_scale(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_spine_set_track_time_scale(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_track_time_scale(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_spine_time_scale(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_time_scale(user, (float)a[0]); return 0;
+int b_host_spine_time_scale(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_time_scale(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_set_time_scale(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_time_scale(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_set_time_scale(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_time_scale(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_default_mix(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_default_mix(user, (float)a[0]); return 0;
+int b_host_spine_default_mix(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_default_mix(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_set_default_mix(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_default_mix(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_set_default_mix(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_default_mix(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_set_mix(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::spine_set_mix(user, (float)a[0], s[0], s[1], (float)a[1]); return 0;
+int b_host_spine_set_mix(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::spine_set_mix(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : ""), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=nssn */
-int b_host_spine_event_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_event_count(user, (float)a[0]); return 0;
+int b_host_spine_event_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_event_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_event_type(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_event_type(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_event_type(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_event_type(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_event_track(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_event_track(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_event_track(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_event_track(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_event_animation(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_event_animation(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_event_animation(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_event_animation(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_event_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_event_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_event_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_event_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_event_int(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_event_int(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_event_int(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_event_int(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_event_float(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_event_float(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_event_float(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_event_float(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_event_string(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_event_string(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_event_string(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_event_string(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_clear_events(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_clear_events(user, (float)a[0]); return 0;
+int b_host_spine_clear_events(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_clear_events(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_bone_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_bone_count(user, (float)a[0]); return 0;
+int b_host_spine_bone_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_bone_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_bone_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_bone_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_bone_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_bone_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_bone_find(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::spine_bone_find(user, (float)a[0], s); return 0;
+int b_host_spine_bone_find(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::spine_bone_find(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_spine_bone_value(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_bone_value(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_spine_bone_value(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_bone_value(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_spine_bone_set_position(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_bone_set_position(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_spine_bone_set_position(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_bone_set_position(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
 }
-int b_host_spine_bone_set_world_position(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_bone_set_world_position(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_spine_bone_set_world_position(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_bone_set_world_position(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
 }
-int b_host_spine_update_world_transform(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_update_world_transform(user, (float)a[0]); return 0;
+int b_host_spine_update_world_transform(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_update_world_transform(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_slot_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_slot_count(user, (float)a[0]); return 0;
+int b_host_spine_slot_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_slot_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_slot_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_slot_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_slot_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_slot_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_slot_index(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::spine_slot_index(user, (float)a[0], s); return 0;
+int b_host_spine_slot_index(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::spine_slot_index(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_spine_slot_attachment(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_slot_attachment(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_slot_attachment(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_slot_attachment(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_set_slots_range(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_slots_range(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_spine_set_slots_range(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_slots_range(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_spine_slots_from(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_slots_from(user, (float)a[0]); return 0;
+int b_host_spine_slots_from(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_slots_from(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_slots_to(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_slots_to(user, (float)a[0]); return 0;
+int b_host_spine_slots_to(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_slots_to(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_set_attachment(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::spine_set_attachment(user, (float)a[0], s[0], s[1], s[2]); return 0;
+int b_host_spine_set_attachment(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::spine_set_attachment(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : ""), (2 < ns && s && s[2] ? s[2] : "")); return 0;
 }  /* kinds=nsss */
-int b_host_spine_skin_find(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::spine_skin_find(user, (float)a[0], s); return 0;
+int b_host_spine_skin_find(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::spine_skin_find(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_spine_skin_create(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::spine_skin_create(user, (float)a[0], s); return 0;
+int b_host_spine_skin_create(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::spine_skin_create(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_spine_skin_add(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::spine_skin_add(user, (float)a[0], (float)a[1], s); return 0;
+int b_host_spine_skin_add(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::spine_skin_add(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_spine_set_skin_obj(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_skin_obj(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_set_skin_obj(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_skin_obj(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_skin_compose(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::spine_skin_compose(user, (float)a[0], s); return 0;
+int b_host_spine_skin_compose(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::spine_skin_compose(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_spine_skin_attachment_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_skin_attachment_count(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_skin_attachment_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_skin_attachment_count(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_set_two_color(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_two_color(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_set_two_color(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_two_color(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_ik_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_ik_count(user, (float)a[0]); return 0;
+int b_host_spine_ik_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_ik_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_ik_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_ik_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_ik_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_ik_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_set_ik_mix(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_ik_mix(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_spine_set_ik_mix(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_ik_mix(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_spine_physics_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_physics_count(user, (float)a[0]); return 0;
+int b_host_spine_physics_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_physics_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_physics_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_physics_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_physics_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_physics_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_physics_translate(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_physics_translate(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_spine_physics_translate(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_physics_translate(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_spine_physics_reset(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_physics_reset(user, (float)a[0]); return 0;
+int b_host_spine_physics_reset(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_physics_reset(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_spine_sequence_frames(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_sequence_frames(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_sequence_frames(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_sequence_frames(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_sequence_index(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_sequence_index(user, (float)a[0], (float)a[1]); return 0;
+int b_host_spine_sequence_index(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_sequence_index(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_spine_sequence_path(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::spine_sequence_path(user, (float)a[0], (float)a[1])); return 0;
+int b_host_spine_sequence_path(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::spine_sequence_path(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_spine_sequence_value(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_sequence_value(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_spine_sequence_value(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_sequence_value(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_spine_set_sequence_index(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::spine_set_sequence_index(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_spine_set_sequence_index(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::spine_set_sequence_index(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_dragonbones_animation_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_animation_count(user, (float)a[0]); return 0;
+int b_host_dragonbones_animation_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_animation_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_animation_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::dragonbones_animation_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_dragonbones_animation_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::dragonbones_animation_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_dragonbones_animation_index(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::dragonbones_animation_index(user, (float)a[0], s); return 0;
+int b_host_dragonbones_animation_index(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::dragonbones_animation_index(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_dragonbones_play(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::dragonbones_play(user, (float)a[0], s[0], (float)a[1]); return 0;
+int b_host_dragonbones_play(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::dragonbones_play(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=nsn */
-int b_host_dragonbones_stop(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_stop(user, (float)a[0]); return 0;
+int b_host_dragonbones_stop(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_stop(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_current_animation(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::dragonbones_current_animation(user, (float)a[0])); return 0;
+int b_host_dragonbones_current_animation(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::dragonbones_current_animation(user, (float)(0 < argc && a ? a[0] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_dragonbones_time(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_time(user, (float)a[0]); return 0;
+int b_host_dragonbones_time(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_time(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_set_time(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_set_time(user, (float)a[0], (float)a[1]); return 0;
+int b_host_dragonbones_set_time(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_set_time(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_dragonbones_duration(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_duration(user, (float)a[0]); return 0;
+int b_host_dragonbones_duration(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_duration(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_play_times(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_play_times(user, (float)a[0]); return 0;
+int b_host_dragonbones_play_times(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_play_times(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_complete(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_complete(user, (float)a[0]); return 0;
+int b_host_dragonbones_complete(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_complete(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_armature(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::dragonbones_armature(user, (float)a[0])); return 0;
+int b_host_dragonbones_armature(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::dragonbones_armature(user, (float)(0 < argc && a ? a[0] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_dragonbones_skin_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_skin_count(user, (float)a[0]); return 0;
+int b_host_dragonbones_skin_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_skin_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_skin_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::dragonbones_skin_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_dragonbones_skin_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::dragonbones_skin_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_dragonbones_set_skin(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::dragonbones_set_skin(user, (float)a[0], s); return 0;
+int b_host_dragonbones_set_skin(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::dragonbones_set_skin(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_dragonbones_current_skin(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::dragonbones_current_skin(user, (float)a[0])); return 0;
+int b_host_dragonbones_current_skin(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::dragonbones_current_skin(user, (float)(0 < argc && a ? a[0] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_dragonbones_bone_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_bone_count(user, (float)a[0]); return 0;
+int b_host_dragonbones_bone_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_bone_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_bone_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::dragonbones_bone_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_dragonbones_bone_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::dragonbones_bone_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_dragonbones_bone_find(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::dragonbones_bone_find(user, (float)a[0], s); return 0;
+int b_host_dragonbones_bone_find(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::dragonbones_bone_find(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_dragonbones_bone_x(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::dragonbones_bone_x(user, (float)a[0], s); return 0;
+int b_host_dragonbones_bone_x(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::dragonbones_bone_x(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_dragonbones_bone_y(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::dragonbones_bone_y(user, (float)a[0], s); return 0;
+int b_host_dragonbones_bone_y(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::dragonbones_bone_y(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_dragonbones_slot_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_slot_count(user, (float)a[0]); return 0;
+int b_host_dragonbones_slot_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_slot_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_slot_name(void* user, int, const double* a, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::dragonbones_slot_name(user, (float)a[0], (float)a[1])); return 0;
+int b_host_dragonbones_slot_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = host::dragonbones_slot_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }
-int b_host_dragonbones_slot_index(void* user, int, const double* a, const char* s, double* ret) {
-  *ret = (double)host::dragonbones_slot_index(user, (float)a[0], s); return 0;
+int b_host_dragonbones_slot_index(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::dragonbones_slot_index(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_dragonbones_slot_display(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_slot_display(user, (float)a[0], (float)a[1]); return 0;
+int b_host_dragonbones_slot_display(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_slot_display(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_dragonbones_set_slot_display(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_set_slot_display(user, (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_dragonbones_set_slot_display(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_set_slot_display(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0)); return 0;
 }
-int b_host_dragonbones_pages(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_pages(user, (float)a[0]); return 0;
+int b_host_dragonbones_pages(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_pages(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_page_texture(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_page_texture(user, (float)a[0], (float)a[1]); return 0;
+int b_host_dragonbones_page_texture(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_page_texture(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_dragonbones_page_width(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_page_width(user, (float)a[0], (float)a[1]); return 0;
+int b_host_dragonbones_page_width(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_page_width(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_dragonbones_page_height(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_page_height(user, (float)a[0], (float)a[1]); return 0;
+int b_host_dragonbones_page_height(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_page_height(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_dragonbones_vertex_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_vertex_count(user, (float)a[0]); return 0;
+int b_host_dragonbones_vertex_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_vertex_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_batch_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_batch_count(user, (float)a[0]); return 0;
+int b_host_dragonbones_batch_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_batch_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_dragonbones_bounds(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::dragonbones_bounds(user, (float)a[0], (float)a[1]); return 0;
+int b_host_dragonbones_bounds(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::dragonbones_bounds(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_imgui_ready(void* user, int, const double* a, double* ret) {
+int b_host_imgui_ready(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_ready(user); return 0;
 }
-int b_host_imgui_enabled(void* user, int, const double* a, double* ret) {
+int b_host_imgui_enabled(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_enabled(user); return 0;
 }
-int b_host_imgui_set_enabled(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::imgui_set_enabled(user, (float)a[0]); return 0;
+int b_host_imgui_set_enabled(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::imgui_set_enabled(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
 int b_host_imgui_begin(void* user, const char* s, double* ret) {
-  *ret = (double)host::imgui_begin(user, s); return 0;
+  *ret = (double)host::imgui_begin(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_end(void* user, int, const double* a, double* ret) {
+int b_host_imgui_end(void* user, int argc, const double* a, double* ret) {
   host::imgui_end(user); return 0;
 }
-int b_host_imgui_begin_closed(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_begin_closed(user, s[0], (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_imgui_begin_closed(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_begin_closed(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)); return 0;
 }  /* kinds=snnnn */
-int b_host_imgui_set_pos(void* user, int, const double* a, double* ret) {
-  host::imgui_set_pos(user, (float)a[0], (float)a[1]); return 0;
+int b_host_imgui_set_pos(void* user, int argc, const double* a, double* ret) {
+  host::imgui_set_pos(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_imgui_set_size(void* user, int, const double* a, double* ret) {
-  host::imgui_set_size(user, (float)a[0], (float)a[1]); return 0;
+int b_host_imgui_set_size(void* user, int argc, const double* a, double* ret) {
+  host::imgui_set_size(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_imgui_same_line(void* user, int, const double* a, double* ret) {
+int b_host_imgui_same_line(void* user, int argc, const double* a, double* ret) {
   host::imgui_same_line(user); return 0;
 }
-int b_host_imgui_separator(void* user, int, const double* a, double* ret) {
+int b_host_imgui_separator(void* user, int argc, const double* a, double* ret) {
   host::imgui_separator(user); return 0;
 }
-int b_host_imgui_spacing(void* user, int, const double* a, double* ret) {
+int b_host_imgui_spacing(void* user, int argc, const double* a, double* ret) {
   host::imgui_spacing(user); return 0;
 }
-int b_host_imgui_new_line(void* user, int, const double* a, double* ret) {
+int b_host_imgui_new_line(void* user, int argc, const double* a, double* ret) {
   host::imgui_new_line(user); return 0;
 }
-int b_host_imgui_begin_disabled(void* user, int, const double* a, double* ret) {
-  host::imgui_begin_disabled(user, (float)a[0]); return 0;
+int b_host_imgui_begin_disabled(void* user, int argc, const double* a, double* ret) {
+  host::imgui_begin_disabled(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_imgui_end_disabled(void* user, int, const double* a, double* ret) {
+int b_host_imgui_end_disabled(void* user, int argc, const double* a, double* ret) {
   host::imgui_end_disabled(user); return 0;
 }
-int b_host_imgui_begin_child(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_begin_child(user, s[0], (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_imgui_begin_child(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_begin_child(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0)); return 0;
 }  /* kinds=snnn */
-int b_host_imgui_end_child(void* user, int, const double* a, double* ret) {
+int b_host_imgui_end_child(void* user, int argc, const double* a, double* ret) {
   host::imgui_end_child(user); return 0;
 }
-int b_host_imgui_begin_menu_bar(void* user, int, const double* a, double* ret) {
+int b_host_imgui_begin_menu_bar(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_begin_menu_bar(user); return 0;
 }
-int b_host_imgui_end_menu_bar(void* user, int, const double* a, double* ret) {
+int b_host_imgui_end_menu_bar(void* user, int argc, const double* a, double* ret) {
   host::imgui_end_menu_bar(user); return 0;
 }
 int b_host_imgui_begin_menu(void* user, const char* s, double* ret) {
-  *ret = (double)host::imgui_begin_menu(user, s); return 0;
+  *ret = (double)host::imgui_begin_menu(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_end_menu(void* user, int, const double* a, double* ret) {
+int b_host_imgui_end_menu(void* user, int argc, const double* a, double* ret) {
   host::imgui_end_menu(user); return 0;
 }
-int b_host_imgui_menu_item(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_menu_item(user, s[0], (float)a[0], (float)a[1]); return 0;
+int b_host_imgui_menu_item(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_menu_item(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=snn */
 int b_host_imgui_begin_tab_bar(void* user, const char* s, double* ret) {
-  *ret = (double)host::imgui_begin_tab_bar(user, s); return 0;
+  *ret = (double)host::imgui_begin_tab_bar(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_end_tab_bar(void* user, int, const double* a, double* ret) {
+int b_host_imgui_end_tab_bar(void* user, int argc, const double* a, double* ret) {
   host::imgui_end_tab_bar(user); return 0;
 }
 int b_host_imgui_begin_tab_item(void* user, const char* s, double* ret) {
-  *ret = (double)host::imgui_begin_tab_item(user, s); return 0;
+  *ret = (double)host::imgui_begin_tab_item(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_end_tab_item(void* user, int, const double* a, double* ret) {
+int b_host_imgui_end_tab_item(void* user, int argc, const double* a, double* ret) {
   host::imgui_end_tab_item(user); return 0;
 }
-int b_host_imgui_begin_table(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_begin_table(user, s[0], (float)a[0]); return 0;
+int b_host_imgui_begin_table(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_begin_table(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_imgui_end_table(void* user, int, const double* a, double* ret) {
+int b_host_imgui_end_table(void* user, int argc, const double* a, double* ret) {
   host::imgui_end_table(user); return 0;
 }
-int b_host_imgui_table_next_row(void* user, int, const double* a, double* ret) {
+int b_host_imgui_table_next_row(void* user, int argc, const double* a, double* ret) {
   host::imgui_table_next_row(user); return 0;
 }
-int b_host_imgui_table_next_column(void* user, int, const double* a, double* ret) {
+int b_host_imgui_table_next_column(void* user, int argc, const double* a, double* ret) {
   host::imgui_table_next_column(user); return 0;
 }
-int b_host_imgui_table_headers_row(void* user, int, const double* a, double* ret) {
+int b_host_imgui_table_headers_row(void* user, int argc, const double* a, double* ret) {
   host::imgui_table_headers_row(user); return 0;
 }
 int b_host_imgui_text(void* user, const char* s, double* ret) {
-  host::imgui_text(user, s); return 0;
+  host::imgui_text(user, (s ? s : "")); return 0;
 }
 int b_host_imgui_text_wrapped(void* user, const char* s, double* ret) {
-  host::imgui_text_wrapped(user, s); return 0;
+  host::imgui_text_wrapped(user, (s ? s : "")); return 0;
 }
 int b_host_imgui_text_disabled(void* user, const char* s, double* ret) {
-  host::imgui_text_disabled(user, s); return 0;
+  host::imgui_text_disabled(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_text_colored(void* user, int, const double* a, int, const char** s, double* ret) {
-  host::imgui_text_colored(user, s[0], (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_imgui_text_colored(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  host::imgui_text_colored(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0)); return 0;
 }  /* kinds=snnnn */
-int b_host_imgui_label_text(void* user, int, const double* a, int, const char** s, double* ret) {
-  host::imgui_label_text(user, s[0], s[1]); return 0;
+int b_host_imgui_label_text(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  host::imgui_label_text(user, (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=ss */
 int b_host_imgui_bullet_text(void* user, const char* s, double* ret) {
-  host::imgui_bullet_text(user, s); return 0;
+  host::imgui_bullet_text(user, (s ? s : "")); return 0;
 }
 int b_host_imgui_button(void* user, const char* s, double* ret) {
-  *ret = (double)host::imgui_button(user, s); return 0;
+  *ret = (double)host::imgui_button(user, (s ? s : "")); return 0;
 }
 int b_host_imgui_small_button(void* user, const char* s, double* ret) {
-  *ret = (double)host::imgui_small_button(user, s); return 0;
+  *ret = (double)host::imgui_small_button(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_invisible_button(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_invisible_button(user, s[0], (float)a[0], (float)a[1]); return 0;
+int b_host_imgui_invisible_button(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_invisible_button(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=snn */
-int b_host_imgui_arrow_button(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_arrow_button(user, s[0], (float)a[0]); return 0;
+int b_host_imgui_arrow_button(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_arrow_button(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_imgui_checkbox(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_checkbox(user, s[0], (float)a[0]); return 0;
+int b_host_imgui_checkbox(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_checkbox(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_imgui_radio_button(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_radio_button(user, s[0], (float)a[0]); return 0;
+int b_host_imgui_radio_button(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_radio_button(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_imgui_slider_float(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_slider_float(user, s[0], (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_imgui_slider_float(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_slider_float(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0)); return 0;
 }  /* kinds=snnn */
-int b_host_imgui_slider_int(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_slider_int(user, s[0], (float)a[0], (float)a[1], (float)a[2]); return 0;
+int b_host_imgui_slider_int(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_slider_int(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0)); return 0;
 }  /* kinds=snnn */
-int b_host_imgui_drag_float(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_drag_float(user, s[0], (float)a[0], (float)a[1]); return 0;
+int b_host_imgui_drag_float(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_drag_float(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=snn */
-int b_host_imgui_drag_int(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_drag_int(user, s[0], (float)a[0], (float)a[1]); return 0;
+int b_host_imgui_drag_int(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_drag_int(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0)); return 0;
 }  /* kinds=snn */
-int b_host_imgui_input_float(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_input_float(user, s[0], (float)a[0]); return 0;
+int b_host_imgui_input_float(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_input_float(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_imgui_input_int(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_input_int(user, s[0], (float)a[0]); return 0;
+int b_host_imgui_input_int(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_input_int(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_imgui_input_text(void* user, int, const double* a, int, const char** s, char* ret, int cap) {
-  std::snprintf(ret, (size_t)cap, "%s", host::imgui_input_text(user, s[0], s[1])); return 0;
+int b_host_imgui_input_text(void* user, int na, const double* a, int ns, const char** s, char* ret, int cap) {
+  const char* r = host::imgui_input_text(user, (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
 }  /* kinds=ss */
-int b_host_imgui_combo(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_combo(user, s[0], (float)a[0], s[1]); return 0;
+int b_host_imgui_combo(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_combo(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=sns */
-int b_host_imgui_list_box(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_list_box(user, s[0], (float)a[0], s[1]); return 0;
+int b_host_imgui_list_box(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_list_box(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=sns */
-int b_host_imgui_selectable(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_selectable(user, s[0], (float)a[0]); return 0;
+int b_host_imgui_selectable(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_selectable(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_imgui_progress_bar(void* user, int, const double* a, const char* s, double* ret) {
-  host::imgui_progress_bar(user, (float)a[0], (float)a[1], (float)a[2], s); return 0;
+int b_host_imgui_progress_bar(void* user, int argc, const double* a, const char* s, double* ret) {
+  host::imgui_progress_bar(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_imgui_plot_value(void* user, int, const double* a, int, const char** s, double* ret) {
-  host::imgui_plot_value(user, s[0], (float)a[0]); return 0;
+int b_host_imgui_plot_value(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  host::imgui_plot_value(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_imgui_color_edit(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::imgui_color_edit(user, s[0], (float)a[0]); return 0;
+int b_host_imgui_color_edit(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::imgui_color_edit(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
 int b_host_imgui_tree_node(void* user, const char* s, double* ret) {
-  *ret = (double)host::imgui_tree_node(user, s); return 0;
+  *ret = (double)host::imgui_tree_node(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_tree_pop(void* user, int, const double* a, double* ret) {
+int b_host_imgui_tree_pop(void* user, int argc, const double* a, double* ret) {
   host::imgui_tree_pop(user); return 0;
 }
 int b_host_imgui_collapsing_header(void* user, const char* s, double* ret) {
-  *ret = (double)host::imgui_collapsing_header(user, s); return 0;
+  *ret = (double)host::imgui_collapsing_header(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_set_next_item_width(void* user, int, const double* a, double* ret) {
-  host::imgui_set_next_item_width(user, (float)a[0]); return 0;
+int b_host_imgui_set_next_item_width(void* user, int argc, const double* a, double* ret) {
+  host::imgui_set_next_item_width(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_imgui_push_item_width(void* user, int, const double* a, double* ret) {
-  host::imgui_push_item_width(user, (float)a[0]); return 0;
+int b_host_imgui_push_item_width(void* user, int argc, const double* a, double* ret) {
+  host::imgui_push_item_width(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_imgui_pop_item_width(void* user, int, const double* a, double* ret) {
+int b_host_imgui_pop_item_width(void* user, int argc, const double* a, double* ret) {
   host::imgui_pop_item_width(user); return 0;
 }
 int b_host_imgui_push_id(void* user, const char* s, double* ret) {
-  host::imgui_push_id(user, s); return 0;
+  host::imgui_push_id(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_pop_id(void* user, int, const double* a, double* ret) {
+int b_host_imgui_pop_id(void* user, int argc, const double* a, double* ret) {
   host::imgui_pop_id(user); return 0;
 }
 int b_host_imgui_tooltip(void* user, const char* s, double* ret) {
-  host::imgui_tooltip(user, s); return 0;
+  host::imgui_tooltip(user, (s ? s : "")); return 0;
 }
-int b_host_imgui_is_item_hovered(void* user, int, const double* a, double* ret) {
+int b_host_imgui_is_item_hovered(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_is_item_hovered(user); return 0;
 }
-int b_host_imgui_is_item_active(void* user, int, const double* a, double* ret) {
+int b_host_imgui_is_item_active(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_is_item_active(user); return 0;
 }
-int b_host_imgui_is_window_hovered(void* user, int, const double* a, double* ret) {
+int b_host_imgui_is_window_hovered(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_is_window_hovered(user); return 0;
 }
-int b_host_imgui_set_item_default(void* user, int, const double* a, double* ret) {
+int b_host_imgui_set_item_default(void* user, int argc, const double* a, double* ret) {
   host::imgui_set_item_default(user); return 0;
 }
-int b_host_imgui_show_demo(void* user, int, const double* a, double* ret) {
+int b_host_imgui_show_demo(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_show_demo(user); return 0;
 }
-int b_host_imgui_want_mouse(void* user, int, const double* a, double* ret) {
+int b_host_imgui_want_mouse(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_want_mouse(user); return 0;
 }
-int b_host_imgui_want_keyboard(void* user, int, const double* a, double* ret) {
+int b_host_imgui_want_keyboard(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_want_keyboard(user); return 0;
 }
-int b_host_audio_enabled(void* user, int, const double* a, double* ret) {
+int b_host_audio_enabled(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::audio_enabled(user); return 0;
 }
-int b_host_audio_play(void* user, int, const double* a, int, const char** s, double* ret) {
-  *ret = (double)host::audio_play(user, s[0], (float)a[0], (float)a[1], s[1]); return 0;
+int b_host_audio_play(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)host::audio_play(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=snns */
-int b_host_audio_stop(void* user, int, const double* a, double* ret) {
-  host::audio_stop(user, a[0]); return 0;
+int b_host_audio_stop(void* user, int argc, const double* a, double* ret) {
+  host::audio_stop(user, (0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_audio_pause(void* user, int, const double* a, double* ret) {
-  host::audio_pause(user, a[0], (float)a[1]); return 0;
+int b_host_audio_pause(void* user, int argc, const double* a, double* ret) {
+  host::audio_pause(user, (0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_audio_set_volume(void* user, int, const double* a, double* ret) {
-  host::audio_set_volume(user, a[0], (float)a[1]); return 0;
+int b_host_audio_set_volume(void* user, int argc, const double* a, double* ret) {
+  host::audio_set_volume(user, (0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_audio_set_pitch(void* user, int, const double* a, double* ret) {
-  host::audio_set_pitch(user, a[0], (float)a[1]); return 0;
+int b_host_audio_set_pitch(void* user, int argc, const double* a, double* ret) {
+  host::audio_set_pitch(user, (0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
-int b_host_audio_state(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::audio_state(user, a[0]); return 0;
+int b_host_audio_state(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::audio_state(user, (0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_audio_playhead(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::audio_playhead(user, a[0]); return 0;
+int b_host_audio_playhead(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::audio_playhead(user, (0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_audio_set_listener(void* user, int, const double* a, double* ret) {
-  host::audio_set_listener(user, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); return 0;
+int b_host_audio_set_listener(void* user, int argc, const double* a, double* ret) {
+  host::audio_set_listener(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
 }
-int b_host_audio_master_volume(void* user, int, const double* a, double* ret) {
-  host::audio_master_volume(user, (float)a[0]); return 0;
+int b_host_audio_master_volume(void* user, int argc, const double* a, double* ret) {
+  host::audio_master_volume(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
-int b_host_audio_bus_volume(void* user, int, const double* a, int, const char** s, double* ret) {
-  host::audio_bus_volume(user, s[0], (float)a[0]); return 0;
+int b_host_audio_bus_volume(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  host::audio_bus_volume(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0)); return 0;
 }  /* kinds=sn */
-int b_host_imgui_hovered(void* user, int, const double* a, double* ret) {
+int b_host_imgui_hovered(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_hovered(user); return 0;
 }
-int b_host_imgui_frame(void* user, int, const double* a, double* ret) {
+int b_host_imgui_frame(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_frame(user); return 0;
 }
-int b_host_imgui_last_cmd_count(void* user, int, const double* a, double* ret) {
+int b_host_imgui_last_cmd_count(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::imgui_last_cmd_count(user); return 0;
 }
-int b_host_particles3d_upload(void* user, int, const double* a, int, const void** b, const size_t* z, mq_script_bytes_result* ret) {
+int b_host_particles3d_upload(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {
   if (!ret) return 1;
-  *ret = host::particles3d_upload(user, (float)a[0], mq_script_bytes_view{b[0], z[0]});
+  *ret = host::particles3d_upload(user, (float)(0 < na && a ? a[0] : 0.0), mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0});
   return ret->size != 0 && !ret->data ? 1 : 0;
 }  /* kinds=nb */
-int b_host_particles3d_count(void* user, int, const double* a, double* ret) {
-  *ret = (double)host::particles3d_count(user, (float)a[0]); return 0;
+int b_host_particles3d_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::particles3d_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
 } // namespace
 

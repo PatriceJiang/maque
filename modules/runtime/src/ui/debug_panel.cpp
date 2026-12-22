@@ -33,25 +33,19 @@ void Engine::imgui_resolve_metrics() {
     if (window && platform) mq_platform_screen_size(platform, &imgui_screen_w, &imgui_screen_h);
     float ui = 1.0F;
     if (imgui_screen_h > 0) ui = (float)imgui_screen_h / 1080.0F;
-    if (const char* e = std::getenv("MAQUE_IMGUI_SCALE"); e && *e) {
-        const float v = (float)std::atof(e);
-        if (v > 0.0F) ui = v;                        // 显式覆盖（相对 1080p 的倍率）
-    }
+    if (cfg.imgui_scale > 0.0F) ui = cfg.imgui_scale;
     if (ui < 0.7F) ui = 0.7F;
     if (ui > 2.5F) ui = 2.5F;
     imgui_ui_scale = ui;
     float body = 15.0F;
-    if (const char* e = std::getenv("MAQUE_IMGUI_FONT_SIZE"); e && *e) {
-        const float v = (float)std::atof(e);
-        if (v > 0.0F) body = v;                      // 正文字号（逻辑像素）
-    }
+    if (cfg.imgui_font_size > 0.0F) body = cfg.imgui_font_size;
     imgui_body_size = body;
     imgui_title_size = std::round(body * 4.0F / 3.0F);
 }
 
 void Engine::imgui_setup() {
     if (imgui_inited) return;
-    /* 字体：复用文本模块已解析的路径（MAQUE_FONT → scenes/fonts/*.ttf → 系统）。
+    /* 字体：复用文本模块已解析的路径（MAQUE_FONT → scenes/fonts/ 下的 ttf → 系统）。
      * **必须给 TTF**：ImGui 默认字体只有 ASCII，中文会渲染成 '?'（实测）。 */
     text_setup();                                // 确保 font_path 已解析（幂等）
     imgui_resolve_metrics();                     // 屏幕分辨率 → 固定 UI 度量（一次）
@@ -86,8 +80,8 @@ void Engine::imgui_setup() {
     std::string imgui_font_path = font_path;
     /* text_setup() 依赖 FreeType；某些移动端构建没编 FreeType（font_path=builtin），
      * 但 ImGui 的 stb_truetype 可以直接吃项目 TTF。优先用 MAQUE_FONT 的 TTF。 */
-    if (const char* env_font = std::getenv("MAQUE_FONT"); env_font && *env_font) {
-        std::string p = env_font;
+    if (!cfg.font.empty()) {
+        std::string p = cfg.font;
         const size_t dot = p.find_last_of('.');
         std::string ext = dot == std::string::npos ? std::string() : p.substr(dot);
         for (char& c : ext) c = (char)std::tolower((unsigned char)c);
@@ -290,9 +284,9 @@ void Engine::imgui_input_feed(const mq_platform_pointer_event* ptrs, uint32_t np
 void Engine::imgui_fake_input(mq_platform_pointer_event* ptrs, uint32_t& count, uint32_t cap) {
     if (!imgui_fake_parsed) {
         imgui_fake_parsed = true;
-        const char* spec = std::getenv("MAQUE_IMGUI_POINTER");
-        if (spec && *spec) {
-            std::string s(spec), item;
+        if (!cfg.imgui_pointer.empty()) {
+            const std::string& s = cfg.imgui_pointer;
+            std::string item;
             for (size_t i = 0; i <= s.size(); ++i) {
                 const char c = i < s.size() ? s[i] : ';';
                 if (c != ';') { if (c != ' ') item.push_back(c); continue; }
@@ -344,8 +338,7 @@ void Engine::imgui_frame_begin(float dt) {
      * `imgui_set_enabled(1)`；`MAQUE_IMGUI=0` 只是显式初值（F2 仍可再开）。 */
     if (!imgui_env_checked) {
         imgui_env_checked = true;
-        const char* e = std::getenv("MAQUE_IMGUI");
-        if (e && *e && std::strcmp(e, "0") != 0) {
+        if (!cfg.imgui.empty() && cfg.imgui != "0") {
             imgui_on = true;
             imgui_stats = true;
             std::print("runtime: imgui on (MAQUE_IMGUI) (F2 toggles)\n");
@@ -374,10 +367,10 @@ void Engine::imgui_frame_begin(float dt) {
             std::print("runtime: imgui font atlas {}x{} → texture {}\n", fw, fh, imgui_tex);
             /* MAQUE_IMGUI_DUMP_ATLAS=<file.raw>：把实际传给 GPU 的图集落盘（RGBA32），
              * 用来区分"图集里没字形"和"采不到字形"。 */
-            if (const char* d = std::getenv("MAQUE_IMGUI_DUMP_ATLAS"); d && *d) {
-                std::ofstream f(d, std::ios::binary);
+            if (!cfg.imgui_dump_atlas.empty()) {
+                std::ofstream f(cfg.imgui_dump_atlas, std::ios::binary);
                 f.write(reinterpret_cast<const char*>(px), (std::streamsize)fw * fh * 4);
-                std::print("runtime: imgui atlas dumped '{}' {}x{}\n", d, fw, fh);
+                std::print("runtime: imgui atlas dumped '{}' {}x{}\n", cfg.imgui_dump_atlas, fw, fh);
             }
         }
     }

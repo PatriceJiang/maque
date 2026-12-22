@@ -101,6 +101,8 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                 orbit_controls = cam->orbit_controls;
             }
         }
+        /* 非活跃 3D 节点（含父链隐藏）不再提交灯光或网格（与 Camera3D / 粒子 / 2D 语义一致）。 */
+        if (!node_active_effective(*this, idx)) continue;
         auto* lb = comp_by_name(*this, idx, "render.Light", &dlight);
         if (auto* light = (lb && dlight) ? as_component<render::Light>(dlight, lb->data()) : nullptr) {
             /* M5b：Directional / Point / Spot 全类型（后两种用节点世界位置；方向 = 节点 -Z 轴） */
@@ -201,7 +203,9 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     mq_renderer_draw3d dr{};
                     dr.mesh = gp.mesh;
                     dr.material = (int32_t)out_mats.size();
-                    out_mats.push_back(gm->mats[(size_t)mat_index]);
+                    const auto& src_mats = (!gst.mats.empty() && (size_t)mat_index < gst.mats.size())
+                                               ? gst.mats : gm->mats;
+                    out_mats.push_back(src_mats[(size_t)mat_index]);
                     dr.skin = -1;
                     int skin_index = -1;
                     const bool skinned = gp.skin >= 0 && (size_t)gp.skin < gst.palettes.size() &&
@@ -385,7 +389,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_srgb(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) mat.textures[0] = tid;
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: pbr albedo texture '{}' -> {}\n", *texref, tid);
                     }
                 }
@@ -393,7 +397,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_mips(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) mat.textures[1] = tid;
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: pbr mr texture '{}' -> {}\n", *texref, tid);
                     }
                 }
@@ -401,7 +405,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_mips(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) mat.textures[2] = tid;
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: pbr ao texture '{}' -> {}\n", *texref, tid);
                     }
                 }
@@ -409,7 +413,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_mips(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) mat.textures[3] = tid;
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: pbr normal texture '{}' -> {}\n", *texref, tid);
                     }
                 }
@@ -417,7 +421,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_srgb(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) mat.textures[4] = tid;
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: pbr emissive texture '{}' -> {}\n", *texref, tid);
                     }
                 }
@@ -429,7 +433,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_srgb(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) { mat.textures2[0] = tid; mat.flags2 |= 2; }
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: matcap texture '{}' -> {}\n", *texref, tid);
                     }
                 }
@@ -437,7 +441,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_ref(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) { mat.textures2[1] = tid; mat.flags2 |= 4; }
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: toon gradient texture '{}' -> {}\n", *texref, tid);
                     }
                 }
@@ -445,7 +449,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_mips(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) { mat.textures2[2] = tid; mat.flags2 |= 8; }
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: clearcoat normal texture '{}' -> {}\n", *texref, tid);
                     }
                 }
@@ -464,7 +468,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                             mat.textures3[slot] = tid;
                             mat.flags2 |= 1 << (12 + slot);          /* presence：bit12..18 */
                         }
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: pbr ext texture {} '{}' -> {}\n", name, texref, tid);
                     };
                     load_ext_tex(pm->clearcoat_texture, 0, false, "clearcoat_texture");
@@ -485,7 +489,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                             mat.textures4[slot] = tid;
                             mat.flags2 |= 1 << (21 + slot);          /* presence：bit21/22 */
                         }
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: pbr specular texture {} '{}' -> {}\n", name, texref, tid);
                     };
                     load_spec_tex(pm->specular_texture, 0, false, "specular_texture");
@@ -498,7 +502,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_mips(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) { mat.textures5[0] = tid; mat.flags2 |= 0x800000; }
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: transmission texture '{}' -> {}\n", *texref, tid);
                     }
                 }
@@ -514,7 +518,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                             mat.textures6[slot] = tid;
                             mat.flags2 |= 1 << (25 + slot);          /* presence：bit25/26 */
                         }
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: pbr diffuse-transmission texture {} '{}' -> {}\n",
                                        name, texref, tid);
                     };
@@ -527,12 +531,12 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (!texref->empty()) {
                         const int tid = load_texture_mips(scoped_texture_ref(idx, *texref));
                         if (tid >= 0) { mat.textures7[0] = tid; mat.flags2 |= 0x8000000; }
-                        if (std::getenv("MAQUE_RENDER3D_INFO"))
+                        if (render3d_info)
                             std::print("runtime: volume thickness texture '{}' -> {}\n", *texref, tid);
                     }
                 }
             }
-            if (std::getenv("MAQUE_RENDER3D_INFO"))
+            if (render3d_info)
                 std::print("runtime: 3d material node={} model={} side={} flags2={} tex2=({},{},{})\n",
                            idx, mat.shading_model, mat.side, mat.flags2,
                            mat.textures2[0], mat.textures2[1], mat.textures2[2]);
@@ -547,7 +551,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                 mesh_path_str = *mp;
                 const int32_t loaded = load_mesh(*mp);
                 if (loaded >= 0) mesh_id = loaded;
-                if (std::getenv("MAQUE_RENDER3D_INFO"))
+                if (render3d_info)
                     std::print("runtime: mesh renderer node={} path='{}' → mesh={}\n", idx, *mp, loaded);
             } else if (mesh) {
                 const bool default_cube = mesh->geometry == render::MeshGeometry::Cube &&
@@ -665,11 +669,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
      * 模拟状态保持 CPU 确定性；提取只读：按当前视图相机排序后写 48B 实例 + 系统切片。
      * MAQUE_PARTICLES=0 只关渲染（模拟继续，checksum 不受开关影响）。
      * 每个系统 = 一个 draw；同 texture/blend/facing 的相邻系统由 gfx 逐次绑定（可后续合并）。 */
-    static const bool particles3d_on = [] {
-        const char* e = std::getenv("MAQUE_PARTICLES");
-        return !(e && e[0] == '0');
-    }();
-    if (has_cam && particles3d_on) {
+    if (has_cam && cfg.particles_enabled) {
         const float* eye = &cam_wm[12];
         std::vector<int> pids;
         scene->collect_preorder(pids);
@@ -788,9 +788,9 @@ void Engine::extract_3d(int32_t tw, int32_t th,
 
     /* OrbitControls：仅主相机绕世界原点环绕；RenderTexture 相机保持节点自身变换。 */
     if (allow_orbit) orbit_fov_y = fov_y;
-    if (allow_orbit) if (const char* oo = std::getenv("MAQUE_ORBIT")) {
+    if (allow_orbit && !cfg.orbit.empty()) {
         float oy = 0.0F, op = 0.3F, od = 1.0F;
-        if (std::sscanf(oo, "%f,%f,%f", &oy, &op, &od) >= 1) {
+        if (std::sscanf(cfg.orbit.c_str(), "%f,%f,%f", &oy, &op, &od) >= 1) {
             orbit_yaw = oy; orbit_pitch = op; orbit_dist = od > 0.0F ? od : 1.0F;
             orbit_target[0] = orbit_target[1] = orbit_target[2] = 0.0F;
             orbit_enabled = true; orbit_inited = true;

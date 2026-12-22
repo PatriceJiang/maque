@@ -185,6 +185,16 @@ int main() {
         double s = 0;
         CHECK(mq_script_call0(lua, "safe", &s) == 0);
         CHECK(s == 5.0);
+        // 安全：拒绝二进制 Lua 字节码（\x1bLua）
+        CHECK(mq_script_eval(lua, "\x1bLua\x54\x00", "bin.luac") == 2);
+        // 安全：math.randomseed 不消耗引擎 RNG
+        mq_script_set_rng(lua, test_rng, nullptr);
+        g_rng_state = 12345;
+        CHECK(mq_script_eval(lua, "math.randomseed(999)", "seed.lua") == 0);
+        CHECK(g_rng_state == 12345u);
+        // 安全：死循环触发指令上限中断，不冻结主线程
+        CHECK(mq_script_eval(lua, "function spin() while true do end end", "spin.lua") == 0);
+        CHECK(mq_script_call0(lua, "spin", nullptr) == 2);
     }
 
     // ---- 6) 错误捕获：语法错误与运行错误都不崩，且记录 last_error ----

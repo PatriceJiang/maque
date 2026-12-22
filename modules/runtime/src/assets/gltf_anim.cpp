@@ -332,16 +332,10 @@ void Engine::setup_gltf_assets() {
 void Engine::read_gltf_env() {
     if (gltf_env_read) return;
     gltf_env_read = true;
-    auto flag = [](const char* name, bool def) {
-        const char* v = std::getenv(name);
-        if (!v || !*v) return def;
-        return !(v[0] == '0' || v[0] == 'o' || v[0] == 'O' ||
-                 v[0] == 'n' || v[0] == 'N' || v[0] == 'f' || v[0] == 'F');
-    };
-    anim_enabled = flag("MAQUE_ANIM", true);
-    skin_enabled = flag("MAQUE_SKIN", true);
-    morph_enabled = flag("MAQUE_MORPH", true);
-    render3d_info = std::getenv("MAQUE_RENDER3D_INFO") != nullptr;
+    anim_enabled = cfg.anim_enabled;
+    skin_enabled = cfg.skin_enabled;
+    morph_enabled = cfg.morph_enabled;
+    render3d_info = cfg.render3d_info_set;
 }
 
 /* glTF 片段采样（plans/22 §6.2）：仅处理 clips 非空的 scn.AnimationPlayer（旧 clip 通路不变）。
@@ -440,7 +434,9 @@ static void sample_gltf_channel(const Ch& ch, float time, std::vector<float>& ou
             return;
         }
     } else {
-        while (i + 1 < n && ch.times[i + 1] <= time) ++i;
+        /* 二分查找定位关键帧区间（O(log K) 替代 O(K) 线性扫描）。 */
+        auto it = std::upper_bound(ch.times.begin(), ch.times.end(), time);
+        i = (it == ch.times.begin()) ? 0 : (size_t)(it - ch.times.begin() - 1);
     }
     if (ch.interp == 0) {
         for (int c = 0; c < comps; ++c) out[c] = val(i, 0, c);
@@ -452,6 +448,25 @@ static void sample_gltf_channel(const Ch& ch, float time, std::vector<float>& ou
     const float dt = t1 - t0;
     const float u = dt > 0.0F ? std::clamp((time - t0) / dt, 0.0F, 1.0F) : 0.0F;
     if (ch.interp == 1) {
+        if (ch.path == 1 && comps == 4) {
+            /* glTF 2.0 §3.7.3.1：旋转 LINEAR 必须做四元数半球对齐 + SLERP 短弧插值。 */
+            float q0[4] = { val(i, 0, 0), val(i, 0, 1), val(i, 0, 2), val(i, 0, 3) };
+            float q1[4] = { val(j, 0, 0), val(j, 0, 1), val(j, 0, 2), val(j, 0, 3) };
+            float dot = q0[0] * q1[0] + q0[1] * q1[1] + q0[2] * q1[2] + q0[3] * q1[3];
+            if (dot < 0.0F) { dot = -dot; for (int k = 0; k < 4; ++k) q1[k] = -q1[k]; }
+            if (dot > 0.9995F) {
+                for (int k = 0; k < 4; ++k) out[k] = q0[k] + (q1[k] - q0[k]) * u;
+            } else {
+                const float theta = std::acos(std::clamp(dot, -1.0F, 1.0F));
+                const float s = std::sin(theta);
+                const float w0 = std::sin((1.0F - u) * theta) / s;
+                const float w1 = std::sin(u * theta) / s;
+                for (int k = 0; k < 4; ++k) out[k] = w0 * q0[k] + w1 * q1[k];
+            }
+            const float len = std::sqrt(out[0] * out[0] + out[1] * out[1] + out[2] * out[2] + out[3] * out[3]);
+            if (len > 1.0e-8F) for (int k = 0; k < 4; ++k) out[k] /= len;
+            return;
+        }
         for (int c = 0; c < comps; ++c)
             out[c] = val(i, 0, c) + (val(j, 0, c) - val(i, 0, c)) * u;
         return;
@@ -542,10 +557,21 @@ void Engine::gltf_state_ensure(int entity, const std::string& path, const GltfGp
         float* L = &st.node_local[i * 10];
         for (int k = 0; k < 3; ++k) { L[k] = nd.t[k]; L[7 + k] = nd.s[k]; }
         for (int k = 0; k < 4; ++k) L[3 + k] = nd.r[k];
+    }
+    /* 按拓扑序（父先子）计算初始世界矩阵，避免子下标小于父下标时丢失父变换。 */
+    std::vector<int> order = gm.order;
+    if (order.size() != n) {
+        order.resize(n);
+        for (size_t i = 0; i < n; ++i) order[i] = (int)i;
+    }
+    for (int idx_i : order) {
+        if (idx_i < 0 || (size_t)idx_i >= n) continue;
+        const size_t i = (size_t)idx_i;
+        const auto& nd = gm.nodes[i];
         float lm[16];
         if (nd.has_matrix) std::memcpy(lm, nd.m, sizeof lm);
         else m4_from_qtrs(nd.t, nd.r, nd.s, lm);
-        if (nd.parent >= 0 && (size_t)nd.parent < i)
+        if (nd.parent >= 0 && (size_t)nd.parent < n)
             m4_mul(&st.node_world[(size_t)nd.parent * 16], lm, &st.node_world[i * 16]);
         else
             std::memcpy(&st.node_world[i * 16], lm, sizeof lm);
@@ -611,10 +637,10 @@ void Engine::gltf_anim_step(float dt) {
         const size_t n = gm.nodes.size();
         const bool anim_on = anim_enabled && !gm.anims.empty() && st.clip >= 0 &&
                              (size_t)st.clip < gm.anims.size();
-        auto apply_pointer = [](GltfGpuModel& model, int mi, int field,
+        auto apply_pointer = [](std::vector<mq_renderer_pbr_material>& mats, int mi, int field,
                                 const std::vector<float>& v) {
-            if (mi < 0 || (size_t)mi >= model.mats.size() || v.empty()) return;
-            auto& m = model.mats[(size_t)mi];
+            if (mi < 0 || (size_t)mi >= mats.size() || v.empty()) return;
+            auto& m = mats[(size_t)mi];
             const float a = v[0];
             const float b = v.size() > 1 ? v[1] : 0.0F;
             const float c = v.size() > 2 ? v[2] : 0.0F;
@@ -636,12 +662,14 @@ void Engine::gltf_anim_step(float dt) {
             case gltf::PF_TRANSMISSION:
                 m.anisotropy_rotation = a;
                 if (a > 0.001F) m.flags2 |= 0x100000;
+                else m.flags2 &= ~0x100000;
                 break;
             case gltf::PF_VOLUME_THICKNESS: m.volume_thickness = a; break;
             case gltf::PF_ATTENUATION_DISTANCE: m.attenuation_distance = a; break;
             case gltf::PF_DIFFUSE_TRANSMISSION:
                 m.diffuse_transmission_factor = a;
                 if (a > 0.001F) m.flags2 |= 0x1000000;
+                else m.flags2 &= ~0x1000000;
                 break;
             case gltf::PF_SPECULAR: m.specular_intensity = a; break;
             case gltf::PF_IRIDESCENCE: m.iridescence = a; break;
@@ -660,11 +688,15 @@ void Engine::gltf_anim_step(float dt) {
         }
         if (anim_on) {
             const auto& anim = gm.anims[(size_t)st.clip];
+            bool has_ptr = false;
+            for (const auto& ch : anim.channels) if (ch.path == 4) { has_ptr = true; break; }
+            if (has_ptr) st.mats = gm.mats;
+            else st.mats.clear();
             std::vector<float> vals;
             for (const auto& ch : anim.channels) {
                 if (ch.path == 4) {
                     sample_gltf_channel(ch, st.time, vals);
-                    apply_pointer(gm, ch.pointer_material, ch.pointer_field, vals);
+                    apply_pointer(st.mats, ch.pointer_material, ch.pointer_field, vals);
                     continue;
                 }
                 if (ch.node < 0 || (size_t)ch.node >= n) continue;
@@ -691,7 +723,7 @@ void Engine::gltf_anim_step(float dt) {
             if (i < 0 || (size_t)i >= n) continue;
             const auto& nd = gm.nodes[(size_t)i];
             float lm[16];
-            if (nd.has_matrix) std::memcpy(lm, nd.m, sizeof lm);
+            if (nd.has_matrix && !st.node_animated[(size_t)i]) std::memcpy(lm, nd.m, sizeof lm);
             else m4_from_qtrs(&st.node_local[(size_t)i * 10], &st.node_local[(size_t)i * 10 + 3],
                               &st.node_local[(size_t)i * 10 + 7], lm);
             if (nd.parent >= 0)

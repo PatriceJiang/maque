@@ -95,8 +95,19 @@ int parse_ws(const std::string& url, WsTarget& out) {
     const std::string authority = url.substr(base, slash == std::string::npos ? std::string::npos : slash - base);
     out.path = slash == std::string::npos ? "/" : url.substr(slash);
     if (authority.empty()) return MQ_STORAGE_ERR_MODE;
-    auto colon = authority.rfind(':');
-    if (colon != std::string::npos && authority.find(']') == std::string::npos) {
+    if (authority.front() == '[') {
+        const size_t rb = authority.find(']');
+        if (rb == std::string::npos) return MQ_STORAGE_ERR_MODE;
+        out.host = authority.substr(1, rb - 1);
+        if (rb + 1 < authority.size()) {
+            if (authority[rb + 1] != ':') return MQ_STORAGE_ERR_MODE;
+            const long port = std::strtol(authority.c_str() + rb + 2, nullptr, 10);
+            if (port <= 0 || port > 65535) return MQ_STORAGE_ERR_MODE;
+            out.port = (int)port;
+        } else {
+            out.port = tls ? 443 : 80;
+        }
+    } else if (auto colon = authority.rfind(':'); colon != std::string::npos) {
         out.host = authority.substr(0, colon);
         const long port = std::strtol(authority.c_str() + colon + 1, nullptr, 10);
         if (port <= 0 || port > 65535) return MQ_STORAGE_ERR_MODE;
@@ -198,7 +209,7 @@ int mq_storage_exists(mq_storage* s, const char* key) {
     auto* st = reinterpret_cast<Storage*>(s);
     if (!st || !key) return 0;
     if (!key_is_valid(key)) return 0;
-    Request req; req.op = Op::Get; req.ns = st->ns; req.key = key;
+    Request req; req.op = Op::Exists; req.ns = st->ns; req.key = key;
     Response res;
     return apply(*st, req, res) == MQ_STORAGE_OK ? 1 : 0;
 }

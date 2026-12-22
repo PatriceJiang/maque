@@ -10,7 +10,7 @@ namespace maque::rt {
  * 基础数据：frame/logic/render/present/FPS/draw/实体（每步）+ CPU%/内存（1Hz）。
  * F3 还会拉起 tracy-profiler GUI（独立进程；退出游戏后 trace 仍可看）。
  */
-static std::string find_tracy_profiler() {
+static std::string find_tracy_profiler(const std::string& custom_path) {
     std::error_code ec;
 #if defined(_WIN32)
     const char* exe_name = "tracy-profiler.exe";
@@ -20,7 +20,7 @@ static std::string find_tracy_profiler() {
     const char* exe_name = "tracy-profiler";
 #endif
     std::vector<fs::path> cands;
-    if (const char* e = std::getenv("MAQUE_TRACY_PROFILER"); e && *e) cands.emplace_back(fs::path(e));
+    if (!custom_path.empty()) cands.emplace_back(fs::path(custom_path));
     /* 从 CWD 逐级向上找 `.deps/tracy/<exe>`（典型：仓库根 或 build-win/samples/player 启动）。 */
     fs::path dir = fs::current_path(ec);
     for (int i = 0; i < 6 && !dir.empty() && !ec; ++i) {
@@ -52,7 +52,7 @@ void Engine::tracy_start(const char* why) {
     MQ_TRACY_PLOT_CONFIG("memory", 1 /*memory*/, false, true, maque::tracy::area_color(maque::tracy::Area::system));
     maque::tracy::thread_name("main");
     MQ_TRACY_MESSAGE("Tracy client started");
-    const char* port = std::getenv("MAQUE_TRACY_PORT");
+    const char* port = cfg.tracy_port.empty() ? nullptr : cfg.tracy_port.c_str();
     std::print("runtime: [tracy] client started ({}) — listening on 127.0.0.1:{}\n", why,
                port && *port ? port : "8086");
 }
@@ -60,7 +60,7 @@ void Engine::tracy_start(const char* why) {
 void Engine::tracy_launch_gui() {
     if (tracy_gui_launched) return;
     if (!maque::tracy::started()) return;          // 未编入/启动失败：不弹 GUI
-    const std::string exe = find_tracy_profiler();
+    const std::string exe = find_tracy_profiler(cfg.tracy_profiler);
     if (exe.empty()) {
         std::print(stderr,
                    "runtime: [tracy] 未找到 tracy-profiler；Windows 跑 tools/tracy/get-profiler.ps1 下载、"
@@ -68,8 +68,7 @@ void Engine::tracy_launch_gui() {
                    "或设 MAQUE_TRACY_PROFILER=<path>\n");
         return;
     }
-    const char* env_port = std::getenv("MAQUE_TRACY_PORT");
-    const std::string port = (env_port && *env_port) ? env_port : "8086";
+    const std::string port = !cfg.tracy_port.empty() ? cfg.tracy_port : "8086";
     const std::string args = "-a 127.0.0.1 -p " + port;
     const int rc = platform ? mq_platform_spawn_detached(platform, exe.c_str(), args.c_str()) : 1;
     if (rc == 0) {
@@ -83,8 +82,7 @@ void Engine::tracy_launch_gui() {
 void Engine::tracy_tick() {
     if (!tracy_env_checked) {
         tracy_env_checked = true;
-        const char* e = std::getenv("MAQUE_TRACY");
-        if (e && *e && std::strcmp(e, "0") != 0) tracy_start("MAQUE_TRACY");
+        if (cfg.tracy_auto) tracy_start("MAQUE_TRACY");
     }
     if (!maque::tracy::started()) return;
     /* 1Hz：进程 CPU%/常驻内存（Tracy 基础数据）。 */

@@ -8,8 +8,14 @@ using namespace maque::rt;
 
 extern "C" int mq_control_Scene_info(void* u, const mq_json*, char* out, size_t cap) {
     auto& d = ((Engine*)u)->scene->desc;
-    std::snprintf(out, cap, "{\"title\":\"%s\",\"script\":\"%s\",\"width\":%d,\"height\":%d,\"views\":%d}",
-                  d.title.c_str(), d.script.c_str(), d.width, d.height, d.views);
+    std::string js = "{\"title\":";
+    write_json_string_pub(js, d.title);
+    js += ",\"script\":";
+    write_json_string_pub(js, d.script);
+    char tail[128];
+    std::snprintf(tail, sizeof tail, ",\"width\":%d,\"height\":%d,\"views\":%d}", d.width, d.height, d.views);
+    js += tail;
+    std::snprintf(out, cap, "%s", js.c_str());
     return 0;
 }
 
@@ -22,8 +28,12 @@ extern "C" int mq_control_Scene_emit(void* u, const mq_json* params, char* out, 
     const float value = (float)mq_json_num(mq_json_get(params, "value"), 0);
     if (id < 0 || !event || !*event) { std::snprintf(out, cap, "{\"ok\":false,\"error\":\"bad args\"}"); return 0; }
     const float hits = host::node_emit_number(eng, (float)id, event, value);
-    std::snprintf(out, cap, "{\"ok\":true,\"event\":\"%s\",\"id\":%d,\"value\":%.4g,\"handlers\":%.0f}",
-                  event, id, (double)value, (double)hits);
+    std::string js = "{\"ok\":true,\"event\":";
+    write_json_string_pub(js, event);
+    char tail[128];
+    std::snprintf(tail, sizeof tail, ",\"id\":%d,\"value\":%.4g,\"handlers\":%.0f}", id, (double)value, (double)hits);
+    js += tail;
+    std::snprintf(out, cap, "%s", js.c_str());
     return 0;
 }
 
@@ -35,11 +45,13 @@ static void write_pick_json(Engine& eng, const Engine::PickHit& hit, char* out, 
         return;
     }
     const SceneNode* node = eng.scene ? eng.scene->at(hit.entity) : nullptr;
-    std::snprintf(out, cap,
-                  "{\"ok\":true,\"entity\":%d,\"name\":\"%s\",\"distance\":%.5g,"
-                  "\"point\":{\"x\":%.5g,\"y\":%.5g,\"z\":%.5g}}",
-                  hit.entity, node ? node->name.c_str() : "", (double)hit.distance,
-                  (double)hit.point[0], (double)hit.point[1], (double)hit.point[2]);
+    std::string js = "{\"ok\":true,\"entity\":" + std::to_string(hit.entity) + ",\"name\":";
+    write_json_string_pub(js, node ? node->name : std::string());
+    char tail[160];
+    std::snprintf(tail, sizeof tail, ",\"distance\":%.5g,\"point\":{\"x\":%.5g,\"y\":%.5g,\"z\":%.5g}}",
+                  (double)hit.distance, (double)hit.point[0], (double)hit.point[1], (double)hit.point[2]);
+    js += tail;
+    std::snprintf(out, cap, "%s", js.c_str());
 }
 
 extern "C" int mq_control_Scene_pick(void* u, const mq_json* params, char* out, size_t cap) {
@@ -72,14 +84,15 @@ extern "C" int mq_control_Scene_entities(void* u, const mq_json*, char* out, siz
     auto* e = (Engine*)u;
     std::string o = "[";
     bool first = true;
-    char item[320];
     e->scene->visit([&](int idx, SceneNode& ent, int depth) {   // 前序：父一定在子之前
-        std::snprintf(item, sizeof item,
-                      "%s{\"id\":%d,\"name\":\"%s\",\"parent\":%d,\"depth\":%d,\"x\":%.4f,\"y\":%.4f,\"components\":%zu}",
-                      first ? "" : ",", idx, ent.name.c_str(), ent.parent, depth,
-                      ent.world_x, ent.world_y, ent.comps.size());
+        if (!first) o += ",";
         first = false;
-        o += item;
+        o += "{\"id\":" + std::to_string(idx) + ",\"name\":";
+        write_json_string_pub(o, ent.name);
+        char tail[160];
+        std::snprintf(tail, sizeof tail, ",\"parent\":%d,\"depth\":%d,\"x\":%.4f,\"y\":%.4f,\"components\":%zu}",
+                      ent.parent, depth, ent.world_x, ent.world_y, ent.comps.size());
+        o += tail;
     });
     o += "]";
     std::snprintf(out, cap, "%s", o.c_str());
@@ -96,38 +109,42 @@ extern "C" int mq_control_Scene_get(void* u, const mq_json* params, char* out, s
     if (path && !*path) {
         SceneNode* ent = e->scene ? e->scene->at(id) : nullptr;
         if (!ent) { std::snprintf(out, cap, "{\"ok\":false,\"error\":\"no entity\"}"); return 0; }
-        size_t n = 0;
-        n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "{\"ok\":true,\"id\":%d,\"name\":\"%s\",\"components\":[",
-                                   id, ent->name.c_str());
+        std::string js = "{\"ok\":true,\"id\":" + std::to_string(id) + ",\"name\":";
+        write_json_string_pub(js, ent->name);
+        js += ",\"components\":[";
         bool first_c = true;
         for (auto& [tid, blob] : ent->comps) {
             const mq_type_desc* d = blob.desc;
             if (!d) continue;
-            n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "%s{\"type\":\"%s\",\"fields\":{",
-                                       first_c ? "" : ",", d->name);
+            if (!first_c) js += ",";
             first_c = false;
+            js += "{\"type\":";
+            write_json_string_pub(js, d->name ? d->name : "");
+            js += ",\"fields\":{";
             bool first_f = true;
             for (uint32_t fi = 0; fi < d->field_count; ++fi) {
                 const mq_field_desc* f = &d->fields[fi];
                 void* fp = blob.data() + f->offset;
-                char val[160] = { 0 };
-                switch (f->kind) {
-                    case MQ_TK_F32: std::snprintf(val, sizeof val, "%.4g", *(float*)fp); break;
-                    case MQ_TK_I32: std::snprintf(val, sizeof val, "%d", *(int32_t*)fp); break;
-                    case MQ_TK_U32: std::snprintf(val, sizeof val, "%u", *(uint32_t*)fp); break;
-                    case MQ_TK_I64: std::snprintf(val, sizeof val, "%lld", (long long)*(int64_t*)fp); break;
-                    case MQ_TK_U64: std::snprintf(val, sizeof val, "%llu", (unsigned long long)*(uint64_t*)fp); break;
-                    case MQ_TK_BOOL: std::snprintf(val, sizeof val, "%s", *(bool*)fp ? "true" : "false"); break;
-                    case MQ_TK_STRING: std::snprintf(val, sizeof val, "\"%s\"", ((std::string*)fp)->c_str()); break;
-                    default: std::snprintf(val, sizeof val, "null"); break;   /* 复合类型：面板暂不展开 */
-                }
-                n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "%s\"%s\":%s",
-                                           first_f ? "" : ",", f->name, val);
+                if (!first_f) js += ",";
                 first_f = false;
+                write_json_string_pub(js, f->name ? f->name : "");
+                js += ":";
+                char val[64] = { 0 };
+                switch (f->kind) {
+                    case MQ_TK_F32: std::snprintf(val, sizeof val, "%.4g", *(float*)fp); js += val; break;
+                    case MQ_TK_I32: std::snprintf(val, sizeof val, "%d", *(int32_t*)fp); js += val; break;
+                    case MQ_TK_U32: std::snprintf(val, sizeof val, "%u", *(uint32_t*)fp); js += val; break;
+                    case MQ_TK_I64: std::snprintf(val, sizeof val, "%lld", (long long)*(int64_t*)fp); js += val; break;
+                    case MQ_TK_U64: std::snprintf(val, sizeof val, "%llu", (unsigned long long)*(uint64_t*)fp); js += val; break;
+                    case MQ_TK_BOOL: js += (*(bool*)fp ? "true" : "false"); break;
+                    case MQ_TK_STRING: write_json_string_pub(js, *static_cast<std::string*>(fp)); break;
+                    default: js += "null"; break;   /* 复合类型：面板暂不展开 */
+                }
             }
-            n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "}}");
+            js += "}}";
         }
-        n += (size_t)std::snprintf(out + n, n < cap ? cap - n : 0, "]}");
+        js += "]}";
+        std::snprintf(out, cap, "%s", js.c_str());
         return 0;
     }
     const mq_type_desc* tt = nullptr; const mq_field_desc* tf = nullptr; void* base = nullptr;
@@ -137,7 +154,12 @@ extern "C" int mq_control_Scene_get(void* u, const mq_json* params, char* out, s
     }
     void* fp = (uint8_t*)base + tf->offset;
     if (tf->kind == MQ_TK_F32)        std::snprintf(out, cap, "{\"ok\":true,\"value\":%.6f}", (double)*(float*)fp);
-    else if (tf->kind == MQ_TK_STRING) std::snprintf(out, cap, "{\"ok\":true,\"value\":\"%s\"}", ((std::string*)fp)->c_str());
+    else if (tf->kind == MQ_TK_STRING) {
+        std::string js = "{\"ok\":true,\"value\":";
+        write_json_string_pub(js, *static_cast<std::string*>(fp));
+        js += "}";
+        std::snprintf(out, cap, "%s", js.c_str());
+    }
     else if (tf->kind == MQ_TK_STRUCT) {
         const mq_type_desc* vt = mq_reflect_type_by_id(e->reflect, tf->type_id);
         std::string vals = "{\"ok\":true,\"value\":{";
@@ -168,7 +190,6 @@ extern "C" int mq_control_Scene_set(void* u, const mq_json* params, char* out, s
         return 0;
     }
     if (dry) { std::snprintf(out, cap, "{\"ok\":true,\"dry_run\":true}"); return 0; }
-    void* fp = (uint8_t*)base + tf->offset;
     if (tf->kind == MQ_TK_STRING) {
         const char* s = mq_json_str(vj, "");
         (void)field_set_str(tf, base, s ? s : "");
@@ -293,7 +314,9 @@ extern "C" int mq_control_Scene_save(void* u, const mq_json* params, char* out, 
             if (need == 0 || need + 1 > buf.size()) continue;
             if (!f2) json += ", ";
             f2 = false;
-            json += "{ \"type\": ";
+            /* 组件自身含 "type" 字段（如 render.Light）时用 "$type" 作鉴别键，避免写出非法重复 JSON 键。 */
+            const bool has_type_field = mq_reflect_field(d, "type") != nullptr;
+            json += has_type_field ? "{ \"$type\": " : "{ \"type\": ";
             write_json_string_pub(json, d->name);
             json += ", ";
             json += std::string(buf.data() + 1, need - 2);          // 去掉外层 { }
@@ -323,8 +346,12 @@ extern "C" int mq_control_Scene_save(void* u, const mq_json* params, char* out, 
     std::ofstream f(path, std::ios::binary);
     if (!f) { std::snprintf(out, cap, "{\"ok\":false,\"error\":\"cannot write\"}"); return 0; }
     f << json;
-    std::snprintf(out, cap, "{\"ok\":true,\"path\":\"%s\",\"entities\":%d,\"bytes\":%zu}",
-                  path, e->scene->count(), json.size());
+    std::string resp = "{\"ok\":true,\"path\":";
+    write_json_string_pub(resp, path);
+    char tail[96];
+    std::snprintf(tail, sizeof tail, ",\"entities\":%d,\"bytes\":%zu}", e->scene->count(), json.size());
+    resp += tail;
+    std::snprintf(out, cap, "%s", resp.c_str());
     return 0;
 }
 
@@ -345,11 +372,12 @@ extern "C" int mq_control_Scene_instances(void* u, const mq_json*, char* out, si
         first = false;
         char head[256];
         std::snprintf(head, sizeof head,
-                      "{\"id\":%d,\"parent\":%d,\"attach\":%d,\"paused\":%s,\"active\":%s,\"state\":%d,"
-                      "\"error\":\"%s\",\"source\":",
+                      "{\"id\":%d,\"parent\":%d,\"attach\":%d,\"paused\":%s,\"active\":%s,\"state\":%d,\"error\":",
                       up->id, up->parent, up->attach_entity, up->paused ? "true" : "false",
-                      up->active ? "true" : "false", up->state, up->error.c_str());
+                      up->active ? "true" : "false", up->state);
         json += head;
+        write_json_string_pub(json, up->error);
+        json += ",\"source\":";
         write_json_string_pub(json, up->source);
         json += ",\"scripts\":[";
         for (size_t i = 0; i < up->scripts.size(); ++i) {
@@ -376,11 +404,12 @@ extern "C" int mq_control_Scene_instance_info(void* u, const mq_json* params, ch
     std::string json = "{\"ok\":true,\"instance\":{";
     char head[320];
     std::snprintf(head, sizeof head,
-                  "\"id\":%d,\"parent\":%d,\"attach\":%d,\"paused\":%s,\"active\":%s,\"state\":%d,"
-                  "\"error\":\"%s\",\"source\":",
+                  "\"id\":%d,\"parent\":%d,\"attach\":%d,\"paused\":%s,\"active\":%s,\"state\":%d,\"error\":",
                   up->id, up->parent, up->attach_entity, up->paused ? "true" : "false",
-                  up->active ? "true" : "false", up->state, up->error.c_str());
+                  up->active ? "true" : "false", up->state);
     json += head;
+    write_json_string_pub(json, up->error);
+    json += ",\"source\":";
     write_json_string_pub(json, up->source);
     json += ",\"scripts\":[";
     for (size_t i = 0; i < up->scripts.size(); ++i) {
@@ -402,7 +431,10 @@ extern "C" int mq_control_Scene_instantiate(void* u, const mq_json* params, char
     if (!path || !*path) { std::snprintf(out, cap, "{\"ok\":false,\"error\":\"missing path\"}"); return 0; }
     const float id = host::scene_instantiate(e, (float)parent, path, iparams);
     if (id < 0) {
-        std::snprintf(out, cap, "{\"ok\":false,\"error\":\"%s\"}", e->scene_last_error.c_str());
+        std::string js = "{\"ok\":false,\"error\":";
+        write_json_string_pub(js, e->scene_last_error);
+        js += "}";
+        std::snprintf(out, cap, "%s", js.c_str());
         return 0;
     }
     std::snprintf(out, cap, "{\"ok\":true,\"instance\":%d,\"deferred\":true}", (int)id);

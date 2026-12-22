@@ -51,10 +51,15 @@ sleep 0.4
 printf '\n// reload 1\n' >>"$WORK/s.js"
 sleep 0.8
 printf '// reload 2\n' >>"$WORK/s.js"
+sleep 0.6
+# 同步验证场景文件监视热重载（含 Windows 路径分隔符归一化回归，docs/bugs/005）
+printf '\n' >>"$WORK/s.scn"
 wait "$PID" || fail "player 退出码非 0"
 
 grep -q "hot reload instance #0 script 's.js'" "$WORK/run.log" \
   || { tail -20 "$WORK/run.log"; fail "watcher 未触发热重载（用例没有真正跑到回归点）"; }
+grep -q "hot reload scene '/s.scn'" "$WORK/run.log" \
+  || { tail -20 "$WORK/run.log"; fail "watcher 未触发场景热重载（docs/bugs/005 回归失败）"; }
 
 DUPS=$(grep -o 'ping f=[0-9]*' "$WORK/run.log" | sort | uniq -d | tr '\n' ' ')
 [ -z "$DUPS" ] || { cat "$WORK/run.log"; fail "node_on 热重载后重复派发（同帧重复: $DUPS）"; }

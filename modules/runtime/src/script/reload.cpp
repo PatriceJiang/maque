@@ -41,6 +41,7 @@ bool Engine::reload_script(std::string* err, const std::string* only) {
         /* 旧 VM 的 node_on 注册先摘掉：on_start 只应重新注册一份（否则每次热更叠加，
          * 同一事件调用 N 次，处理器字符串也不断增长）。 */
         purge_node_handlers(0, (int)i, fresh, bus, mq_script_bus_count(bus) == 1);
+        clear_msg_listeners_slot(0, (int)i);
         /* 换入后**只对新 VM** 派发 on_start：脚本重新初始化并重新注册它的事件处理器。
          * （不加这一步，热更后的脚本会失去 node_on 注册 → 收不到任何事件，功能静默失效。） */
         if (mq_event_dispatch(fresh, MQ_EVENT_ON_START, 0.0, 0.0, 0.0, nullptr) != 0) {
@@ -50,7 +51,7 @@ bool Engine::reload_script(std::string* err, const std::string* only) {
         }
         if (script_hashes.size() <= i) script_hashes.resize(i + 1, 0);
         script_hashes[i] = h;
-        if (script_paths.size() == 1) { script_hash = h; vm = fresh; }
+        if (i == 0) { script_hash = h; vm = fresh; }
         any = true;
         mq_obs_event(obs, "runtime", 1, "script_reloaded");
         std::print("runtime: hot reload script '{}' ({} bytes, slot {})\n", sp, src.size(), i);
@@ -94,17 +95,19 @@ bool Engine::reload_scene() {
     scene_chain.push_back(scn_vfs_path);
     building_instance = 0;
     building_base.clear();
-    fresh->deserialize(*this, text);
-    fresh->instantiate(*this);
-    scene_chain.pop_back();
-    /* 旧场景的所有权：根场景默认是 Engine **内嵌**的 scene_store（不是 new 出来的），
-     * 只能重置内容 —— `delete &scene_store` 对非堆地址调用 operator delete，
-     * 在 ASan 下是 "attempting free on address which was not malloc()-ed"，
-     * 在 Release 下直接破坏堆。热重载建立的堆场景由 scene_owned 持有，
-     * 下一次替换时由 unique_ptr 释放（否则 scene_owned 为空 → 整棵 Scene 泄漏）。 */
+    if (!fresh->deserialize(*this, text)) {
+        scene_chain.pop_back();
+        return false;
+    }
+    /* 先切换 this->scene 到新场景再 instantiate：否则 nested SceneInstance 在 build_instance 中
+     * 会把子实体写进即将释放的旧 scene，随后全部蒸发！同时用 old_owned 保活旧场景到替换结束。 */
     if (scene == &scene_store) scene_store = Scene();
+    std::unique_ptr<Scene> old_owned = std::move(scene_owned);
     scene_owned = std::move(fresh);
     scene = scene_owned.get();
+    scene->instantiate(*this);
+    scene_chain.pop_back();
+    old_owned.reset();
     scene->update_world(*this);
     if (SceneInstanceRuntime* root = instance_at(0)) {
         for (int eid : scene->roots)
@@ -118,14 +121,19 @@ bool Engine::reload_scene() {
         if (id >= instance_mark && up && up->state == 1 && up->parent == 0) fresh_children.push_back(id);
     }
     for (int id : fresh_children) (void)dispatch_instance_on_start(id);
+    canvas_setup();
+    canvas_resolve();
+    spine_setup();
+    dragonbones_setup();
     setup_render_textures();               // 相机离屏目标/URI 随新世界重建
     preload_scene_assets();                // 新世界的 Sprite/材质引用重新解析
     setup_3d();                         // 重载可能改变 2D/3D 组成 → 重算 has_3d/cube_mesh
+    setup_gltf_assets();
     setup_shader_passes();              // 场景资源 shader pass（.wgsl）随场景重载重建
     setup_shader_graphs();              // 多通道 shader 图（program JSON）随场景重载重建
     /* 热重载重建了世界：全局/覆盖层 UI 实体属于旧世界 → 让常驻脚本重建（VM 状态保留）。 */
-    if (global_bus) mq_script_bus_call3(global_bus, "on_start", 0.0, 0.0, 0.0, nullptr);
-    if (overlay_bus) mq_script_bus_call3(overlay_bus, "on_start", 0.0, 0.0, 0.0, nullptr);
+    if (global_bus || global_script_instance) (void)call_global_event("on_start", 0.0, 0.0, 0.0, nullptr);
+    if (overlay_bus || overlay_script_instance) (void)call_overlay_event("on_start", 0.0, 0.0, 0.0, nullptr);
     ++reloads;
     mq_obs_event(obs, "runtime", 1, "scene_reloaded");
     std::print("runtime: hot reload scene '{}'\n", scn_vfs_path);
@@ -140,24 +148,29 @@ uint32_t Engine::poll_watcher() {
         auto* c = (Ctx*)ud;
         if (kind == MQ_WATCH_REMOVED) return 0;
         const std::string p = path ? path : "";
-        /* 全局脚本 / 常驻覆盖层脚本优先（它们不在 script_paths 里，跨场景保留）。 */
-        if (!c->eng->global_abs.empty() && p.size() >= c->eng->global_abs.size() &&
-            p.compare(p.size() - c->eng->global_abs.size(), c->eng->global_abs.size(),
-                      c->eng->global_abs) == 0) {
-            c->eng->reload_global_script();
-            return 0;
-        }
-        if (!c->eng->overlay_abs.empty() && p.size() >= c->eng->overlay_abs.size() &&
-            p.compare(p.size() - c->eng->overlay_abs.size(), c->eng->overlay_abs.size(),
-                      c->eng->overlay_abs) == 0) {
-            c->eng->reload_overlay_script();
-            return 0;
-        }
-        /* 脚本热重载（docs/32 §5.3）：根场景与嵌套实例按文件增量，只重建对应实例的那个槽位。 */
+        const auto norm_path = [](const std::string& raw) -> std::string {
+            if (raw.empty()) return {};
+            return std::filesystem::path(raw).lexically_normal().generic_string();
+        };
+        const std::string p_norm = norm_path(p);
         const auto ends_with = [&](const std::string& full, const std::string& tail) {
             return !tail.empty() && full.size() >= tail.size() &&
                    full.compare(full.size() - tail.size(), tail.size(), tail) == 0;
         };
+        const auto path_match = [&](const std::string& target) {
+            if (target.empty()) return false;
+            return ends_with(p, target) || ends_with(p_norm, norm_path(target));
+        };
+        /* 全局脚本 / 常驻覆盖层脚本优先（它们不在 script_paths 里，跨场景保留）。 */
+        if (path_match(c->eng->global_abs)) {
+            c->eng->reload_global_script();
+            return 0;
+        }
+        if (path_match(c->eng->overlay_abs)) {
+            c->eng->reload_overlay_script();
+            return 0;
+        }
+        /* 脚本热重载（docs/32 §5.3）：根场景与嵌套实例按文件增量，只重建对应实例的那个槽位。 */
         bool handled = false;
         for (auto& [iid, up] : c->eng->instances) {
             (void)iid;
@@ -165,7 +178,7 @@ uint32_t Engine::poll_watcher() {
             for (const std::string& sp : up->scripts) {
                 const std::string local = (std::filesystem::path(c->eng->scn_dir) /
                                            vfs_join(up->base, sp).substr(1)).string();
-                if (ends_with(p, local)) {
+                if (path_match(local)) {
                     c->eng->reload_instance_script(up->id, sp);
                     handled = true;
                     break;
@@ -173,20 +186,20 @@ uint32_t Engine::poll_watcher() {
             }
         }
         if (!handled) {
-            /* 嵌套场景源文件变化：帧边界重建该实例（保留旧实例直到重建成功）。 */
+            /* 嵌套场景源文件变化：帧边界重建全部使用该源文件的存活实例（同源多实例不漏）。 */
             for (auto& [iid, up] : c->eng->instances) {
                 (void)iid;
                 if (!up || up->id == 0 || up->state != 1) continue;
                 const std::string local = (std::filesystem::path(c->eng->scn_dir) / up->source.substr(1)).string();
-                if (ends_with(p, local)) {
+                if (path_match(local)) {
                     c->eng->instance_ops.push_back({ 2, up->id, -1, std::string() });
                     handled = true;
-                    break;
                 }
             }
         }
+        /* Bug 005 修复：Windows 上 watcher 路径含 '\' 而 scn_vfs_path 含 '/' → 统一按归一化路径比对。 */
         if (!handled && !c->eng->scn_vfs_path.empty() &&
-            ends_with(p, c->eng->scn_vfs_path))
+            (ends_with(p, c->eng->scn_vfs_path) || ends_with(p_norm, c->eng->scn_vfs_path)))
             c->eng->reload_scene();
         return 0;
     }, &cx);

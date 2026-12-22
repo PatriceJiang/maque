@@ -11,7 +11,7 @@ std::string normalize_module_rel(const std::string& in) {
     std::string out;
     size_t i = 0;
     while (i <= in.size()) {
-        size_t j = in.find('/', i);
+        size_t j = in.find_first_of("/\\", i);
         if (j == std::string::npos) j = in.size();
         const std::string seg = in.substr(i, j - i);
         if (seg.empty() || seg == ".") {
@@ -19,6 +19,8 @@ std::string normalize_module_rel(const std::string& in) {
         } else if (seg == "..") {
             const size_t p = out.rfind('/');
             out = (p == std::string::npos) ? std::string() : out.substr(0, p);
+        } else if (seg.find(':') != std::string::npos) {
+            return {};   /* 拦截 Windows 盘符 / 非法段 */
         } else {
             if (!out.empty()) out += '/';
             out += seg;
@@ -35,6 +37,8 @@ static const char* module_read_cb(void* user, const char* key, size_t* out_len) 
     const std::string prefix = eng->module_pkg.key + "/";
     if (std::strncmp(key, prefix.c_str(), prefix.size()) != 0) return nullptr;
     const std::string rel = std::string(key + prefix.size());
+    if (rel.empty() || rel.find("..") != std::string::npos || rel.find('\\') != std::string::npos ||
+        rel.find(':') != std::string::npos) return nullptr;
     if (eng->module_pkg.root_dir.rfind("asset://", 0) == 0) {
         const std::string path = eng->module_pkg.root_dir + rel;
         void* d = nullptr; size_t n = 0;
@@ -184,6 +188,7 @@ bool Engine::detect_package() {
         (next.key != module_pkg.key || next.root_dir != module_pkg.root_dir)) {
         unload_global();
         unload_overlay();
+        shutdown_module_vm();
         module_src_pool.clear();
         module_resolved_pool.clear();
     }
@@ -294,7 +299,14 @@ void write_json_string_pub(std::string& out, const std::string& s) {
             case '\n': out += "\\n"; break;
             case '\t': out += "\\t"; break;
             case '\r': out += "\\r"; break;
-            default: out += c;
+            default:
+                if ((unsigned char)c < 0x20) {
+                    char buf[8];
+                    std::snprintf(buf, sizeof buf, "\\u%04x", (unsigned)(unsigned char)c);
+                    out += buf;
+                } else {
+                    out += c;
+                }
         }
     }
     out += '"';
@@ -305,9 +317,11 @@ void write_json_string_pub(std::string& out, const std::string& s) {
 void destroy_blob(Engine& eng, uint32_t type_id, std::vector<uint8_t>& blob) {
     const mq_type_desc* d = mq_reflect_type_by_id(eng.reflect, type_id);
     if (!d || blob.size() < d->size) { blob.clear(); return; }
-    if (d->flags & MQ_TYPE_DYNAMIC) {
-        /* 动态成员按字段类型逐个析构：string 显式析构；vector 通过容器算子清空（不释放容量，
-         * 缓冲随即被释放 → 内存由 vector 自身管理）。 */
+    if (d->destroy) {
+        /* 直接调用生成析构器 ~T()，完整释放 string/vector/map/optional 及嵌套结构底层堆内存。 */
+        d->destroy(blob.data());
+    } else if (d->flags & MQ_TYPE_DYNAMIC) {
+        /* 外部动态注册且未提供 destroy 时的回退。 */
         for (uint32_t i = 0; i < d->field_count; ++i) {
             const mq_field_desc* f = &d->fields[i];
             if (f->kind == MQ_TK_STRING) {

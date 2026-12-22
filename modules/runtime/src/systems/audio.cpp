@@ -54,7 +54,8 @@ void Engine::audio_step(float dt) {
         } else {
             const float rad = e->angle * 3.14159265358979F / 180.0F;
             l.dir_x = std::cos(rad); l.dir_y = std::sin(rad); l.dir_z = 0.0F;
-            l.up_x = 0.0F; l.up_y = 1.0F; l.up_z = 0.0F;
+            /* 2D 听者 up 置 0，走 mixer 的 2D 平面左右声像分支（此前 up=(0,1,0) 导致 right 落到 Z 轴、声像失效）。 */
+            l.up_x = 0.0F; l.up_y = 0.0F; l.up_z = 0.0F;
         }
         float vel[3];
         velocity(id, pos, vel);
@@ -97,7 +98,7 @@ void Engine::audio_step(float dt) {
 
         if (voice == 0) {
             if (!autoplay) continue;
-            if (std::getenv("MAQUE_TRACE_AUDIO"))
+            if (cfg.trace_audio)
                 std::print("[audio] start id={} type={} clip='{}'\n", id, "audio.AudioSource", *clip_path);
             mq_audio_clip* clip = audio_clip(*clip_path);
             if (!clip) continue;
@@ -117,7 +118,7 @@ void Engine::audio_step(float dt) {
             vd.z = pos[2];
             vd.doppler = src->doppler;
             voice = mq_audio_play(audio, &vd);
-            if (std::getenv("MAQUE_TRACE_AUDIO")) {
+            if (cfg.trace_audio) {
                 uint32_t fr = 0, rt = 0, chn = 0;
                 mq_audio_clip_info(clip, &fr, &rt, &chn);
                 std::print("[audio] start voice={} frames={} rate={} ch={}\n", voice, fr, rt, chn);
@@ -150,11 +151,10 @@ void Engine::audio_setup() {
     d.max_voices = 64;
     d.backend = MQ_AUDIO_BACKEND_NULL;   // 默认静音：逻辑/脚本可用，CI 不弹设备
     bool want_device = false;
-    if (const char* env = std::getenv("MAQUE_AUDIO"); env && *env) {
-        if (std::strcmp(env, "0") == 0 || std::strcmp(env, "off") == 0 ||
-            std::strcmp(env, "null") == 0) {
+    if (!cfg.audio.empty()) {
+        if (cfg.audio == "0" || cfg.audio == "off" || cfg.audio == "null") {
             d.backend = MQ_AUDIO_BACKEND_NULL;
-        } else if (std::strcmp(env, "sdl") == 0) {
+        } else if (cfg.audio == "sdl") {
             d.backend = MQ_AUDIO_BACKEND_SDL;
             want_device = true;
         } else {   // 1 / on / auto
@@ -162,12 +162,9 @@ void Engine::audio_setup() {
             want_device = true;
         }
     }
-    if (const char* dev = std::getenv("MAQUE_AUDIO_DEVICE"); dev && *dev) d.device = dev;
-    if (const char* buf = std::getenv("MAQUE_AUDIO_BUFFER"); buf && *buf) {
-        const int v = std::atoi(buf);
-        if (v > 0) d.buffer_frames = (uint32_t)v;
-    }
-    const char* cap_path = std::getenv("MAQUE_AUDIO_CAPTURE");
+    if (!cfg.audio_device.empty()) d.device = cfg.audio_device.c_str();
+    if (cfg.audio_buffer > 0) d.buffer_frames = (uint32_t)cfg.audio_buffer;
+    const char* cap_path = cfg.audio_capture.empty() ? nullptr : cfg.audio_capture.c_str();
     const bool capture = cap_path && *cap_path;
     if (capture) {
         /* 抓音必须独占混音推进（否则设备回调 + 抓音各 mix 一次 → playhead 双倍消耗） */

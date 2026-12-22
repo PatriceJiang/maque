@@ -14,6 +14,8 @@ struct mq_control {
     void* tools_user = nullptr;
     mq_control_tools_json_fn tools_json = nullptr;   // 生成物：类型化 inputSchema
     void* tools_json_user = nullptr;
+    bool read_only = false;
+    uint32_t rejected = 0;
 };
 
 /* method → MCP 工具描述（domain.method 与 CDP 同构，docs/11 §3/§9）。 */
@@ -28,8 +30,22 @@ static const char* method_domain(const std::string& m) {
 static std::string quote(const char* s) {
     std::string o = "\"";
     for (const char* p = s; p && *p; ++p) {
-        if (*p == '"' || *p == '\\') o += '\\';
-        o += *p;
+        const unsigned char c = (unsigned char)*p;
+        switch (c) {
+            case '"':  o += "\\\""; break;
+            case '\\': o += "\\\\"; break;
+            case '\n': o += "\\n"; break;
+            case '\r': o += "\\r"; break;
+            case '\t': o += "\\t"; break;
+            case '\b': o += "\\b"; break;
+            case '\f': o += "\\f"; break;
+            default:
+                if (c < 0x20) {
+                    char buf[8];
+                    std::snprintf(buf, sizeof buf, "\\u%04x", (unsigned)c);
+                    o += buf;
+                } else o += (char)c;
+        }
     }
     o += '"';
     return o;
@@ -64,6 +80,18 @@ void mq_control_set_tools_json(mq_control* c, mq_control_tools_json_fn fn, void*
     if (!c) return;
     c->tools_json = fn;
     c->tools_json_user = user;
+}
+
+void mq_control_set_read_only(mq_control* c, int read_only) {
+    if (c) c->read_only = read_only != 0;
+}
+
+int mq_control_read_only(mq_control* c) {
+    return c && c->read_only ? 1 : 0;
+}
+
+uint32_t mq_control_rejected(mq_control* c) {
+    return c ? c->rejected : 0u;
 }
 
 /* MCP 包装：tools/list 由已注册方法生成（能力即工具，docs/11 §5）。 */
@@ -111,11 +139,19 @@ const char* mq_control_dispatch_mcp(mq_control* c, const char* request) {
         const mq_json* args = mq_json_get(params, "arguments");
         if (!name) {
             result = "{\"isError\":true,\"content\":[{\"type\":\"text\",\"text\":\"missing tool name\"}]}";
+        } else if (c->read_only && mq_control_is_mutating(name)) {
+            ++c->rejected;
+            mq_json_free(dom);
+            c->response = "{\"jsonrpc\":\"2.0\",\"id\":" + idtxt +
+                          ",\"error\":{\"code\":-32001,\"message\":\"read-only session: mutating method rejected\"}}";
+            return c->response.c_str();
         } else {
             auto it = c->methods.find(name);
             if (it != c->methods.end()) {
-                std::vector<char> buf(8192);
-                for (int attempt = 0; attempt < 5; ++attempt) {
+                const bool mut = mq_control_is_mutating(name) != 0;
+                std::vector<char> buf(mut ? 65536 : 8192);
+                const int max_attempts = mut ? 1 : 5;
+                for (int attempt = 0; attempt < max_attempts; ++attempt) {
                     buf[0] = '\0';
                     it->second.fn(it->second.user, name, args, buf.data(), buf.size());
                     if (std::strlen(buf.data()) + 1 < buf.size()) break;
@@ -124,24 +160,24 @@ const char* mq_control_dispatch_mcp(mq_control* c, const char* request) {
                 result = std::string("{\"content\":[{\"type\":\"text\",\"text\":") +
                          quote(buf[0] ? buf.data() : "null") + "}]}";
             } else if (c->tools_fn) {
-                std::vector<char> buf(8192);
+                std::vector<char> buf(65536);
                 buf[0] = '\0';
                 const int rc = c->tools_fn(c->tools_user, name, args, buf.data(), buf.size());
                 result = rc == 0 && buf[0]
                        ? std::string("{\"content\":[{\"type\":\"text\",\"text\":") + quote(buf.data()) + "}]}"
                        : std::string("{\"isError\":true,\"content\":[{\"type\":\"text\",\"text\":\"unknown tool\"}]}");
             } else {
-                result = "{\"isError\":true,\"content\":[{\"type\":\"text\",\"text\":\"unknown tool: " +
-                         std::string(name) + "\"}]}";
+                const std::string msg = std::string("unknown tool: ") + name;
+                result = "{\"isError\":true,\"content\":[{\"type\":\"text\",\"text\":" + quote(msg.c_str()) + "}]}";
             }
         }
     } else if (std::strncmp(method, "notifications/", 14) == 0) {
         result = "{}";                                     // 通知：无响应体语义，返回空结果
     } else {
         mq_json_free(dom);
+        const std::string msg = std::string("mcp method not found: ") + method;
         c->response = "{\"jsonrpc\":\"2.0\",\"id\":" + idtxt +
-                      ",\"error\":{\"code\":-32601,\"message\":\"mcp method not found: " +
-                      std::string(method) + "\"}}";
+                      ",\"error\":{\"code\":-32601,\"message\":" + quote(msg.c_str()) + "}}";
         return c->response.c_str();
     }
 
@@ -166,18 +202,29 @@ const char* mq_control_dispatch(mq_control* c, const char* request) {
     const char* method = mq_json_str(mq_json_get(dom, "method"), nullptr);
     const mq_json* params = mq_json_get(dom, "params");
 
+    /* 只读会话权限门控：在真实 JSON DOM 解析出顶层 method 之后统一拦截，杜绝字符串扫描绕过。 */
+    if (c->read_only && method && *method && mq_control_is_mutating(method)) {
+        ++c->rejected;
+        c->response = "{\"jsonrpc\":\"2.0\",\"id\":" + idtxt +
+                      ",\"error\":{\"code\":-32001,\"message\":\"read-only session: mutating method rejected\"}}";
+        mq_json_free(dom);
+        return c->response.c_str();
+    }
+
     auto it = method ? c->methods.find(method) : c->methods.end();
     if (it == c->methods.end()) {
+        const std::string msg = std::string("method not found: ") + (method ? method : "");
         c->response = "{\"jsonrpc\":\"2.0\",\"id\":" + idtxt +
-                      ",\"error\":{\"code\":-32601,\"message\":\"method not found: " +
-                      (method ? method : "") + "\"}}";
+                      ",\"error\":{\"code\":-32601,\"message\":" + quote(msg.c_str()) + "}}";
     } else {
         /* 结果缓冲按需增长（Types.describe / Scene.entities 等 dump 可能很大）。 */
         /* 结果缓冲按需增长：大 dump（图集/画面抓帧可达数百 KB）必须能一次装下。
-         * 曾因增长次数不足 + 步长偏小，307KB 的响应被截到 32KB（表现为图像错乱）。 */
-        std::vector<char> buf(8192);
+         * 变更类方法仅执行一次（初始 64KB），防止因输出缓冲略小而重复触发副作用。 */
+        const bool mut = method && mq_control_is_mutating(method) != 0;
+        std::vector<char> buf(mut ? 65536 : 8192);
+        const int max_attempts = mut ? 1 : 8;
         int rc = 0;
-        for (int attempt = 0; attempt < 8 && buf.size() < (8u << 20); ++attempt) {
+        for (int attempt = 0; attempt < max_attempts && buf.size() < (8u << 20); ++attempt) {
             buf[0] = '\0';
             rc = it->second.fn(it->second.user, method, params, buf.data(), buf.size());
             const size_t used = std::strlen(buf.data());

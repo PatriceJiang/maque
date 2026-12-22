@@ -26,7 +26,10 @@ namespace maque::storage {
 
 using Blob = std::vector<uint8_t>;
 
-enum class Op { Get, Put, Remove, Keys };
+enum class Op { Get, Put, Remove, Keys, Exists };
+
+/* 单值存储硬上限（防脚本写爆本地磁盘或进程内存）。 */
+constexpr size_t kMaxValueBytes = size_t(16) << 20;
 
 struct Request {
     Op          op = Op::Get;

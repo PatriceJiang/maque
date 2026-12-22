@@ -27,10 +27,10 @@ float read_num(const mq_type_desc* d, const void* base, const char* field, float
     }
     if (f->accessor && f->accessor->get_f64) return (float)f->accessor->get_f64(base);
     if (f->kind == MQ_TK_ENUM) {
-        /* 枚举：按底层整型宽度读（BodyType::Dynamic 等，docs/06） */
-        if (f->count == 1) return (float)*(const int8_t*)p;
-        if (f->count == 2) return (float)*(const int16_t*)p;
-        return (float)*(const int32_t*)p;
+        /* 回退：生成枚举字段已走上方 accessor；手写未带 accessor 的枚举按 int32_t 安全读取。 */
+        int32_t v = 0;
+        std::memcpy(&v, p, sizeof v);
+        return (float)v;
     }
     return def;
 }
@@ -55,9 +55,9 @@ bool write_num(const mq_type_desc* d, void* base, const char* field, double v) {
     }
     if (f->accessor && f->accessor->set_f64) { f->accessor->set_f64(base, v); return true; }
     if (f->kind == MQ_TK_ENUM) {
-        if (f->count == 1) { *(int8_t*)p = (int8_t)v; return true; }
-        if (f->count == 2) { *(int16_t*)p = (int16_t)v; return true; }
-        *(int32_t*)p = (int32_t)v; return true;
+        int32_t iv = (int32_t)v;
+        std::memcpy(p, &iv, sizeof iv);
+        return true;
     }
     return false;
 }

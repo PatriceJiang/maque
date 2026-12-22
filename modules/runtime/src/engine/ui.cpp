@@ -23,7 +23,7 @@ void Engine::ui_step() {
 
             if (const auto* lay = as_component<ui::Container>(d, blob.data())) {
                 const float mode = (float)lay->mode;
-                if (std::getenv("MAQUE_TRACE_UI")) std::print("[ui] layout entity={} mode={}\n", id, (int)mode);
+                if (cfg.trace_ui) std::print("[ui] layout entity={} mode={}\n", id, (int)mode);
                 const float spacing = lay->spacing;
                 const int columns = lay->columns;
                 const float pad_l = lay->padding.x, pad_t = lay->padding.y;
@@ -38,21 +38,21 @@ void Engine::ui_step() {
                         kw = c->offset_max.x; kh = c->offset_max.y;   // 内容尺寸
                     }
                     /* mode: 0=Free 1=Horizontal 2=Vertical 3=Grid */
-                    /* 位置经 entity_set_pos 写回 Transform2D 组件（否则被 update_world 覆盖） */
+                    /* 写回局部 Transform2D 坐标（update_world 会自动叠加父 world_x/y，不再重复加 e->world_x/y）。 */
                     if ((int)mode == 1) {
-                        host::entity_set_pos(this, (float)k, e->world_x + pad_l + cursor + kw * 0.5F,
-                                             e->world_y + pad_t + kh * 0.5F);
+                        host::entity_set_pos(this, (float)k, pad_l + cursor + kw * 0.5F,
+                                             pad_t + kh * 0.5F);
                         cursor += kw + spacing;
                     } else if ((int)mode == 2) {
-                        host::entity_set_pos(this, (float)k, e->world_x + pad_l + kw * 0.5F,
-                                             e->world_y + pad_t + cursor + kh * 0.5F);
+                        host::entity_set_pos(this, (float)k, pad_l + kw * 0.5F,
+                                             pad_t + cursor + kh * 0.5F);
                         cursor += kh + spacing;
                     } else if ((int)mode == 3) {
                         const int c = columns > 0 ? columns : 1;
                         const int row = col / c, column = col % c;
                         host::entity_set_pos(this, (float)k,
-                                             e->world_x + pad_l + (float)column * (kw + spacing) + kw * 0.5F,
-                                             e->world_y + pad_t + (float)row * (kh + spacing) + kh * 0.5F);
+                                             pad_l + (float)column * (kw + spacing) + kw * 0.5F,
+                                             pad_t + (float)row * (kh + spacing) + kh * 0.5F);
                         ++col;
                     }
                     (void)ke;
@@ -83,7 +83,7 @@ void Engine::ui_step() {
                 const std::vector<int>& kids = e->children;
                 const int target = kids.empty() ? -1 : kids.front();
                 if (target >= 0) {
-                    host::entity_set_pos(this, (float)target, e->world_x + il, e->world_y + it);
+                    host::entity_set_pos(this, (float)target, il, it);
                     SceneNode* te = scene->at(target);
                     if (auto* c = te ? component<ui::Control>(*te) : nullptr) {
                         c->offset_max.x = (float)W - il - ir;
@@ -362,7 +362,7 @@ void Engine::ui_step() {
                 if (!kids.empty()) {
                     const int k = kids.front();
                     SceneNode* ke = scene->at(k);
-                    if (ke) host::entity_set_pos(this, (float)k, ke->world_x, e->world_y - v);
+                    if (ke) host::entity_set_pos(this, (float)k, ke->world_x - e->world_x, -v);
                 }
             }
         }
@@ -374,7 +374,10 @@ void Engine::ui_step() {
  * 缓动 0=linear 1=ease_in 2=ease_out 3=ease_in_out；完成派发 "tween_complete"。 */
 void Engine::step_tweens(float dt) {
     if (systems.tweens.empty()) return;
-    std::vector<size_t> done;
+    struct CompletedTween { int entity; float to; };
+    std::vector<CompletedTween> completed;
+    std::vector<SystemsRuntime::Tween> active;
+    active.reserve(systems.tweens.size());
     for (size_t i = 0; i < systems.tweens.size(); ++i) {
         SystemsRuntime::Tween& tw = systems.tweens[i];
         tw.elapsed += dt;
@@ -394,32 +397,53 @@ void Engine::step_tweens(float dt) {
         if (resolve_field_path(*this, tw.entity, tw.path, &td, &fd, &base) && fd)
             write_num(td, base, fd->name, (double)v);
         if (t >= 1.0F) {
-            host::node_emit_number(this, (float)tw.entity, "tween_complete", tw.to);
-            done.push_back(i);
+            completed.push_back({ tw.entity, tw.to });
+        } else {
+            active.push_back(std::move(tw));
         }
     }
-    for (auto it = done.rbegin(); it != done.rend(); ++it) systems.tweens.erase(systems.tweens.begin() + (long)*it);
+    systems.tweens = std::move(active);
+    /* 先提交状态变更再派发回调：回调内调用 tween_start/tween_stop 不会踩失效迭代器。 */
+    for (const auto& c : completed) {
+        host::node_emit_number(this, (float)c.entity, "tween_complete", c.to);
+    }
 }
 
 /* 定时器（定时器）：按固定步长累计，到点调用脚本函数（按名字）。 */
 void Engine::step_schedules(float dt) {
-    if (systems.schedules.empty() || !bus) return;
-    std::vector<size_t> drop;
+    if (systems.schedules.empty()) return;
+    if (!bus && !module_pkg.active) return;
+    std::vector<std::string> due;
+    std::vector<SystemsRuntime::Scheduled> kept;
+    kept.reserve(systems.schedules.size());
     for (size_t i = 0; i < systems.schedules.size(); ++i) {
         SystemsRuntime::Scheduled& sc = systems.schedules[i];
         sc.remaining -= dt;
-        if (sc.remaining > 0.0F) continue;
-        mq_script_bus_call(bus, sc.handler.c_str(), (double)dt, 0.0, nullptr);
-        if (sc.repeat) sc.remaining += sc.interval > 0.0F ? sc.interval : (1.0F / 60.0F);
-        else drop.push_back(i);
+        if (sc.remaining > 0.0F) {
+            kept.push_back(std::move(sc));
+            continue;
+        }
+        due.push_back(sc.handler);
+        if (sc.repeat) {
+            sc.remaining += sc.interval > 0.0F ? sc.interval : (1.0F / 60.0F);
+            kept.push_back(std::move(sc));
+        }
     }
-    for (auto it = drop.rbegin(); it != drop.rend(); ++it) systems.schedules.erase(systems.schedules.begin() + (long)*it);
+    systems.schedules = std::move(kept);
+    /* 先更新 schedules 表再调用回调，防止回调内 schedule/unschedule 引发悬空引用 UAF。 */
+    for (const std::string& fn : due) {
+        if (bus) {
+            mq_script_bus_call(bus, fn.c_str(), (double)dt, 0.0, nullptr);
+        } else if (SceneInstanceRuntime* root = instance_at(0)) {
+            call_instance_event(*root, fn.c_str(), (double)dt, 0.0, 0.0, nullptr);
+        }
+    }
 }
 
 /* node.destroy()：延迟到帧边界统一销毁（销毁在当前帧末生效）。 */
 void Engine::flush_pending_destroy() {
     if (systems.pending_destroy.empty()) return;
-    if (std::getenv("MAQUE_TRACE_UI")) std::print("[ui] destroy {} node(s)\n", systems.pending_destroy.size());
+    if (cfg.trace_ui) std::print("[ui] destroy {} node(s)\n", systems.pending_destroy.size());
     std::vector<int> ids = systems.pending_destroy;
     systems.pending_destroy.clear();
     std::sort(ids.begin(), ids.end());

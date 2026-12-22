@@ -15,7 +15,6 @@ namespace {
 
 void js_frame_boundary(mq_script_vm* vm) {
     maque::script::js::frame_boundary(vm);
-    maque::script::js::gc(vm);
 }
 
 /* JS/Lua 的 module/instance 面在各自命名空间里已有实现；native 的 P0 为 nullptr。 */

@@ -43,6 +43,7 @@ namespace {
 
 constexpr int kMaxClients = 4;
 constexpr size_t kLineCap = 64 * 1024;
+constexpr size_t kOutCap = 4 * 1024 * 1024;   /* 单个客户端发送缓冲上限：防慢客户端 OOM */
 
 #if defined(_WIN32)
 using mq_socket_t = SOCKET;                    /* Windows：句柄（UINT_PTR），不是 int */
@@ -137,47 +138,6 @@ mq_control_server* server_fail(mq_control_server* s) {
     delete s;
     return nullptr;
 }
-
-/* 只读会话拒绝变更类方法：返回 JSON-RPC 错误响应（协议与普通错误一致） */
-std::string deny_response(const std::string& line) {
-    /* 取出 id（不引第三方 JSON：id 是数字或字符串，位置解析足够） */
-    std::string id = "null";
-    const size_t p = line.find("\"id\"");
-    if (p != std::string::npos) {
-        size_t i = line.find(':', p);
-        if (i != std::string::npos) {
-            ++i;
-            while (i < line.size() && (line[i] == ' ' || line[i] == '\t')) ++i;
-            const size_t b = i;
-            if (i < line.size() && line[i] == '"') {
-                ++i;
-                while (i < line.size() && line[i] != '"') ++i;
-                if (i < line.size()) ++i;
-                id = line.substr(b, i - b);
-            } else {
-                while (i < line.size() && (isdigit((unsigned char)line[i]) || line[i] == '-' ||
-                                           line[i] == '.' || line[i] == 'e' || line[i] == '+')) ++i;
-                if (i > b) id = line.substr(b, i - b);
-            }
-        }
-    }
-    return "{\"jsonrpc\":\"2.0\",\"id\":" + id +
-           ",\"error\":{\"code\":-32001,\"message\":\"read-only session: mutating method rejected\"}}";
-}
-
-std::string method_of(const std::string& line) {
-    const size_t p = line.find("\"method\"");
-    if (p == std::string::npos) return {};
-    size_t i = line.find(':', p);
-    if (i == std::string::npos) return {};
-    ++i;
-    while (i < line.size() && (line[i] == ' ' || line[i] == '\t')) ++i;
-    if (i >= line.size() || line[i] != '"') return {};
-    const size_t b = ++i;
-    while (i < line.size() && line[i] != '"') ++i;
-    return line.substr(b, i - b);
-}
-
 } // namespace
 
 extern "C" mq_control_server* mq_control_server_create(mq_control* c, const char* spec, int read_only) {
@@ -223,6 +183,7 @@ extern "C" mq_control_server* mq_control_server_create(mq_control* c, const char
             std::print(stderr, "control: uds bind 失败 {}: {}\n", s->path, socket_error_text());
             return server_fail(s);
         }
+        ::chmod(s->path.c_str(), 0600);
         s->url = "uds://" + s->path;
 #endif
     } else {
@@ -296,19 +257,24 @@ extern "C" int mq_control_server_poll(mq_control_server* s) {
             pos = nl + 1;
             while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
             if (line.empty()) continue;
-            const std::string method = method_of(line);
-            std::string resp;
-            if (s->read_only && !method.empty() && mq_control_is_mutating(method.c_str())) {
-                resp = deny_response(line);            /* 只读会话：拒绝并计数（D2） */
-                ++s->rejected;
-            } else {
-                const char* r = mq_control_dispatch(s->control, line.c_str());
-                resp = r ? r : "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32603,\"message\":\"no response\"}}";
+            /* 统一走 JSON DOM 解析后的只读门控（含 Control.mcp 嵌套转发），不依赖朴素子串匹配。 */
+            const int prev_ro = mq_control_read_only(s->control);
+            const uint32_t rej_before = mq_control_rejected(s->control);
+            mq_control_set_read_only(s->control, s->read_only ? 1 : 0);
+            const char* r = mq_control_dispatch(s->control, line.c_str());
+            mq_control_set_read_only(s->control, prev_ro);
+            const uint32_t rej_after = mq_control_rejected(s->control);
+            if (rej_after > rej_before) s->rejected += (rej_after - rej_before);
+            std::string resp = r ? r : "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32603,\"message\":\"no response\"}}";
+            if (c.out.size() + resp.size() + 1 > kOutCap) {
+                socket_close(c.fd); c.fd = kInvalidSocket; c.in.clear(); c.out.clear();
+                break;
             }
             c.out += resp;
             c.out += '\n';
             ++handled;
         }
+        if (!socket_valid(c.fd)) continue;
         if (pos > 0) c.in.erase(0, pos);
 
         while (!c.out.empty()) {

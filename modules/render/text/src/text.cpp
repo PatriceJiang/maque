@@ -21,6 +21,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <unordered_map>
 
 #if defined(MAQUE_HAVE_FREETYPE)
 #include <ft2build.h>
@@ -94,8 +95,9 @@ int bold_strength_of(float device_size) {
  *   · 宽固定 kAtlasW、高按需增长到 kAtlasMaxH；行式打包（追加顺序 = 码点出现顺序 → 确定性）
  *   · generation：每次新增字形自增，宿主据此决定纹理是否重传
  *   · 容量用尽后跳过新字形（不影响已排好的字形） */
-constexpr uint32_t kAtlasW = 512;
-constexpr uint32_t kAtlasMaxH = 1024;
+/* 扩大单字号字形图集上限（1024×2048，4 倍容量），避免 HiDPI 2× 中文字体 ~128 字即满丢字。 */
+constexpr uint32_t kAtlasW = 1024;
+constexpr uint32_t kAtlasMaxH = 2048;
 constexpr uint32_t kAtlasPad = 1;
 
 struct Atlas {
@@ -103,6 +105,8 @@ struct Atlas {
     uint32_t w = 0, h = 0;
     std::vector<uint8_t> rgba;
     std::vector<Glyph> glyphs;
+    /* O(1) 查找键 = (gid_or_cp << 2) | (bold ? 2 : 0) | (italic ? 1 : 0) → glyphs 下标。 */
+    std::unordered_map<uint64_t, size_t> glyph_index;
     uint32_t generation = 0;
     uint32_t cur_x = kAtlasPad, cur_y = kAtlasPad, row_h = 0;
     bool valid = false;
@@ -274,11 +278,9 @@ Atlas& atlas_for(mq_font* f, float size) {
  * 普通样式（bold/italic 均为 false）的栅格化与打包路径与旧实现**完全相同**（逐字节不变）。 */
 const Glyph* ensure_glyph_gid(mq_font* f, Atlas& a, uint32_t gid, uint32_t cp, float size,
                               bool bold, bool italic) {
-    for (const auto& g : a.glyphs) {
-        if (f->builtin ? (g.cp == cp && g.bold == bold && g.italic == italic)
-                       : (g.gid == gid && g.bold == bold && g.italic == italic))
-            return &g;
-    }
+    const uint64_t key = ((uint64_t)(f->builtin ? cp : gid) << 2) | (bold ? 2ull : 0ull) | (italic ? 1ull : 0ull);
+    if (auto it = a.glyph_index.find(key); it != a.glyph_index.end() && it->second < a.glyphs.size())
+        return &a.glyphs[it->second];
     if (a.full) return nullptr;
 
     Glyph g;
@@ -424,6 +426,7 @@ const Glyph* ensure_glyph_gid(mq_font* f, Atlas& a, uint32_t gid, uint32_t cp, f
     }
     g.w = bw > 0 ? bw : 0;
     g.h = bh > 0 ? bh : 0;
+    a.glyph_index[key] = a.glyphs.size();
     a.glyphs.push_back(g);
     ++a.generation;
     return &a.glyphs.back();
@@ -937,7 +940,12 @@ bool shape_run(mq_font* f, const std::string& text, float lsize, bool bold,
         c.shaped = true;
         const uint32_t begin = info[i].cluster;
         uint32_t end = (i + 1 < n) ? info[i + 1].cluster : (uint32_t)text.size();
-        if (end < begin) end = begin;                     /* RTL（cluster 逆序）时保守处理 */
+        if (end <= begin && begin < text.size()) {
+            /* RTL（cluster 逆序）或同 cluster 多字形：至少推进一个 UTF-8 码点，避免 cp=0。 */
+            uint32_t tmp_cp = 0;
+            const char* nx = utf8_next(text.c_str() + begin, &tmp_cp);
+            end = (nx > text.c_str() + begin) ? (uint32_t)(nx - text.c_str()) : (uint32_t)text.size();
+        }
         uint32_t cp = 0;
         int cp_count = 0;
         cluster_info(text, begin, end, &cp, &cp_count);
@@ -959,7 +967,7 @@ bool shape_run(mq_font* f, const std::string& text, float lsize, bool bold,
     }
     const int raw0 = n ? pos[0].x_advance : 0;
     hb_buffer_destroy(buf);
-    if (!env_value("MAQUE_TRACE_SHAPE").empty()) {
+    if (const char* ts = std::getenv("MAQUE_TRACE_SHAPE"); ts && *ts && *ts != '0') {
         int xs = 0, ys = 0;
         hb_font_get_scale(hbf, &xs, &ys);
         float sum = 0.0F;

@@ -39,7 +39,18 @@ uint64_t mq_watcher_stat(const char* path) {
     if (ec) return 0;
     const uint64_t s = (uint64_t)size;
     const uint64_t m = (uint64_t)t.time_since_epoch().count();
-    return (s & 0xFFFFFFFFull) | (m << 32);
+    /* 混入完整 64 位 size 与 64 位 mtime（不再截断高 32 位导致 Linux 4.29s 回绕）；
+     * 存在文件的返回值保证非 0，避免与"文件已删除(0)"混淆。 */
+    uint64_t h = 1469598103934665603ull;
+    auto mix = [&](uint64_t v) {
+        for (int i = 0; i < 8; ++i) {
+            h ^= (v >> (i * 8)) & 0xFFu;
+            h *= 1099511628211ull;
+        }
+    };
+    mix(s);
+    mix(m);
+    return h == 0 ? 1ull : h;
 }
 
 int mq_watcher_add(mq_watcher* w, const char* path) {

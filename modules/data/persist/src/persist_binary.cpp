@@ -17,11 +17,17 @@ struct Writer {
     size_t   cap;
     size_t   pos = 0;
     bool     overflow = false;
+    bool     measure = false;
 
     void raw(const void* p, size_t n) {
         if (overflow) return;
-        if (pos + n > cap) { overflow = true; return; }
-        std::memcpy(out + pos, p, n);
+        if (measure) {
+            if (n > (size_t)-1 - pos) { overflow = true; return; }
+            pos += n;
+            return;
+        }
+        if (n > cap || pos > cap - n) { overflow = true; return; }
+        if (n) std::memcpy(out + pos, p, n);
         pos += n;
     }
     template <class T> void pod(T v) { raw(&v, sizeof(T)); }
@@ -39,8 +45,8 @@ struct Reader {
     bool           bad = false;
 
     bool raw(void* p, size_t n) {
-        if (bad || pos + n > size) { bad = true; return false; }
-        std::memcpy(p, in + pos, n);
+        if (bad || n > size - pos) { bad = true; return false; }
+        if (n) std::memcpy(p, in + pos, n);
         pos += n;
         return true;
     }
@@ -50,7 +56,7 @@ struct Reader {
     bool str(std::string& s) {
         uint64_t n = 0;
         if (!u64(n)) return false;
-        if (pos + n > size) { bad = true; return false; }
+        if (n > (uint64_t)(size - pos)) { bad = true; return false; }
         s.assign((const char*)(in + pos), (size_t)n);
         pos += (size_t)n;
         return true;
@@ -75,6 +81,15 @@ size_t kind_width(mq_type_kind k) {
     }
 }
 
+bool type_has_serialized_bytes(mq_reflect_ctx* ctx, const mq_type_desc* t) {
+    if (!t) return false;
+    if (t->flags & MQ_TYPE_ENUM) return true;
+    for (uint32_t i = 0; i < t->field_count; ++i) {
+        if (!(t->fields[i].attrs_flags & MQ_ATTR_TRANSIENT)) return true;
+    }
+    return false;
+}
+
 void enc_value(mq_reflect_ctx* ctx, const mq_type_desc* t, const void* obj, Writer& w);
 
 void enc_field(mq_reflect_ctx* ctx, const mq_field_desc* f, const void* fp, Writer& w) {
@@ -94,19 +109,44 @@ void enc_field(mq_reflect_ctx* ctx, const mq_field_desc* f, const void* fp, Writ
             return;
         case MQ_TK_ARRAY_FIXED: {
             const mq_type_desc* et = mq_reflect_type_by_id(ctx, f->type_id);
-            if (et) { for (uint32_t i = 0; i < f->count; ++i) enc_value(ctx, et, (const uint8_t*)fp + (size_t)i * et->size, w); }
-            else    { w.raw(fp, kind_width(f->kind) * f->count); }   // 标量定长数组
+            if (et) {
+                for (uint32_t i = 0; i < f->count; ++i)
+                    enc_value(ctx, et, (const uint8_t*)fp + (size_t)i * et->size, w);
+            } else {
+                const size_t ew = kind_width(f->elem_kind);
+                if (ew && f->count) w.raw(fp, ew * (size_t)f->count);
+            }
             return;
         }
         case MQ_TK_ARRAY_DYN: {
+            if (f->elem_type_id == MQ_ELEM_TYPE_STRING) {
+                uint32_t n = (f->container_size && f->container_elem) ? f->container_size(fp) : 0;
+                w.u32(n);
+                if (!f->container_elem) return;
+                for (uint32_t i = 0; i < n; ++i) {
+                    const auto* s = static_cast<const std::string*>(f->container_elem(const_cast<void*>(fp), i));
+                    if (s) w.str(*s);
+                    else w.u64(0);
+                }
+                return;
+            }
             const mq_type_desc* et = mq_reflect_type_by_id(ctx, f->elem_type_id);
+            if (et) {
+                uint32_t n = (f->container_size && f->container_elem) ? f->container_size(fp) : 0;
+                w.u32(n);
+                if (!f->container_elem) return;
+                /* 容器算子返回可变指针；编码只读（docs/13 §8：渲染/序列化不写模拟状态） */
+                for (uint32_t i = 0; i < n; ++i)
+                    enc_value(ctx, et, static_cast<const void*>(f->container_elem(const_cast<void*>(fp), i)), w);
+                return;
+            }
+            const size_t ew = kind_width(f->elem_kind);
             uint32_t n = 0;
-            if (et && f->container_size) n = f->container_size(fp);
+            if (ew && f->container_size && f->container_elem) n = f->container_size(fp);
             w.u32(n);
-            if (!et || !f->container_elem) return;
-            /* 容器算子返回可变指针；编码只读（docs/13 §8：渲染/序列化不写模拟状态） */
+            if (!ew || !f->container_elem) return;
             for (uint32_t i = 0; i < n; ++i)
-                enc_value(ctx, et, static_cast<const void*>(f->container_elem(const_cast<void*>(fp), i)), w);
+                w.raw(f->container_elem(const_cast<void*>(fp), i), ew);
             return;
         }
         case MQ_TK_MAP:
@@ -146,18 +186,51 @@ void dec_field(mq_reflect_ctx* ctx, const mq_field_desc* f, void* fp, Reader& r)
             return;
         case MQ_TK_ARRAY_FIXED: {
             const mq_type_desc* et = mq_reflect_type_by_id(ctx, f->type_id);
-            if (et) { for (uint32_t i = 0; i < f->count; ++i) dec_value(ctx, et, (uint8_t*)fp + (size_t)i * et->size, r); }
-            else    { r.raw(fp, kind_width(f->kind) * f->count); }
+            if (et) {
+                for (uint32_t i = 0; i < f->count; ++i)
+                    dec_value(ctx, et, (uint8_t*)fp + (size_t)i * et->size, r);
+            } else {
+                const size_t ew = kind_width(f->elem_kind);
+                if (ew && f->count) r.raw(fp, ew * (size_t)f->count);
+            }
             return;
         }
         case MQ_TK_ARRAY_DYN: {
             uint32_t n = 0;
             if (!r.u32(n)) return;
+            if (n > (1u << 24)) { r.bad = true; return; }      // 防御：损坏输入不得触发巨量分配
+            if (f->elem_type_id == MQ_ELEM_TYPE_STRING) {
+                if (!f->container_resize || !f->container_elem) return;
+                /* 每个字符串至少含 8 字节长度头，按剩余输入上限拦截伪造计数导致的 OOM。 */
+                if ((uint64_t)n > (uint64_t)(r.size - r.pos) / 8u) { r.bad = true; return; }
+                f->container_resize(fp, n);
+                for (uint32_t i = 0; i < n; ++i) {
+                    auto* s = static_cast<std::string*>(f->container_elem(fp, i));
+                    if (!s || !r.str(*s)) return;
+                }
+                return;
+            }
             const mq_type_desc* et = mq_reflect_type_by_id(ctx, f->elem_type_id);
-            if (!et || !f->container_resize || !f->container_elem) return;
-            if (n > 1u << 24) { r.bad = true; return; }      // 防御：损坏输入不得触发巨量分配
+            if (et) {
+                if (!f->container_resize || !f->container_elem) return;
+                if (type_has_serialized_bytes(ctx, et) && (uint64_t)n > (uint64_t)(r.size - r.pos)) {
+                    r.bad = true;
+                    return;
+                }
+                f->container_resize(fp, n);
+                for (uint32_t i = 0; i < n; ++i) {
+                    dec_value(ctx, et, f->container_elem(fp, i), r);
+                    if (r.bad) return;
+                }
+                return;
+            }
+            const size_t ew = kind_width(f->elem_kind);
+            if (!ew || !f->container_resize || !f->container_elem) return;
+            if ((uint64_t)n > (uint64_t)(r.size - r.pos) / ew) { r.bad = true; return; }
             f->container_resize(fp, n);
-            for (uint32_t i = 0; i < n; ++i) dec_value(ctx, et, f->container_elem(fp, i), r);
+            for (uint32_t i = 0; i < n; ++i) {
+                if (!r.raw(f->container_elem(fp, i), ew)) return;
+            }
             return;
         }
         case MQ_TK_MAP:
@@ -184,8 +257,9 @@ extern "C" {
 
 size_t mq_persist_encode(mq_reflect_ctx* ctx, const mq_type_desc* type, const void* obj,
                          void* out, size_t out_cap) {
-    if (!ctx || !type || !obj || !out) return 0;
-    Writer w{ (uint8_t*)out, out_cap, 0, false };
+    if (!ctx || !type || !obj) return 0;
+    /* out == nullptr → 测量模式：只累计所需字节数，供调用方按需分配缓冲（消除固定容量截断）。 */
+    Writer w{ (uint8_t*)out, out_cap, 0, false, out == nullptr };
     enc_value(ctx, type, obj, w);
     return w.overflow ? 0 : w.pos;
 }

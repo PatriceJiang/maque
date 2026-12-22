@@ -144,22 +144,30 @@ inline Mat4 mat4_from_quat(const Quat& q) {
     return r;
 }
 inline Mat4 mat4_from_transform(const Transform3D& t) {
-    /* M = T * Ry * Rx * Rz * S  (欧拉 XYZ，弧度) */
+    /* M = T * Rz * Ry * Rx * S（与 runtime m4_from_trs / euler_from_columns 统一的欧拉约定，弧度）。 */
     Quat qx = quat_from_axis_angle({1, 0, 0}, t.rotation.x);
     Quat qy = quat_from_axis_angle({0, 1, 0}, t.rotation.y);
     Quat qz = quat_from_axis_angle({0, 0, 1}, t.rotation.z);
-    Quat q = quat_normalize(qy * (qx * qz));
+    Quat q = quat_normalize(qz * (qy * qx));
     return mat4_translation(t.position) * (mat4_from_quat(q) * mat4_scale(t.scale));
 }
 
 /* ---------------- Transform3D 便利 ---------------- */
 inline Vec3 to_euler_xyz(const Quat& q) {
-    /* 返回 XYZ 欧拉角（弧度），适配 mat4_from_transform 的约定。 */
-    float sinp = 2.0F * (q.w * q.x + q.y * q.z);
-    float x = std::asin(sinp > 1.0F ? 1.0F : (sinp < -1.0F ? -1.0F : sinp));
-    float y = std::atan2(2.0F * (q.w * q.y - q.z * q.x), 1.0F - 2.0F * (q.x * q.x + q.y * q.y));
-    float z = std::atan2(2.0F * (q.w * q.z - q.x * q.y), 1.0F - 2.0F * (q.x * q.x + q.z * q.z));
-    return {x, y, z};
+    /* 按 R = Rz(z) * Ry(y) * Rx(x) 精确分解，与 mat4_from_transform / runtime m4_from_trs 一致，
+     * 并在 |sin(y)|≈1（万向锁奇异点）处给出稳定解。 */
+    const Mat4 m = mat4_from_quat(q);
+    const float raw_sy = -m.m[2];
+    const float sy = raw_sy > 1.0F ? 1.0F : (raw_sy < -1.0F ? -1.0F : raw_sy);
+    const float y = std::asin(sy);
+    if (std::fabs(sy) < 0.99999F) {
+        const float x = std::atan2(m.m[6], m.m[10]);
+        const float z = std::atan2(m.m[1], m.m[0]);
+        return {x, y, z};
+    }
+    /* 万向锁（cos(y)≈0）：取 z = 0，此时 r12 = m[9] = -sin(x)、r11 = m[5] = cos(x)。 */
+    const float x = std::atan2(-m.m[9], m.m[5]);
+    return {x, y, 0.0F};
 }
 
 } // namespace math

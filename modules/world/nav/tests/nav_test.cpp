@@ -150,6 +150,15 @@ int main() {
         CHECK(a == b);
     }
 
+    // ---- 7) 视线不得穿过对角墙角（超覆盖 Bresenham 回归）----
+    {
+        mq_nav_world* w = make_world(4, 4, 10.0F);
+        mq_nav_set_rect(w, 1, 0, 1, 1, 1);
+        mq_nav_set_rect(w, 0, 1, 1, 1, 1);
+        CHECK(mq_nav_line_of_sight(w, 5.0F, 5.0F, 15.0F, 15.0F) == 0);
+        mq_nav_destroy(w);
+    }
+
     if (g_failures == 0) { std::print("nav_test: all checks passed\n"); return 0; }
     std::print("nav_test: {} failure(s)\n", g_failures);
     return 1;

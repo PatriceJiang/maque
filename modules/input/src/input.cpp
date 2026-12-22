@@ -290,11 +290,13 @@ static void dispatch_one(mq_input* in, mq_input_event ev) {
 
     switch (ev.type) {
         case MQ_INPUT_POINTER_DOWN:
+            in->pos[ev.pointer_id] = { ev.x, ev.y };
             in->pointers_down.insert(ev.pointer_id);
             if (t.entity >= 0) in->capture[ev.pointer_id] = t.entity;   // 按下即捕获（拖拽）
             in->pending_click[ev.pointer_id] = PendingClick{ ev.x, ev.y, ev.button, in->frame_index, t.entity };
             break;
         case MQ_INPUT_POINTER_UP: {
+            in->pos[ev.pointer_id] = { ev.x, ev.y };
             in->pointers_down.erase(ev.pointer_id);
             auto pc = in->pending_click.find(ev.pointer_id);
             if (pc != in->pending_click.end()) {
@@ -412,13 +414,32 @@ const void* mq_input_log_bytes(mq_input* in, size_t* out_size) {
     return src.empty() ? nullptr : (const void*)src.data();
 }
 
+static std::string input_json_escape(const char* s) {
+    std::string out;
+    for (const char* p = s; p && *p; ++p) {
+        const unsigned char c = (unsigned char)*p;
+        switch (c) {
+            case '"':  out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            default:
+                if (c < 0x20) { char b[8]; std::snprintf(b, sizeof b, "\\u%04x", (unsigned)c); out += b; }
+                else out.push_back((char)c);
+        }
+    }
+    return out;
+}
+
 const char* mq_input_log_json(mq_input* in) {
     if (!in) return "[]";
     const std::vector<LogEntry>& src = in->replaying ? in->replay_src : in->log;
     std::string o = "{\"version\":" + std::to_string(MQ_INPUT_LOG_VERSION) + ",\"meta\":{";
     for (size_t i = 0; i < in->meta.size(); ++i) {
         if (i) o += ",";
-        o += "\"" + in->meta[i].first + "\":\"" + in->meta[i].second + "\"";
+        o += "\"" + input_json_escape(in->meta[i].first.c_str()) + "\":\"" +
+             input_json_escape(in->meta[i].second.c_str()) + "\"";
     }
     o += "},\"events\":[";
     for (size_t i = 0; i < src.size(); ++i) {
@@ -427,11 +448,15 @@ const char* mq_input_log_json(mq_input* in) {
         o += std::format(
             "{{\"f\":{},\"t\":\"{}\",\"pid\":{},\"ptype\":{},\"btn\":{},\"mod\":{},\"key\":{},"
             "\"x\":{:.4f},\"y\":{:.4f},\"dx\":{:.4f},\"dy\":{:.4f},"
-            "\"sx\":{:.4f},\"sy\":{:.4f},\"pr\":{:.4f}}}",
+            "\"sx\":{:.4f},\"sy\":{:.4f},\"pr\":{:.4f}",
             (unsigned long long)e.frame, ev_type_name(e.type), e.pointer_id, e.pointer_type,
             e.button, e.modifiers, e.key,
             (double)e.x, (double)e.y, (double)e.dx, (double)e.dy,
             (double)e.scroll_x, (double)e.scroll_y, (double)e.pressure);
+        if (e.text[0]) {
+            o += ",\"text\":\"" + input_json_escape(e.text) + "\"";
+        }
+        o += "}";
     }
     o += "]}";
     in->json_cache = std::move(o);
@@ -468,6 +493,9 @@ int mq_input_log_load_json(mq_input* in, const char* json) {
         e.scroll_x = (float)mq_json_num(mq_json_get(j, "sx"), 0);
         e.scroll_y = (float)mq_json_num(mq_json_get(j, "sy"), 0);
         e.pressure = (float)mq_json_num(mq_json_get(j, "pr"), 0);
+        if (const char* txt = mq_json_str(mq_json_get(j, "text"), nullptr); txt && *txt) {
+            std::snprintf(e.text, sizeof e.text, "%s", txt);
+        }
         const char* tn = mq_json_str(mq_json_get(j, "t"), "");
         e.type = MQ_INPUT_POINTER_DOWN;
         for (uint32_t k = 0; k <= MQ_INPUT_POINTER_CANCEL; ++k)

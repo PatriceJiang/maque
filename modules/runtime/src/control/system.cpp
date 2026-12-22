@@ -98,11 +98,6 @@ static std::string profile_wrap(bool ok, const std::string& error, size_t top,
     return o;
 }
 
-static const char* env_or(const char* name, const char* def) {
-    const char* v = std::getenv(name);
-    return (v && *v) ? v : def;
-}
-
 extern "C" int mq_control_Perf_profile_status(void* u, const mq_json*, char* out, size_t cap) {
     auto* e = (Engine*)u;
     std::string o = profile_wrap(true, {}, 0, "frame", std::to_string((unsigned long long)e->frame));
@@ -114,18 +109,18 @@ extern "C" int mq_control_Perf_profile_start(void* u, const mq_json* params, cha
     auto* e = (Engine*)u;
     maque::profile::Options o;
     const double freq = mq_json_num(mq_json_get(params, "freq"), 0);
-    o.frequency = freq > 0 ? (int)freq : std::atoi(env_or("MAQUE_PROFILE_FREQ", "999"));
+    o.frequency = freq > 0 ? (int)freq : (int)e->cfg.profile_freq;
     if (const char* cg = mq_json_str(mq_json_get(params, "callgraph"), nullptr); cg && *cg)
         o.callgraph = cg;
     else
-        o.callgraph = env_or("MAQUE_PROFILE_CALLGRAPH", "fp");
+        o.callgraph = e->cfg.profile_callgraph;
     if (const char* label = mq_json_str(mq_json_get(params, "label"), nullptr); label && *label)
         o.label = label;
     if (const char* dir = mq_json_str(mq_json_get(params, "dir"), nullptr); dir && *dir)
         o.output_dir = dir;
     else
-        o.output_dir = env_or("MAQUE_PROFILE_DIR", "");
-    o.exclude_kernel = std::atoi(env_or("MAQUE_PROFILE_KERNEL", "1")) == 0;
+        o.output_dir = e->cfg.profile_dir;
+    o.exclude_kernel = e->cfg.profile_exclude_kernel;
 
     std::string err;
     if (!e->profile_start(o, &err)) {
@@ -253,8 +248,16 @@ extern "C" int mq_control_Control_mcp(void* u, const mq_json* params, char* out,
             std::snprintf(out, cap, "{\"isError\":true,\"content\":[{\"type\":\"text\",\"text\":\"missing tool name\"}]}");
             return 0;
         }
+        /* 只读会话下通过 Control.mcp 嵌套调变更方法同样拒绝（防止绕过 D2）。 */
+        if (mq_control_read_only(e->control) && mq_control_is_mutating(name)) {
+            std::snprintf(out, cap,
+                          "{\"isError\":true,\"content\":[{\"type\":\"text\","
+                          "\"text\":\"read-only session: mutating method rejected\"}]}");
+            return 0;
+        }
         /* 直接调用已注册的 JSON-RPC 方法（与 MCP tools/call 相同的语义） */
-        std::string inner = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"" + std::string(name) + "\"";
+        std::string inner = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":";
+        write_json_string_pub(inner, name);
         if (args) {
             std::string argtxt = "{";
             struct Ctx { std::string* out; bool first; };
@@ -265,8 +268,10 @@ extern "C" int mq_control_Control_mcp(void* u, const mq_json* params, char* out,
                 c->first = false;
                 const bool numeric = v && *v && ((v[0] >= '0' && v[0] <= '9') ||
                                                  ((v[0] == '-' || v[0] == '+') && v[1] >= '0' && v[1] <= '9'));
-                *c->out += std::string("\"") + k + "\":" +
-                           (numeric ? std::string(v) : ("\"" + std::string(v ? v : "") + "\""));
+                write_json_string_pub(*c->out, k ? k : "");
+                *c->out += ":";
+                if (numeric) *c->out += v;
+                else write_json_string_pub(*c->out, v ? v : "");
                 return 0;
             }, &cx);
             argtxt += "}";
@@ -275,16 +280,20 @@ extern "C" int mq_control_Control_mcp(void* u, const mq_json* params, char* out,
         inner += "}";
         const char* resp = mq_control_dispatch(e->control, inner.c_str());
         std::string text = resp ? resp : "null";
-        std::string escaped;
-        for (char c : text) { if (c == '"' || c == '\\') escaped += '\\'; escaped += c; }
-        std::snprintf(out, cap, "{\"content\":[{\"type\":\"text\",\"text\":\"%s\"}]}", escaped.c_str());
+        std::string js = "{\"content\":[{\"type\":\"text\",\"text\":";
+        write_json_string_pub(js, text);
+        js += "}]}";
+        std::snprintf(out, cap, "%s", js.c_str());
         return 0;
     }
     /* initialize / tools/list / 其它：经 MCP 包装 */
-    std::string req = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"" + std::string(method) + "\"";
+    std::string req = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":";
+    write_json_string_pub(req, method);
     if (const mq_json* p = mq_json_get(params, "params")) {
         if (const char* nm = mq_json_str(mq_json_get(p, "name"), nullptr)) {
-            req += std::string(",\"params\":{\"name\":\"") + nm + "\"}";
+            req += ",\"params\":{\"name\":";
+            write_json_string_pub(req, nm);
+            req += "}";
         }
     }
     req += "}";
@@ -374,7 +383,9 @@ extern "C" int mq_control_Runtime_frame(void* u, const mq_json*, char* out, size
 extern "C" int mq_control_Runtime_step(void* u, const mq_json* params, char* out, size_t cap) {
     auto* e = (Engine*)u;
     const double n = mq_json_num(mq_json_get(params, "frames"), 1);
-    const uint64_t steps = n > 0 ? (uint64_t)n : 1;
+    constexpr uint64_t kMaxStepFrames = 100000;
+    uint64_t steps = n > 0 ? (uint64_t)n : 1;
+    if (steps > kMaxStepFrames) steps = kMaxStepFrames;
     e->run_frames(steps);
     std::snprintf(out, cap, "{\"frame\":%llu,\"checksum\":\"%llu\",\"entities\":%d,\"quit\":%s}",
                   (unsigned long long)e->frame, (unsigned long long)e->last_checksum,

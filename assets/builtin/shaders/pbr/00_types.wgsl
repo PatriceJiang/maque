@@ -54,8 +54,12 @@ struct Draw {
   mrp: vec4f,          // x=metallic y=roughness z=normal_scale w=occlusion
   alpha: vec4f,        // x=alpha_cutoff y=alpha_mode z=flags(1=double_sided) w=transmission dispersion（旧未用）
   clearcoat: vec4f,    // x=clearcoat factor y=clearcoat roughness z=volume_thickness w=diffuse_transmission_factor（z/w 旧未用）
-  model_params: vec4f, // x=shading_model y=side z=flags2 w=opacity
-                       // flags2: bit0 flat_shading / bit1 has_matcap / bit2 has_gradient / bit3 has_clearcoat_normal
+  // 原 model_params(vec4f) 拆为同 16B 偏移的 4 标量：flags2 改用精确 u32 传递 28-bit 位掩码，
+  // 彻底消除 float32 24-bit 尾数精度在 bit25..27 置位时吞掉/进位破坏 bit0..4 的 bug。
+  shading_model: f32,
+  side: f32,
+  flags2: u32,         // bit0 flat_shading / bit1 has_matcap / bit2 has_gradient / bit3 has_clearcoat_normal / bit4..27 扩展位
+  opacity: f32,
   phys0: vec4f,        // x=specular_intensity y=ior z=shininess w=env_intensity
   phys1: vec4f,        // x=sheen y=sheen_roughness z=iridescence w=iridescence_ior
   phys2: vec4f,        // x=irid_thickness_min y=irid_thickness_max z=anisotropy w=anisotropy_rotation

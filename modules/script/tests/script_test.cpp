@@ -221,7 +221,27 @@ int main() {
         CHECK(mq_script_module_load(vm, "function ( {", "bad-module.js") == nullptr);
         mq_script_module_destroy(ma);
         CHECK(mq_script_module_call(mb, "bump", 0, nullptr, nullptr, &v) == 0 && v == 2.0);
+        // 安全：拒绝向 module_has/module_call 传入任意 JS 表达式（防 eval 注入）
+        CHECK(mq_script_module_has(mb, "(() => { globalThis.value = 999; return true; })()") == 0);
+        CHECK(mq_script_module_call(mb, "(() => { globalThis.value = 999; })()", 0, nullptr, nullptr, &v) != 0);
+        CHECK(mq_script_module_call(mb, "get_global", 0, nullptr, nullptr, &v) == 0 && v == 1.0);
         mq_script_module_destroy(mb);
+    }
+
+    // ---- 安全：大字符串返回不被 1024B 截断 + 死循环受中断预算保护 ----
+    {
+        mq_script_vm* svm = mq_script_vm_create();
+        mq_script_register_ret_str(svm, "big_str", [](void*, int, const double*, char* out, int cap) -> int {
+            std::string s(3000, 'A');
+            std::snprintf(out, (size_t)cap, "%s", s.c_str());
+            return 0;
+        }, nullptr);
+        CHECK(mq_script_eval(svm, "function blen(){ return big_str().length; }", "big.js") == 0);
+        double bl = 0;
+        CHECK(mq_script_call0(svm, "blen", &bl) == 0 && bl == 3000.0);
+        CHECK(mq_script_eval(svm, "function spin(){ while(true){} }", "spin.js") == 0);
+        CHECK(mq_script_call0(svm, "spin", nullptr) == 2);   // 触发中断退出，不永久卡死
+        mq_script_vm_destroy(svm);
     }
 
     // ---- 原生 ESM：模块只求值一次、每挂载点实例独立 this、导入解析 ----

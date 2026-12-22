@@ -85,13 +85,14 @@ int Engine::load_texture_impl(const std::string& path, bool atlas_ok, int* out_w
     void* data = nullptr; size_t n = 0;
     if (mq_vfs_read(vfs, tp.vfs.c_str(), &data, &n) != 0) {
         std::print("runtime: texture not found '{}'\n", path);
+        tex_cache[key] = -1;
         return -1;
     }
     uint8_t* rgba = nullptr; uint32_t w = 0, h = 0;
     char err[128] = { 0 };
     int rc = mq_image_decode(data, n, &rgba, &w, &h, err, sizeof err);
     mq_vfs_free(data);
-    if (rc != 0) { std::print("runtime: decode failed '{}': {}\n", path, err); return -1; }
+    if (rc != 0) { std::print("runtime: decode failed '{}': {}\n", path, err); tex_cache[key] = -1; return -1; }
     int32_t id = -1;
     /* 自动合图通道：create_texture2（单 mip / RGBA8 / 默认 clamp）→ gfx 标记可打包。
      * 骨骼图集页等 atlas_ok=false 的贴图走旧 create_texture：永不进 2D/UI 图集。 */
@@ -158,8 +159,9 @@ static uint8_t srgb_encode_from_linear(float linear, const float* encode_thr) {
 
 /* 启动期资源加载并行度（MAQUE_TEX_THREADS；0/未设 = auto，1 = 关闭）。
  * 仅用于装配期 decode/mip；模拟帧仍单线程。WASM P0 无 pthread，强制 1。 */
-int asset_worker_count() {
+int asset_worker_count(int override_threads) {
 #if defined(__EMSCRIPTEN__) || defined(MQ_PLATFORM_WASM)
+    (void)override_threads;
     return 1;
 #else
     unsigned hw = std::thread::hardware_concurrency();
@@ -168,11 +170,8 @@ int asset_worker_count() {
 #if defined(MQ_PLATFORM_ANDROID)
     n = std::min(n, 4);                       /* 移动端内存更紧：默认最多 4 个 worker */
 #endif
-    if (const char* v = std::getenv("MAQUE_TEX_THREADS"); v && *v) {
-        const int parsed = std::atoi(v);
-        if (parsed > 0) n = std::min(parsed, 32);
-        else if (parsed < 0) n = 1;          /* <0：明确串行；0 = auto */
-    }
+    if (override_threads > 0) n = std::min(override_threads, 32);
+    else if (override_threads < 0) n = 1;    /* <0：明确串行；0 = auto */
     return std::max(1, n);
 #endif
 }
@@ -356,11 +355,13 @@ int Engine::load_texture_srgb(const std::string& path) {
     std::string err;
     if (!read_texture_file(*this, tp.vfs, bytes, err)) {
         std::print("runtime: srgb texture not found '{}'\n", path);
+        tex_cache[key] = -1;
         return -1;
     }
     PreparedTexture prep;
     if (!prepare_texture_rgba(bytes.data(), bytes.size(), /*srgb=*/true, prep, err, 0)) {
         std::print("runtime: srgb decode failed '{}': {}\n", path, err);
+        tex_cache[key] = -1;
         return -1;
     }
     const int32_t id = upload_prepared_texture(*this, prep, /*srgb=*/true,
@@ -385,11 +386,13 @@ int Engine::load_texture_mips(const std::string& path) {
     std::string err;
     if (!read_texture_file(*this, tp.vfs, bytes, err)) {
         std::print("runtime: texture not found '{}'\n", path);
+        tex_cache[key] = -1;
         return -1;
     }
     PreparedTexture prep;
     if (!prepare_texture_rgba(bytes.data(), bytes.size(), /*srgb=*/false, prep, err, 0)) {
         std::print("runtime: decode failed '{}': {}\n", path, err);
+        tex_cache[key] = -1;
         return -1;
     }
     int32_t id = upload_prepared_texture(*this, prep, /*srgb=*/false,
@@ -404,9 +407,7 @@ int Engine::load_texture_mips(const std::string& path) {
  * 只处理文件贴图（builtin/rendertexture 跳过）；按缓存 key 去重、排序 → 上传顺序确定。 */
 void Engine::preload_texture_refs(std::vector<std::pair<std::string, bool>> refs, const char* label) {
     if (refs.empty() || !rapi || !rself) return;
-    if (const char* v = std::getenv("MAQUE_TEX_PRELOAD");
-        v && (std::strcmp(v, "0") == 0 || std::strcmp(v, "off") == 0))
-        return;
+    if (!cfg.tex_preload) return;
     struct Job {
         std::string ref, key, vfs;
         bool srgb = false;
@@ -427,7 +428,7 @@ void Engine::preload_texture_refs(std::vector<std::pair<std::string, bool>> refs
     if (jobs.empty()) return;
     std::sort(jobs.begin(), jobs.end(), [](const Job& a, const Job& b) { return a.key < b.key; });
 
-    const int threads = asset_worker_count();
+    const int threads = asset_worker_count(cfg.tex_threads);
     const auto t0 = std::chrono::steady_clock::now();
     size_t uploaded = 0, failed = 0;
     for (size_t i = 0; i < jobs.size();) {
@@ -491,7 +492,7 @@ void Engine::preload_texture_refs(std::vector<std::pair<std::string, bool>> refs
         }
         i += n;
     }
-    if (std::getenv("MAQUE_TEX_INFO")) {
+    if (cfg.tex_info) {
         const double ms = std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - t0).count();
         std::print("runtime: texture preload '{}': jobs={} uploaded={} failed={} threads={} ({:.1f} ms)\n",
@@ -894,9 +895,7 @@ bool Engine::read_vfs_file(const std::string& path, std::vector<uint8_t>& out) {
 void Engine::preload_mesh_refs(std::vector<std::string> paths) {
     if (paths.empty() || !rapi || !rself) return;
     if (!gltf_env_read) read_gltf_env();   /* render3d_info 决定 parse/upload 诊断日志 */
-    if (const char* v = std::getenv("MAQUE_MESH_PRELOAD");
-        v && (std::strcmp(v, "0") == 0 || std::strcmp(v, "off") == 0))
-        return;
+    if (!cfg.mesh_preload) return;
     std::unordered_set<std::string> seen;
     std::vector<std::string> jobs;
     jobs.reserve(paths.size());
@@ -907,7 +906,7 @@ void Engine::preload_mesh_refs(std::vector<std::string> paths) {
     if (jobs.empty()) return;
     std::sort(jobs.begin(), jobs.end());
 
-    const int threads = asset_worker_count();
+    const int threads = asset_worker_count(cfg.tex_threads);
     const auto t0 = std::chrono::steady_clock::now();
     size_t uploaded = 0, failed = 0;
     for (size_t i = 0; i < jobs.size();) {
@@ -980,7 +979,7 @@ void Engine::preload_mesh_refs(std::vector<std::string> paths) {
         }
         i += n;
     }
-    if (std::getenv("MAQUE_MESH_INFO")) {
+    if (cfg.mesh_info) {
         const double ms = std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - t0).count();
         std::print("runtime: mesh preload: jobs={} uploaded={} failed={} threads={} ({:.1f} ms)\n",

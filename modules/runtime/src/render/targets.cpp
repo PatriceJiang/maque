@@ -23,9 +23,9 @@ const Engine::RenderTextureState* Engine::render_texture_for(int entity) const {
 int Engine::resolve_msaa(int target_override, bool is_render_texture) {
     if (!msaa_env_loaded) {
         msaa_env_loaded = true;
-        if (const char* msaa_env = std::getenv("MAQUE_MSAA")) {
+        if (!cfg.msaa.empty()) {
             msaa_env_set = true;
-            msaa_env_value = std::atoi(msaa_env);
+            msaa_env_value = std::atoi(cfg.msaa.c_str());
         }
     }
     int samples = scene ? scene->desc.msaa_samples : 0;
@@ -368,9 +368,8 @@ void Engine::fill_frame_environment(mq_renderer_frame3d& fr) {
     fr.env.env_rotation = scene->desc.env_rotation * 3.14159265F / 180.0F;
 
     std::string env_path = scene->desc.env_texture;
-    const char* env_force = std::getenv("MAQUE_ENV_IBL");
-    if (env_force && env_force[0] == '1') env_path = "builtin:/textures/studio_env";
-    if (env_force && env_force[0] == '0') env_path.clear();
+    if (!cfg.env_ibl.empty() && cfg.env_ibl[0] == '1') env_path = "builtin:/textures/studio_env";
+    if (!cfg.env_ibl.empty() && cfg.env_ibl[0] == '0') env_path.clear();
     if (!env_path.empty()) load_env_textures(env_path, fr.env.env_texture, fr.env.env_irradiance_texture);
     if (!scene->desc.env_cubemap.empty())
         load_env_cubemap(scene->desc.env_cubemap, fr.env.env_cubemap, fr.env.env_cubemap_irradiance);
@@ -429,7 +428,48 @@ uint64_t Engine::compute_scene_visual_hash() const {
         mix(e.name.data(), e.name.size());
         for (const auto& [tid, slot] : e.comps) {
             mix(&tid, sizeof tid);
-            mix(slot.data(), slot.size());
+            const mq_type_desc* d = slot.desc;
+            if (!d || !(d->flags & MQ_TYPE_DYNAMIC)) {
+                mix(slot.data(), slot.size());
+                continue;
+            }
+            /* 含动态成员（string/vector）的组件逐字段哈希真实内容而非堆指针，防止原地改文漏重绘 RT。 */
+            for (uint32_t fi = 0; fi < d->field_count; ++fi) {
+                const mq_field_desc* f = &d->fields[fi];
+                const uint8_t* fp = slot.data() + f->offset;
+                if (f->kind == MQ_TK_STRING) {
+                    const auto* s = reinterpret_cast<const std::string*>(fp);
+                    const size_t slen = s->size();
+                    mix(&slen, sizeof slen);
+                    if (slen) mix(s->data(), slen);
+                } else if (f->kind == MQ_TK_ARRAY_DYN && f->container_size && f->container_elem) {
+                    const uint32_t cnt = f->container_size(fp);
+                    mix(&cnt, sizeof cnt);
+                    if (f->elem_type_id == MQ_ELEM_TYPE_STRING) {
+                        for (uint32_t i = 0; i < cnt; ++i) {
+                            const auto* s = static_cast<const std::string*>(f->container_elem(const_cast<void*>(static_cast<const void*>(fp)), i));
+                            const size_t slen = s ? s->size() : 0;
+                            mix(&slen, sizeof slen);
+                            if (slen) mix(s->data(), slen);
+                        }
+                    }
+                } else if (f->kind == MQ_TK_STRUCT) {
+                    const mq_type_desc* ft = mq_reflect_type_by_id(reflect, f->type_id);
+                    if (ft && !(ft->flags & MQ_TYPE_DYNAMIC)) mix(fp, ft->size);
+                } else if (f->kind == MQ_TK_F32 || f->kind == MQ_TK_I32 || f->kind == MQ_TK_U32) {
+                    mix(fp, 4);
+                } else if (f->kind == MQ_TK_F64 || f->kind == MQ_TK_I64 || f->kind == MQ_TK_U64 ||
+                           f->kind == MQ_TK_ENTITY_REF || f->kind == MQ_TK_ASSET_REF) {
+                    mix(fp, 8);
+                } else if (f->kind == MQ_TK_I16 || f->kind == MQ_TK_U16) {
+                    mix(fp, 2);
+                } else if (f->kind == MQ_TK_BOOL || f->kind == MQ_TK_I8 || f->kind == MQ_TK_U8) {
+                    mix(fp, 1);
+                } else if (f->kind == MQ_TK_ENUM) {
+                    const mq_type_desc* et = mq_reflect_type_by_id(reflect, f->type_id);
+                    mix(fp, et && et->size ? et->size : 4);
+                }
+            }
         }
     }
     return h;

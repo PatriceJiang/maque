@@ -33,7 +33,7 @@ bool decode_mp3(const uint8_t* data, size_t size, std::shared_ptr<Clip>& out, st
         return false;
     }
 
-    constexpr uint64_t kMaxFrames = 48000ull * 60ull * 2ull;   // 2 分钟
+    constexpr uint64_t kMaxFrames = 48000ull * 60ull * 15ull;  // 15 分钟（覆盖常规游戏完整 BGM）
     std::vector<float> samples;
     std::vector<float> chunk((size_t)2048 * channels);
     for (;;) {
@@ -41,7 +41,7 @@ bool decode_mp3(const uint8_t* data, size_t size, std::shared_ptr<Clip>& out, st
         if (got == 0) break;
         if (samples.size() + (size_t)got * channels > (size_t)kMaxFrames * channels) {
             drmp3_uninit(&dec);
-            error = "mp3: too long (max 2 min)";
+            error = "mp3: too long (max 15 min)";
             return false;
         }
         samples.insert(samples.end(), chunk.begin(), chunk.begin() + (size_t)got * channels);

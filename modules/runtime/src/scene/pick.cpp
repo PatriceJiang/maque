@@ -201,12 +201,14 @@ Engine::PickHit Engine::pick_sphere_overlap(const float center[3], float radius)
     for_each_mesh_obb(*this, [&](int idx, const float* model, const float* bmin, const float* bmax) {
         float inv[16];
         if (!m4_invert(model, inv)) return;
-        const float r_local = radius / model_min_scale(model);
+        const float scale = model_min_scale(model);
+        const float r_local = radius / scale;
         const float dist = local_point_aabb_dist(inv, center, bmin, bmax);
         if (dist <= r_local) {
-            if (best.entity < 0 || dist < best.distance) {
+            const float world_dist = dist * scale;
+            if (best.entity < 0 || world_dist < best.distance) {
                 best.entity = idx;
-                best.distance = dist * model_min_scale(model);
+                best.distance = world_dist;
                 std::memcpy(best.point, center, sizeof best.point);
             }
         }
@@ -278,7 +280,7 @@ Engine::PickHit Engine::pick_obb_overlap(const float center[3], const float half
 
 Engine::PickHit Engine::pick_screen(float x, float y) {
     PickHit miss;
-    if (std::getenv("MAQUE_PICK_INFO")) {
+    if (cfg.pick_info) {
         std::print(stderr,
                    "[pick] ask=({:.1f},{:.1f}) valid={} has3d={} cam_tw/th={}x{} cur_tw/th={}x{} "
                    "canvas={:.0f}x{:.0f} s={:.3f},{:.3f}\n",
@@ -298,12 +300,8 @@ Engine::PickHit Engine::pick_screen(float x, float y) {
 
     /* 世界坐标（y 向上，input_x/input_y 同一套）→ 设计坐标（y 向下）→ 渲染目标像素。 */
     const float design_h = (float)(H > 0 ? H : (scene->desc.height > 0 ? scene->desc.height : 1));
-    float design_x = x;
-    const int views = nviews > 0 ? nviews : 1;
-    if (views > 1 && W > 0) {
-        const int view = std::clamp((int)std::floor(x / (float)W), 0, views - 1);
-        design_x = x + (float)view * (float)W;    /* 输入坐标已按单视图折算 → 还原整行设计坐标 */
-    }
+    /* x 已是世界/设计横坐标（单视图 [0,W) 或多视图 [0,views*W)），不再额外加 view*W 造成双倍偏移。 */
+    const float design_x = x;
     const float design_y = design_h - y;
     const float rx = (float)pick_tw / canvas.window_w;
     const float ry = (float)pick_th / canvas.window_h;
@@ -329,7 +327,7 @@ Engine::PickHit Engine::pick_screen(float x, float y) {
         return miss;
     if (!m4_project4(inv, ndc_x, ndc_y, 1.0F, 1.0F, far_p))
         return miss;
-    if (std::getenv("MAQUE_PICK_INFO")) {
+    if (cfg.pick_info) {
         std::print(stderr,
                    "[pick] in=({:.1f},{:.1f}) tw/th={}x{} canvas={:.0f}x{:.0f} s={:.3f},{:.3f} "
                    "off={:.1f},{:.1f} tx/ty={:.1f},{:.1f} vp={:.1f},{:.1f},{:.1f},{:.1f} "

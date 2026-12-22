@@ -26,8 +26,10 @@ static void curl_ensure_init() {
 
 static size_t curl_write(char* ptr, size_t sz, size_t nm, void* ud) {
     auto* out = (Blob*)ud;
-    out->insert(out->end(), (uint8_t*)ptr, (uint8_t*)ptr + sz * nm);
-    return sz * nm;
+    const size_t bytes = sz * nm;
+    if (bytes > kMaxValueBytes || out->size() > kMaxValueBytes - bytes) return 0;
+    out->insert(out->end(), (uint8_t*)ptr, (uint8_t*)ptr + bytes);
+    return bytes;
 }
 
 /* HTTP 状态码 → 存储错误码。 */
@@ -49,6 +51,13 @@ static int http_request(const std::string& url, const char* method, const void* 
     curl_easy_setopt(c, CURLOPT_WRITEDATA, &out_body);
     curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(c, CURLOPT_MAXREDIRS, 5L);
+#if defined(LIBCURL_VERSION_NUM) && LIBCURL_VERSION_NUM >= 0x075500
+    curl_easy_setopt(c, CURLOPT_PROTOCOLS_STR, "http,https");
+    curl_easy_setopt(c, CURLOPT_REDIR_PROTOCOLS_STR, "http,https");
+#else
+    curl_easy_setopt(c, CURLOPT_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
+    curl_easy_setopt(c, CURLOPT_REDIR_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
+#endif
     curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L);
     curl_easy_setopt(c, CURLOPT_USERAGENT, "maque-storage/1");
     curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, kConnectTimeoutSec);
@@ -71,6 +80,7 @@ int http_apply(const std::string& base_url, const Request& req, Response& out) {
 #ifdef MQ_HAVE_CURL
     const std::string item = base_url + url_path(req.ns, req.key);
     switch (req.op) {
+        case Op::Exists:
         case Op::Get:
             return http_request(item, "GET", nullptr, 0, out.value);
         case Op::Put:

@@ -64,20 +64,20 @@ static const mq_field_accessor mq_acc_anim_AnimatedSprite[] = {
     { 0, 0, 0, 0, mq_acc_anim_AnimatedSprite_material_getp, mq_acc_anim_AnimatedSprite_material_getmp },
 };
 static const mq_field_desc mq_fields_anim_AnimatedSprite[] = {
-    { "frames", (uint32_t)offsetof(anim::AnimatedSprite, frames), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[0] },
-    { "animation", (uint32_t)offsetof(anim::AnimatedSprite, animation), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[1] },
-    { "autoplay", (uint32_t)offsetof(anim::AnimatedSprite, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[2] },
-    { "play_mode", (uint32_t)offsetof(anim::AnimatedSprite, play_mode), MQ_TK_ENUM, 3819653223u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[3] },
-    { "fps", (uint32_t)offsetof(anim::AnimatedSprite, fps), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[4] },
-    { "speed", (uint32_t)offsetof(anim::AnimatedSprite, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[5] },
-    { "frame", (uint32_t)offsetof(anim::AnimatedSprite, frame), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[6] },
-    { "time", (uint32_t)offsetof(anim::AnimatedSprite, time), MQ_TK_F32, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[7] },
-    { "playing", (uint32_t)offsetof(anim::AnimatedSprite, playing), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[8] },
-    { "flip", (uint32_t)offsetof(anim::AnimatedSprite, flip), MQ_TK_ENUM, 577626198u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[9] },
-    { "color", (uint32_t)offsetof(anim::AnimatedSprite, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[10] },
-    { "pivot", (uint32_t)offsetof(anim::AnimatedSprite, pivot), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[11] },
-    { "z_index", (uint32_t)offsetof(anim::AnimatedSprite, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[12] },
-    { "material", (uint32_t)offsetof(anim::AnimatedSprite, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[13] },
+    { "frames", (uint32_t)offsetof(anim::AnimatedSprite, frames), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[0], MQ_TK_BOOL },
+    { "animation", (uint32_t)offsetof(anim::AnimatedSprite, animation), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[1], MQ_TK_BOOL },
+    { "autoplay", (uint32_t)offsetof(anim::AnimatedSprite, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[2], MQ_TK_BOOL },
+    { "play_mode", (uint32_t)offsetof(anim::AnimatedSprite, play_mode), MQ_TK_ENUM, 3819653223u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[3], MQ_TK_BOOL },
+    { "fps", (uint32_t)offsetof(anim::AnimatedSprite, fps), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[4], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(anim::AnimatedSprite, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[5], MQ_TK_BOOL },
+    { "frame", (uint32_t)offsetof(anim::AnimatedSprite, frame), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[6], MQ_TK_BOOL },
+    { "time", (uint32_t)offsetof(anim::AnimatedSprite, time), MQ_TK_F32, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[7], MQ_TK_BOOL },
+    { "playing", (uint32_t)offsetof(anim::AnimatedSprite, playing), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[8], MQ_TK_BOOL },
+    { "flip", (uint32_t)offsetof(anim::AnimatedSprite, flip), MQ_TK_ENUM, 577626198u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[9], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(anim::AnimatedSprite, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[10], MQ_TK_BOOL },
+    { "pivot", (uint32_t)offsetof(anim::AnimatedSprite, pivot), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[11], MQ_TK_BOOL },
+    { "z_index", (uint32_t)offsetof(anim::AnimatedSprite, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[12], MQ_TK_BOOL },
+    { "material", (uint32_t)offsetof(anim::AnimatedSprite, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimatedSprite[13], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_anim_AnimationPlayer_clip_getp(const void* p) { const auto& s = *static_cast<const anim::AnimationPlayer*>(p); return &s.clip; }
@@ -110,15 +110,15 @@ static const mq_field_accessor mq_acc_anim_AnimationPlayer[] = {
     { 0, 0, 0, 0, mq_acc_anim_AnimationPlayer_event_sink_getp, mq_acc_anim_AnimationPlayer_event_sink_getmp },
 };
 static const mq_field_desc mq_fields_anim_AnimationPlayer[] = {
-    { "clip", (uint32_t)offsetof(anim::AnimationPlayer, clip), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[0] },
-    { "autoplay", (uint32_t)offsetof(anim::AnimationPlayer, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[1] },
-    { "loop", (uint32_t)offsetof(anim::AnimationPlayer, loop), MQ_TK_ENUM, 3389167963u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[2] },
-    { "update_mode", (uint32_t)offsetof(anim::AnimationPlayer, update_mode), MQ_TK_ENUM, 1148137276u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[3] },
-    { "speed", (uint32_t)offsetof(anim::AnimationPlayer, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[4] },
-    { "playing", (uint32_t)offsetof(anim::AnimationPlayer, playing), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[5] },
-    { "time", (uint32_t)offsetof(anim::AnimationPlayer, time), MQ_TK_F32, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[6] },
-    { "track_mask", (uint32_t)offsetof(anim::AnimationPlayer, track_mask), MQ_TK_U64, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[7] },
-    { "event_sink", (uint32_t)offsetof(anim::AnimationPlayer, event_sink), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[8] },
+    { "clip", (uint32_t)offsetof(anim::AnimationPlayer, clip), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[0], MQ_TK_BOOL },
+    { "autoplay", (uint32_t)offsetof(anim::AnimationPlayer, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[1], MQ_TK_BOOL },
+    { "loop", (uint32_t)offsetof(anim::AnimationPlayer, loop), MQ_TK_ENUM, 3389167963u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[2], MQ_TK_BOOL },
+    { "update_mode", (uint32_t)offsetof(anim::AnimationPlayer, update_mode), MQ_TK_ENUM, 1148137276u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[3], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(anim::AnimationPlayer, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[4], MQ_TK_BOOL },
+    { "playing", (uint32_t)offsetof(anim::AnimationPlayer, playing), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[5], MQ_TK_BOOL },
+    { "time", (uint32_t)offsetof(anim::AnimationPlayer, time), MQ_TK_F32, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[6], MQ_TK_BOOL },
+    { "track_mask", (uint32_t)offsetof(anim::AnimationPlayer, track_mask), MQ_TK_U64, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[7], MQ_TK_BOOL },
+    { "event_sink", (uint32_t)offsetof(anim::AnimationPlayer, event_sink), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimationPlayer[8], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_anim_Animator_controller_getp(const void* p) { const auto& s = *static_cast<const anim::Animator*>(p); return &s.controller; }
@@ -148,14 +148,14 @@ static const mq_field_accessor mq_acc_anim_Animator[] = {
     { 0, 0, 0, 0, mq_acc_anim_Animator_target_getp, mq_acc_anim_Animator_target_getmp },
 };
 static const mq_field_desc mq_fields_anim_Animator[] = {
-    { "controller", (uint32_t)offsetof(anim::Animator, controller), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[0] },
-    { "parameters", (uint32_t)offsetof(anim::Animator, parameters), MQ_TK_ARRAY_FIXED, 2767010176u, 16u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[1] },
-    { "param_count", (uint32_t)offsetof(anim::Animator, param_count), MQ_TK_U8, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[2] },
-    { "current_state", (uint32_t)offsetof(anim::Animator, current_state), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[3] },
-    { "normalized_time", (uint32_t)offsetof(anim::Animator, normalized_time), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[4] },
-    { "speed", (uint32_t)offsetof(anim::Animator, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[5] },
-    { "apply_physics", (uint32_t)offsetof(anim::Animator, apply_physics), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[6] },
-    { "target", (uint32_t)offsetof(anim::Animator, target), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[7] },
+    { "controller", (uint32_t)offsetof(anim::Animator, controller), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[0], MQ_TK_BOOL },
+    { "parameters", (uint32_t)offsetof(anim::Animator, parameters), MQ_TK_ARRAY_FIXED, 2767010176u, 16u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[1], MQ_TK_STRUCT },
+    { "param_count", (uint32_t)offsetof(anim::Animator, param_count), MQ_TK_U8, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[2], MQ_TK_BOOL },
+    { "current_state", (uint32_t)offsetof(anim::Animator, current_state), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[3], MQ_TK_BOOL },
+    { "normalized_time", (uint32_t)offsetof(anim::Animator, normalized_time), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[4], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(anim::Animator, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[5], MQ_TK_BOOL },
+    { "apply_physics", (uint32_t)offsetof(anim::Animator, apply_physics), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[6], MQ_TK_BOOL },
+    { "target", (uint32_t)offsetof(anim::Animator, target), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Animator[7], MQ_TK_BOOL },
 };
 
 static double mq_acc_anim_AnimParam_name_hash_getf(const void* p) { const auto& s = *static_cast<const anim::AnimParam*>(p); return static_cast<double>(s.name_hash); }
@@ -173,10 +173,10 @@ static const mq_field_accessor mq_acc_anim_AnimParam[] = {
     { mq_acc_anim_AnimParam_ivalue_getf, mq_acc_anim_AnimParam_ivalue_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_anim_AnimParam[] = {
-    { "name_hash", (uint32_t)offsetof(anim::AnimParam, name_hash), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimParam[0] },
-    { "type", (uint32_t)offsetof(anim::AnimParam, type), MQ_TK_ENUM, 3075390472u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimParam[1] },
-    { "value", (uint32_t)offsetof(anim::AnimParam, value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimParam[2] },
-    { "ivalue", (uint32_t)offsetof(anim::AnimParam, ivalue), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimParam[3] },
+    { "name_hash", (uint32_t)offsetof(anim::AnimParam, name_hash), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimParam[0], MQ_TK_BOOL },
+    { "type", (uint32_t)offsetof(anim::AnimParam, type), MQ_TK_ENUM, 3075390472u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimParam[1], MQ_TK_BOOL },
+    { "value", (uint32_t)offsetof(anim::AnimParam, value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimParam[2], MQ_TK_BOOL },
+    { "ivalue", (uint32_t)offsetof(anim::AnimParam, ivalue), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_AnimParam[3], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_anim_BonePose_position_getp(const void* p) { const auto& s = *static_cast<const anim::BonePose*>(p); return &s.position; }
@@ -191,9 +191,9 @@ static const mq_field_accessor mq_acc_anim_BonePose[] = {
     { 0, 0, 0, 0, mq_acc_anim_BonePose_scale_getp, mq_acc_anim_BonePose_scale_getmp },
 };
 static const mq_field_desc mq_fields_anim_BonePose[] = {
-    { "position", (uint32_t)offsetof(anim::BonePose, position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_BonePose[0] },
-    { "rotation", (uint32_t)offsetof(anim::BonePose, rotation), MQ_TK_STRUCT, 1809161124u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_BonePose[1] },
-    { "scale", (uint32_t)offsetof(anim::BonePose, scale), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_BonePose[2] },
+    { "position", (uint32_t)offsetof(anim::BonePose, position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_BonePose[0], MQ_TK_BOOL },
+    { "rotation", (uint32_t)offsetof(anim::BonePose, rotation), MQ_TK_STRUCT, 1809161124u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_BonePose[1], MQ_TK_BOOL },
+    { "scale", (uint32_t)offsetof(anim::BonePose, scale), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_BonePose[2], MQ_TK_BOOL },
 };
 
 static double mq_acc_anim_Curve_interp_getf(const void* p) { const auto& s = *static_cast<const anim::Curve*>(p); return static_cast<double>(static_cast<int64_t>(s.interp)); }
@@ -208,9 +208,9 @@ static const mq_field_accessor mq_acc_anim_Curve[] = {
     { 0, 0, 0, 0, mq_acc_anim_Curve_keys_getp, mq_acc_anim_Curve_keys_getmp },
 };
 static const mq_field_desc mq_fields_anim_Curve[] = {
-    { "interp", (uint32_t)offsetof(anim::Curve, interp), MQ_TK_ENUM, 2154681411u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Curve[0] },
-    { "count", (uint32_t)offsetof(anim::Curve, count), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Curve[1] },
-    { "keys", (uint32_t)offsetof(anim::Curve, keys), MQ_TK_ARRAY_FIXED, 1020666756u, 8u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Curve[2] },
+    { "interp", (uint32_t)offsetof(anim::Curve, interp), MQ_TK_ENUM, 2154681411u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Curve[0], MQ_TK_BOOL },
+    { "count", (uint32_t)offsetof(anim::Curve, count), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Curve[1], MQ_TK_BOOL },
+    { "keys", (uint32_t)offsetof(anim::Curve, keys), MQ_TK_ARRAY_FIXED, 1020666756u, 8u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Curve[2], MQ_TK_STRUCT },
 };
 
 static double mq_acc_anim_CurveKey_t_getf(const void* p) { const auto& s = *static_cast<const anim::CurveKey*>(p); return static_cast<double>(s.t); }
@@ -228,10 +228,10 @@ static const mq_field_accessor mq_acc_anim_CurveKey[] = {
     { mq_acc_anim_CurveKey_out_tangent_getf, mq_acc_anim_CurveKey_out_tangent_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_anim_CurveKey[] = {
-    { "t", (uint32_t)offsetof(anim::CurveKey, t), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_CurveKey[0] },
-    { "value", (uint32_t)offsetof(anim::CurveKey, value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_CurveKey[1] },
-    { "in_tangent", (uint32_t)offsetof(anim::CurveKey, in_tangent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_CurveKey[2] },
-    { "out_tangent", (uint32_t)offsetof(anim::CurveKey, out_tangent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_CurveKey[3] },
+    { "t", (uint32_t)offsetof(anim::CurveKey, t), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_CurveKey[0], MQ_TK_BOOL },
+    { "value", (uint32_t)offsetof(anim::CurveKey, value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_CurveKey[1], MQ_TK_BOOL },
+    { "in_tangent", (uint32_t)offsetof(anim::CurveKey, in_tangent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_CurveKey[2], MQ_TK_BOOL },
+    { "out_tangent", (uint32_t)offsetof(anim::CurveKey, out_tangent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_CurveKey[3], MQ_TK_BOOL },
 };
 
 static double mq_acc_anim_DbAnimState_time_getf(const void* p) { const auto& s = *static_cast<const anim::DbAnimState*>(p); return static_cast<double>(s.time); }
@@ -252,11 +252,11 @@ static const mq_field_accessor mq_acc_anim_DbAnimState[] = {
     { mq_acc_anim_DbAnimState_complete_getf, mq_acc_anim_DbAnimState_complete_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_anim_DbAnimState[] = {
-    { "time", (uint32_t)offsetof(anim::DbAnimState, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[0] },
-    { "duration", (uint32_t)offsetof(anim::DbAnimState, duration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[1] },
-    { "play_times", (uint32_t)offsetof(anim::DbAnimState, play_times), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[2] },
-    { "loop", (uint32_t)offsetof(anim::DbAnimState, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[3] },
-    { "complete", (uint32_t)offsetof(anim::DbAnimState, complete), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[4] },
+    { "time", (uint32_t)offsetof(anim::DbAnimState, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[0], MQ_TK_BOOL },
+    { "duration", (uint32_t)offsetof(anim::DbAnimState, duration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[1], MQ_TK_BOOL },
+    { "play_times", (uint32_t)offsetof(anim::DbAnimState, play_times), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[2], MQ_TK_BOOL },
+    { "loop", (uint32_t)offsetof(anim::DbAnimState, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[3], MQ_TK_BOOL },
+    { "complete", (uint32_t)offsetof(anim::DbAnimState, complete), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DbAnimState[4], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_anim_DragonBonesSkeleton_skeleton_gets(const void* p) { const auto& s = *static_cast<const anim::DragonBonesSkeleton*>(p); return s.skeleton.c_str(); }
@@ -307,19 +307,19 @@ static const mq_field_accessor mq_acc_anim_DragonBonesSkeleton[] = {
     { mq_acc_anim_DragonBonesSkeleton_instance_getf, mq_acc_anim_DragonBonesSkeleton_instance_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_anim_DragonBonesSkeleton[] = {
-    { "skeleton", (uint32_t)offsetof(anim::DragonBonesSkeleton, skeleton), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[0] },
-    { "atlas", (uint32_t)offsetof(anim::DragonBonesSkeleton, atlas), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[1] },
-    { "armature", (uint32_t)offsetof(anim::DragonBonesSkeleton, armature), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[2] },
-    { "skin", (uint32_t)offsetof(anim::DragonBonesSkeleton, skin), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[3] },
-    { "animation", (uint32_t)offsetof(anim::DragonBonesSkeleton, animation), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[4] },
-    { "autoplay", (uint32_t)offsetof(anim::DragonBonesSkeleton, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[5] },
-    { "play_mode", (uint32_t)offsetof(anim::DragonBonesSkeleton, play_mode), MQ_TK_ENUM, 3819653223u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[6] },
-    { "speed", (uint32_t)offsetof(anim::DragonBonesSkeleton, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[7] },
-    { "flip", (uint32_t)offsetof(anim::DragonBonesSkeleton, flip), MQ_TK_ENUM, 577626198u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[8] },
-    { "color", (uint32_t)offsetof(anim::DragonBonesSkeleton, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[9] },
-    { "z_index", (uint32_t)offsetof(anim::DragonBonesSkeleton, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[10] },
-    { "state", (uint32_t)offsetof(anim::DragonBonesSkeleton, state), MQ_TK_STRUCT, 3529795966u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[11] },
-    { "instance", (uint32_t)offsetof(anim::DragonBonesSkeleton, instance), MQ_TK_U64, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[12] },
+    { "skeleton", (uint32_t)offsetof(anim::DragonBonesSkeleton, skeleton), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[0], MQ_TK_BOOL },
+    { "atlas", (uint32_t)offsetof(anim::DragonBonesSkeleton, atlas), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[1], MQ_TK_BOOL },
+    { "armature", (uint32_t)offsetof(anim::DragonBonesSkeleton, armature), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[2], MQ_TK_BOOL },
+    { "skin", (uint32_t)offsetof(anim::DragonBonesSkeleton, skin), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[3], MQ_TK_BOOL },
+    { "animation", (uint32_t)offsetof(anim::DragonBonesSkeleton, animation), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[4], MQ_TK_BOOL },
+    { "autoplay", (uint32_t)offsetof(anim::DragonBonesSkeleton, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[5], MQ_TK_BOOL },
+    { "play_mode", (uint32_t)offsetof(anim::DragonBonesSkeleton, play_mode), MQ_TK_ENUM, 3819653223u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[6], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(anim::DragonBonesSkeleton, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[7], MQ_TK_BOOL },
+    { "flip", (uint32_t)offsetof(anim::DragonBonesSkeleton, flip), MQ_TK_ENUM, 577626198u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[8], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(anim::DragonBonesSkeleton, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[9], MQ_TK_BOOL },
+    { "z_index", (uint32_t)offsetof(anim::DragonBonesSkeleton, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[10], MQ_TK_BOOL },
+    { "state", (uint32_t)offsetof(anim::DragonBonesSkeleton, state), MQ_TK_STRUCT, 3529795966u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[11], MQ_TK_BOOL },
+    { "instance", (uint32_t)offsetof(anim::DragonBonesSkeleton, instance), MQ_TK_U64, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_DragonBonesSkeleton[12], MQ_TK_BOOL },
 };
 
 static double mq_acc_anim_Gradient_count_getf(const void* p) { const auto& s = *static_cast<const anim::Gradient*>(p); return static_cast<double>(s.count); }
@@ -331,8 +331,8 @@ static const mq_field_accessor mq_acc_anim_Gradient[] = {
     { 0, 0, 0, 0, mq_acc_anim_Gradient_stops_getp, mq_acc_anim_Gradient_stops_getmp },
 };
 static const mq_field_desc mq_fields_anim_Gradient[] = {
-    { "count", (uint32_t)offsetof(anim::Gradient, count), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Gradient[0] },
-    { "stops", (uint32_t)offsetof(anim::Gradient, stops), MQ_TK_ARRAY_FIXED, 3921250374u, 8u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Gradient[1] },
+    { "count", (uint32_t)offsetof(anim::Gradient, count), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Gradient[0], MQ_TK_BOOL },
+    { "stops", (uint32_t)offsetof(anim::Gradient, stops), MQ_TK_ARRAY_FIXED, 3921250374u, 8u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Gradient[1], MQ_TK_STRUCT },
 };
 
 static double mq_acc_anim_GradientStop_t_getf(const void* p) { const auto& s = *static_cast<const anim::GradientStop*>(p); return static_cast<double>(s.t); }
@@ -344,8 +344,8 @@ static const mq_field_accessor mq_acc_anim_GradientStop[] = {
     { 0, 0, 0, 0, mq_acc_anim_GradientStop_color_getp, mq_acc_anim_GradientStop_color_getmp },
 };
 static const mq_field_desc mq_fields_anim_GradientStop[] = {
-    { "t", (uint32_t)offsetof(anim::GradientStop, t), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_GradientStop[0] },
-    { "color", (uint32_t)offsetof(anim::GradientStop, color), MQ_TK_STRUCT, 4177408449u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_GradientStop[1] },
+    { "t", (uint32_t)offsetof(anim::GradientStop, t), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_GradientStop[0], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(anim::GradientStop, color), MQ_TK_STRUCT, 4177408449u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_GradientStop[1], MQ_TK_BOOL },
 };
 
 static double mq_acc_anim_ParticleEmitter_mode_getf(const void* p) { const auto& s = *static_cast<const anim::ParticleEmitter*>(p); return static_cast<double>(static_cast<int64_t>(s.mode)); }
@@ -417,28 +417,28 @@ static const mq_field_accessor mq_acc_anim_ParticleEmitter[] = {
     { mq_acc_anim_ParticleEmitter_rng_state_getf, mq_acc_anim_ParticleEmitter_rng_state_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_anim_ParticleEmitter[] = {
-    { "mode", (uint32_t)offsetof(anim::ParticleEmitter, mode), MQ_TK_ENUM, 444600279u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[0] },
-    { "sim_space", (uint32_t)offsetof(anim::ParticleEmitter, sim_space), MQ_TK_ENUM, 2468039825u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[1] },
-    { "texture", (uint32_t)offsetof(anim::ParticleEmitter, texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[2] },
-    { "material", (uint32_t)offsetof(anim::ParticleEmitter, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[3] },
-    { "blend", (uint32_t)offsetof(anim::ParticleEmitter, blend), MQ_TK_ENUM, 205620382u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[4] },
-    { "shape", (uint32_t)offsetof(anim::ParticleEmitter, shape), MQ_TK_ENUM, 3106929615u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[5] },
-    { "shape_size", (uint32_t)offsetof(anim::ParticleEmitter, shape_size), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[6] },
-    { "shape_angle", (uint32_t)offsetof(anim::ParticleEmitter, shape_angle), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[7] },
-    { "rate", (uint32_t)offsetof(anim::ParticleEmitter, rate), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[8] },
-    { "burst_count", (uint32_t)offsetof(anim::ParticleEmitter, burst_count), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[9] },
-    { "lifetime", (uint32_t)offsetof(anim::ParticleEmitter, lifetime), MQ_TK_STRUCT, 14099437u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[10] },
-    { "start_speed", (uint32_t)offsetof(anim::ParticleEmitter, start_speed), MQ_TK_STRUCT, 14099437u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[11] },
-    { "gravity", (uint32_t)offsetof(anim::ParticleEmitter, gravity), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[12] },
-    { "start_size", (uint32_t)offsetof(anim::ParticleEmitter, start_size), MQ_TK_STRUCT, 14099437u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[13] },
-    { "size_over_life", (uint32_t)offsetof(anim::ParticleEmitter, size_over_life), MQ_TK_STRUCT, 14099437u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[14] },
-    { "color_over_life", (uint32_t)offsetof(anim::ParticleEmitter, color_over_life), MQ_TK_STRUCT, 2176610286u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[15] },
-    { "max_particles", (uint32_t)offsetof(anim::ParticleEmitter, max_particles), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[16] },
-    { "seed", (uint32_t)offsetof(anim::ParticleEmitter, seed), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[17] },
-    { "prewarm", (uint32_t)offsetof(anim::ParticleEmitter, prewarm), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[18] },
-    { "emit", (uint32_t)offsetof(anim::ParticleEmitter, emit), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[19] },
-    { "sort_mode", (uint32_t)offsetof(anim::ParticleEmitter, sort_mode), MQ_TK_ENUM, 4012539153u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[20] },
-    { "rng_state", (uint32_t)offsetof(anim::ParticleEmitter, rng_state), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[21] },
+    { "mode", (uint32_t)offsetof(anim::ParticleEmitter, mode), MQ_TK_ENUM, 444600279u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[0], MQ_TK_BOOL },
+    { "sim_space", (uint32_t)offsetof(anim::ParticleEmitter, sim_space), MQ_TK_ENUM, 2468039825u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[1], MQ_TK_BOOL },
+    { "texture", (uint32_t)offsetof(anim::ParticleEmitter, texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[2], MQ_TK_BOOL },
+    { "material", (uint32_t)offsetof(anim::ParticleEmitter, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[3], MQ_TK_BOOL },
+    { "blend", (uint32_t)offsetof(anim::ParticleEmitter, blend), MQ_TK_ENUM, 205620382u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[4], MQ_TK_BOOL },
+    { "shape", (uint32_t)offsetof(anim::ParticleEmitter, shape), MQ_TK_ENUM, 3106929615u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[5], MQ_TK_BOOL },
+    { "shape_size", (uint32_t)offsetof(anim::ParticleEmitter, shape_size), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[6], MQ_TK_BOOL },
+    { "shape_angle", (uint32_t)offsetof(anim::ParticleEmitter, shape_angle), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[7], MQ_TK_BOOL },
+    { "rate", (uint32_t)offsetof(anim::ParticleEmitter, rate), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[8], MQ_TK_BOOL },
+    { "burst_count", (uint32_t)offsetof(anim::ParticleEmitter, burst_count), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[9], MQ_TK_BOOL },
+    { "lifetime", (uint32_t)offsetof(anim::ParticleEmitter, lifetime), MQ_TK_STRUCT, 14099437u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[10], MQ_TK_BOOL },
+    { "start_speed", (uint32_t)offsetof(anim::ParticleEmitter, start_speed), MQ_TK_STRUCT, 14099437u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[11], MQ_TK_BOOL },
+    { "gravity", (uint32_t)offsetof(anim::ParticleEmitter, gravity), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[12], MQ_TK_BOOL },
+    { "start_size", (uint32_t)offsetof(anim::ParticleEmitter, start_size), MQ_TK_STRUCT, 14099437u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[13], MQ_TK_BOOL },
+    { "size_over_life", (uint32_t)offsetof(anim::ParticleEmitter, size_over_life), MQ_TK_STRUCT, 14099437u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[14], MQ_TK_BOOL },
+    { "color_over_life", (uint32_t)offsetof(anim::ParticleEmitter, color_over_life), MQ_TK_STRUCT, 2176610286u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[15], MQ_TK_BOOL },
+    { "max_particles", (uint32_t)offsetof(anim::ParticleEmitter, max_particles), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[16], MQ_TK_BOOL },
+    { "seed", (uint32_t)offsetof(anim::ParticleEmitter, seed), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[17], MQ_TK_BOOL },
+    { "prewarm", (uint32_t)offsetof(anim::ParticleEmitter, prewarm), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[18], MQ_TK_BOOL },
+    { "emit", (uint32_t)offsetof(anim::ParticleEmitter, emit), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[19], MQ_TK_BOOL },
+    { "sort_mode", (uint32_t)offsetof(anim::ParticleEmitter, sort_mode), MQ_TK_ENUM, 4012539153u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[20], MQ_TK_BOOL },
+    { "rng_state", (uint32_t)offsetof(anim::ParticleEmitter, rng_state), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_anim_ParticleEmitter[21], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_anim_Skeleton_skeleton_getp(const void* p) { const auto& s = *static_cast<const anim::Skeleton*>(p); return &s.skeleton; }
@@ -466,12 +466,12 @@ static uint32_t mq_dyn_anim_Skeleton_skinning_matrices_size(const void* f) { ret
 static void mq_dyn_anim_Skeleton_skinning_matrices_resize(void* f, uint32_t n) { static_cast<std::vector<math::Mat4>*>(f)->resize(n); }
 static void* mq_dyn_anim_Skeleton_skinning_matrices_elem(void* f, uint32_t i) { return &static_cast<std::vector<math::Mat4>*>(f)->at(i); }
 static const mq_field_desc mq_fields_anim_Skeleton[] = {
-    { "skeleton", (uint32_t)offsetof(anim::Skeleton, skeleton), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Skeleton[0] },
-    { "bone_root", (uint32_t)offsetof(anim::Skeleton, bone_root), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Skeleton[1] },
-    { "skinning_mode", (uint32_t)offsetof(anim::Skeleton, skinning_mode), MQ_TK_ENUM, 371730434u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Skeleton[2] },
-    { "poses", (uint32_t)offsetof(anim::Skeleton, poses), MQ_TK_ARRAY_DYN, 615011289u, 0u, 1u, 615011289u, mq_dyn_anim_Skeleton_poses_clear, mq_dyn_anim_Skeleton_poses_size, mq_dyn_anim_Skeleton_poses_resize, mq_dyn_anim_Skeleton_poses_elem, &mq_acc_anim_Skeleton[3] },
-    { "skinning_matrices", (uint32_t)offsetof(anim::Skeleton, skinning_matrices), MQ_TK_ARRAY_DYN, 4084314145u, 0u, 1u, 4084314145u, mq_dyn_anim_Skeleton_skinning_matrices_clear, mq_dyn_anim_Skeleton_skinning_matrices_size, mq_dyn_anim_Skeleton_skinning_matrices_resize, mq_dyn_anim_Skeleton_skinning_matrices_elem, &mq_acc_anim_Skeleton[4] },
-    { "bounds", (uint32_t)offsetof(anim::Skeleton, bounds), MQ_TK_STRUCT, 3225946357u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_Skeleton[5] },
+    { "skeleton", (uint32_t)offsetof(anim::Skeleton, skeleton), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Skeleton[0], MQ_TK_BOOL },
+    { "bone_root", (uint32_t)offsetof(anim::Skeleton, bone_root), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Skeleton[1], MQ_TK_BOOL },
+    { "skinning_mode", (uint32_t)offsetof(anim::Skeleton, skinning_mode), MQ_TK_ENUM, 371730434u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_Skeleton[2], MQ_TK_BOOL },
+    { "poses", (uint32_t)offsetof(anim::Skeleton, poses), MQ_TK_ARRAY_DYN, 615011289u, 0u, 1u, 615011289u, mq_dyn_anim_Skeleton_poses_clear, mq_dyn_anim_Skeleton_poses_size, mq_dyn_anim_Skeleton_poses_resize, mq_dyn_anim_Skeleton_poses_elem, &mq_acc_anim_Skeleton[3], MQ_TK_STRUCT },
+    { "skinning_matrices", (uint32_t)offsetof(anim::Skeleton, skinning_matrices), MQ_TK_ARRAY_DYN, 4084314145u, 0u, 1u, 4084314145u, mq_dyn_anim_Skeleton_skinning_matrices_clear, mq_dyn_anim_Skeleton_skinning_matrices_size, mq_dyn_anim_Skeleton_skinning_matrices_resize, mq_dyn_anim_Skeleton_skinning_matrices_elem, &mq_acc_anim_Skeleton[4], MQ_TK_STRUCT },
+    { "bounds", (uint32_t)offsetof(anim::Skeleton, bounds), MQ_TK_STRUCT, 3225946357u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_Skeleton[5], MQ_TK_BOOL },
 };
 
 static double mq_acc_anim_SpineAnimState_time_getf(const void* p) { const auto& s = *static_cast<const anim::SpineAnimState*>(p); return static_cast<double>(s.time); }
@@ -486,9 +486,9 @@ static const mq_field_accessor mq_acc_anim_SpineAnimState[] = {
     { mq_acc_anim_SpineAnimState_loop_getf, mq_acc_anim_SpineAnimState_loop_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_anim_SpineAnimState[] = {
-    { "time", (uint32_t)offsetof(anim::SpineAnimState, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineAnimState[0] },
-    { "track", (uint32_t)offsetof(anim::SpineAnimState, track), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineAnimState[1] },
-    { "loop", (uint32_t)offsetof(anim::SpineAnimState, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineAnimState[2] },
+    { "time", (uint32_t)offsetof(anim::SpineAnimState, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineAnimState[0], MQ_TK_BOOL },
+    { "track", (uint32_t)offsetof(anim::SpineAnimState, track), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineAnimState[1], MQ_TK_BOOL },
+    { "loop", (uint32_t)offsetof(anim::SpineAnimState, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineAnimState[2], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_anim_SpineSkeleton_skeleton_gets(const void* p) { const auto& s = *static_cast<const anim::SpineSkeleton*>(p); return s.skeleton.c_str(); }
@@ -563,27 +563,27 @@ static const mq_field_accessor mq_acc_anim_SpineSkeleton[] = {
     { mq_acc_anim_SpineSkeleton_instance_getf, mq_acc_anim_SpineSkeleton_instance_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_anim_SpineSkeleton[] = {
-    { "skeleton", (uint32_t)offsetof(anim::SpineSkeleton, skeleton), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[0] },
-    { "atlas", (uint32_t)offsetof(anim::SpineSkeleton, atlas), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[1] },
-    { "skin", (uint32_t)offsetof(anim::SpineSkeleton, skin), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[2] },
-    { "animation", (uint32_t)offsetof(anim::SpineSkeleton, animation), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[3] },
-    { "autoplay", (uint32_t)offsetof(anim::SpineSkeleton, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[4] },
-    { "play_mode", (uint32_t)offsetof(anim::SpineSkeleton, play_mode), MQ_TK_ENUM, 3819653223u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[5] },
-    { "speed", (uint32_t)offsetof(anim::SpineSkeleton, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[6] },
-    { "blend", (uint32_t)offsetof(anim::SpineSkeleton, blend), MQ_TK_ENUM, 2665641336u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[7] },
-    { "update_mode", (uint32_t)offsetof(anim::SpineSkeleton, update_mode), MQ_TK_ENUM, 2246853780u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[8] },
-    { "phys_timestep", (uint32_t)offsetof(anim::SpineSkeleton, phys_timestep), MQ_TK_ENUM, 3114948982u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[9] },
-    { "flip", (uint32_t)offsetof(anim::SpineSkeleton, flip), MQ_TK_ENUM, 577626198u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[10] },
-    { "color", (uint32_t)offsetof(anim::SpineSkeleton, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[11] },
-    { "z_index", (uint32_t)offsetof(anim::SpineSkeleton, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[12] },
-    { "material", (uint32_t)offsetof(anim::SpineSkeleton, material), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[13] },
-    { "slots_from", (uint32_t)offsetof(anim::SpineSkeleton, slots_from), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[14] },
-    { "slots_to", (uint32_t)offsetof(anim::SpineSkeleton, slots_to), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[15] },
-    { "default_mix", (uint32_t)offsetof(anim::SpineSkeleton, default_mix), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[16] },
-    { "time_scale", (uint32_t)offsetof(anim::SpineSkeleton, time_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[17] },
-    { "two_color", (uint32_t)offsetof(anim::SpineSkeleton, two_color), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[18] },
-    { "state", (uint32_t)offsetof(anim::SpineSkeleton, state), MQ_TK_STRUCT, 1681902629u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[19] },
-    { "instance", (uint32_t)offsetof(anim::SpineSkeleton, instance), MQ_TK_U64, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[20] },
+    { "skeleton", (uint32_t)offsetof(anim::SpineSkeleton, skeleton), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[0], MQ_TK_BOOL },
+    { "atlas", (uint32_t)offsetof(anim::SpineSkeleton, atlas), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[1], MQ_TK_BOOL },
+    { "skin", (uint32_t)offsetof(anim::SpineSkeleton, skin), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[2], MQ_TK_BOOL },
+    { "animation", (uint32_t)offsetof(anim::SpineSkeleton, animation), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[3], MQ_TK_BOOL },
+    { "autoplay", (uint32_t)offsetof(anim::SpineSkeleton, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[4], MQ_TK_BOOL },
+    { "play_mode", (uint32_t)offsetof(anim::SpineSkeleton, play_mode), MQ_TK_ENUM, 3819653223u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[5], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(anim::SpineSkeleton, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[6], MQ_TK_BOOL },
+    { "blend", (uint32_t)offsetof(anim::SpineSkeleton, blend), MQ_TK_ENUM, 2665641336u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[7], MQ_TK_BOOL },
+    { "update_mode", (uint32_t)offsetof(anim::SpineSkeleton, update_mode), MQ_TK_ENUM, 2246853780u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[8], MQ_TK_BOOL },
+    { "phys_timestep", (uint32_t)offsetof(anim::SpineSkeleton, phys_timestep), MQ_TK_ENUM, 3114948982u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[9], MQ_TK_BOOL },
+    { "flip", (uint32_t)offsetof(anim::SpineSkeleton, flip), MQ_TK_ENUM, 577626198u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[10], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(anim::SpineSkeleton, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[11], MQ_TK_BOOL },
+    { "z_index", (uint32_t)offsetof(anim::SpineSkeleton, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[12], MQ_TK_BOOL },
+    { "material", (uint32_t)offsetof(anim::SpineSkeleton, material), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[13], MQ_TK_BOOL },
+    { "slots_from", (uint32_t)offsetof(anim::SpineSkeleton, slots_from), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[14], MQ_TK_BOOL },
+    { "slots_to", (uint32_t)offsetof(anim::SpineSkeleton, slots_to), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[15], MQ_TK_BOOL },
+    { "default_mix", (uint32_t)offsetof(anim::SpineSkeleton, default_mix), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[16], MQ_TK_BOOL },
+    { "time_scale", (uint32_t)offsetof(anim::SpineSkeleton, time_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[17], MQ_TK_BOOL },
+    { "two_color", (uint32_t)offsetof(anim::SpineSkeleton, two_color), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[18], MQ_TK_BOOL },
+    { "state", (uint32_t)offsetof(anim::SpineSkeleton, state), MQ_TK_STRUCT, 1681902629u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[19], MQ_TK_BOOL },
+    { "instance", (uint32_t)offsetof(anim::SpineSkeleton, instance), MQ_TK_U64, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_anim_SpineSkeleton[20], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_AnimationClip_name_gets(const void* p) { const auto& s = *static_cast<const asset::AnimationClip*>(p); return s.name.c_str(); }
@@ -611,12 +611,12 @@ static uint32_t mq_dyn_asset_AnimationClip_tracks_size(const void* f) { return (
 static void mq_dyn_asset_AnimationClip_tracks_resize(void* f, uint32_t n) { static_cast<std::vector<asset::Track>*>(f)->resize(n); }
 static void* mq_dyn_asset_AnimationClip_tracks_elem(void* f, uint32_t i) { return &static_cast<std::vector<asset::Track>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_AnimationClip[] = {
-    { "name", (uint32_t)offsetof(asset::AnimationClip, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[0] },
-    { "length", (uint32_t)offsetof(asset::AnimationClip, length), MQ_TK_F32, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[1] },
-    { "loop", (uint32_t)offsetof(asset::AnimationClip, loop), MQ_TK_ENUM, 3389167963u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[2] },
-    { "interpolation", (uint32_t)offsetof(asset::AnimationClip, interpolation), MQ_TK_ENUM, 2154681411u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[3] },
-    { "fps", (uint32_t)offsetof(asset::AnimationClip, fps), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[4] },
-    { "tracks", (uint32_t)offsetof(asset::AnimationClip, tracks), MQ_TK_ARRAY_DYN, 1084542974u, 0u, 0u, 1084542974u, mq_dyn_asset_AnimationClip_tracks_clear, mq_dyn_asset_AnimationClip_tracks_size, mq_dyn_asset_AnimationClip_tracks_resize, mq_dyn_asset_AnimationClip_tracks_elem, &mq_acc_asset_AnimationClip[5] },
+    { "name", (uint32_t)offsetof(asset::AnimationClip, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[0], MQ_TK_BOOL },
+    { "length", (uint32_t)offsetof(asset::AnimationClip, length), MQ_TK_F32, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[1], MQ_TK_BOOL },
+    { "loop", (uint32_t)offsetof(asset::AnimationClip, loop), MQ_TK_ENUM, 3389167963u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[2], MQ_TK_BOOL },
+    { "interpolation", (uint32_t)offsetof(asset::AnimationClip, interpolation), MQ_TK_ENUM, 2154681411u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[3], MQ_TK_BOOL },
+    { "fps", (uint32_t)offsetof(asset::AnimationClip, fps), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimationClip[4], MQ_TK_BOOL },
+    { "tracks", (uint32_t)offsetof(asset::AnimationClip, tracks), MQ_TK_ARRAY_DYN, 1084542974u, 0u, 0u, 1084542974u, mq_dyn_asset_AnimationClip_tracks_clear, mq_dyn_asset_AnimationClip_tracks_size, mq_dyn_asset_AnimationClip_tracks_resize, mq_dyn_asset_AnimationClip_tracks_elem, &mq_acc_asset_AnimationClip[5], MQ_TK_STRUCT },
 };
 
 static const char* mq_acc_asset_AnimatorController_name_gets(const void* p) { const auto& s = *static_cast<const asset::AnimatorController*>(p); return s.name.c_str(); }
@@ -642,10 +642,10 @@ static uint32_t mq_dyn_asset_AnimatorController_transitions_size(const void* f) 
 static void mq_dyn_asset_AnimatorController_transitions_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
 static void* mq_dyn_asset_AnimatorController_transitions_elem(void* f, uint32_t i) { return &static_cast<std::vector<std::string>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_AnimatorController[] = {
-    { "name", (uint32_t)offsetof(asset::AnimatorController, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimatorController[0] },
-    { "states", (uint32_t)offsetof(asset::AnimatorController, states), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_AnimatorController_states_clear, mq_dyn_asset_AnimatorController_states_size, mq_dyn_asset_AnimatorController_states_resize, mq_dyn_asset_AnimatorController_states_elem, &mq_acc_asset_AnimatorController[1] },
-    { "parameters", (uint32_t)offsetof(asset::AnimatorController, parameters), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_AnimatorController_parameters_clear, mq_dyn_asset_AnimatorController_parameters_size, mq_dyn_asset_AnimatorController_parameters_resize, mq_dyn_asset_AnimatorController_parameters_elem, &mq_acc_asset_AnimatorController[2] },
-    { "transitions", (uint32_t)offsetof(asset::AnimatorController, transitions), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_AnimatorController_transitions_clear, mq_dyn_asset_AnimatorController_transitions_size, mq_dyn_asset_AnimatorController_transitions_resize, mq_dyn_asset_AnimatorController_transitions_elem, &mq_acc_asset_AnimatorController[3] },
+    { "name", (uint32_t)offsetof(asset::AnimatorController, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AnimatorController[0], MQ_TK_BOOL },
+    { "states", (uint32_t)offsetof(asset::AnimatorController, states), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_AnimatorController_states_clear, mq_dyn_asset_AnimatorController_states_size, mq_dyn_asset_AnimatorController_states_resize, mq_dyn_asset_AnimatorController_states_elem, &mq_acc_asset_AnimatorController[1], MQ_TK_STRING },
+    { "parameters", (uint32_t)offsetof(asset::AnimatorController, parameters), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_AnimatorController_parameters_clear, mq_dyn_asset_AnimatorController_parameters_size, mq_dyn_asset_AnimatorController_parameters_resize, mq_dyn_asset_AnimatorController_parameters_elem, &mq_acc_asset_AnimatorController[2], MQ_TK_STRING },
+    { "transitions", (uint32_t)offsetof(asset::AnimatorController, transitions), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_AnimatorController_transitions_clear, mq_dyn_asset_AnimatorController_transitions_size, mq_dyn_asset_AnimatorController_transitions_resize, mq_dyn_asset_AnimatorController_transitions_elem, &mq_acc_asset_AnimatorController[3], MQ_TK_STRING },
 };
 
 static const char* mq_acc_asset_AudioBus_name_gets(const void* p) { const auto& s = *static_cast<const asset::AudioBus*>(p); return s.name.c_str(); }
@@ -662,9 +662,9 @@ static const mq_field_accessor mq_acc_asset_AudioBus[] = {
     { mq_acc_asset_AudioBus_mute_getf, mq_acc_asset_AudioBus_mute_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_asset_AudioBus[] = {
-    { "name", (uint32_t)offsetof(asset::AudioBus, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioBus[0] },
-    { "volume", (uint32_t)offsetof(asset::AudioBus, volume), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioBus[1] },
-    { "mute", (uint32_t)offsetof(asset::AudioBus, mute), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioBus[2] },
+    { "name", (uint32_t)offsetof(asset::AudioBus, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioBus[0], MQ_TK_BOOL },
+    { "volume", (uint32_t)offsetof(asset::AudioBus, volume), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioBus[1], MQ_TK_BOOL },
+    { "mute", (uint32_t)offsetof(asset::AudioBus, mute), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioBus[2], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_AudioClip_name_gets(const void* p) { const auto& s = *static_cast<const asset::AudioClip*>(p); return s.name.c_str(); }
@@ -689,11 +689,11 @@ static const mq_field_accessor mq_acc_asset_AudioClip[] = {
     { mq_acc_asset_AudioClip_channels_getf, mq_acc_asset_AudioClip_channels_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_asset_AudioClip[] = {
-    { "name", (uint32_t)offsetof(asset::AudioClip, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[0] },
-    { "source", (uint32_t)offsetof(asset::AudioClip, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[1] },
-    { "length", (uint32_t)offsetof(asset::AudioClip, length), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[2] },
-    { "sample_rate", (uint32_t)offsetof(asset::AudioClip, sample_rate), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[3] },
-    { "channels", (uint32_t)offsetof(asset::AudioClip, channels), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[4] },
+    { "name", (uint32_t)offsetof(asset::AudioClip, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[0], MQ_TK_BOOL },
+    { "source", (uint32_t)offsetof(asset::AudioClip, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[1], MQ_TK_BOOL },
+    { "length", (uint32_t)offsetof(asset::AudioClip, length), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[2], MQ_TK_BOOL },
+    { "sample_rate", (uint32_t)offsetof(asset::AudioClip, sample_rate), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[3], MQ_TK_BOOL },
+    { "channels", (uint32_t)offsetof(asset::AudioClip, channels), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioClip[4], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_AudioCurve_name_gets(const void* p) { const auto& s = *static_cast<const asset::AudioCurve*>(p); return s.name.c_str(); }
@@ -709,8 +709,8 @@ static uint32_t mq_dyn_asset_AudioCurve_points_size(const void* f) { return (uin
 static void mq_dyn_asset_AudioCurve_points_resize(void* f, uint32_t n) { static_cast<std::vector<math::Vec2>*>(f)->resize(n); }
 static void* mq_dyn_asset_AudioCurve_points_elem(void* f, uint32_t i) { return &static_cast<std::vector<math::Vec2>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_AudioCurve[] = {
-    { "name", (uint32_t)offsetof(asset::AudioCurve, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioCurve[0] },
-    { "points", (uint32_t)offsetof(asset::AudioCurve, points), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 0u, 1876288095u, mq_dyn_asset_AudioCurve_points_clear, mq_dyn_asset_AudioCurve_points_size, mq_dyn_asset_AudioCurve_points_resize, mq_dyn_asset_AudioCurve_points_elem, &mq_acc_asset_AudioCurve[1] },
+    { "name", (uint32_t)offsetof(asset::AudioCurve, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_AudioCurve[0], MQ_TK_BOOL },
+    { "points", (uint32_t)offsetof(asset::AudioCurve, points), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 0u, 1876288095u, mq_dyn_asset_AudioCurve_points_clear, mq_dyn_asset_AudioCurve_points_size, mq_dyn_asset_AudioCurve_points_resize, mq_dyn_asset_AudioCurve_points_elem, &mq_acc_asset_AudioCurve[1], MQ_TK_STRUCT },
 };
 
 static double mq_acc_asset_BoneB_name_hash_getf(const void* p) { const auto& s = *static_cast<const asset::BoneB*>(p); return static_cast<double>(s.name_hash); }
@@ -734,12 +734,12 @@ static const mq_field_accessor mq_acc_asset_BoneB[] = {
     { 0, 0, 0, 0, mq_acc_asset_BoneB_inverse_bind_getp, mq_acc_asset_BoneB_inverse_bind_getmp },
 };
 static const mq_field_desc mq_fields_asset_BoneB[] = {
-    { "name_hash", (uint32_t)offsetof(asset::BoneB, name_hash), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[0] },
-    { "parent", (uint32_t)offsetof(asset::BoneB, parent), MQ_TK_I16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[1] },
-    { "bind_position", (uint32_t)offsetof(asset::BoneB, bind_position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[2] },
-    { "bind_rotation", (uint32_t)offsetof(asset::BoneB, bind_rotation), MQ_TK_STRUCT, 1809161124u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[3] },
-    { "bind_scale", (uint32_t)offsetof(asset::BoneB, bind_scale), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[4] },
-    { "inverse_bind", (uint32_t)offsetof(asset::BoneB, inverse_bind), MQ_TK_STRUCT, 4084314145u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[5] },
+    { "name_hash", (uint32_t)offsetof(asset::BoneB, name_hash), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[0], MQ_TK_BOOL },
+    { "parent", (uint32_t)offsetof(asset::BoneB, parent), MQ_TK_I16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[1], MQ_TK_BOOL },
+    { "bind_position", (uint32_t)offsetof(asset::BoneB, bind_position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[2], MQ_TK_BOOL },
+    { "bind_rotation", (uint32_t)offsetof(asset::BoneB, bind_rotation), MQ_TK_STRUCT, 1809161124u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[3], MQ_TK_BOOL },
+    { "bind_scale", (uint32_t)offsetof(asset::BoneB, bind_scale), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[4], MQ_TK_BOOL },
+    { "inverse_bind", (uint32_t)offsetof(asset::BoneB, inverse_bind), MQ_TK_STRUCT, 4084314145u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_BoneB[5], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_Effect_name_gets(const void* p) { const auto& s = *static_cast<const asset::Effect*>(p); return s.name.c_str(); }
@@ -778,15 +778,15 @@ static uint32_t mq_dyn_asset_Effect_params_size(const void* f) { return (uint32_
 static void mq_dyn_asset_Effect_params_resize(void* f, uint32_t n) { static_cast<std::vector<asset::EffectParam>*>(f)->resize(n); }
 static void* mq_dyn_asset_Effect_params_elem(void* f, uint32_t i) { return &static_cast<std::vector<asset::EffectParam>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_Effect[] = {
-    { "name", (uint32_t)offsetof(asset::Effect, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[0] },
-    { "wgsl", (uint32_t)offsetof(asset::Effect, wgsl), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[1] },
-    { "params", (uint32_t)offsetof(asset::Effect, params), MQ_TK_ARRAY_DYN, 1796108667u, 0u, 0u, 1796108667u, mq_dyn_asset_Effect_params_clear, mq_dyn_asset_Effect_params_size, mq_dyn_asset_Effect_params_resize, mq_dyn_asset_Effect_params_elem, &mq_acc_asset_Effect[2] },
-    { "blend_src", (uint32_t)offsetof(asset::Effect, blend_src), MQ_TK_ENUM, 3117829745u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[3] },
-    { "blend_dst", (uint32_t)offsetof(asset::Effect, blend_dst), MQ_TK_ENUM, 3117829745u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[4] },
-    { "depth_test", (uint32_t)offsetof(asset::Effect, depth_test), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[5] },
-    { "depth_write", (uint32_t)offsetof(asset::Effect, depth_write), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[6] },
-    { "cull_mode", (uint32_t)offsetof(asset::Effect, cull_mode), MQ_TK_ENUM, 3202703500u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[7] },
-    { "primitive", (uint32_t)offsetof(asset::Effect, primitive), MQ_TK_ENUM, 230530366u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[8] },
+    { "name", (uint32_t)offsetof(asset::Effect, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[0], MQ_TK_BOOL },
+    { "wgsl", (uint32_t)offsetof(asset::Effect, wgsl), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[1], MQ_TK_BOOL },
+    { "params", (uint32_t)offsetof(asset::Effect, params), MQ_TK_ARRAY_DYN, 1796108667u, 0u, 0u, 1796108667u, mq_dyn_asset_Effect_params_clear, mq_dyn_asset_Effect_params_size, mq_dyn_asset_Effect_params_resize, mq_dyn_asset_Effect_params_elem, &mq_acc_asset_Effect[2], MQ_TK_STRUCT },
+    { "blend_src", (uint32_t)offsetof(asset::Effect, blend_src), MQ_TK_ENUM, 3117829745u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[3], MQ_TK_BOOL },
+    { "blend_dst", (uint32_t)offsetof(asset::Effect, blend_dst), MQ_TK_ENUM, 3117829745u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[4], MQ_TK_BOOL },
+    { "depth_test", (uint32_t)offsetof(asset::Effect, depth_test), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[5], MQ_TK_BOOL },
+    { "depth_write", (uint32_t)offsetof(asset::Effect, depth_write), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[6], MQ_TK_BOOL },
+    { "cull_mode", (uint32_t)offsetof(asset::Effect, cull_mode), MQ_TK_ENUM, 3202703500u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[7], MQ_TK_BOOL },
+    { "primitive", (uint32_t)offsetof(asset::Effect, primitive), MQ_TK_ENUM, 230530366u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Effect[8], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_EffectParam_name_gets(const void* p) { const auto& s = *static_cast<const asset::EffectParam*>(p); return s.name.c_str(); }
@@ -805,9 +805,9 @@ static const mq_field_accessor mq_acc_asset_EffectParam[] = {
     { 0, 0, mq_acc_asset_EffectParam_default_value_gets, mq_acc_asset_EffectParam_default_value_sets, mq_acc_asset_EffectParam_default_value_getp, mq_acc_asset_EffectParam_default_value_getmp },
 };
 static const mq_field_desc mq_fields_asset_EffectParam[] = {
-    { "name", (uint32_t)offsetof(asset::EffectParam, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_EffectParam[0] },
-    { "type", (uint32_t)offsetof(asset::EffectParam, type), MQ_TK_ENUM, 2019242036u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_EffectParam[1] },
-    { "default_value", (uint32_t)offsetof(asset::EffectParam, default_value), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_EffectParam[2] },
+    { "name", (uint32_t)offsetof(asset::EffectParam, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_EffectParam[0], MQ_TK_BOOL },
+    { "type", (uint32_t)offsetof(asset::EffectParam, type), MQ_TK_ENUM, 2019242036u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_EffectParam[1], MQ_TK_BOOL },
+    { "default_value", (uint32_t)offsetof(asset::EffectParam, default_value), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_EffectParam[2], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_Font_name_gets(const void* p) { const auto& s = *static_cast<const asset::Font*>(p); return s.name.c_str(); }
@@ -850,6 +850,10 @@ static const mq_field_accessor mq_acc_asset_Font[] = {
     { mq_acc_asset_Font_italic_getf, mq_acc_asset_Font_italic_setf, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0 },
 };
+static void mq_dyn_asset_Font_sizes_clear(void* f) { static_cast<std::vector<uint32_t>*>(f)->clear(); }
+static uint32_t mq_dyn_asset_Font_sizes_size(const void* f) { return (uint32_t)static_cast<const std::vector<uint32_t>*>(f)->size(); }
+static void mq_dyn_asset_Font_sizes_resize(void* f, uint32_t n) { static_cast<std::vector<uint32_t>*>(f)->resize(n); }
+static void* mq_dyn_asset_Font_sizes_elem(void* f, uint32_t i) { return &static_cast<std::vector<uint32_t>*>(f)->at(i); }
 static void mq_dyn_asset_Font_charset_ranges_clear(void* f) { static_cast<std::vector<std::string>*>(f)->clear(); }
 static uint32_t mq_dyn_asset_Font_charset_ranges_size(const void* f) { return (uint32_t)static_cast<const std::vector<std::string>*>(f)->size(); }
 static void mq_dyn_asset_Font_charset_ranges_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
@@ -863,20 +867,20 @@ static uint32_t mq_dyn_asset_Font_fallback_size(const void* f) { return (uint32_
 static void mq_dyn_asset_Font_fallback_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
 static void* mq_dyn_asset_Font_fallback_elem(void* f, uint32_t i) { return &static_cast<std::vector<std::string>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_Font[] = {
-    { "name", (uint32_t)offsetof(asset::Font, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[0] },
-    { "source", (uint32_t)offsetof(asset::Font, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[1] },
-    { "mode", (uint32_t)offsetof(asset::Font, mode), MQ_TK_ENUM, 3953170109u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[2] },
-    { "sizes", (uint32_t)offsetof(asset::Font, sizes), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[3] },
-    { "charset_preset", (uint32_t)offsetof(asset::Font, charset_preset), MQ_TK_ENUM, 561650886u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[4] },
-    { "charset_ranges", (uint32_t)offsetof(asset::Font, charset_ranges), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_Font_charset_ranges_clear, mq_dyn_asset_Font_charset_ranges_size, mq_dyn_asset_Font_charset_ranges_resize, mq_dyn_asset_Font_charset_ranges_elem, &mq_acc_asset_Font[5] },
-    { "charset_extra", (uint32_t)offsetof(asset::Font, charset_extra), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_Font_charset_extra_clear, mq_dyn_asset_Font_charset_extra_size, mq_dyn_asset_Font_charset_extra_resize, mq_dyn_asset_Font_charset_extra_elem, &mq_acc_asset_Font[6] },
-    { "sdf_spread", (uint32_t)offsetof(asset::Font, sdf_spread), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[7] },
-    { "sdf_px_range", (uint32_t)offsetof(asset::Font, sdf_px_range), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[8] },
-    { "atlas_max_size", (uint32_t)offsetof(asset::Font, atlas_max_size), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[9] },
-    { "atlas_padding", (uint32_t)offsetof(asset::Font, atlas_padding), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[10] },
-    { "bold", (uint32_t)offsetof(asset::Font, bold), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[11] },
-    { "italic", (uint32_t)offsetof(asset::Font, italic), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[12] },
-    { "fallback", (uint32_t)offsetof(asset::Font, fallback), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_Font_fallback_clear, mq_dyn_asset_Font_fallback_size, mq_dyn_asset_Font_fallback_resize, mq_dyn_asset_Font_fallback_elem, &mq_acc_asset_Font[13] },
+    { "name", (uint32_t)offsetof(asset::Font, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[0], MQ_TK_BOOL },
+    { "source", (uint32_t)offsetof(asset::Font, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[1], MQ_TK_BOOL },
+    { "mode", (uint32_t)offsetof(asset::Font, mode), MQ_TK_ENUM, 3953170109u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[2], MQ_TK_BOOL },
+    { "sizes", (uint32_t)offsetof(asset::Font, sizes), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_asset_Font_sizes_clear, mq_dyn_asset_Font_sizes_size, mq_dyn_asset_Font_sizes_resize, mq_dyn_asset_Font_sizes_elem, &mq_acc_asset_Font[3], MQ_TK_U32 },
+    { "charset_preset", (uint32_t)offsetof(asset::Font, charset_preset), MQ_TK_ENUM, 561650886u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[4], MQ_TK_BOOL },
+    { "charset_ranges", (uint32_t)offsetof(asset::Font, charset_ranges), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_Font_charset_ranges_clear, mq_dyn_asset_Font_charset_ranges_size, mq_dyn_asset_Font_charset_ranges_resize, mq_dyn_asset_Font_charset_ranges_elem, &mq_acc_asset_Font[5], MQ_TK_STRING },
+    { "charset_extra", (uint32_t)offsetof(asset::Font, charset_extra), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_Font_charset_extra_clear, mq_dyn_asset_Font_charset_extra_size, mq_dyn_asset_Font_charset_extra_resize, mq_dyn_asset_Font_charset_extra_elem, &mq_acc_asset_Font[6], MQ_TK_STRING },
+    { "sdf_spread", (uint32_t)offsetof(asset::Font, sdf_spread), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[7], MQ_TK_BOOL },
+    { "sdf_px_range", (uint32_t)offsetof(asset::Font, sdf_px_range), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[8], MQ_TK_BOOL },
+    { "atlas_max_size", (uint32_t)offsetof(asset::Font, atlas_max_size), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[9], MQ_TK_BOOL },
+    { "atlas_padding", (uint32_t)offsetof(asset::Font, atlas_padding), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[10], MQ_TK_BOOL },
+    { "bold", (uint32_t)offsetof(asset::Font, bold), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[11], MQ_TK_BOOL },
+    { "italic", (uint32_t)offsetof(asset::Font, italic), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Font[12], MQ_TK_BOOL },
+    { "fallback", (uint32_t)offsetof(asset::Font, fallback), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_Font_fallback_clear, mq_dyn_asset_Font_fallback_size, mq_dyn_asset_Font_fallback_resize, mq_dyn_asset_Font_fallback_elem, &mq_acc_asset_Font[13], MQ_TK_STRING },
 };
 
 static double mq_acc_asset_Key_time_getf(const void* p) { const auto& s = *static_cast<const asset::Key*>(p); return static_cast<double>(s.time); }
@@ -894,10 +898,10 @@ static const mq_field_accessor mq_acc_asset_Key[] = {
     { mq_acc_asset_Key_out_tangent_getf, mq_acc_asset_Key_out_tangent_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_asset_Key[] = {
-    { "time", (uint32_t)offsetof(asset::Key, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Key[0] },
-    { "value", (uint32_t)offsetof(asset::Key, value), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Key[1] },
-    { "in_tangent", (uint32_t)offsetof(asset::Key, in_tangent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Key[2] },
-    { "out_tangent", (uint32_t)offsetof(asset::Key, out_tangent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Key[3] },
+    { "time", (uint32_t)offsetof(asset::Key, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Key[0], MQ_TK_BOOL },
+    { "value", (uint32_t)offsetof(asset::Key, value), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Key[1], MQ_TK_BOOL },
+    { "in_tangent", (uint32_t)offsetof(asset::Key, in_tangent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Key[2], MQ_TK_BOOL },
+    { "out_tangent", (uint32_t)offsetof(asset::Key, out_tangent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Key[3], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_Material_name_gets(const void* p) { const auto& s = *static_cast<const asset::Material*>(p); return s.name.c_str(); }
@@ -916,9 +920,9 @@ static uint32_t mq_dyn_asset_Material_params_size(const void* f) { return (uint3
 static void mq_dyn_asset_Material_params_resize(void* f, uint32_t n) { static_cast<std::vector<asset::MaterialParam>*>(f)->resize(n); }
 static void* mq_dyn_asset_Material_params_elem(void* f, uint32_t i) { return &static_cast<std::vector<asset::MaterialParam>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_Material[] = {
-    { "name", (uint32_t)offsetof(asset::Material, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Material[0] },
-    { "effect", (uint32_t)offsetof(asset::Material, effect), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Material[1] },
-    { "params", (uint32_t)offsetof(asset::Material, params), MQ_TK_ARRAY_DYN, 711465463u, 0u, 0u, 711465463u, mq_dyn_asset_Material_params_clear, mq_dyn_asset_Material_params_size, mq_dyn_asset_Material_params_resize, mq_dyn_asset_Material_params_elem, &mq_acc_asset_Material[2] },
+    { "name", (uint32_t)offsetof(asset::Material, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Material[0], MQ_TK_BOOL },
+    { "effect", (uint32_t)offsetof(asset::Material, effect), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Material[1], MQ_TK_BOOL },
+    { "params", (uint32_t)offsetof(asset::Material, params), MQ_TK_ARRAY_DYN, 711465463u, 0u, 0u, 711465463u, mq_dyn_asset_Material_params_clear, mq_dyn_asset_Material_params_size, mq_dyn_asset_Material_params_resize, mq_dyn_asset_Material_params_elem, &mq_acc_asset_Material[2], MQ_TK_STRUCT },
 };
 
 static const char* mq_acc_asset_MaterialInstance_name_gets(const void* p) { const auto& s = *static_cast<const asset::MaterialInstance*>(p); return s.name.c_str(); }
@@ -937,9 +941,9 @@ static uint32_t mq_dyn_asset_MaterialInstance_overrides_size(const void* f) { re
 static void mq_dyn_asset_MaterialInstance_overrides_resize(void* f, uint32_t n) { static_cast<std::vector<asset::MaterialParam>*>(f)->resize(n); }
 static void* mq_dyn_asset_MaterialInstance_overrides_elem(void* f, uint32_t i) { return &static_cast<std::vector<asset::MaterialParam>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_MaterialInstance[] = {
-    { "name", (uint32_t)offsetof(asset::MaterialInstance, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialInstance[0] },
-    { "parent", (uint32_t)offsetof(asset::MaterialInstance, parent), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialInstance[1] },
-    { "overrides", (uint32_t)offsetof(asset::MaterialInstance, overrides), MQ_TK_ARRAY_DYN, 711465463u, 0u, 0u, 711465463u, mq_dyn_asset_MaterialInstance_overrides_clear, mq_dyn_asset_MaterialInstance_overrides_size, mq_dyn_asset_MaterialInstance_overrides_resize, mq_dyn_asset_MaterialInstance_overrides_elem, &mq_acc_asset_MaterialInstance[2] },
+    { "name", (uint32_t)offsetof(asset::MaterialInstance, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialInstance[0], MQ_TK_BOOL },
+    { "parent", (uint32_t)offsetof(asset::MaterialInstance, parent), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialInstance[1], MQ_TK_BOOL },
+    { "overrides", (uint32_t)offsetof(asset::MaterialInstance, overrides), MQ_TK_ARRAY_DYN, 711465463u, 0u, 0u, 711465463u, mq_dyn_asset_MaterialInstance_overrides_clear, mq_dyn_asset_MaterialInstance_overrides_size, mq_dyn_asset_MaterialInstance_overrides_resize, mq_dyn_asset_MaterialInstance_overrides_elem, &mq_acc_asset_MaterialInstance[2], MQ_TK_STRUCT },
 };
 
 static const char* mq_acc_asset_MaterialParam_name_gets(const void* p) { const auto& s = *static_cast<const asset::MaterialParam*>(p); return s.name.c_str(); }
@@ -958,9 +962,9 @@ static const mq_field_accessor mq_acc_asset_MaterialParam[] = {
     { 0, 0, mq_acc_asset_MaterialParam_value_gets, mq_acc_asset_MaterialParam_value_sets, mq_acc_asset_MaterialParam_value_getp, mq_acc_asset_MaterialParam_value_getmp },
 };
 static const mq_field_desc mq_fields_asset_MaterialParam[] = {
-    { "name", (uint32_t)offsetof(asset::MaterialParam, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialParam[0] },
-    { "type", (uint32_t)offsetof(asset::MaterialParam, type), MQ_TK_ENUM, 2019242036u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialParam[1] },
-    { "value", (uint32_t)offsetof(asset::MaterialParam, value), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialParam[2] },
+    { "name", (uint32_t)offsetof(asset::MaterialParam, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialParam[0], MQ_TK_BOOL },
+    { "type", (uint32_t)offsetof(asset::MaterialParam, type), MQ_TK_ENUM, 2019242036u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialParam[1], MQ_TK_BOOL },
+    { "value", (uint32_t)offsetof(asset::MaterialParam, value), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_MaterialParam[2], MQ_TK_BOOL },
 };
 
 static double mq_acc_asset_Mesh_topology_getf(const void* p) { const auto& s = *static_cast<const asset::Mesh*>(p); return static_cast<double>(static_cast<int64_t>(s.topology)); }
@@ -984,6 +988,10 @@ static void mq_dyn_asset_Mesh_vertices_clear(void* f) { static_cast<std::vector<
 static uint32_t mq_dyn_asset_Mesh_vertices_size(const void* f) { return (uint32_t)static_cast<const std::vector<math::Vec3>*>(f)->size(); }
 static void mq_dyn_asset_Mesh_vertices_resize(void* f, uint32_t n) { static_cast<std::vector<math::Vec3>*>(f)->resize(n); }
 static void* mq_dyn_asset_Mesh_vertices_elem(void* f, uint32_t i) { return &static_cast<std::vector<math::Vec3>*>(f)->at(i); }
+static void mq_dyn_asset_Mesh_indices_clear(void* f) { static_cast<std::vector<uint32_t>*>(f)->clear(); }
+static uint32_t mq_dyn_asset_Mesh_indices_size(const void* f) { return (uint32_t)static_cast<const std::vector<uint32_t>*>(f)->size(); }
+static void mq_dyn_asset_Mesh_indices_resize(void* f, uint32_t n) { static_cast<std::vector<uint32_t>*>(f)->resize(n); }
+static void* mq_dyn_asset_Mesh_indices_elem(void* f, uint32_t i) { return &static_cast<std::vector<uint32_t>*>(f)->at(i); }
 static void mq_dyn_asset_Mesh_normals_clear(void* f) { static_cast<std::vector<math::Vec3>*>(f)->clear(); }
 static uint32_t mq_dyn_asset_Mesh_normals_size(const void* f) { return (uint32_t)static_cast<const std::vector<math::Vec3>*>(f)->size(); }
 static void mq_dyn_asset_Mesh_normals_resize(void* f, uint32_t n) { static_cast<std::vector<math::Vec3>*>(f)->resize(n); }
@@ -1000,6 +1008,10 @@ static void mq_dyn_asset_Mesh_tangents_clear(void* f) { static_cast<std::vector<
 static uint32_t mq_dyn_asset_Mesh_tangents_size(const void* f) { return (uint32_t)static_cast<const std::vector<math::Vec4>*>(f)->size(); }
 static void mq_dyn_asset_Mesh_tangents_resize(void* f, uint32_t n) { static_cast<std::vector<math::Vec4>*>(f)->resize(n); }
 static void* mq_dyn_asset_Mesh_tangents_elem(void* f, uint32_t i) { return &static_cast<std::vector<math::Vec4>*>(f)->at(i); }
+static void mq_dyn_asset_Mesh_joints_clear(void* f) { static_cast<std::vector<uint16_t>*>(f)->clear(); }
+static uint32_t mq_dyn_asset_Mesh_joints_size(const void* f) { return (uint32_t)static_cast<const std::vector<uint16_t>*>(f)->size(); }
+static void mq_dyn_asset_Mesh_joints_resize(void* f, uint32_t n) { static_cast<std::vector<uint16_t>*>(f)->resize(n); }
+static void* mq_dyn_asset_Mesh_joints_elem(void* f, uint32_t i) { return &static_cast<std::vector<uint16_t>*>(f)->at(i); }
 static void mq_dyn_asset_Mesh_weights_clear(void* f) { static_cast<std::vector<math::Vec4>*>(f)->clear(); }
 static uint32_t mq_dyn_asset_Mesh_weights_size(const void* f) { return (uint32_t)static_cast<const std::vector<math::Vec4>*>(f)->size(); }
 static void mq_dyn_asset_Mesh_weights_resize(void* f, uint32_t n) { static_cast<std::vector<math::Vec4>*>(f)->resize(n); }
@@ -1009,17 +1021,17 @@ static uint32_t mq_dyn_asset_Mesh_submeshes_size(const void* f) { return (uint32
 static void mq_dyn_asset_Mesh_submeshes_resize(void* f, uint32_t n) { static_cast<std::vector<asset::SubMesh>*>(f)->resize(n); }
 static void* mq_dyn_asset_Mesh_submeshes_elem(void* f, uint32_t i) { return &static_cast<std::vector<asset::SubMesh>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_Mesh[] = {
-    { "vertices", (uint32_t)offsetof(asset::Mesh, vertices), MQ_TK_ARRAY_DYN, 1859510476u, 0u, 0u, 1859510476u, mq_dyn_asset_Mesh_vertices_clear, mq_dyn_asset_Mesh_vertices_size, mq_dyn_asset_Mesh_vertices_resize, mq_dyn_asset_Mesh_vertices_elem, &mq_acc_asset_Mesh[0] },
-    { "indices", (uint32_t)offsetof(asset::Mesh, indices), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Mesh[1] },
-    { "normals", (uint32_t)offsetof(asset::Mesh, normals), MQ_TK_ARRAY_DYN, 1859510476u, 0u, 0u, 1859510476u, mq_dyn_asset_Mesh_normals_clear, mq_dyn_asset_Mesh_normals_size, mq_dyn_asset_Mesh_normals_resize, mq_dyn_asset_Mesh_normals_elem, &mq_acc_asset_Mesh[2] },
-    { "uvs", (uint32_t)offsetof(asset::Mesh, uvs), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 0u, 1876288095u, mq_dyn_asset_Mesh_uvs_clear, mq_dyn_asset_Mesh_uvs_size, mq_dyn_asset_Mesh_uvs_resize, mq_dyn_asset_Mesh_uvs_elem, &mq_acc_asset_Mesh[3] },
-    { "colors", (uint32_t)offsetof(asset::Mesh, colors), MQ_TK_ARRAY_DYN, 1842732857u, 0u, 0u, 1842732857u, mq_dyn_asset_Mesh_colors_clear, mq_dyn_asset_Mesh_colors_size, mq_dyn_asset_Mesh_colors_resize, mq_dyn_asset_Mesh_colors_elem, &mq_acc_asset_Mesh[4] },
-    { "tangents", (uint32_t)offsetof(asset::Mesh, tangents), MQ_TK_ARRAY_DYN, 1842732857u, 0u, 0u, 1842732857u, mq_dyn_asset_Mesh_tangents_clear, mq_dyn_asset_Mesh_tangents_size, mq_dyn_asset_Mesh_tangents_resize, mq_dyn_asset_Mesh_tangents_elem, &mq_acc_asset_Mesh[5] },
-    { "joints", (uint32_t)offsetof(asset::Mesh, joints), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Mesh[6] },
-    { "weights", (uint32_t)offsetof(asset::Mesh, weights), MQ_TK_ARRAY_DYN, 1842732857u, 0u, 0u, 1842732857u, mq_dyn_asset_Mesh_weights_clear, mq_dyn_asset_Mesh_weights_size, mq_dyn_asset_Mesh_weights_resize, mq_dyn_asset_Mesh_weights_elem, &mq_acc_asset_Mesh[7] },
-    { "topology", (uint32_t)offsetof(asset::Mesh, topology), MQ_TK_ENUM, 230530366u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Mesh[8] },
-    { "submeshes", (uint32_t)offsetof(asset::Mesh, submeshes), MQ_TK_ARRAY_DYN, 3942279142u, 0u, 0u, 3942279142u, mq_dyn_asset_Mesh_submeshes_clear, mq_dyn_asset_Mesh_submeshes_size, mq_dyn_asset_Mesh_submeshes_resize, mq_dyn_asset_Mesh_submeshes_elem, &mq_acc_asset_Mesh[9] },
-    { "bounds", (uint32_t)offsetof(asset::Mesh, bounds), MQ_TK_STRUCT, 3225946357u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Mesh[10] },
+    { "vertices", (uint32_t)offsetof(asset::Mesh, vertices), MQ_TK_ARRAY_DYN, 1859510476u, 0u, 0u, 1859510476u, mq_dyn_asset_Mesh_vertices_clear, mq_dyn_asset_Mesh_vertices_size, mq_dyn_asset_Mesh_vertices_resize, mq_dyn_asset_Mesh_vertices_elem, &mq_acc_asset_Mesh[0], MQ_TK_STRUCT },
+    { "indices", (uint32_t)offsetof(asset::Mesh, indices), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_asset_Mesh_indices_clear, mq_dyn_asset_Mesh_indices_size, mq_dyn_asset_Mesh_indices_resize, mq_dyn_asset_Mesh_indices_elem, &mq_acc_asset_Mesh[1], MQ_TK_U32 },
+    { "normals", (uint32_t)offsetof(asset::Mesh, normals), MQ_TK_ARRAY_DYN, 1859510476u, 0u, 0u, 1859510476u, mq_dyn_asset_Mesh_normals_clear, mq_dyn_asset_Mesh_normals_size, mq_dyn_asset_Mesh_normals_resize, mq_dyn_asset_Mesh_normals_elem, &mq_acc_asset_Mesh[2], MQ_TK_STRUCT },
+    { "uvs", (uint32_t)offsetof(asset::Mesh, uvs), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 0u, 1876288095u, mq_dyn_asset_Mesh_uvs_clear, mq_dyn_asset_Mesh_uvs_size, mq_dyn_asset_Mesh_uvs_resize, mq_dyn_asset_Mesh_uvs_elem, &mq_acc_asset_Mesh[3], MQ_TK_STRUCT },
+    { "colors", (uint32_t)offsetof(asset::Mesh, colors), MQ_TK_ARRAY_DYN, 1842732857u, 0u, 0u, 1842732857u, mq_dyn_asset_Mesh_colors_clear, mq_dyn_asset_Mesh_colors_size, mq_dyn_asset_Mesh_colors_resize, mq_dyn_asset_Mesh_colors_elem, &mq_acc_asset_Mesh[4], MQ_TK_STRUCT },
+    { "tangents", (uint32_t)offsetof(asset::Mesh, tangents), MQ_TK_ARRAY_DYN, 1842732857u, 0u, 0u, 1842732857u, mq_dyn_asset_Mesh_tangents_clear, mq_dyn_asset_Mesh_tangents_size, mq_dyn_asset_Mesh_tangents_resize, mq_dyn_asset_Mesh_tangents_elem, &mq_acc_asset_Mesh[5], MQ_TK_STRUCT },
+    { "joints", (uint32_t)offsetof(asset::Mesh, joints), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_asset_Mesh_joints_clear, mq_dyn_asset_Mesh_joints_size, mq_dyn_asset_Mesh_joints_resize, mq_dyn_asset_Mesh_joints_elem, &mq_acc_asset_Mesh[6], MQ_TK_U16 },
+    { "weights", (uint32_t)offsetof(asset::Mesh, weights), MQ_TK_ARRAY_DYN, 1842732857u, 0u, 0u, 1842732857u, mq_dyn_asset_Mesh_weights_clear, mq_dyn_asset_Mesh_weights_size, mq_dyn_asset_Mesh_weights_resize, mq_dyn_asset_Mesh_weights_elem, &mq_acc_asset_Mesh[7], MQ_TK_STRUCT },
+    { "topology", (uint32_t)offsetof(asset::Mesh, topology), MQ_TK_ENUM, 230530366u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Mesh[8], MQ_TK_BOOL },
+    { "submeshes", (uint32_t)offsetof(asset::Mesh, submeshes), MQ_TK_ARRAY_DYN, 3942279142u, 0u, 0u, 3942279142u, mq_dyn_asset_Mesh_submeshes_clear, mq_dyn_asset_Mesh_submeshes_size, mq_dyn_asset_Mesh_submeshes_resize, mq_dyn_asset_Mesh_submeshes_elem, &mq_acc_asset_Mesh[9], MQ_TK_STRUCT },
+    { "bounds", (uint32_t)offsetof(asset::Mesh, bounds), MQ_TK_STRUCT, 3225946357u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Mesh[10], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_NavMeshData_name_gets(const void* p) { const auto& s = *static_cast<const asset::NavMeshData*>(p); return s.name.c_str(); }
@@ -1038,11 +1050,15 @@ static void mq_dyn_asset_NavMeshData_vertices_clear(void* f) { static_cast<std::
 static uint32_t mq_dyn_asset_NavMeshData_vertices_size(const void* f) { return (uint32_t)static_cast<const std::vector<math::Vec3>*>(f)->size(); }
 static void mq_dyn_asset_NavMeshData_vertices_resize(void* f, uint32_t n) { static_cast<std::vector<math::Vec3>*>(f)->resize(n); }
 static void* mq_dyn_asset_NavMeshData_vertices_elem(void* f, uint32_t i) { return &static_cast<std::vector<math::Vec3>*>(f)->at(i); }
+static void mq_dyn_asset_NavMeshData_indices_clear(void* f) { static_cast<std::vector<uint32_t>*>(f)->clear(); }
+static uint32_t mq_dyn_asset_NavMeshData_indices_size(const void* f) { return (uint32_t)static_cast<const std::vector<uint32_t>*>(f)->size(); }
+static void mq_dyn_asset_NavMeshData_indices_resize(void* f, uint32_t n) { static_cast<std::vector<uint32_t>*>(f)->resize(n); }
+static void* mq_dyn_asset_NavMeshData_indices_elem(void* f, uint32_t i) { return &static_cast<std::vector<uint32_t>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_NavMeshData[] = {
-    { "name", (uint32_t)offsetof(asset::NavMeshData, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_NavMeshData[0] },
-    { "vertices", (uint32_t)offsetof(asset::NavMeshData, vertices), MQ_TK_ARRAY_DYN, 1859510476u, 0u, 0u, 1859510476u, mq_dyn_asset_NavMeshData_vertices_clear, mq_dyn_asset_NavMeshData_vertices_size, mq_dyn_asset_NavMeshData_vertices_resize, mq_dyn_asset_NavMeshData_vertices_elem, &mq_acc_asset_NavMeshData[1] },
-    { "indices", (uint32_t)offsetof(asset::NavMeshData, indices), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_NavMeshData[2] },
-    { "cell_size", (uint32_t)offsetof(asset::NavMeshData, cell_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_NavMeshData[3] },
+    { "name", (uint32_t)offsetof(asset::NavMeshData, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_NavMeshData[0], MQ_TK_BOOL },
+    { "vertices", (uint32_t)offsetof(asset::NavMeshData, vertices), MQ_TK_ARRAY_DYN, 1859510476u, 0u, 0u, 1859510476u, mq_dyn_asset_NavMeshData_vertices_clear, mq_dyn_asset_NavMeshData_vertices_size, mq_dyn_asset_NavMeshData_vertices_resize, mq_dyn_asset_NavMeshData_vertices_elem, &mq_acc_asset_NavMeshData[1], MQ_TK_STRUCT },
+    { "indices", (uint32_t)offsetof(asset::NavMeshData, indices), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_asset_NavMeshData_indices_clear, mq_dyn_asset_NavMeshData_indices_size, mq_dyn_asset_NavMeshData_indices_resize, mq_dyn_asset_NavMeshData_indices_elem, &mq_acc_asset_NavMeshData[2], MQ_TK_U32 },
+    { "cell_size", (uint32_t)offsetof(asset::NavMeshData, cell_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_NavMeshData[3], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_PbrMaterial_name_gets(const void* p) { const auto& s = *static_cast<const asset::PbrMaterial*>(p); return s.name.c_str(); }
@@ -1308,78 +1324,78 @@ static const mq_field_accessor mq_acc_asset_PbrMaterial[] = {
     { 0, 0, mq_acc_asset_PbrMaterial_volume_thickness_texture_gets, mq_acc_asset_PbrMaterial_volume_thickness_texture_sets, mq_acc_asset_PbrMaterial_volume_thickness_texture_getp, mq_acc_asset_PbrMaterial_volume_thickness_texture_getmp },
 };
 static const mq_field_desc mq_fields_asset_PbrMaterial[] = {
-    { "name", (uint32_t)offsetof(asset::PbrMaterial, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[0] },
-    { "base_color", (uint32_t)offsetof(asset::PbrMaterial, base_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[1] },
-    { "metallic", (uint32_t)offsetof(asset::PbrMaterial, metallic), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[2] },
-    { "roughness", (uint32_t)offsetof(asset::PbrMaterial, roughness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[3] },
-    { "emissive", (uint32_t)offsetof(asset::PbrMaterial, emissive), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[4] },
-    { "normal_scale", (uint32_t)offsetof(asset::PbrMaterial, normal_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[5] },
-    { "occlusion_strength", (uint32_t)offsetof(asset::PbrMaterial, occlusion_strength), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[6] },
-    { "alpha_mode", (uint32_t)offsetof(asset::PbrMaterial, alpha_mode), MQ_TK_ENUM, 1857555100u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[7] },
-    { "alpha_cutoff", (uint32_t)offsetof(asset::PbrMaterial, alpha_cutoff), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[8] },
-    { "double_sided", (uint32_t)offsetof(asset::PbrMaterial, double_sided), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[9] },
-    { "clearcoat", (uint32_t)offsetof(asset::PbrMaterial, clearcoat), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[10] },
-    { "clearcoat_roughness", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_roughness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[11] },
-    { "base_color_texture", (uint32_t)offsetof(asset::PbrMaterial, base_color_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[12] },
-    { "metallic_roughness_texture", (uint32_t)offsetof(asset::PbrMaterial, metallic_roughness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[13] },
-    { "normal_texture", (uint32_t)offsetof(asset::PbrMaterial, normal_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[14] },
-    { "occlusion_texture", (uint32_t)offsetof(asset::PbrMaterial, occlusion_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[15] },
-    { "emissive_texture", (uint32_t)offsetof(asset::PbrMaterial, emissive_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[16] },
-    { "shading_model", (uint32_t)offsetof(asset::PbrMaterial, shading_model), MQ_TK_ENUM, 3420218605u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[17] },
-    { "opacity", (uint32_t)offsetof(asset::PbrMaterial, opacity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[18] },
-    { "side", (uint32_t)offsetof(asset::PbrMaterial, side), MQ_TK_ENUM, 2939004181u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[19] },
-    { "flat_shading", (uint32_t)offsetof(asset::PbrMaterial, flat_shading), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[20] },
-    { "emissive_intensity", (uint32_t)offsetof(asset::PbrMaterial, emissive_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[21] },
-    { "env_intensity", (uint32_t)offsetof(asset::PbrMaterial, env_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[22] },
-    { "normal_scale_y", (uint32_t)offsetof(asset::PbrMaterial, normal_scale_y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[23] },
-    { "specular", (uint32_t)offsetof(asset::PbrMaterial, specular), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[24] },
-    { "shininess", (uint32_t)offsetof(asset::PbrMaterial, shininess), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[25] },
-    { "specular_intensity", (uint32_t)offsetof(asset::PbrMaterial, specular_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[26] },
-    { "ior", (uint32_t)offsetof(asset::PbrMaterial, ior), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[27] },
-    { "sheen", (uint32_t)offsetof(asset::PbrMaterial, sheen), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[28] },
-    { "sheen_roughness", (uint32_t)offsetof(asset::PbrMaterial, sheen_roughness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[29] },
-    { "sheen_color", (uint32_t)offsetof(asset::PbrMaterial, sheen_color), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[30] },
-    { "iridescence", (uint32_t)offsetof(asset::PbrMaterial, iridescence), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[31] },
-    { "iridescence_ior", (uint32_t)offsetof(asset::PbrMaterial, iridescence_ior), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[32] },
-    { "iridescence_thickness_min", (uint32_t)offsetof(asset::PbrMaterial, iridescence_thickness_min), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[33] },
-    { "iridescence_thickness_max", (uint32_t)offsetof(asset::PbrMaterial, iridescence_thickness_max), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[34] },
-    { "anisotropy", (uint32_t)offsetof(asset::PbrMaterial, anisotropy), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[35] },
-    { "anisotropy_rotation", (uint32_t)offsetof(asset::PbrMaterial, anisotropy_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[36] },
-    { "clearcoat_normal_scale", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_normal_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[37] },
-    { "toon_steps", (uint32_t)offsetof(asset::PbrMaterial, toon_steps), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[38] },
-    { "depth_packing", (uint32_t)offsetof(asset::PbrMaterial, depth_packing), MQ_TK_ENUM, 483116663u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[39] },
-    { "matcap_texture", (uint32_t)offsetof(asset::PbrMaterial, matcap_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[40] },
-    { "gradient_texture", (uint32_t)offsetof(asset::PbrMaterial, gradient_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[41] },
-    { "clearcoat_normal_texture", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_normal_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[42] },
-    { "uv_scale", (uint32_t)offsetof(asset::PbrMaterial, uv_scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[43] },
-    { "uv_offset", (uint32_t)offsetof(asset::PbrMaterial, uv_offset), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[44] },
-    { "normal_uv_scale", (uint32_t)offsetof(asset::PbrMaterial, normal_uv_scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[45] },
-    { "normal_uv_offset", (uint32_t)offsetof(asset::PbrMaterial, normal_uv_offset), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[46] },
-    { "uv1_mask", (uint32_t)offsetof(asset::PbrMaterial, uv1_mask), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[47] },
-    { "clearcoat_texture", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[48] },
-    { "clearcoat_roughness_texture", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_roughness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[49] },
-    { "sheen_color_texture", (uint32_t)offsetof(asset::PbrMaterial, sheen_color_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[50] },
-    { "sheen_roughness_texture", (uint32_t)offsetof(asset::PbrMaterial, sheen_roughness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[51] },
-    { "iridescence_texture", (uint32_t)offsetof(asset::PbrMaterial, iridescence_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[52] },
-    { "iridescence_thickness_texture", (uint32_t)offsetof(asset::PbrMaterial, iridescence_thickness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[53] },
-    { "anisotropy_texture", (uint32_t)offsetof(asset::PbrMaterial, anisotropy_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[54] },
-    { "specular_texture", (uint32_t)offsetof(asset::PbrMaterial, specular_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[55] },
-    { "specular_color_texture", (uint32_t)offsetof(asset::PbrMaterial, specular_color_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[56] },
-    { "uv_rotation", (uint32_t)offsetof(asset::PbrMaterial, uv_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[57] },
-    { "normal_uv_rotation", (uint32_t)offsetof(asset::PbrMaterial, normal_uv_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[58] },
-    { "alpha_mask_in_blend", (uint32_t)offsetof(asset::PbrMaterial, alpha_mask_in_blend), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[59] },
-    { "transmission_factor", (uint32_t)offsetof(asset::PbrMaterial, transmission_factor), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[60] },
-    { "diffuse_transmission_factor", (uint32_t)offsetof(asset::PbrMaterial, diffuse_transmission_factor), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[61] },
-    { "diffuse_transmission_color", (uint32_t)offsetof(asset::PbrMaterial, diffuse_transmission_color), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[62] },
-    { "diffuse_transmission_texture", (uint32_t)offsetof(asset::PbrMaterial, diffuse_transmission_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[63] },
-    { "diffuse_transmission_color_texture", (uint32_t)offsetof(asset::PbrMaterial, diffuse_transmission_color_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[64] },
-    { "volume_thickness", (uint32_t)offsetof(asset::PbrMaterial, volume_thickness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[65] },
-    { "dispersion", (uint32_t)offsetof(asset::PbrMaterial, dispersion), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[66] },
-    { "transmission_texture", (uint32_t)offsetof(asset::PbrMaterial, transmission_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[67] },
-    { "attenuation_color", (uint32_t)offsetof(asset::PbrMaterial, attenuation_color), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[68] },
-    { "attenuation_distance", (uint32_t)offsetof(asset::PbrMaterial, attenuation_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[69] },
-    { "multiscatter_color", (uint32_t)offsetof(asset::PbrMaterial, multiscatter_color), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[70] },
-    { "volume_thickness_texture", (uint32_t)offsetof(asset::PbrMaterial, volume_thickness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[71] },
+    { "name", (uint32_t)offsetof(asset::PbrMaterial, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[0], MQ_TK_BOOL },
+    { "base_color", (uint32_t)offsetof(asset::PbrMaterial, base_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[1], MQ_TK_BOOL },
+    { "metallic", (uint32_t)offsetof(asset::PbrMaterial, metallic), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[2], MQ_TK_BOOL },
+    { "roughness", (uint32_t)offsetof(asset::PbrMaterial, roughness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[3], MQ_TK_BOOL },
+    { "emissive", (uint32_t)offsetof(asset::PbrMaterial, emissive), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[4], MQ_TK_BOOL },
+    { "normal_scale", (uint32_t)offsetof(asset::PbrMaterial, normal_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[5], MQ_TK_BOOL },
+    { "occlusion_strength", (uint32_t)offsetof(asset::PbrMaterial, occlusion_strength), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[6], MQ_TK_BOOL },
+    { "alpha_mode", (uint32_t)offsetof(asset::PbrMaterial, alpha_mode), MQ_TK_ENUM, 1857555100u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[7], MQ_TK_BOOL },
+    { "alpha_cutoff", (uint32_t)offsetof(asset::PbrMaterial, alpha_cutoff), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[8], MQ_TK_BOOL },
+    { "double_sided", (uint32_t)offsetof(asset::PbrMaterial, double_sided), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[9], MQ_TK_BOOL },
+    { "clearcoat", (uint32_t)offsetof(asset::PbrMaterial, clearcoat), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[10], MQ_TK_BOOL },
+    { "clearcoat_roughness", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_roughness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[11], MQ_TK_BOOL },
+    { "base_color_texture", (uint32_t)offsetof(asset::PbrMaterial, base_color_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[12], MQ_TK_BOOL },
+    { "metallic_roughness_texture", (uint32_t)offsetof(asset::PbrMaterial, metallic_roughness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[13], MQ_TK_BOOL },
+    { "normal_texture", (uint32_t)offsetof(asset::PbrMaterial, normal_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[14], MQ_TK_BOOL },
+    { "occlusion_texture", (uint32_t)offsetof(asset::PbrMaterial, occlusion_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[15], MQ_TK_BOOL },
+    { "emissive_texture", (uint32_t)offsetof(asset::PbrMaterial, emissive_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[16], MQ_TK_BOOL },
+    { "shading_model", (uint32_t)offsetof(asset::PbrMaterial, shading_model), MQ_TK_ENUM, 3420218605u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[17], MQ_TK_BOOL },
+    { "opacity", (uint32_t)offsetof(asset::PbrMaterial, opacity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[18], MQ_TK_BOOL },
+    { "side", (uint32_t)offsetof(asset::PbrMaterial, side), MQ_TK_ENUM, 2939004181u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[19], MQ_TK_BOOL },
+    { "flat_shading", (uint32_t)offsetof(asset::PbrMaterial, flat_shading), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[20], MQ_TK_BOOL },
+    { "emissive_intensity", (uint32_t)offsetof(asset::PbrMaterial, emissive_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[21], MQ_TK_BOOL },
+    { "env_intensity", (uint32_t)offsetof(asset::PbrMaterial, env_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[22], MQ_TK_BOOL },
+    { "normal_scale_y", (uint32_t)offsetof(asset::PbrMaterial, normal_scale_y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[23], MQ_TK_BOOL },
+    { "specular", (uint32_t)offsetof(asset::PbrMaterial, specular), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[24], MQ_TK_BOOL },
+    { "shininess", (uint32_t)offsetof(asset::PbrMaterial, shininess), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[25], MQ_TK_BOOL },
+    { "specular_intensity", (uint32_t)offsetof(asset::PbrMaterial, specular_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[26], MQ_TK_BOOL },
+    { "ior", (uint32_t)offsetof(asset::PbrMaterial, ior), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[27], MQ_TK_BOOL },
+    { "sheen", (uint32_t)offsetof(asset::PbrMaterial, sheen), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[28], MQ_TK_BOOL },
+    { "sheen_roughness", (uint32_t)offsetof(asset::PbrMaterial, sheen_roughness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[29], MQ_TK_BOOL },
+    { "sheen_color", (uint32_t)offsetof(asset::PbrMaterial, sheen_color), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[30], MQ_TK_BOOL },
+    { "iridescence", (uint32_t)offsetof(asset::PbrMaterial, iridescence), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[31], MQ_TK_BOOL },
+    { "iridescence_ior", (uint32_t)offsetof(asset::PbrMaterial, iridescence_ior), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[32], MQ_TK_BOOL },
+    { "iridescence_thickness_min", (uint32_t)offsetof(asset::PbrMaterial, iridescence_thickness_min), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[33], MQ_TK_BOOL },
+    { "iridescence_thickness_max", (uint32_t)offsetof(asset::PbrMaterial, iridescence_thickness_max), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[34], MQ_TK_BOOL },
+    { "anisotropy", (uint32_t)offsetof(asset::PbrMaterial, anisotropy), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[35], MQ_TK_BOOL },
+    { "anisotropy_rotation", (uint32_t)offsetof(asset::PbrMaterial, anisotropy_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[36], MQ_TK_BOOL },
+    { "clearcoat_normal_scale", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_normal_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[37], MQ_TK_BOOL },
+    { "toon_steps", (uint32_t)offsetof(asset::PbrMaterial, toon_steps), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[38], MQ_TK_BOOL },
+    { "depth_packing", (uint32_t)offsetof(asset::PbrMaterial, depth_packing), MQ_TK_ENUM, 483116663u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[39], MQ_TK_BOOL },
+    { "matcap_texture", (uint32_t)offsetof(asset::PbrMaterial, matcap_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[40], MQ_TK_BOOL },
+    { "gradient_texture", (uint32_t)offsetof(asset::PbrMaterial, gradient_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[41], MQ_TK_BOOL },
+    { "clearcoat_normal_texture", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_normal_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[42], MQ_TK_BOOL },
+    { "uv_scale", (uint32_t)offsetof(asset::PbrMaterial, uv_scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[43], MQ_TK_BOOL },
+    { "uv_offset", (uint32_t)offsetof(asset::PbrMaterial, uv_offset), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[44], MQ_TK_BOOL },
+    { "normal_uv_scale", (uint32_t)offsetof(asset::PbrMaterial, normal_uv_scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[45], MQ_TK_BOOL },
+    { "normal_uv_offset", (uint32_t)offsetof(asset::PbrMaterial, normal_uv_offset), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[46], MQ_TK_BOOL },
+    { "uv1_mask", (uint32_t)offsetof(asset::PbrMaterial, uv1_mask), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[47], MQ_TK_BOOL },
+    { "clearcoat_texture", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[48], MQ_TK_BOOL },
+    { "clearcoat_roughness_texture", (uint32_t)offsetof(asset::PbrMaterial, clearcoat_roughness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[49], MQ_TK_BOOL },
+    { "sheen_color_texture", (uint32_t)offsetof(asset::PbrMaterial, sheen_color_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[50], MQ_TK_BOOL },
+    { "sheen_roughness_texture", (uint32_t)offsetof(asset::PbrMaterial, sheen_roughness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[51], MQ_TK_BOOL },
+    { "iridescence_texture", (uint32_t)offsetof(asset::PbrMaterial, iridescence_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[52], MQ_TK_BOOL },
+    { "iridescence_thickness_texture", (uint32_t)offsetof(asset::PbrMaterial, iridescence_thickness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[53], MQ_TK_BOOL },
+    { "anisotropy_texture", (uint32_t)offsetof(asset::PbrMaterial, anisotropy_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[54], MQ_TK_BOOL },
+    { "specular_texture", (uint32_t)offsetof(asset::PbrMaterial, specular_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[55], MQ_TK_BOOL },
+    { "specular_color_texture", (uint32_t)offsetof(asset::PbrMaterial, specular_color_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[56], MQ_TK_BOOL },
+    { "uv_rotation", (uint32_t)offsetof(asset::PbrMaterial, uv_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[57], MQ_TK_BOOL },
+    { "normal_uv_rotation", (uint32_t)offsetof(asset::PbrMaterial, normal_uv_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[58], MQ_TK_BOOL },
+    { "alpha_mask_in_blend", (uint32_t)offsetof(asset::PbrMaterial, alpha_mask_in_blend), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[59], MQ_TK_BOOL },
+    { "transmission_factor", (uint32_t)offsetof(asset::PbrMaterial, transmission_factor), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[60], MQ_TK_BOOL },
+    { "diffuse_transmission_factor", (uint32_t)offsetof(asset::PbrMaterial, diffuse_transmission_factor), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[61], MQ_TK_BOOL },
+    { "diffuse_transmission_color", (uint32_t)offsetof(asset::PbrMaterial, diffuse_transmission_color), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[62], MQ_TK_BOOL },
+    { "diffuse_transmission_texture", (uint32_t)offsetof(asset::PbrMaterial, diffuse_transmission_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[63], MQ_TK_BOOL },
+    { "diffuse_transmission_color_texture", (uint32_t)offsetof(asset::PbrMaterial, diffuse_transmission_color_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[64], MQ_TK_BOOL },
+    { "volume_thickness", (uint32_t)offsetof(asset::PbrMaterial, volume_thickness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[65], MQ_TK_BOOL },
+    { "dispersion", (uint32_t)offsetof(asset::PbrMaterial, dispersion), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[66], MQ_TK_BOOL },
+    { "transmission_texture", (uint32_t)offsetof(asset::PbrMaterial, transmission_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[67], MQ_TK_BOOL },
+    { "attenuation_color", (uint32_t)offsetof(asset::PbrMaterial, attenuation_color), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[68], MQ_TK_BOOL },
+    { "attenuation_distance", (uint32_t)offsetof(asset::PbrMaterial, attenuation_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[69], MQ_TK_BOOL },
+    { "multiscatter_color", (uint32_t)offsetof(asset::PbrMaterial, multiscatter_color), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[70], MQ_TK_BOOL },
+    { "volume_thickness_texture", (uint32_t)offsetof(asset::PbrMaterial, volume_thickness_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_PbrMaterial[71], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_Prefab_name_gets(const void* p) { const auto& s = *static_cast<const asset::Prefab*>(p); return s.name.c_str(); }
@@ -1393,8 +1409,8 @@ static const mq_field_accessor mq_acc_asset_Prefab[] = {
     { 0, 0, 0, 0, mq_acc_asset_Prefab_root_getp, mq_acc_asset_Prefab_root_getmp },
 };
 static const mq_field_desc mq_fields_asset_Prefab[] = {
-    { "name", (uint32_t)offsetof(asset::Prefab, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Prefab[0] },
-    { "root", (uint32_t)offsetof(asset::Prefab, root), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Prefab[1] },
+    { "name", (uint32_t)offsetof(asset::Prefab, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Prefab[0], MQ_TK_BOOL },
+    { "root", (uint32_t)offsetof(asset::Prefab, root), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Prefab[1], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_RenderTarget_name_gets(const void* p) { const auto& s = *static_cast<const asset::RenderTarget*>(p); return s.name.c_str(); }
@@ -1411,9 +1427,9 @@ static const mq_field_accessor mq_acc_asset_RenderTarget[] = {
     { mq_acc_asset_RenderTarget_height_getf, mq_acc_asset_RenderTarget_height_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_asset_RenderTarget[] = {
-    { "name", (uint32_t)offsetof(asset::RenderTarget, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_RenderTarget[0] },
-    { "width", (uint32_t)offsetof(asset::RenderTarget, width), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_RenderTarget[1] },
-    { "height", (uint32_t)offsetof(asset::RenderTarget, height), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_RenderTarget[2] },
+    { "name", (uint32_t)offsetof(asset::RenderTarget, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_RenderTarget[0], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(asset::RenderTarget, width), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_RenderTarget[1], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(asset::RenderTarget, height), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_RenderTarget[2], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_Scene_name_gets(const void* p) { const auto& s = *static_cast<const asset::Scene*>(p); return s.name.c_str(); }
@@ -1427,8 +1443,8 @@ static const mq_field_accessor mq_acc_asset_Scene[] = {
     { 0, 0, 0, 0, mq_acc_asset_Scene_root_getp, mq_acc_asset_Scene_root_getmp },
 };
 static const mq_field_desc mq_fields_asset_Scene[] = {
-    { "name", (uint32_t)offsetof(asset::Scene, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Scene[0] },
-    { "root", (uint32_t)offsetof(asset::Scene, root), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Scene[1] },
+    { "name", (uint32_t)offsetof(asset::Scene, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Scene[0], MQ_TK_BOOL },
+    { "root", (uint32_t)offsetof(asset::Scene, root), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Scene[1], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_ScriptAsset_name_gets(const void* p) { const auto& s = *static_cast<const asset::ScriptAsset*>(p); return s.name.c_str(); }
@@ -1447,9 +1463,9 @@ static const mq_field_accessor mq_acc_asset_ScriptAsset[] = {
     { 0, 0, mq_acc_asset_ScriptAsset_source_gets, mq_acc_asset_ScriptAsset_source_sets, mq_acc_asset_ScriptAsset_source_getp, mq_acc_asset_ScriptAsset_source_getmp },
 };
 static const mq_field_desc mq_fields_asset_ScriptAsset[] = {
-    { "name", (uint32_t)offsetof(asset::ScriptAsset, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_ScriptAsset[0] },
-    { "language", (uint32_t)offsetof(asset::ScriptAsset, language), MQ_TK_ENUM, 3668652633u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_ScriptAsset[1] },
-    { "source", (uint32_t)offsetof(asset::ScriptAsset, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_ScriptAsset[2] },
+    { "name", (uint32_t)offsetof(asset::ScriptAsset, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_ScriptAsset[0], MQ_TK_BOOL },
+    { "language", (uint32_t)offsetof(asset::ScriptAsset, language), MQ_TK_ENUM, 3668652633u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_ScriptAsset[1], MQ_TK_BOOL },
+    { "source", (uint32_t)offsetof(asset::ScriptAsset, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_ScriptAsset[2], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_SkeletonData_name_gets(const void* p) { const auto& s = *static_cast<const asset::SkeletonData*>(p); return s.name.c_str(); }
@@ -1473,10 +1489,10 @@ static uint32_t mq_dyn_asset_SkeletonData_constraints_size(const void* f) { retu
 static void mq_dyn_asset_SkeletonData_constraints_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
 static void* mq_dyn_asset_SkeletonData_constraints_elem(void* f, uint32_t i) { return &static_cast<std::vector<std::string>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_SkeletonData[] = {
-    { "name", (uint32_t)offsetof(asset::SkeletonData, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SkeletonData[0] },
-    { "bones", (uint32_t)offsetof(asset::SkeletonData, bones), MQ_TK_ARRAY_DYN, 3027706389u, 0u, 0u, 3027706389u, mq_dyn_asset_SkeletonData_bones_clear, mq_dyn_asset_SkeletonData_bones_size, mq_dyn_asset_SkeletonData_bones_resize, mq_dyn_asset_SkeletonData_bones_elem, &mq_acc_asset_SkeletonData[1] },
-    { "skinning", (uint32_t)offsetof(asset::SkeletonData, skinning), MQ_TK_ENUM, 371730434u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SkeletonData[2] },
-    { "constraints", (uint32_t)offsetof(asset::SkeletonData, constraints), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_SkeletonData_constraints_clear, mq_dyn_asset_SkeletonData_constraints_size, mq_dyn_asset_SkeletonData_constraints_resize, mq_dyn_asset_SkeletonData_constraints_elem, &mq_acc_asset_SkeletonData[3] },
+    { "name", (uint32_t)offsetof(asset::SkeletonData, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SkeletonData[0], MQ_TK_BOOL },
+    { "bones", (uint32_t)offsetof(asset::SkeletonData, bones), MQ_TK_ARRAY_DYN, 3027706389u, 0u, 0u, 3027706389u, mq_dyn_asset_SkeletonData_bones_clear, mq_dyn_asset_SkeletonData_bones_size, mq_dyn_asset_SkeletonData_bones_resize, mq_dyn_asset_SkeletonData_bones_elem, &mq_acc_asset_SkeletonData[1], MQ_TK_STRUCT },
+    { "skinning", (uint32_t)offsetof(asset::SkeletonData, skinning), MQ_TK_ENUM, 371730434u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SkeletonData[2], MQ_TK_BOOL },
+    { "constraints", (uint32_t)offsetof(asset::SkeletonData, constraints), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_SkeletonData_constraints_clear, mq_dyn_asset_SkeletonData_constraints_size, mq_dyn_asset_SkeletonData_constraints_resize, mq_dyn_asset_SkeletonData_constraints_elem, &mq_acc_asset_SkeletonData[3], MQ_TK_STRING },
 };
 
 static const char* mq_acc_asset_SpineAtlas_name_gets(const void* p) { const auto& s = *static_cast<const asset::SpineAtlas*>(p); return s.name.c_str(); }
@@ -1488,14 +1504,18 @@ static const mq_field_accessor mq_acc_asset_SpineAtlas[] = {
     { 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0 },
 };
+static void mq_dyn_asset_SpineAtlas_textures_clear(void* f) { static_cast<std::vector<maque::AssetRef>*>(f)->clear(); }
+static uint32_t mq_dyn_asset_SpineAtlas_textures_size(const void* f) { return (uint32_t)static_cast<const std::vector<maque::AssetRef>*>(f)->size(); }
+static void mq_dyn_asset_SpineAtlas_textures_resize(void* f, uint32_t n) { static_cast<std::vector<maque::AssetRef>*>(f)->resize(n); }
+static void* mq_dyn_asset_SpineAtlas_textures_elem(void* f, uint32_t i) { return &static_cast<std::vector<maque::AssetRef>*>(f)->at(i); }
 static void mq_dyn_asset_SpineAtlas_regions_clear(void* f) { static_cast<std::vector<std::string>*>(f)->clear(); }
 static uint32_t mq_dyn_asset_SpineAtlas_regions_size(const void* f) { return (uint32_t)static_cast<const std::vector<std::string>*>(f)->size(); }
 static void mq_dyn_asset_SpineAtlas_regions_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
 static void* mq_dyn_asset_SpineAtlas_regions_elem(void* f, uint32_t i) { return &static_cast<std::vector<std::string>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_SpineAtlas[] = {
-    { "name", (uint32_t)offsetof(asset::SpineAtlas, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineAtlas[0] },
-    { "textures", (uint32_t)offsetof(asset::SpineAtlas, textures), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineAtlas[1] },
-    { "regions", (uint32_t)offsetof(asset::SpineAtlas, regions), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_SpineAtlas_regions_clear, mq_dyn_asset_SpineAtlas_regions_size, mq_dyn_asset_SpineAtlas_regions_resize, mq_dyn_asset_SpineAtlas_regions_elem, &mq_acc_asset_SpineAtlas[2] },
+    { "name", (uint32_t)offsetof(asset::SpineAtlas, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineAtlas[0], MQ_TK_BOOL },
+    { "textures", (uint32_t)offsetof(asset::SpineAtlas, textures), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_asset_SpineAtlas_textures_clear, mq_dyn_asset_SpineAtlas_textures_size, mq_dyn_asset_SpineAtlas_textures_resize, mq_dyn_asset_SpineAtlas_textures_elem, &mq_acc_asset_SpineAtlas[1], MQ_TK_ASSET_REF },
+    { "regions", (uint32_t)offsetof(asset::SpineAtlas, regions), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_SpineAtlas_regions_clear, mq_dyn_asset_SpineAtlas_regions_size, mq_dyn_asset_SpineAtlas_regions_resize, mq_dyn_asset_SpineAtlas_regions_elem, &mq_acc_asset_SpineAtlas[2], MQ_TK_STRING },
 };
 
 static const char* mq_acc_asset_SpineData_name_gets(const void* p) { const auto& s = *static_cast<const asset::SpineData*>(p); return s.name.c_str(); }
@@ -1516,6 +1536,10 @@ static const mq_field_accessor mq_acc_asset_SpineData[] = {
     { 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0 },
 };
+static void mq_dyn_asset_SpineData_textures_clear(void* f) { static_cast<std::vector<maque::AssetRef>*>(f)->clear(); }
+static uint32_t mq_dyn_asset_SpineData_textures_size(const void* f) { return (uint32_t)static_cast<const std::vector<maque::AssetRef>*>(f)->size(); }
+static void mq_dyn_asset_SpineData_textures_resize(void* f, uint32_t n) { static_cast<std::vector<maque::AssetRef>*>(f)->resize(n); }
+static void* mq_dyn_asset_SpineData_textures_elem(void* f, uint32_t i) { return &static_cast<std::vector<maque::AssetRef>*>(f)->at(i); }
 static void mq_dyn_asset_SpineData_skins_clear(void* f) { static_cast<std::vector<std::string>*>(f)->clear(); }
 static uint32_t mq_dyn_asset_SpineData_skins_size(const void* f) { return (uint32_t)static_cast<const std::vector<std::string>*>(f)->size(); }
 static void mq_dyn_asset_SpineData_skins_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
@@ -1525,12 +1549,12 @@ static uint32_t mq_dyn_asset_SpineData_animations_size(const void* f) { return (
 static void mq_dyn_asset_SpineData_animations_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
 static void* mq_dyn_asset_SpineData_animations_elem(void* f, uint32_t i) { return &static_cast<std::vector<std::string>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_SpineData[] = {
-    { "name", (uint32_t)offsetof(asset::SpineData, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineData[0] },
-    { "skeleton", (uint32_t)offsetof(asset::SpineData, skeleton), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineData[1] },
-    { "atlas", (uint32_t)offsetof(asset::SpineData, atlas), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineData[2] },
-    { "textures", (uint32_t)offsetof(asset::SpineData, textures), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineData[3] },
-    { "skins", (uint32_t)offsetof(asset::SpineData, skins), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_SpineData_skins_clear, mq_dyn_asset_SpineData_skins_size, mq_dyn_asset_SpineData_skins_resize, mq_dyn_asset_SpineData_skins_elem, &mq_acc_asset_SpineData[4] },
-    { "animations", (uint32_t)offsetof(asset::SpineData, animations), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_SpineData_animations_clear, mq_dyn_asset_SpineData_animations_size, mq_dyn_asset_SpineData_animations_resize, mq_dyn_asset_SpineData_animations_elem, &mq_acc_asset_SpineData[5] },
+    { "name", (uint32_t)offsetof(asset::SpineData, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineData[0], MQ_TK_BOOL },
+    { "skeleton", (uint32_t)offsetof(asset::SpineData, skeleton), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineData[1], MQ_TK_BOOL },
+    { "atlas", (uint32_t)offsetof(asset::SpineData, atlas), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpineData[2], MQ_TK_BOOL },
+    { "textures", (uint32_t)offsetof(asset::SpineData, textures), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_asset_SpineData_textures_clear, mq_dyn_asset_SpineData_textures_size, mq_dyn_asset_SpineData_textures_resize, mq_dyn_asset_SpineData_textures_elem, &mq_acc_asset_SpineData[3], MQ_TK_ASSET_REF },
+    { "skins", (uint32_t)offsetof(asset::SpineData, skins), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_SpineData_skins_clear, mq_dyn_asset_SpineData_skins_size, mq_dyn_asset_SpineData_skins_resize, mq_dyn_asset_SpineData_skins_elem, &mq_acc_asset_SpineData[4], MQ_TK_STRING },
+    { "animations", (uint32_t)offsetof(asset::SpineData, animations), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_asset_SpineData_animations_clear, mq_dyn_asset_SpineData_animations_size, mq_dyn_asset_SpineData_animations_resize, mq_dyn_asset_SpineData_animations_elem, &mq_acc_asset_SpineData[5], MQ_TK_STRING },
 };
 
 static const void* mq_acc_asset_SpriteFrame_region_getp(const void* p) { const auto& s = *static_cast<const asset::SpriteFrame*>(p); return &s.region; }
@@ -1542,8 +1566,8 @@ static const mq_field_accessor mq_acc_asset_SpriteFrame[] = {
     { mq_acc_asset_SpriteFrame_duration_getf, mq_acc_asset_SpriteFrame_duration_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_asset_SpriteFrame[] = {
-    { "region", (uint32_t)offsetof(asset::SpriteFrame, region), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpriteFrame[0] },
-    { "duration", (uint32_t)offsetof(asset::SpriteFrame, duration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpriteFrame[1] },
+    { "region", (uint32_t)offsetof(asset::SpriteFrame, region), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpriteFrame[0], MQ_TK_BOOL },
+    { "duration", (uint32_t)offsetof(asset::SpriteFrame, duration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpriteFrame[1], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_SpriteFrames_name_gets(const void* p) { const auto& s = *static_cast<const asset::SpriteFrames*>(p); return s.name.c_str(); }
@@ -1559,8 +1583,8 @@ static uint32_t mq_dyn_asset_SpriteFrames_frames_size(const void* f) { return (u
 static void mq_dyn_asset_SpriteFrames_frames_resize(void* f, uint32_t n) { static_cast<std::vector<asset::SpriteFrame>*>(f)->resize(n); }
 static void* mq_dyn_asset_SpriteFrames_frames_elem(void* f, uint32_t i) { return &static_cast<std::vector<asset::SpriteFrame>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_SpriteFrames[] = {
-    { "name", (uint32_t)offsetof(asset::SpriteFrames, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpriteFrames[0] },
-    { "frames", (uint32_t)offsetof(asset::SpriteFrames, frames), MQ_TK_ARRAY_DYN, 4088105687u, 0u, 0u, 4088105687u, mq_dyn_asset_SpriteFrames_frames_clear, mq_dyn_asset_SpriteFrames_frames_size, mq_dyn_asset_SpriteFrames_frames_resize, mq_dyn_asset_SpriteFrames_frames_elem, &mq_acc_asset_SpriteFrames[1] },
+    { "name", (uint32_t)offsetof(asset::SpriteFrames, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SpriteFrames[0], MQ_TK_BOOL },
+    { "frames", (uint32_t)offsetof(asset::SpriteFrames, frames), MQ_TK_ARRAY_DYN, 4088105687u, 0u, 0u, 4088105687u, mq_dyn_asset_SpriteFrames_frames_clear, mq_dyn_asset_SpriteFrames_frames_size, mq_dyn_asset_SpriteFrames_frames_resize, mq_dyn_asset_SpriteFrames_frames_elem, &mq_acc_asset_SpriteFrames[1], MQ_TK_STRUCT },
 };
 
 static double mq_acc_asset_SubMesh_first_index_getf(const void* p) { const auto& s = *static_cast<const asset::SubMesh*>(p); return static_cast<double>(s.first_index); }
@@ -1575,9 +1599,9 @@ static const mq_field_accessor mq_acc_asset_SubMesh[] = {
     { mq_acc_asset_SubMesh_material_slot_getf, mq_acc_asset_SubMesh_material_slot_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_asset_SubMesh[] = {
-    { "first_index", (uint32_t)offsetof(asset::SubMesh, first_index), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SubMesh[0] },
-    { "index_count", (uint32_t)offsetof(asset::SubMesh, index_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SubMesh[1] },
-    { "material_slot", (uint32_t)offsetof(asset::SubMesh, material_slot), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SubMesh[2] },
+    { "first_index", (uint32_t)offsetof(asset::SubMesh, first_index), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SubMesh[0], MQ_TK_BOOL },
+    { "index_count", (uint32_t)offsetof(asset::SubMesh, index_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SubMesh[1], MQ_TK_BOOL },
+    { "material_slot", (uint32_t)offsetof(asset::SubMesh, material_slot), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_SubMesh[2], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_TerrainData_name_gets(const void* p) { const auto& s = *static_cast<const asset::TerrainData*>(p); return s.name.c_str(); }
@@ -1600,11 +1624,11 @@ static const mq_field_accessor mq_acc_asset_TerrainData[] = {
     { mq_acc_asset_TerrainData_layer_count_getf, mq_acc_asset_TerrainData_layer_count_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_asset_TerrainData[] = {
-    { "name", (uint32_t)offsetof(asset::TerrainData, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[0] },
-    { "height_map", (uint32_t)offsetof(asset::TerrainData, height_map), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[1] },
-    { "width", (uint32_t)offsetof(asset::TerrainData, width), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[2] },
-    { "height", (uint32_t)offsetof(asset::TerrainData, height), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[3] },
-    { "layer_count", (uint32_t)offsetof(asset::TerrainData, layer_count), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[4] },
+    { "name", (uint32_t)offsetof(asset::TerrainData, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[0], MQ_TK_BOOL },
+    { "height_map", (uint32_t)offsetof(asset::TerrainData, height_map), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[1], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(asset::TerrainData, width), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[2], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(asset::TerrainData, height), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[3], MQ_TK_BOOL },
+    { "layer_count", (uint32_t)offsetof(asset::TerrainData, layer_count), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TerrainData[4], MQ_TK_BOOL },
 };
 
 static double mq_acc_asset_Texture_width_getf(const void* p) { const auto& s = *static_cast<const asset::Texture*>(p); return static_cast<double>(s.width); }
@@ -1637,17 +1661,21 @@ static const mq_field_accessor mq_acc_asset_Texture[] = {
     { mq_acc_asset_Texture_wrap_u_getf, mq_acc_asset_Texture_wrap_u_setf, 0, 0, 0, 0 },
     { mq_acc_asset_Texture_wrap_v_getf, mq_acc_asset_Texture_wrap_v_setf, 0, 0, 0, 0 },
 };
+static void mq_dyn_asset_Texture_data_clear(void* f) { static_cast<std::vector<uint8_t>*>(f)->clear(); }
+static uint32_t mq_dyn_asset_Texture_data_size(const void* f) { return (uint32_t)static_cast<const std::vector<uint8_t>*>(f)->size(); }
+static void mq_dyn_asset_Texture_data_resize(void* f, uint32_t n) { static_cast<std::vector<uint8_t>*>(f)->resize(n); }
+static void* mq_dyn_asset_Texture_data_elem(void* f, uint32_t i) { return &static_cast<std::vector<uint8_t>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_Texture[] = {
-    { "width", (uint32_t)offsetof(asset::Texture, width), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[0] },
-    { "height", (uint32_t)offsetof(asset::Texture, height), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[1] },
-    { "file_format", (uint32_t)offsetof(asset::Texture, file_format), MQ_TK_ENUM, 604245694u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[2] },
-    { "data", (uint32_t)offsetof(asset::Texture, data), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[3] },
-    { "pixel_format", (uint32_t)offsetof(asset::Texture, pixel_format), MQ_TK_ENUM, 895719202u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[4] },
-    { "mip_levels", (uint32_t)offsetof(asset::Texture, mip_levels), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[5] },
-    { "srgb", (uint32_t)offsetof(asset::Texture, srgb), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[6] },
-    { "filter", (uint32_t)offsetof(asset::Texture, filter), MQ_TK_ENUM, 3561221734u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[7] },
-    { "wrap_u", (uint32_t)offsetof(asset::Texture, wrap_u), MQ_TK_ENUM, 774619152u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[8] },
-    { "wrap_v", (uint32_t)offsetof(asset::Texture, wrap_v), MQ_TK_ENUM, 774619152u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[9] },
+    { "width", (uint32_t)offsetof(asset::Texture, width), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[0], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(asset::Texture, height), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[1], MQ_TK_BOOL },
+    { "file_format", (uint32_t)offsetof(asset::Texture, file_format), MQ_TK_ENUM, 604245694u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[2], MQ_TK_BOOL },
+    { "data", (uint32_t)offsetof(asset::Texture, data), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_asset_Texture_data_clear, mq_dyn_asset_Texture_data_size, mq_dyn_asset_Texture_data_resize, mq_dyn_asset_Texture_data_elem, &mq_acc_asset_Texture[3], MQ_TK_U8 },
+    { "pixel_format", (uint32_t)offsetof(asset::Texture, pixel_format), MQ_TK_ENUM, 895719202u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[4], MQ_TK_BOOL },
+    { "mip_levels", (uint32_t)offsetof(asset::Texture, mip_levels), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[5], MQ_TK_BOOL },
+    { "srgb", (uint32_t)offsetof(asset::Texture, srgb), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[6], MQ_TK_BOOL },
+    { "filter", (uint32_t)offsetof(asset::Texture, filter), MQ_TK_ENUM, 3561221734u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[7], MQ_TK_BOOL },
+    { "wrap_u", (uint32_t)offsetof(asset::Texture, wrap_u), MQ_TK_ENUM, 774619152u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[8], MQ_TK_BOOL },
+    { "wrap_v", (uint32_t)offsetof(asset::Texture, wrap_v), MQ_TK_ENUM, 774619152u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Texture[9], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_asset_TileSet_name_gets(const void* p) { const auto& s = *static_cast<const asset::TileSet*>(p); return s.name.c_str(); }
@@ -1667,10 +1695,10 @@ static const mq_field_accessor mq_acc_asset_TileSet[] = {
     { mq_acc_asset_TileSet_tile_count_getf, mq_acc_asset_TileSet_tile_count_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_asset_TileSet[] = {
-    { "name", (uint32_t)offsetof(asset::TileSet, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TileSet[0] },
-    { "texture", (uint32_t)offsetof(asset::TileSet, texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TileSet[1] },
-    { "tile_size", (uint32_t)offsetof(asset::TileSet, tile_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TileSet[2] },
-    { "tile_count", (uint32_t)offsetof(asset::TileSet, tile_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TileSet[3] },
+    { "name", (uint32_t)offsetof(asset::TileSet, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TileSet[0], MQ_TK_BOOL },
+    { "texture", (uint32_t)offsetof(asset::TileSet, texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TileSet[1], MQ_TK_BOOL },
+    { "tile_size", (uint32_t)offsetof(asset::TileSet, tile_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TileSet[2], MQ_TK_BOOL },
+    { "tile_count", (uint32_t)offsetof(asset::TileSet, tile_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_TileSet[3], MQ_TK_BOOL },
 };
 
 static double mq_acc_asset_Track_kind_getf(const void* p) { const auto& s = *static_cast<const asset::Track*>(p); return static_cast<double>(static_cast<int64_t>(s.kind)); }
@@ -1701,13 +1729,13 @@ static uint32_t mq_dyn_asset_Track_keys_size(const void* f) { return (uint32_t)s
 static void mq_dyn_asset_Track_keys_resize(void* f, uint32_t n) { static_cast<std::vector<asset::Key>*>(f)->resize(n); }
 static void* mq_dyn_asset_Track_keys_elem(void* f, uint32_t i) { return &static_cast<std::vector<asset::Key>*>(f)->at(i); }
 static const mq_field_desc mq_fields_asset_Track[] = {
-    { "kind", (uint32_t)offsetof(asset::Track, kind), MQ_TK_ENUM, 3887545808u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[0] },
-    { "field_path", (uint32_t)offsetof(asset::Track, field_path), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[1] },
-    { "bone_index", (uint32_t)offsetof(asset::Track, bone_index), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[2] },
-    { "value_type", (uint32_t)offsetof(asset::Track, value_type), MQ_TK_ENUM, 3692183884u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[3] },
-    { "interpolation", (uint32_t)offsetof(asset::Track, interpolation), MQ_TK_ENUM, 2154681411u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[4] },
-    { "key_count", (uint32_t)offsetof(asset::Track, key_count), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[5] },
-    { "keys", (uint32_t)offsetof(asset::Track, keys), MQ_TK_ARRAY_DYN, 1719075286u, 0u, 0u, 1719075286u, mq_dyn_asset_Track_keys_clear, mq_dyn_asset_Track_keys_size, mq_dyn_asset_Track_keys_resize, mq_dyn_asset_Track_keys_elem, &mq_acc_asset_Track[6] },
+    { "kind", (uint32_t)offsetof(asset::Track, kind), MQ_TK_ENUM, 3887545808u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[0], MQ_TK_BOOL },
+    { "field_path", (uint32_t)offsetof(asset::Track, field_path), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[1], MQ_TK_BOOL },
+    { "bone_index", (uint32_t)offsetof(asset::Track, bone_index), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[2], MQ_TK_BOOL },
+    { "value_type", (uint32_t)offsetof(asset::Track, value_type), MQ_TK_ENUM, 3692183884u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[3], MQ_TK_BOOL },
+    { "interpolation", (uint32_t)offsetof(asset::Track, interpolation), MQ_TK_ENUM, 2154681411u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[4], MQ_TK_BOOL },
+    { "key_count", (uint32_t)offsetof(asset::Track, key_count), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_asset_Track[5], MQ_TK_BOOL },
+    { "keys", (uint32_t)offsetof(asset::Track, keys), MQ_TK_ARRAY_DYN, 1719075286u, 0u, 0u, 1719075286u, mq_dyn_asset_Track_keys_clear, mq_dyn_asset_Track_keys_size, mq_dyn_asset_Track_keys_resize, mq_dyn_asset_Track_keys_elem, &mq_acc_asset_Track[6], MQ_TK_STRUCT },
 };
 
 static double mq_acc_audio_AudioListener_active_getf(const void* p) { const auto& s = *static_cast<const audio::AudioListener*>(p); return s.active ? 1.0 : 0.0; }
@@ -1725,10 +1753,10 @@ static const mq_field_accessor mq_acc_audio_AudioListener[] = {
     { mq_acc_audio_AudioListener_listener_getf, mq_acc_audio_AudioListener_listener_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_audio_AudioListener[] = {
-    { "active", (uint32_t)offsetof(audio::AudioListener, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioListener[0] },
-    { "master_volume", (uint32_t)offsetof(audio::AudioListener, master_volume), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioListener[1] },
-    { "doppler_scale", (uint32_t)offsetof(audio::AudioListener, doppler_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioListener[2] },
-    { "listener", (uint32_t)offsetof(audio::AudioListener, listener), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioListener[3] },
+    { "active", (uint32_t)offsetof(audio::AudioListener, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioListener[0], MQ_TK_BOOL },
+    { "master_volume", (uint32_t)offsetof(audio::AudioListener, master_volume), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioListener[1], MQ_TK_BOOL },
+    { "doppler_scale", (uint32_t)offsetof(audio::AudioListener, doppler_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioListener[2], MQ_TK_BOOL },
+    { "listener", (uint32_t)offsetof(audio::AudioListener, listener), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioListener[3], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_audio_AudioSource_clip_gets(const void* p) { const auto& s = *static_cast<const audio::AudioSource*>(p); return s.clip.c_str(); }
@@ -1785,21 +1813,21 @@ static const mq_field_accessor mq_acc_audio_AudioSource[] = {
     { mq_acc_audio_AudioSource_voice_getf, mq_acc_audio_AudioSource_voice_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_audio_AudioSource[] = {
-    { "clip", (uint32_t)offsetof(audio::AudioSource, clip), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[0] },
-    { "bus", (uint32_t)offsetof(audio::AudioSource, bus), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[1] },
-    { "autoplay", (uint32_t)offsetof(audio::AudioSource, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[2] },
-    { "loop", (uint32_t)offsetof(audio::AudioSource, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[3] },
-    { "volume", (uint32_t)offsetof(audio::AudioSource, volume), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[4] },
-    { "pitch", (uint32_t)offsetof(audio::AudioSource, pitch), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[5] },
-    { "panning", (uint32_t)offsetof(audio::AudioSource, panning), MQ_TK_ENUM, 1865492929u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[6] },
-    { "attenuation", (uint32_t)offsetof(audio::AudioSource, attenuation), MQ_TK_ENUM, 685740996u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[7] },
-    { "curve", (uint32_t)offsetof(audio::AudioSource, curve), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[8] },
-    { "min_distance", (uint32_t)offsetof(audio::AudioSource, min_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[9] },
-    { "max_distance", (uint32_t)offsetof(audio::AudioSource, max_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[10] },
-    { "doppler", (uint32_t)offsetof(audio::AudioSource, doppler), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[11] },
-    { "state", (uint32_t)offsetof(audio::AudioSource, state), MQ_TK_ENUM, 609929136u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[12] },
-    { "playhead", (uint32_t)offsetof(audio::AudioSource, playhead), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[13] },
-    { "voice", (uint32_t)offsetof(audio::AudioSource, voice), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[14] },
+    { "clip", (uint32_t)offsetof(audio::AudioSource, clip), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[0], MQ_TK_BOOL },
+    { "bus", (uint32_t)offsetof(audio::AudioSource, bus), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[1], MQ_TK_BOOL },
+    { "autoplay", (uint32_t)offsetof(audio::AudioSource, autoplay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[2], MQ_TK_BOOL },
+    { "loop", (uint32_t)offsetof(audio::AudioSource, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[3], MQ_TK_BOOL },
+    { "volume", (uint32_t)offsetof(audio::AudioSource, volume), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[4], MQ_TK_BOOL },
+    { "pitch", (uint32_t)offsetof(audio::AudioSource, pitch), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[5], MQ_TK_BOOL },
+    { "panning", (uint32_t)offsetof(audio::AudioSource, panning), MQ_TK_ENUM, 1865492929u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[6], MQ_TK_BOOL },
+    { "attenuation", (uint32_t)offsetof(audio::AudioSource, attenuation), MQ_TK_ENUM, 685740996u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[7], MQ_TK_BOOL },
+    { "curve", (uint32_t)offsetof(audio::AudioSource, curve), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[8], MQ_TK_BOOL },
+    { "min_distance", (uint32_t)offsetof(audio::AudioSource, min_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[9], MQ_TK_BOOL },
+    { "max_distance", (uint32_t)offsetof(audio::AudioSource, max_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[10], MQ_TK_BOOL },
+    { "doppler", (uint32_t)offsetof(audio::AudioSource, doppler), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[11], MQ_TK_BOOL },
+    { "state", (uint32_t)offsetof(audio::AudioSource, state), MQ_TK_ENUM, 609929136u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[12], MQ_TK_BOOL },
+    { "playhead", (uint32_t)offsetof(audio::AudioSource, playhead), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[13], MQ_TK_BOOL },
+    { "voice", (uint32_t)offsetof(audio::AudioSource, voice), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_audio_AudioSource[14], MQ_TK_BOOL },
 };
 
 static double mq_acc_input_InputTarget_pickable_getf(const void* p) { const auto& s = *static_cast<const input::InputTarget*>(p); return s.pickable ? 1.0 : 0.0; }
@@ -1817,10 +1845,10 @@ static const mq_field_accessor mq_acc_input_InputTarget[] = {
     { mq_acc_input_InputTarget_hover_cursor_getf, mq_acc_input_InputTarget_hover_cursor_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_input_InputTarget[] = {
-    { "pickable", (uint32_t)offsetof(input::InputTarget, pickable), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_input_InputTarget[0] },
-    { "pick_layer", (uint32_t)offsetof(input::InputTarget, pick_layer), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_input_InputTarget[1] },
-    { "drag_enabled", (uint32_t)offsetof(input::InputTarget, drag_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_input_InputTarget[2] },
-    { "hover_cursor", (uint32_t)offsetof(input::InputTarget, hover_cursor), MQ_TK_ENUM, 1094833230u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_input_InputTarget[3] },
+    { "pickable", (uint32_t)offsetof(input::InputTarget, pickable), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_input_InputTarget[0], MQ_TK_BOOL },
+    { "pick_layer", (uint32_t)offsetof(input::InputTarget, pick_layer), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_input_InputTarget[1], MQ_TK_BOOL },
+    { "drag_enabled", (uint32_t)offsetof(input::InputTarget, drag_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_input_InputTarget[2], MQ_TK_BOOL },
+    { "hover_cursor", (uint32_t)offsetof(input::InputTarget, hover_cursor), MQ_TK_ENUM, 1094833230u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_input_InputTarget[3], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_math_Aabb_min_getp(const void* p) { const auto& s = *static_cast<const math::Aabb*>(p); return &s.min; }
@@ -1832,8 +1860,8 @@ static const mq_field_accessor mq_acc_math_Aabb[] = {
     { 0, 0, 0, 0, mq_acc_math_Aabb_max_getp, mq_acc_math_Aabb_max_getmp },
 };
 static const mq_field_desc mq_fields_math_Aabb[] = {
-    { "min", (uint32_t)offsetof(math::Aabb, min), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Aabb[0] },
-    { "max", (uint32_t)offsetof(math::Aabb, max), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Aabb[1] },
+    { "min", (uint32_t)offsetof(math::Aabb, min), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Aabb[0], MQ_TK_BOOL },
+    { "max", (uint32_t)offsetof(math::Aabb, max), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Aabb[1], MQ_TK_BOOL },
 };
 
 static double mq_acc_math_Color_r_getf(const void* p) { const auto& s = *static_cast<const math::Color*>(p); return static_cast<double>(s.r); }
@@ -1851,10 +1879,10 @@ static const mq_field_accessor mq_acc_math_Color[] = {
     { mq_acc_math_Color_a_getf, mq_acc_math_Color_a_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_math_Color[] = {
-    { "r", (uint32_t)offsetof(math::Color, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Color[0] },
-    { "g", (uint32_t)offsetof(math::Color, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Color[1] },
-    { "b", (uint32_t)offsetof(math::Color, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Color[2] },
-    { "a", (uint32_t)offsetof(math::Color, a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Color[3] },
+    { "r", (uint32_t)offsetof(math::Color, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Color[0], MQ_TK_BOOL },
+    { "g", (uint32_t)offsetof(math::Color, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Color[1], MQ_TK_BOOL },
+    { "b", (uint32_t)offsetof(math::Color, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Color[2], MQ_TK_BOOL },
+    { "a", (uint32_t)offsetof(math::Color, a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Color[3], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_math_Mat3_m_getp(const void* p) { const auto& s = *static_cast<const math::Mat3*>(p); return &s.m; }
@@ -1863,7 +1891,7 @@ static const mq_field_accessor mq_acc_math_Mat3[] = {
     { 0, 0, 0, 0, mq_acc_math_Mat3_m_getp, mq_acc_math_Mat3_m_getmp },
 };
 static const mq_field_desc mq_fields_math_Mat3[] = {
-    { "m", (uint32_t)offsetof(math::Mat3, m), MQ_TK_ARRAY_FIXED, 0u, 9u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Mat3[0] },
+    { "m", (uint32_t)offsetof(math::Mat3, m), MQ_TK_ARRAY_FIXED, 0u, 9u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Mat3[0], MQ_TK_F32 },
 };
 
 static const void* mq_acc_math_Mat4_m_getp(const void* p) { const auto& s = *static_cast<const math::Mat4*>(p); return &s.m; }
@@ -1872,7 +1900,7 @@ static const mq_field_accessor mq_acc_math_Mat4[] = {
     { 0, 0, 0, 0, mq_acc_math_Mat4_m_getp, mq_acc_math_Mat4_m_getmp },
 };
 static const mq_field_desc mq_fields_math_Mat4[] = {
-    { "m", (uint32_t)offsetof(math::Mat4, m), MQ_TK_ARRAY_FIXED, 0u, 16u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Mat4[0] },
+    { "m", (uint32_t)offsetof(math::Mat4, m), MQ_TK_ARRAY_FIXED, 0u, 16u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Mat4[0], MQ_TK_F32 },
 };
 
 static const void* mq_acc_math_Plane_normal_getp(const void* p) { const auto& s = *static_cast<const math::Plane*>(p); return &s.normal; }
@@ -1884,8 +1912,8 @@ static const mq_field_accessor mq_acc_math_Plane[] = {
     { mq_acc_math_Plane_distance_getf, mq_acc_math_Plane_distance_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_math_Plane[] = {
-    { "normal", (uint32_t)offsetof(math::Plane, normal), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Plane[0] },
-    { "distance", (uint32_t)offsetof(math::Plane, distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Plane[1] },
+    { "normal", (uint32_t)offsetof(math::Plane, normal), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Plane[0], MQ_TK_BOOL },
+    { "distance", (uint32_t)offsetof(math::Plane, distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Plane[1], MQ_TK_BOOL },
 };
 
 static double mq_acc_math_Quat_x_getf(const void* p) { const auto& s = *static_cast<const math::Quat*>(p); return static_cast<double>(s.x); }
@@ -1903,10 +1931,10 @@ static const mq_field_accessor mq_acc_math_Quat[] = {
     { mq_acc_math_Quat_w_getf, mq_acc_math_Quat_w_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_math_Quat[] = {
-    { "x", (uint32_t)offsetof(math::Quat, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Quat[0] },
-    { "y", (uint32_t)offsetof(math::Quat, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Quat[1] },
-    { "z", (uint32_t)offsetof(math::Quat, z), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Quat[2] },
-    { "w", (uint32_t)offsetof(math::Quat, w), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Quat[3] },
+    { "x", (uint32_t)offsetof(math::Quat, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Quat[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(math::Quat, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Quat[1], MQ_TK_BOOL },
+    { "z", (uint32_t)offsetof(math::Quat, z), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Quat[2], MQ_TK_BOOL },
+    { "w", (uint32_t)offsetof(math::Quat, w), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Quat[3], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_math_Ray_origin_getp(const void* p) { const auto& s = *static_cast<const math::Ray*>(p); return &s.origin; }
@@ -1918,8 +1946,8 @@ static const mq_field_accessor mq_acc_math_Ray[] = {
     { 0, 0, 0, 0, mq_acc_math_Ray_direction_getp, mq_acc_math_Ray_direction_getmp },
 };
 static const mq_field_desc mq_fields_math_Ray[] = {
-    { "origin", (uint32_t)offsetof(math::Ray, origin), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Ray[0] },
-    { "direction", (uint32_t)offsetof(math::Ray, direction), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Ray[1] },
+    { "origin", (uint32_t)offsetof(math::Ray, origin), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Ray[0], MQ_TK_BOOL },
+    { "direction", (uint32_t)offsetof(math::Ray, direction), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Ray[1], MQ_TK_BOOL },
 };
 
 static double mq_acc_math_Rect_x_getf(const void* p) { const auto& s = *static_cast<const math::Rect*>(p); return static_cast<double>(s.x); }
@@ -1937,10 +1965,10 @@ static const mq_field_accessor mq_acc_math_Rect[] = {
     { mq_acc_math_Rect_height_getf, mq_acc_math_Rect_height_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_math_Rect[] = {
-    { "x", (uint32_t)offsetof(math::Rect, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rect[0] },
-    { "y", (uint32_t)offsetof(math::Rect, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rect[1] },
-    { "width", (uint32_t)offsetof(math::Rect, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rect[2] },
-    { "height", (uint32_t)offsetof(math::Rect, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rect[3] },
+    { "x", (uint32_t)offsetof(math::Rect, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rect[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(math::Rect, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rect[1], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(math::Rect, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rect[2], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(math::Rect, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rect[3], MQ_TK_BOOL },
 };
 
 static double mq_acc_math_Rgba_r_getf(const void* p) { const auto& s = *static_cast<const math::Rgba*>(p); return static_cast<double>(s.r); }
@@ -1958,10 +1986,10 @@ static const mq_field_accessor mq_acc_math_Rgba[] = {
     { mq_acc_math_Rgba_a_getf, mq_acc_math_Rgba_a_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_math_Rgba[] = {
-    { "r", (uint32_t)offsetof(math::Rgba, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rgba[0] },
-    { "g", (uint32_t)offsetof(math::Rgba, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rgba[1] },
-    { "b", (uint32_t)offsetof(math::Rgba, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rgba[2] },
-    { "a", (uint32_t)offsetof(math::Rgba, a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rgba[3] },
+    { "r", (uint32_t)offsetof(math::Rgba, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rgba[0], MQ_TK_BOOL },
+    { "g", (uint32_t)offsetof(math::Rgba, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rgba[1], MQ_TK_BOOL },
+    { "b", (uint32_t)offsetof(math::Rgba, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rgba[2], MQ_TK_BOOL },
+    { "a", (uint32_t)offsetof(math::Rgba, a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Rgba[3], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_math_Transform2D_position_getp(const void* p) { const auto& s = *static_cast<const math::Transform2D*>(p); return &s.position; }
@@ -1976,9 +2004,9 @@ static const mq_field_accessor mq_acc_math_Transform2D[] = {
     { 0, 0, 0, 0, mq_acc_math_Transform2D_scale_getp, mq_acc_math_Transform2D_scale_getmp },
 };
 static const mq_field_desc mq_fields_math_Transform2D[] = {
-    { "position", (uint32_t)offsetof(math::Transform2D, position), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform2D[0] },
-    { "rotation", (uint32_t)offsetof(math::Transform2D, rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform2D[1] },
-    { "scale", (uint32_t)offsetof(math::Transform2D, scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform2D[2] },
+    { "position", (uint32_t)offsetof(math::Transform2D, position), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform2D[0], MQ_TK_BOOL },
+    { "rotation", (uint32_t)offsetof(math::Transform2D, rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform2D[1], MQ_TK_BOOL },
+    { "scale", (uint32_t)offsetof(math::Transform2D, scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform2D[2], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_math_Transform3D_position_getp(const void* p) { const auto& s = *static_cast<const math::Transform3D*>(p); return &s.position; }
@@ -1993,9 +2021,9 @@ static const mq_field_accessor mq_acc_math_Transform3D[] = {
     { 0, 0, 0, 0, mq_acc_math_Transform3D_scale_getp, mq_acc_math_Transform3D_scale_getmp },
 };
 static const mq_field_desc mq_fields_math_Transform3D[] = {
-    { "position", (uint32_t)offsetof(math::Transform3D, position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform3D[0] },
-    { "rotation", (uint32_t)offsetof(math::Transform3D, rotation), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform3D[1] },
-    { "scale", (uint32_t)offsetof(math::Transform3D, scale), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform3D[2] },
+    { "position", (uint32_t)offsetof(math::Transform3D, position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform3D[0], MQ_TK_BOOL },
+    { "rotation", (uint32_t)offsetof(math::Transform3D, rotation), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform3D[1], MQ_TK_BOOL },
+    { "scale", (uint32_t)offsetof(math::Transform3D, scale), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Transform3D[2], MQ_TK_BOOL },
 };
 
 static double mq_acc_math_Vec2_x_getf(const void* p) { const auto& s = *static_cast<const math::Vec2*>(p); return static_cast<double>(s.x); }
@@ -2007,8 +2035,8 @@ static const mq_field_accessor mq_acc_math_Vec2[] = {
     { mq_acc_math_Vec2_y_getf, mq_acc_math_Vec2_y_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_math_Vec2[] = {
-    { "x", (uint32_t)offsetof(math::Vec2, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec2[0] },
-    { "y", (uint32_t)offsetof(math::Vec2, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec2[1] },
+    { "x", (uint32_t)offsetof(math::Vec2, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec2[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(math::Vec2, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec2[1], MQ_TK_BOOL },
 };
 
 static double mq_acc_math_Vec3_x_getf(const void* p) { const auto& s = *static_cast<const math::Vec3*>(p); return static_cast<double>(s.x); }
@@ -2023,9 +2051,9 @@ static const mq_field_accessor mq_acc_math_Vec3[] = {
     { mq_acc_math_Vec3_z_getf, mq_acc_math_Vec3_z_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_math_Vec3[] = {
-    { "x", (uint32_t)offsetof(math::Vec3, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec3[0] },
-    { "y", (uint32_t)offsetof(math::Vec3, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec3[1] },
-    { "z", (uint32_t)offsetof(math::Vec3, z), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec3[2] },
+    { "x", (uint32_t)offsetof(math::Vec3, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec3[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(math::Vec3, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec3[1], MQ_TK_BOOL },
+    { "z", (uint32_t)offsetof(math::Vec3, z), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec3[2], MQ_TK_BOOL },
 };
 
 static double mq_acc_math_Vec4_x_getf(const void* p) { const auto& s = *static_cast<const math::Vec4*>(p); return static_cast<double>(s.x); }
@@ -2043,10 +2071,10 @@ static const mq_field_accessor mq_acc_math_Vec4[] = {
     { mq_acc_math_Vec4_w_getf, mq_acc_math_Vec4_w_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_math_Vec4[] = {
-    { "x", (uint32_t)offsetof(math::Vec4, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec4[0] },
-    { "y", (uint32_t)offsetof(math::Vec4, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec4[1] },
-    { "z", (uint32_t)offsetof(math::Vec4, z), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec4[2] },
-    { "w", (uint32_t)offsetof(math::Vec4, w), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec4[3] },
+    { "x", (uint32_t)offsetof(math::Vec4, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec4[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(math::Vec4, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec4[1], MQ_TK_BOOL },
+    { "z", (uint32_t)offsetof(math::Vec4, z), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec4[2], MQ_TK_BOOL },
+    { "w", (uint32_t)offsetof(math::Vec4, w), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_math_Vec4[3], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_nav_NavAgent_navmesh_getp(const void* p) { const auto& s = *static_cast<const nav::NavAgent*>(p); return &s.navmesh; }
@@ -2102,22 +2130,22 @@ static uint32_t mq_dyn_nav_NavAgent_path_size(const void* f) { return (uint32_t)
 static void mq_dyn_nav_NavAgent_path_resize(void* f, uint32_t n) { static_cast<std::vector<math::Vec3>*>(f)->resize(n); }
 static void* mq_dyn_nav_NavAgent_path_elem(void* f, uint32_t i) { return &static_cast<std::vector<math::Vec3>*>(f)->at(i); }
 static const mq_field_desc mq_fields_nav_NavAgent[] = {
-    { "navmesh", (uint32_t)offsetof(nav::NavAgent, navmesh), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[0] },
-    { "target_entity", (uint32_t)offsetof(nav::NavAgent, target_entity), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[1] },
-    { "target_position", (uint32_t)offsetof(nav::NavAgent, target_position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[2] },
-    { "speed", (uint32_t)offsetof(nav::NavAgent, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[3] },
-    { "acceleration", (uint32_t)offsetof(nav::NavAgent, acceleration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[4] },
-    { "radius", (uint32_t)offsetof(nav::NavAgent, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[5] },
-    { "height", (uint32_t)offsetof(nav::NavAgent, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[6] },
-    { "stopping_distance", (uint32_t)offsetof(nav::NavAgent, stopping_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[7] },
-    { "max_slope", (uint32_t)offsetof(nav::NavAgent, max_slope), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[8] },
-    { "step_height", (uint32_t)offsetof(nav::NavAgent, step_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[9] },
-    { "avoidance", (uint32_t)offsetof(nav::NavAgent, avoidance), MQ_TK_ENUM, 829705629u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[10] },
-    { "state", (uint32_t)offsetof(nav::NavAgent, state), MQ_TK_ENUM, 3866589823u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[11] },
-    { "path", (uint32_t)offsetof(nav::NavAgent, path), MQ_TK_ARRAY_DYN, 1859510476u, 0u, 1u, 1859510476u, mq_dyn_nav_NavAgent_path_clear, mq_dyn_nav_NavAgent_path_size, mq_dyn_nav_NavAgent_path_resize, mq_dyn_nav_NavAgent_path_elem, &mq_acc_nav_NavAgent[12] },
-    { "path_index", (uint32_t)offsetof(nav::NavAgent, path_index), MQ_TK_U16, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[13] },
-    { "desired_velocity", (uint32_t)offsetof(nav::NavAgent, desired_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[14] },
-    { "query", (uint32_t)offsetof(nav::NavAgent, query), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[15] },
+    { "navmesh", (uint32_t)offsetof(nav::NavAgent, navmesh), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[0], MQ_TK_BOOL },
+    { "target_entity", (uint32_t)offsetof(nav::NavAgent, target_entity), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[1], MQ_TK_BOOL },
+    { "target_position", (uint32_t)offsetof(nav::NavAgent, target_position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[2], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(nav::NavAgent, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[3], MQ_TK_BOOL },
+    { "acceleration", (uint32_t)offsetof(nav::NavAgent, acceleration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[4], MQ_TK_BOOL },
+    { "radius", (uint32_t)offsetof(nav::NavAgent, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[5], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(nav::NavAgent, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[6], MQ_TK_BOOL },
+    { "stopping_distance", (uint32_t)offsetof(nav::NavAgent, stopping_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[7], MQ_TK_BOOL },
+    { "max_slope", (uint32_t)offsetof(nav::NavAgent, max_slope), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[8], MQ_TK_BOOL },
+    { "step_height", (uint32_t)offsetof(nav::NavAgent, step_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[9], MQ_TK_BOOL },
+    { "avoidance", (uint32_t)offsetof(nav::NavAgent, avoidance), MQ_TK_ENUM, 829705629u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[10], MQ_TK_BOOL },
+    { "state", (uint32_t)offsetof(nav::NavAgent, state), MQ_TK_ENUM, 3866589823u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[11], MQ_TK_BOOL },
+    { "path", (uint32_t)offsetof(nav::NavAgent, path), MQ_TK_ARRAY_DYN, 1859510476u, 0u, 1u, 1859510476u, mq_dyn_nav_NavAgent_path_clear, mq_dyn_nav_NavAgent_path_size, mq_dyn_nav_NavAgent_path_resize, mq_dyn_nav_NavAgent_path_elem, &mq_acc_nav_NavAgent[12], MQ_TK_STRUCT },
+    { "path_index", (uint32_t)offsetof(nav::NavAgent, path_index), MQ_TK_U16, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[13], MQ_TK_BOOL },
+    { "desired_velocity", (uint32_t)offsetof(nav::NavAgent, desired_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[14], MQ_TK_BOOL },
+    { "query", (uint32_t)offsetof(nav::NavAgent, query), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavAgent[15], MQ_TK_BOOL },
 };
 
 static double mq_acc_nav_NavMesh_source_getf(const void* p) { const auto& s = *static_cast<const nav::NavMesh*>(p); return static_cast<double>(static_cast<int64_t>(s.source)); }
@@ -2159,18 +2187,18 @@ static const mq_field_accessor mq_acc_nav_NavMesh[] = {
     { mq_acc_nav_NavMesh_accel_getf, mq_acc_nav_NavMesh_accel_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_nav_NavMesh[] = {
-    { "source", (uint32_t)offsetof(nav::NavMesh, source), MQ_TK_ENUM, 4072604573u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[0] },
-    { "geometry", (uint32_t)offsetof(nav::NavMesh, geometry), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[1] },
-    { "data", (uint32_t)offsetof(nav::NavMesh, data), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[2] },
-    { "cell_size", (uint32_t)offsetof(nav::NavMesh, cell_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[3] },
-    { "cell_height", (uint32_t)offsetof(nav::NavMesh, cell_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[4] },
-    { "agent_radius", (uint32_t)offsetof(nav::NavMesh, agent_radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[5] },
-    { "agent_height", (uint32_t)offsetof(nav::NavMesh, agent_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[6] },
-    { "max_slope", (uint32_t)offsetof(nav::NavMesh, max_slope), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[7] },
-    { "max_edge_length", (uint32_t)offsetof(nav::NavMesh, max_edge_length), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[8] },
-    { "region_min_size", (uint32_t)offsetof(nav::NavMesh, region_min_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[9] },
-    { "bake_state", (uint32_t)offsetof(nav::NavMesh, bake_state), MQ_TK_ENUM, 1736581126u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[10] },
-    { "accel", (uint32_t)offsetof(nav::NavMesh, accel), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[11] },
+    { "source", (uint32_t)offsetof(nav::NavMesh, source), MQ_TK_ENUM, 4072604573u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[0], MQ_TK_BOOL },
+    { "geometry", (uint32_t)offsetof(nav::NavMesh, geometry), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[1], MQ_TK_BOOL },
+    { "data", (uint32_t)offsetof(nav::NavMesh, data), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[2], MQ_TK_BOOL },
+    { "cell_size", (uint32_t)offsetof(nav::NavMesh, cell_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[3], MQ_TK_BOOL },
+    { "cell_height", (uint32_t)offsetof(nav::NavMesh, cell_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[4], MQ_TK_BOOL },
+    { "agent_radius", (uint32_t)offsetof(nav::NavMesh, agent_radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[5], MQ_TK_BOOL },
+    { "agent_height", (uint32_t)offsetof(nav::NavMesh, agent_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[6], MQ_TK_BOOL },
+    { "max_slope", (uint32_t)offsetof(nav::NavMesh, max_slope), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[7], MQ_TK_BOOL },
+    { "max_edge_length", (uint32_t)offsetof(nav::NavMesh, max_edge_length), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[8], MQ_TK_BOOL },
+    { "region_min_size", (uint32_t)offsetof(nav::NavMesh, region_min_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[9], MQ_TK_BOOL },
+    { "bake_state", (uint32_t)offsetof(nav::NavMesh, bake_state), MQ_TK_ENUM, 1736581126u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[10], MQ_TK_BOOL },
+    { "accel", (uint32_t)offsetof(nav::NavMesh, accel), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_nav_NavMesh[11], MQ_TK_BOOL },
 };
 
 static double mq_acc_physics_Area_monitoring_getf(const void* p) { const auto& s = *static_cast<const physics::Area*>(p); return s.monitoring ? 1.0 : 0.0; }
@@ -2212,18 +2240,18 @@ static const mq_field_accessor mq_acc_physics_Area[] = {
     { mq_acc_physics_Area_area_handle_getf, mq_acc_physics_Area_area_handle_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_Area[] = {
-    { "monitoring", (uint32_t)offsetof(physics::Area, monitoring), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[0] },
-    { "monitorable", (uint32_t)offsetof(physics::Area, monitorable), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[1] },
-    { "priority", (uint32_t)offsetof(physics::Area, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[2] },
-    { "gravity_space_override", (uint32_t)offsetof(physics::Area, gravity_space_override), MQ_TK_ENUM, 2558817330u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[3] },
-    { "gravity_direction", (uint32_t)offsetof(physics::Area, gravity_direction), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[4] },
-    { "gravity", (uint32_t)offsetof(physics::Area, gravity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[5] },
-    { "linear_damping_override", (uint32_t)offsetof(physics::Area, linear_damping_override), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[6] },
-    { "angular_damping_override", (uint32_t)offsetof(physics::Area, angular_damping_override), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[7] },
-    { "collision_layer", (uint32_t)offsetof(physics::Area, collision_layer), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[8] },
-    { "collision_mask", (uint32_t)offsetof(physics::Area, collision_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[9] },
-    { "overlap_count", (uint32_t)offsetof(physics::Area, overlap_count), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[10] },
-    { "area_handle", (uint32_t)offsetof(physics::Area, area_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[11] },
+    { "monitoring", (uint32_t)offsetof(physics::Area, monitoring), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[0], MQ_TK_BOOL },
+    { "monitorable", (uint32_t)offsetof(physics::Area, monitorable), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[1], MQ_TK_BOOL },
+    { "priority", (uint32_t)offsetof(physics::Area, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[2], MQ_TK_BOOL },
+    { "gravity_space_override", (uint32_t)offsetof(physics::Area, gravity_space_override), MQ_TK_ENUM, 2558817330u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[3], MQ_TK_BOOL },
+    { "gravity_direction", (uint32_t)offsetof(physics::Area, gravity_direction), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[4], MQ_TK_BOOL },
+    { "gravity", (uint32_t)offsetof(physics::Area, gravity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[5], MQ_TK_BOOL },
+    { "linear_damping_override", (uint32_t)offsetof(physics::Area, linear_damping_override), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[6], MQ_TK_BOOL },
+    { "angular_damping_override", (uint32_t)offsetof(physics::Area, angular_damping_override), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[7], MQ_TK_BOOL },
+    { "collision_layer", (uint32_t)offsetof(physics::Area, collision_layer), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[8], MQ_TK_BOOL },
+    { "collision_mask", (uint32_t)offsetof(physics::Area, collision_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[9], MQ_TK_BOOL },
+    { "overlap_count", (uint32_t)offsetof(physics::Area, overlap_count), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[10], MQ_TK_BOOL },
+    { "area_handle", (uint32_t)offsetof(physics::Area, area_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Area[11], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_physics_CharacterBody_desired_velocity_getp(const void* p) { const auto& s = *static_cast<const physics::CharacterBody*>(p); return &s.desired_velocity; }
@@ -2271,20 +2299,20 @@ static const mq_field_accessor mq_acc_physics_CharacterBody[] = {
     { mq_acc_physics_CharacterBody_controller_handle_getf, mq_acc_physics_CharacterBody_controller_handle_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_CharacterBody[] = {
-    { "desired_velocity", (uint32_t)offsetof(physics::CharacterBody, desired_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[0] },
-    { "up_direction", (uint32_t)offsetof(physics::CharacterBody, up_direction), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[1] },
-    { "floor_max_angle", (uint32_t)offsetof(physics::CharacterBody, floor_max_angle), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[2] },
-    { "step_height", (uint32_t)offsetof(physics::CharacterBody, step_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[3] },
-    { "snap_length", (uint32_t)offsetof(physics::CharacterBody, snap_length), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[4] },
-    { "max_slides", (uint32_t)offsetof(physics::CharacterBody, max_slides), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[5] },
-    { "auto_apply_gravity", (uint32_t)offsetof(physics::CharacterBody, auto_apply_gravity), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[6] },
-    { "gravity_scale", (uint32_t)offsetof(physics::CharacterBody, gravity_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[7] },
-    { "velocity", (uint32_t)offsetof(physics::CharacterBody, velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[8] },
-    { "on_floor", (uint32_t)offsetof(physics::CharacterBody, on_floor), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[9] },
-    { "on_wall", (uint32_t)offsetof(physics::CharacterBody, on_wall), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[10] },
-    { "on_ceiling", (uint32_t)offsetof(physics::CharacterBody, on_ceiling), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[11] },
-    { "floor_normal", (uint32_t)offsetof(physics::CharacterBody, floor_normal), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[12] },
-    { "controller_handle", (uint32_t)offsetof(physics::CharacterBody, controller_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[13] },
+    { "desired_velocity", (uint32_t)offsetof(physics::CharacterBody, desired_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[0], MQ_TK_BOOL },
+    { "up_direction", (uint32_t)offsetof(physics::CharacterBody, up_direction), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[1], MQ_TK_BOOL },
+    { "floor_max_angle", (uint32_t)offsetof(physics::CharacterBody, floor_max_angle), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[2], MQ_TK_BOOL },
+    { "step_height", (uint32_t)offsetof(physics::CharacterBody, step_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[3], MQ_TK_BOOL },
+    { "snap_length", (uint32_t)offsetof(physics::CharacterBody, snap_length), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[4], MQ_TK_BOOL },
+    { "max_slides", (uint32_t)offsetof(physics::CharacterBody, max_slides), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[5], MQ_TK_BOOL },
+    { "auto_apply_gravity", (uint32_t)offsetof(physics::CharacterBody, auto_apply_gravity), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[6], MQ_TK_BOOL },
+    { "gravity_scale", (uint32_t)offsetof(physics::CharacterBody, gravity_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[7], MQ_TK_BOOL },
+    { "velocity", (uint32_t)offsetof(physics::CharacterBody, velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[8], MQ_TK_BOOL },
+    { "on_floor", (uint32_t)offsetof(physics::CharacterBody, on_floor), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[9], MQ_TK_BOOL },
+    { "on_wall", (uint32_t)offsetof(physics::CharacterBody, on_wall), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[10], MQ_TK_BOOL },
+    { "on_ceiling", (uint32_t)offsetof(physics::CharacterBody, on_ceiling), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[11], MQ_TK_BOOL },
+    { "floor_normal", (uint32_t)offsetof(physics::CharacterBody, floor_normal), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[12], MQ_TK_BOOL },
+    { "controller_handle", (uint32_t)offsetof(physics::CharacterBody, controller_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_CharacterBody[13], MQ_TK_BOOL },
 };
 
 static double mq_acc_physics_Collider_shape_type_getf(const void* p) { const auto& s = *static_cast<const physics::Collider*>(p); return static_cast<double>(static_cast<int64_t>(s.shape_type)); }
@@ -2347,25 +2375,25 @@ static const mq_field_accessor mq_acc_physics_Collider[] = {
     { mq_acc_physics_Collider_owner_body_getf, mq_acc_physics_Collider_owner_body_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_Collider[] = {
-    { "shape_type", (uint32_t)offsetof(physics::Collider, shape_type), MQ_TK_ENUM, 2760662513u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[0] },
-    { "half_extents", (uint32_t)offsetof(physics::Collider, half_extents), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[1] },
-    { "radius", (uint32_t)offsetof(physics::Collider, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[2] },
-    { "half_height", (uint32_t)offsetof(physics::Collider, half_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[3] },
-    { "convex_mesh", (uint32_t)offsetof(physics::Collider, convex_mesh), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[4] },
-    { "trimesh", (uint32_t)offsetof(physics::Collider, trimesh), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[5] },
-    { "height_scale", (uint32_t)offsetof(physics::Collider, height_scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[6] },
-    { "density", (uint32_t)offsetof(physics::Collider, density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[7] },
-    { "friction", (uint32_t)offsetof(physics::Collider, friction), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[8] },
-    { "restitution", (uint32_t)offsetof(physics::Collider, restitution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[9] },
-    { "friction_combine", (uint32_t)offsetof(physics::Collider, friction_combine), MQ_TK_ENUM, 1641000163u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[10] },
-    { "restitution_combine", (uint32_t)offsetof(physics::Collider, restitution_combine), MQ_TK_ENUM, 1641000163u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[11] },
-    { "is_sensor", (uint32_t)offsetof(physics::Collider, is_sensor), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[12] },
-    { "collision_layer", (uint32_t)offsetof(physics::Collider, collision_layer), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[13] },
-    { "collision_mask", (uint32_t)offsetof(physics::Collider, collision_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[14] },
-    { "offset_position", (uint32_t)offsetof(physics::Collider, offset_position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[15] },
-    { "offset_rotation", (uint32_t)offsetof(physics::Collider, offset_rotation), MQ_TK_STRUCT, 1809161124u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[16] },
-    { "collider_handle", (uint32_t)offsetof(physics::Collider, collider_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[17] },
-    { "owner_body", (uint32_t)offsetof(physics::Collider, owner_body), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[18] },
+    { "shape_type", (uint32_t)offsetof(physics::Collider, shape_type), MQ_TK_ENUM, 2760662513u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[0], MQ_TK_BOOL },
+    { "half_extents", (uint32_t)offsetof(physics::Collider, half_extents), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[1], MQ_TK_BOOL },
+    { "radius", (uint32_t)offsetof(physics::Collider, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[2], MQ_TK_BOOL },
+    { "half_height", (uint32_t)offsetof(physics::Collider, half_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[3], MQ_TK_BOOL },
+    { "convex_mesh", (uint32_t)offsetof(physics::Collider, convex_mesh), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[4], MQ_TK_BOOL },
+    { "trimesh", (uint32_t)offsetof(physics::Collider, trimesh), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[5], MQ_TK_BOOL },
+    { "height_scale", (uint32_t)offsetof(physics::Collider, height_scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[6], MQ_TK_BOOL },
+    { "density", (uint32_t)offsetof(physics::Collider, density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[7], MQ_TK_BOOL },
+    { "friction", (uint32_t)offsetof(physics::Collider, friction), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[8], MQ_TK_BOOL },
+    { "restitution", (uint32_t)offsetof(physics::Collider, restitution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[9], MQ_TK_BOOL },
+    { "friction_combine", (uint32_t)offsetof(physics::Collider, friction_combine), MQ_TK_ENUM, 1641000163u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[10], MQ_TK_BOOL },
+    { "restitution_combine", (uint32_t)offsetof(physics::Collider, restitution_combine), MQ_TK_ENUM, 1641000163u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[11], MQ_TK_BOOL },
+    { "is_sensor", (uint32_t)offsetof(physics::Collider, is_sensor), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[12], MQ_TK_BOOL },
+    { "collision_layer", (uint32_t)offsetof(physics::Collider, collision_layer), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[13], MQ_TK_BOOL },
+    { "collision_mask", (uint32_t)offsetof(physics::Collider, collision_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[14], MQ_TK_BOOL },
+    { "offset_position", (uint32_t)offsetof(physics::Collider, offset_position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[15], MQ_TK_BOOL },
+    { "offset_rotation", (uint32_t)offsetof(physics::Collider, offset_rotation), MQ_TK_STRUCT, 1809161124u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[16], MQ_TK_BOOL },
+    { "collider_handle", (uint32_t)offsetof(physics::Collider, collider_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[17], MQ_TK_BOOL },
+    { "owner_body", (uint32_t)offsetof(physics::Collider, owner_body), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider[18], MQ_TK_BOOL },
 };
 
 static double mq_acc_physics_Collider3D_shape_type_getf(const void* p) { const auto& s = *static_cast<const physics::Collider3D*>(p); return static_cast<double>(static_cast<int64_t>(s.shape_type)); }
@@ -2410,19 +2438,19 @@ static const mq_field_accessor mq_acc_physics_Collider3D[] = {
     { mq_acc_physics_Collider3D_collider_handle_getf, mq_acc_physics_Collider3D_collider_handle_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_Collider3D[] = {
-    { "shape_type", (uint32_t)offsetof(physics::Collider3D, shape_type), MQ_TK_ENUM, 2781117830u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[0] },
-    { "half_extents", (uint32_t)offsetof(physics::Collider3D, half_extents), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[1] },
-    { "radius", (uint32_t)offsetof(physics::Collider3D, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[2] },
-    { "half_height", (uint32_t)offsetof(physics::Collider3D, half_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[3] },
-    { "density", (uint32_t)offsetof(physics::Collider3D, density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[4] },
-    { "friction", (uint32_t)offsetof(physics::Collider3D, friction), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[5] },
-    { "restitution", (uint32_t)offsetof(physics::Collider3D, restitution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[6] },
-    { "is_sensor", (uint32_t)offsetof(physics::Collider3D, is_sensor), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[7] },
-    { "collision_layer", (uint32_t)offsetof(physics::Collider3D, collision_layer), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[8] },
-    { "collision_mask", (uint32_t)offsetof(physics::Collider3D, collision_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[9] },
-    { "offset_position", (uint32_t)offsetof(physics::Collider3D, offset_position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[10] },
-    { "offset_rotation", (uint32_t)offsetof(physics::Collider3D, offset_rotation), MQ_TK_STRUCT, 1809161124u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[11] },
-    { "collider_handle", (uint32_t)offsetof(physics::Collider3D, collider_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[12] },
+    { "shape_type", (uint32_t)offsetof(physics::Collider3D, shape_type), MQ_TK_ENUM, 2781117830u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[0], MQ_TK_BOOL },
+    { "half_extents", (uint32_t)offsetof(physics::Collider3D, half_extents), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[1], MQ_TK_BOOL },
+    { "radius", (uint32_t)offsetof(physics::Collider3D, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[2], MQ_TK_BOOL },
+    { "half_height", (uint32_t)offsetof(physics::Collider3D, half_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[3], MQ_TK_BOOL },
+    { "density", (uint32_t)offsetof(physics::Collider3D, density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[4], MQ_TK_BOOL },
+    { "friction", (uint32_t)offsetof(physics::Collider3D, friction), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[5], MQ_TK_BOOL },
+    { "restitution", (uint32_t)offsetof(physics::Collider3D, restitution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[6], MQ_TK_BOOL },
+    { "is_sensor", (uint32_t)offsetof(physics::Collider3D, is_sensor), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[7], MQ_TK_BOOL },
+    { "collision_layer", (uint32_t)offsetof(physics::Collider3D, collision_layer), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[8], MQ_TK_BOOL },
+    { "collision_mask", (uint32_t)offsetof(physics::Collider3D, collision_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[9], MQ_TK_BOOL },
+    { "offset_position", (uint32_t)offsetof(physics::Collider3D, offset_position), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[10], MQ_TK_BOOL },
+    { "offset_rotation", (uint32_t)offsetof(physics::Collider3D, offset_rotation), MQ_TK_STRUCT, 1809161124u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[11], MQ_TK_BOOL },
+    { "collider_handle", (uint32_t)offsetof(physics::Collider3D, collider_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Collider3D[12], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_physics_ConstantForce_force_getp(const void* p) { const auto& s = *static_cast<const physics::ConstantForce*>(p); return &s.force; }
@@ -2449,13 +2477,13 @@ static const mq_field_accessor mq_acc_physics_ConstantForce[] = {
     { mq_acc_physics_ConstantForce_impulse_consumed_getf, mq_acc_physics_ConstantForce_impulse_consumed_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_ConstantForce[] = {
-    { "force", (uint32_t)offsetof(physics::ConstantForce, force), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[0] },
-    { "torque", (uint32_t)offsetof(physics::ConstantForce, torque), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[1] },
-    { "space", (uint32_t)offsetof(physics::ConstantForce, space), MQ_TK_ENUM, 4137576307u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[2] },
-    { "apply_mode", (uint32_t)offsetof(physics::ConstantForce, apply_mode), MQ_TK_ENUM, 4093419606u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[3] },
-    { "enabled", (uint32_t)offsetof(physics::ConstantForce, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[4] },
-    { "only_when_awake", (uint32_t)offsetof(physics::ConstantForce, only_when_awake), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[5] },
-    { "impulse_consumed", (uint32_t)offsetof(physics::ConstantForce, impulse_consumed), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[6] },
+    { "force", (uint32_t)offsetof(physics::ConstantForce, force), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[0], MQ_TK_BOOL },
+    { "torque", (uint32_t)offsetof(physics::ConstantForce, torque), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[1], MQ_TK_BOOL },
+    { "space", (uint32_t)offsetof(physics::ConstantForce, space), MQ_TK_ENUM, 4137576307u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[2], MQ_TK_BOOL },
+    { "apply_mode", (uint32_t)offsetof(physics::ConstantForce, apply_mode), MQ_TK_ENUM, 4093419606u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[3], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(physics::ConstantForce, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[4], MQ_TK_BOOL },
+    { "only_when_awake", (uint32_t)offsetof(physics::ConstantForce, only_when_awake), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[5], MQ_TK_BOOL },
+    { "impulse_consumed", (uint32_t)offsetof(physics::ConstantForce, impulse_consumed), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_ConstantForce[6], MQ_TK_BOOL },
 };
 
 static double mq_acc_physics_DampingOverride_linear_damping_getf(const void* p) { const auto& s = *static_cast<const physics::DampingOverride*>(p); return static_cast<double>(s.linear_damping); }
@@ -2473,10 +2501,10 @@ static const mq_field_accessor mq_acc_physics_DampingOverride[] = {
     { mq_acc_physics_DampingOverride_priority_getf, mq_acc_physics_DampingOverride_priority_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_DampingOverride[] = {
-    { "linear_damping", (uint32_t)offsetof(physics::DampingOverride, linear_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_DampingOverride[0] },
-    { "angular_damping", (uint32_t)offsetof(physics::DampingOverride, angular_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_DampingOverride[1] },
-    { "enabled", (uint32_t)offsetof(physics::DampingOverride, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_DampingOverride[2] },
-    { "priority", (uint32_t)offsetof(physics::DampingOverride, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_DampingOverride[3] },
+    { "linear_damping", (uint32_t)offsetof(physics::DampingOverride, linear_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_DampingOverride[0], MQ_TK_BOOL },
+    { "angular_damping", (uint32_t)offsetof(physics::DampingOverride, angular_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_DampingOverride[1], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(physics::DampingOverride, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_DampingOverride[2], MQ_TK_BOOL },
+    { "priority", (uint32_t)offsetof(physics::DampingOverride, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_DampingOverride[3], MQ_TK_BOOL },
 };
 
 static double mq_acc_physics_Joint_joint_type_getf(const void* p) { const auto& s = *static_cast<const physics::Joint*>(p); return static_cast<double>(static_cast<int64_t>(s.joint_type)); }
@@ -2527,21 +2555,21 @@ static const mq_field_accessor mq_acc_physics_Joint[] = {
     { mq_acc_physics_Joint_joint_handle_getf, mq_acc_physics_Joint_joint_handle_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_Joint[] = {
-    { "joint_type", (uint32_t)offsetof(physics::Joint, joint_type), MQ_TK_ENUM, 551990008u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[0] },
-    { "body_a", (uint32_t)offsetof(physics::Joint, body_a), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[1] },
-    { "body_b", (uint32_t)offsetof(physics::Joint, body_b), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[2] },
-    { "anchor_a", (uint32_t)offsetof(physics::Joint, anchor_a), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[3] },
-    { "anchor_b", (uint32_t)offsetof(physics::Joint, anchor_b), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[4] },
-    { "axis", (uint32_t)offsetof(physics::Joint, axis), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[5] },
-    { "limits_enabled", (uint32_t)offsetof(physics::Joint, limits_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[6] },
-    { "limit_min", (uint32_t)offsetof(physics::Joint, limit_min), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[7] },
-    { "limit_max", (uint32_t)offsetof(physics::Joint, limit_max), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[8] },
-    { "motor_enabled", (uint32_t)offsetof(physics::Joint, motor_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[9] },
-    { "motor_target_vel", (uint32_t)offsetof(physics::Joint, motor_target_vel), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[10] },
-    { "motor_max_force", (uint32_t)offsetof(physics::Joint, motor_max_force), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[11] },
-    { "break_force", (uint32_t)offsetof(physics::Joint, break_force), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[12] },
-    { "break_torque", (uint32_t)offsetof(physics::Joint, break_torque), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[13] },
-    { "joint_handle", (uint32_t)offsetof(physics::Joint, joint_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[14] },
+    { "joint_type", (uint32_t)offsetof(physics::Joint, joint_type), MQ_TK_ENUM, 551990008u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[0], MQ_TK_BOOL },
+    { "body_a", (uint32_t)offsetof(physics::Joint, body_a), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[1], MQ_TK_BOOL },
+    { "body_b", (uint32_t)offsetof(physics::Joint, body_b), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[2], MQ_TK_BOOL },
+    { "anchor_a", (uint32_t)offsetof(physics::Joint, anchor_a), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[3], MQ_TK_BOOL },
+    { "anchor_b", (uint32_t)offsetof(physics::Joint, anchor_b), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[4], MQ_TK_BOOL },
+    { "axis", (uint32_t)offsetof(physics::Joint, axis), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[5], MQ_TK_BOOL },
+    { "limits_enabled", (uint32_t)offsetof(physics::Joint, limits_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[6], MQ_TK_BOOL },
+    { "limit_min", (uint32_t)offsetof(physics::Joint, limit_min), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[7], MQ_TK_BOOL },
+    { "limit_max", (uint32_t)offsetof(physics::Joint, limit_max), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[8], MQ_TK_BOOL },
+    { "motor_enabled", (uint32_t)offsetof(physics::Joint, motor_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[9], MQ_TK_BOOL },
+    { "motor_target_vel", (uint32_t)offsetof(physics::Joint, motor_target_vel), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[10], MQ_TK_BOOL },
+    { "motor_max_force", (uint32_t)offsetof(physics::Joint, motor_max_force), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[11], MQ_TK_BOOL },
+    { "break_force", (uint32_t)offsetof(physics::Joint, break_force), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[12], MQ_TK_BOOL },
+    { "break_torque", (uint32_t)offsetof(physics::Joint, break_torque), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[13], MQ_TK_BOOL },
+    { "joint_handle", (uint32_t)offsetof(physics::Joint, joint_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_Joint[14], MQ_TK_BOOL },
 };
 
 static double mq_acc_physics_LinearVelocityLimit_max_linear_speed_getf(const void* p) { const auto& s = *static_cast<const physics::LinearVelocityLimit*>(p); return static_cast<double>(s.max_linear_speed); }
@@ -2562,11 +2590,11 @@ static const mq_field_accessor mq_acc_physics_LinearVelocityLimit[] = {
     { mq_acc_physics_LinearVelocityLimit_angular_speed_getf, mq_acc_physics_LinearVelocityLimit_angular_speed_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_LinearVelocityLimit[] = {
-    { "max_linear_speed", (uint32_t)offsetof(physics::LinearVelocityLimit, max_linear_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[0] },
-    { "max_angular_speed", (uint32_t)offsetof(physics::LinearVelocityLimit, max_angular_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[1] },
-    { "enabled", (uint32_t)offsetof(physics::LinearVelocityLimit, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[2] },
-    { "linear_speed", (uint32_t)offsetof(physics::LinearVelocityLimit, linear_speed), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[3] },
-    { "angular_speed", (uint32_t)offsetof(physics::LinearVelocityLimit, angular_speed), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[4] },
+    { "max_linear_speed", (uint32_t)offsetof(physics::LinearVelocityLimit, max_linear_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[0], MQ_TK_BOOL },
+    { "max_angular_speed", (uint32_t)offsetof(physics::LinearVelocityLimit, max_angular_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[1], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(physics::LinearVelocityLimit, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[2], MQ_TK_BOOL },
+    { "linear_speed", (uint32_t)offsetof(physics::LinearVelocityLimit, linear_speed), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[3], MQ_TK_BOOL },
+    { "angular_speed", (uint32_t)offsetof(physics::LinearVelocityLimit, angular_speed), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_LinearVelocityLimit[4], MQ_TK_BOOL },
 };
 
 static double mq_acc_physics_RigidBody_body_type_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody*>(p); return static_cast<double>(static_cast<int64_t>(s.body_type)); }
@@ -2614,20 +2642,20 @@ static const mq_field_accessor mq_acc_physics_RigidBody[] = {
     { mq_acc_physics_RigidBody_world_slot_getf, mq_acc_physics_RigidBody_world_slot_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_RigidBody[] = {
-    { "body_type", (uint32_t)offsetof(physics::RigidBody, body_type), MQ_TK_ENUM, 2854855080u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[0] },
-    { "mass", (uint32_t)offsetof(physics::RigidBody, mass), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[1] },
-    { "linear_damping", (uint32_t)offsetof(physics::RigidBody, linear_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[2] },
-    { "angular_damping", (uint32_t)offsetof(physics::RigidBody, angular_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[3] },
-    { "gravity_scale", (uint32_t)offsetof(physics::RigidBody, gravity_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[4] },
-    { "ccd_enabled", (uint32_t)offsetof(physics::RigidBody, ccd_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[5] },
-    { "can_sleep", (uint32_t)offsetof(physics::RigidBody, can_sleep), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[6] },
-    { "locked_translation", (uint32_t)offsetof(physics::RigidBody, locked_translation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[7] },
-    { "locked_rotation", (uint32_t)offsetof(physics::RigidBody, locked_rotation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[8] },
-    { "linear_velocity", (uint32_t)offsetof(physics::RigidBody, linear_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[9] },
-    { "angular_velocity", (uint32_t)offsetof(physics::RigidBody, angular_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[10] },
-    { "sleeping", (uint32_t)offsetof(physics::RigidBody, sleeping), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[11] },
-    { "body_handle", (uint32_t)offsetof(physics::RigidBody, body_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[12] },
-    { "world_slot", (uint32_t)offsetof(physics::RigidBody, world_slot), MQ_TK_U32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[13] },
+    { "body_type", (uint32_t)offsetof(physics::RigidBody, body_type), MQ_TK_ENUM, 2854855080u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[0], MQ_TK_BOOL },
+    { "mass", (uint32_t)offsetof(physics::RigidBody, mass), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[1], MQ_TK_BOOL },
+    { "linear_damping", (uint32_t)offsetof(physics::RigidBody, linear_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[2], MQ_TK_BOOL },
+    { "angular_damping", (uint32_t)offsetof(physics::RigidBody, angular_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[3], MQ_TK_BOOL },
+    { "gravity_scale", (uint32_t)offsetof(physics::RigidBody, gravity_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[4], MQ_TK_BOOL },
+    { "ccd_enabled", (uint32_t)offsetof(physics::RigidBody, ccd_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[5], MQ_TK_BOOL },
+    { "can_sleep", (uint32_t)offsetof(physics::RigidBody, can_sleep), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[6], MQ_TK_BOOL },
+    { "locked_translation", (uint32_t)offsetof(physics::RigidBody, locked_translation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[7], MQ_TK_BOOL },
+    { "locked_rotation", (uint32_t)offsetof(physics::RigidBody, locked_rotation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[8], MQ_TK_BOOL },
+    { "linear_velocity", (uint32_t)offsetof(physics::RigidBody, linear_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[9], MQ_TK_BOOL },
+    { "angular_velocity", (uint32_t)offsetof(physics::RigidBody, angular_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[10], MQ_TK_BOOL },
+    { "sleeping", (uint32_t)offsetof(physics::RigidBody, sleeping), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[11], MQ_TK_BOOL },
+    { "body_handle", (uint32_t)offsetof(physics::RigidBody, body_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[12], MQ_TK_BOOL },
+    { "world_slot", (uint32_t)offsetof(physics::RigidBody, world_slot), MQ_TK_U32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody[13], MQ_TK_BOOL },
 };
 
 static double mq_acc_physics_RigidBody3D_body_type_getf(const void* p) { const auto& s = *static_cast<const physics::RigidBody3D*>(p); return static_cast<double>(static_cast<int64_t>(s.body_type)); }
@@ -2672,19 +2700,19 @@ static const mq_field_accessor mq_acc_physics_RigidBody3D[] = {
     { mq_acc_physics_RigidBody3D_body_handle_getf, mq_acc_physics_RigidBody3D_body_handle_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_physics_RigidBody3D[] = {
-    { "body_type", (uint32_t)offsetof(physics::RigidBody3D, body_type), MQ_TK_ENUM, 2854855080u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[0] },
-    { "mass", (uint32_t)offsetof(physics::RigidBody3D, mass), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[1] },
-    { "linear_damping", (uint32_t)offsetof(physics::RigidBody3D, linear_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[2] },
-    { "angular_damping", (uint32_t)offsetof(physics::RigidBody3D, angular_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[3] },
-    { "gravity_scale", (uint32_t)offsetof(physics::RigidBody3D, gravity_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[4] },
-    { "ccd_enabled", (uint32_t)offsetof(physics::RigidBody3D, ccd_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[5] },
-    { "can_sleep", (uint32_t)offsetof(physics::RigidBody3D, can_sleep), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[6] },
-    { "locked_translation", (uint32_t)offsetof(physics::RigidBody3D, locked_translation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[7] },
-    { "locked_rotation", (uint32_t)offsetof(physics::RigidBody3D, locked_rotation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[8] },
-    { "linear_velocity", (uint32_t)offsetof(physics::RigidBody3D, linear_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[9] },
-    { "angular_velocity", (uint32_t)offsetof(physics::RigidBody3D, angular_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[10] },
-    { "sleeping", (uint32_t)offsetof(physics::RigidBody3D, sleeping), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[11] },
-    { "body_handle", (uint32_t)offsetof(physics::RigidBody3D, body_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[12] },
+    { "body_type", (uint32_t)offsetof(physics::RigidBody3D, body_type), MQ_TK_ENUM, 2854855080u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[0], MQ_TK_BOOL },
+    { "mass", (uint32_t)offsetof(physics::RigidBody3D, mass), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[1], MQ_TK_BOOL },
+    { "linear_damping", (uint32_t)offsetof(physics::RigidBody3D, linear_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[2], MQ_TK_BOOL },
+    { "angular_damping", (uint32_t)offsetof(physics::RigidBody3D, angular_damping), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[3], MQ_TK_BOOL },
+    { "gravity_scale", (uint32_t)offsetof(physics::RigidBody3D, gravity_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[4], MQ_TK_BOOL },
+    { "ccd_enabled", (uint32_t)offsetof(physics::RigidBody3D, ccd_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[5], MQ_TK_BOOL },
+    { "can_sleep", (uint32_t)offsetof(physics::RigidBody3D, can_sleep), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[6], MQ_TK_BOOL },
+    { "locked_translation", (uint32_t)offsetof(physics::RigidBody3D, locked_translation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[7], MQ_TK_BOOL },
+    { "locked_rotation", (uint32_t)offsetof(physics::RigidBody3D, locked_rotation), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[8], MQ_TK_BOOL },
+    { "linear_velocity", (uint32_t)offsetof(physics::RigidBody3D, linear_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[9], MQ_TK_BOOL },
+    { "angular_velocity", (uint32_t)offsetof(physics::RigidBody3D, angular_velocity), MQ_TK_STRUCT, 1859510476u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[10], MQ_TK_BOOL },
+    { "sleeping", (uint32_t)offsetof(physics::RigidBody3D, sleeping), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[11], MQ_TK_BOOL },
+    { "body_handle", (uint32_t)offsetof(physics::RigidBody3D, body_handle), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_physics_RigidBody3D[12], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_Billboard_facing_getf(const void* p) { const auto& s = *static_cast<const render::Billboard*>(p); return static_cast<double>(static_cast<int64_t>(s.facing)); }
@@ -2708,12 +2736,12 @@ static const mq_field_accessor mq_acc_render_Billboard[] = {
     { mq_acc_render_Billboard_enabled_getf, mq_acc_render_Billboard_enabled_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_Billboard[] = {
-    { "facing", (uint32_t)offsetof(render::Billboard, facing), MQ_TK_ENUM, 629135010u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[0] },
-    { "pivot", (uint32_t)offsetof(render::Billboard, pivot), MQ_TK_ENUM, 3206638116u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[1] },
-    { "lock_scale", (uint32_t)offsetof(render::Billboard, lock_scale), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[2] },
-    { "align_up", (uint32_t)offsetof(render::Billboard, align_up), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[3] },
-    { "target_camera", (uint32_t)offsetof(render::Billboard, target_camera), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[4] },
-    { "enabled", (uint32_t)offsetof(render::Billboard, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[5] },
+    { "facing", (uint32_t)offsetof(render::Billboard, facing), MQ_TK_ENUM, 629135010u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[0], MQ_TK_BOOL },
+    { "pivot", (uint32_t)offsetof(render::Billboard, pivot), MQ_TK_ENUM, 3206638116u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[1], MQ_TK_BOOL },
+    { "lock_scale", (uint32_t)offsetof(render::Billboard, lock_scale), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[2], MQ_TK_BOOL },
+    { "align_up", (uint32_t)offsetof(render::Billboard, align_up), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[3], MQ_TK_BOOL },
+    { "target_camera", (uint32_t)offsetof(render::Billboard, target_camera), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[4], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(render::Billboard, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Billboard[5], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_Camera2D_active_getf(const void* p) { const auto& s = *static_cast<const render::Camera2D*>(p); return s.active ? 1.0 : 0.0; }
@@ -2740,13 +2768,13 @@ static const mq_field_accessor mq_acc_render_Camera2D[] = {
     { 0, 0, 0, 0, mq_acc_render_Camera2D_clear_color_getp, mq_acc_render_Camera2D_clear_color_getmp },
 };
 static const mq_field_desc mq_fields_render_Camera2D[] = {
-    { "active", (uint32_t)offsetof(render::Camera2D, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[0] },
-    { "priority", (uint32_t)offsetof(render::Camera2D, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[1] },
-    { "zoom", (uint32_t)offsetof(render::Camera2D, zoom), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[2] },
-    { "offset", (uint32_t)offsetof(render::Camera2D, offset), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[3] },
-    { "viewport", (uint32_t)offsetof(render::Camera2D, viewport), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[4] },
-    { "layer_mask", (uint32_t)offsetof(render::Camera2D, layer_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[5] },
-    { "clear_color", (uint32_t)offsetof(render::Camera2D, clear_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[6] },
+    { "active", (uint32_t)offsetof(render::Camera2D, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[0], MQ_TK_BOOL },
+    { "priority", (uint32_t)offsetof(render::Camera2D, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[1], MQ_TK_BOOL },
+    { "zoom", (uint32_t)offsetof(render::Camera2D, zoom), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[2], MQ_TK_BOOL },
+    { "offset", (uint32_t)offsetof(render::Camera2D, offset), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[3], MQ_TK_BOOL },
+    { "viewport", (uint32_t)offsetof(render::Camera2D, viewport), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[4], MQ_TK_BOOL },
+    { "layer_mask", (uint32_t)offsetof(render::Camera2D, layer_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[5], MQ_TK_BOOL },
+    { "clear_color", (uint32_t)offsetof(render::Camera2D, clear_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera2D[6], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_Camera3D_active_getf(const void* p) { const auto& s = *static_cast<const render::Camera3D*>(p); return s.active ? 1.0 : 0.0; }
@@ -2791,19 +2819,19 @@ static const mq_field_accessor mq_acc_render_Camera3D[] = {
     { mq_acc_render_Camera3D_orbit_controls_getf, mq_acc_render_Camera3D_orbit_controls_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_Camera3D[] = {
-    { "active", (uint32_t)offsetof(render::Camera3D, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[0] },
-    { "priority", (uint32_t)offsetof(render::Camera3D, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[1] },
-    { "projection", (uint32_t)offsetof(render::Camera3D, projection), MQ_TK_ENUM, 3717810087u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[2] },
-    { "fov_y", (uint32_t)offsetof(render::Camera3D, fov_y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[3] },
-    { "ortho_height", (uint32_t)offsetof(render::Camera3D, ortho_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[4] },
-    { "near", (uint32_t)offsetof(render::Camera3D, near), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[5] },
-    { "far", (uint32_t)offsetof(render::Camera3D, far), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[6] },
-    { "viewport", (uint32_t)offsetof(render::Camera3D, viewport), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[7] },
-    { "culling_mask", (uint32_t)offsetof(render::Camera3D, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[8] },
-    { "clear_mode", (uint32_t)offsetof(render::Camera3D, clear_mode), MQ_TK_ENUM, 3336631157u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[9] },
-    { "clear_color", (uint32_t)offsetof(render::Camera3D, clear_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[10] },
-    { "exposure", (uint32_t)offsetof(render::Camera3D, exposure), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[11] },
-    { "orbit_controls", (uint32_t)offsetof(render::Camera3D, orbit_controls), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[12] },
+    { "active", (uint32_t)offsetof(render::Camera3D, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[0], MQ_TK_BOOL },
+    { "priority", (uint32_t)offsetof(render::Camera3D, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[1], MQ_TK_BOOL },
+    { "projection", (uint32_t)offsetof(render::Camera3D, projection), MQ_TK_ENUM, 3717810087u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[2], MQ_TK_BOOL },
+    { "fov_y", (uint32_t)offsetof(render::Camera3D, fov_y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[3], MQ_TK_BOOL },
+    { "ortho_height", (uint32_t)offsetof(render::Camera3D, ortho_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[4], MQ_TK_BOOL },
+    { "near", (uint32_t)offsetof(render::Camera3D, near), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[5], MQ_TK_BOOL },
+    { "far", (uint32_t)offsetof(render::Camera3D, far), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[6], MQ_TK_BOOL },
+    { "viewport", (uint32_t)offsetof(render::Camera3D, viewport), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[7], MQ_TK_BOOL },
+    { "culling_mask", (uint32_t)offsetof(render::Camera3D, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[8], MQ_TK_BOOL },
+    { "clear_mode", (uint32_t)offsetof(render::Camera3D, clear_mode), MQ_TK_ENUM, 3336631157u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[9], MQ_TK_BOOL },
+    { "clear_color", (uint32_t)offsetof(render::Camera3D, clear_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[10], MQ_TK_BOOL },
+    { "exposure", (uint32_t)offsetof(render::Camera3D, exposure), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[11], MQ_TK_BOOL },
+    { "orbit_controls", (uint32_t)offsetof(render::Camera3D, orbit_controls), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[12], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_DrawCommand_op_getf(const void* p) { const auto& s = *static_cast<const render::DrawCommand*>(p); return static_cast<double>(static_cast<int64_t>(s.op)); }
@@ -2830,13 +2858,13 @@ static const mq_field_accessor mq_acc_render_DrawCommand[] = {
     { mq_acc_render_DrawCommand_width_getf, mq_acc_render_DrawCommand_width_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_DrawCommand[] = {
-    { "op", (uint32_t)offsetof(render::DrawCommand, op), MQ_TK_ENUM, 3872449123u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[0] },
-    { "first", (uint32_t)offsetof(render::DrawCommand, first), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[1] },
-    { "count", (uint32_t)offsetof(render::DrawCommand, count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[2] },
-    { "flags", (uint32_t)offsetof(render::DrawCommand, flags), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[3] },
-    { "color", (uint32_t)offsetof(render::DrawCommand, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[4] },
-    { "param", (uint32_t)offsetof(render::DrawCommand, param), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[5] },
-    { "width", (uint32_t)offsetof(render::DrawCommand, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[6] },
+    { "op", (uint32_t)offsetof(render::DrawCommand, op), MQ_TK_ENUM, 3872449123u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[0], MQ_TK_BOOL },
+    { "first", (uint32_t)offsetof(render::DrawCommand, first), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[1], MQ_TK_BOOL },
+    { "count", (uint32_t)offsetof(render::DrawCommand, count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[2], MQ_TK_BOOL },
+    { "flags", (uint32_t)offsetof(render::DrawCommand, flags), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[3], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(render::DrawCommand, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[4], MQ_TK_BOOL },
+    { "param", (uint32_t)offsetof(render::DrawCommand, param), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[5], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(render::DrawCommand, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_DrawCommand[6], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_render_Graphics_fill_color_getp(const void* p) { const auto& s = *static_cast<const render::Graphics*>(p); return &s.fill_color; }
@@ -2901,25 +2929,29 @@ static void mq_dyn_render_Graphics_geometry_clear(void* f) { static_cast<std::ve
 static uint32_t mq_dyn_render_Graphics_geometry_size(const void* f) { return (uint32_t)static_cast<const std::vector<math::Vec2>*>(f)->size(); }
 static void mq_dyn_render_Graphics_geometry_resize(void* f, uint32_t n) { static_cast<std::vector<math::Vec2>*>(f)->resize(n); }
 static void* mq_dyn_render_Graphics_geometry_elem(void* f, uint32_t i) { return &static_cast<std::vector<math::Vec2>*>(f)->at(i); }
+static void mq_dyn_render_Graphics_indices_clear(void* f) { static_cast<std::vector<uint32_t>*>(f)->clear(); }
+static uint32_t mq_dyn_render_Graphics_indices_size(const void* f) { return (uint32_t)static_cast<const std::vector<uint32_t>*>(f)->size(); }
+static void mq_dyn_render_Graphics_indices_resize(void* f, uint32_t n) { static_cast<std::vector<uint32_t>*>(f)->resize(n); }
+static void* mq_dyn_render_Graphics_indices_elem(void* f, uint32_t i) { return &static_cast<std::vector<uint32_t>*>(f)->at(i); }
 static const mq_field_desc mq_fields_render_Graphics[] = {
-    { "commands", (uint32_t)offsetof(render::Graphics, commands), MQ_TK_ARRAY_DYN, 2472060372u, 0u, 0u, 2472060372u, mq_dyn_render_Graphics_commands_clear, mq_dyn_render_Graphics_commands_size, mq_dyn_render_Graphics_commands_resize, mq_dyn_render_Graphics_commands_elem, &mq_acc_render_Graphics[0] },
-    { "points", (uint32_t)offsetof(render::Graphics, points), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 0u, 1876288095u, mq_dyn_render_Graphics_points_clear, mq_dyn_render_Graphics_points_size, mq_dyn_render_Graphics_points_resize, mq_dyn_render_Graphics_points_elem, &mq_acc_render_Graphics[1] },
-    { "point_colors", (uint32_t)offsetof(render::Graphics, point_colors), MQ_TK_ARRAY_DYN, 2997158578u, 0u, 0u, 2997158578u, mq_dyn_render_Graphics_point_colors_clear, mq_dyn_render_Graphics_point_colors_size, mq_dyn_render_Graphics_point_colors_resize, mq_dyn_render_Graphics_point_colors_elem, &mq_acc_render_Graphics[2] },
-    { "fill_color", (uint32_t)offsetof(render::Graphics, fill_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[3] },
-    { "line_color", (uint32_t)offsetof(render::Graphics, line_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[4] },
-    { "width", (uint32_t)offsetof(render::Graphics, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[5] },
-    { "line_join", (uint32_t)offsetof(render::Graphics, line_join), MQ_TK_ENUM, 296788163u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[6] },
-    { "line_cap", (uint32_t)offsetof(render::Graphics, line_cap), MQ_TK_ENUM, 672059257u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[7] },
-    { "fill_rule", (uint32_t)offsetof(render::Graphics, fill_rule), MQ_TK_ENUM, 1998648282u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[8] },
-    { "miter_limit", (uint32_t)offsetof(render::Graphics, miter_limit), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[9] },
-    { "curve_tolerance", (uint32_t)offsetof(render::Graphics, curve_tolerance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[10] },
-    { "antialiased", (uint32_t)offsetof(render::Graphics, antialiased), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[11] },
-    { "material", (uint32_t)offsetof(render::Graphics, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[12] },
-    { "z_index", (uint32_t)offsetof(render::Graphics, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[13] },
-    { "cache_geometry", (uint32_t)offsetof(render::Graphics, cache_geometry), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[14] },
-    { "geometry", (uint32_t)offsetof(render::Graphics, geometry), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 1u, 1876288095u, mq_dyn_render_Graphics_geometry_clear, mq_dyn_render_Graphics_geometry_size, mq_dyn_render_Graphics_geometry_resize, mq_dyn_render_Graphics_geometry_elem, &mq_acc_render_Graphics[15] },
-    { "indices", (uint32_t)offsetof(render::Graphics, indices), MQ_TK_ARRAY_DYN, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[16] },
-    { "dirty", (uint32_t)offsetof(render::Graphics, dirty), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[17] },
+    { "commands", (uint32_t)offsetof(render::Graphics, commands), MQ_TK_ARRAY_DYN, 2472060372u, 0u, 0u, 2472060372u, mq_dyn_render_Graphics_commands_clear, mq_dyn_render_Graphics_commands_size, mq_dyn_render_Graphics_commands_resize, mq_dyn_render_Graphics_commands_elem, &mq_acc_render_Graphics[0], MQ_TK_STRUCT },
+    { "points", (uint32_t)offsetof(render::Graphics, points), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 0u, 1876288095u, mq_dyn_render_Graphics_points_clear, mq_dyn_render_Graphics_points_size, mq_dyn_render_Graphics_points_resize, mq_dyn_render_Graphics_points_elem, &mq_acc_render_Graphics[1], MQ_TK_STRUCT },
+    { "point_colors", (uint32_t)offsetof(render::Graphics, point_colors), MQ_TK_ARRAY_DYN, 2997158578u, 0u, 0u, 2997158578u, mq_dyn_render_Graphics_point_colors_clear, mq_dyn_render_Graphics_point_colors_size, mq_dyn_render_Graphics_point_colors_resize, mq_dyn_render_Graphics_point_colors_elem, &mq_acc_render_Graphics[2], MQ_TK_STRUCT },
+    { "fill_color", (uint32_t)offsetof(render::Graphics, fill_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[3], MQ_TK_BOOL },
+    { "line_color", (uint32_t)offsetof(render::Graphics, line_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[4], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(render::Graphics, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[5], MQ_TK_BOOL },
+    { "line_join", (uint32_t)offsetof(render::Graphics, line_join), MQ_TK_ENUM, 296788163u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[6], MQ_TK_BOOL },
+    { "line_cap", (uint32_t)offsetof(render::Graphics, line_cap), MQ_TK_ENUM, 672059257u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[7], MQ_TK_BOOL },
+    { "fill_rule", (uint32_t)offsetof(render::Graphics, fill_rule), MQ_TK_ENUM, 1998648282u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[8], MQ_TK_BOOL },
+    { "miter_limit", (uint32_t)offsetof(render::Graphics, miter_limit), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[9], MQ_TK_BOOL },
+    { "curve_tolerance", (uint32_t)offsetof(render::Graphics, curve_tolerance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[10], MQ_TK_BOOL },
+    { "antialiased", (uint32_t)offsetof(render::Graphics, antialiased), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[11], MQ_TK_BOOL },
+    { "material", (uint32_t)offsetof(render::Graphics, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[12], MQ_TK_BOOL },
+    { "z_index", (uint32_t)offsetof(render::Graphics, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[13], MQ_TK_BOOL },
+    { "cache_geometry", (uint32_t)offsetof(render::Graphics, cache_geometry), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[14], MQ_TK_BOOL },
+    { "geometry", (uint32_t)offsetof(render::Graphics, geometry), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 1u, 1876288095u, mq_dyn_render_Graphics_geometry_clear, mq_dyn_render_Graphics_geometry_size, mq_dyn_render_Graphics_geometry_resize, mq_dyn_render_Graphics_geometry_elem, &mq_acc_render_Graphics[15], MQ_TK_STRUCT },
+    { "indices", (uint32_t)offsetof(render::Graphics, indices), MQ_TK_ARRAY_DYN, 0u, 0u, 1u, 0u, mq_dyn_render_Graphics_indices_clear, mq_dyn_render_Graphics_indices_size, mq_dyn_render_Graphics_indices_resize, mq_dyn_render_Graphics_indices_elem, &mq_acc_render_Graphics[16], MQ_TK_U32 },
+    { "dirty", (uint32_t)offsetof(render::Graphics, dirty), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[17], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_Light_type_getf(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return static_cast<double>(static_cast<int64_t>(s.type)); }
@@ -2961,18 +2993,18 @@ static const mq_field_accessor mq_acc_render_Light[] = {
     { 0, 0, 0, 0, mq_acc_render_Light_layer_getp, mq_acc_render_Light_layer_getmp },
 };
 static const mq_field_desc mq_fields_render_Light[] = {
-    { "type", (uint32_t)offsetof(render::Light, type), MQ_TK_ENUM, 1240370171u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[0] },
-    { "color", (uint32_t)offsetof(render::Light, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[1] },
-    { "intensity", (uint32_t)offsetof(render::Light, intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[2] },
-    { "range", (uint32_t)offsetof(render::Light, range), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[3] },
-    { "inner_angle", (uint32_t)offsetof(render::Light, inner_angle), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[4] },
-    { "outer_angle", (uint32_t)offsetof(render::Light, outer_angle), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[5] },
-    { "shadow_mode", (uint32_t)offsetof(render::Light, shadow_mode), MQ_TK_ENUM, 923278154u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[6] },
-    { "shadow_bias", (uint32_t)offsetof(render::Light, shadow_bias), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[7] },
-    { "shadow_distance", (uint32_t)offsetof(render::Light, shadow_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[8] },
-    { "culling_mask", (uint32_t)offsetof(render::Light, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[9] },
-    { "priority", (uint32_t)offsetof(render::Light, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[10] },
-    { "layer", (uint32_t)offsetof(render::Light, layer), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[11] },
+    { "type", (uint32_t)offsetof(render::Light, type), MQ_TK_ENUM, 1240370171u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[0], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(render::Light, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[1], MQ_TK_BOOL },
+    { "intensity", (uint32_t)offsetof(render::Light, intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[2], MQ_TK_BOOL },
+    { "range", (uint32_t)offsetof(render::Light, range), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[3], MQ_TK_BOOL },
+    { "inner_angle", (uint32_t)offsetof(render::Light, inner_angle), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[4], MQ_TK_BOOL },
+    { "outer_angle", (uint32_t)offsetof(render::Light, outer_angle), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[5], MQ_TK_BOOL },
+    { "shadow_mode", (uint32_t)offsetof(render::Light, shadow_mode), MQ_TK_ENUM, 923278154u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[6], MQ_TK_BOOL },
+    { "shadow_bias", (uint32_t)offsetof(render::Light, shadow_bias), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[7], MQ_TK_BOOL },
+    { "shadow_distance", (uint32_t)offsetof(render::Light, shadow_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[8], MQ_TK_BOOL },
+    { "culling_mask", (uint32_t)offsetof(render::Light, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[9], MQ_TK_BOOL },
+    { "priority", (uint32_t)offsetof(render::Light, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[10], MQ_TK_BOOL },
+    { "layer", (uint32_t)offsetof(render::Light, layer), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[11], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_render_MeshRenderer_mesh_getp(const void* p) { const auto& s = *static_cast<const render::MeshRenderer*>(p); return &s.mesh; }
@@ -3046,28 +3078,32 @@ static const mq_field_accessor mq_acc_render_MeshRenderer[] = {
     { 0, 0, 0, 0, mq_acc_render_MeshRenderer_geometry_segments_getp, mq_acc_render_MeshRenderer_geometry_segments_getmp },
     { mq_acc_render_MeshRenderer_frustum_culled_getf, mq_acc_render_MeshRenderer_frustum_culled_setf, 0, 0, 0, 0 },
 };
+static void mq_dyn_render_MeshRenderer_material_overrides_clear(void* f) { static_cast<std::vector<maque::AssetRef>*>(f)->clear(); }
+static uint32_t mq_dyn_render_MeshRenderer_material_overrides_size(const void* f) { return (uint32_t)static_cast<const std::vector<maque::AssetRef>*>(f)->size(); }
+static void mq_dyn_render_MeshRenderer_material_overrides_resize(void* f, uint32_t n) { static_cast<std::vector<maque::AssetRef>*>(f)->resize(n); }
+static void* mq_dyn_render_MeshRenderer_material_overrides_elem(void* f, uint32_t i) { return &static_cast<std::vector<maque::AssetRef>*>(f)->at(i); }
 static const mq_field_desc mq_fields_render_MeshRenderer[] = {
-    { "mesh", (uint32_t)offsetof(render::MeshRenderer, mesh), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[0] },
-    { "mesh_path", (uint32_t)offsetof(render::MeshRenderer, mesh_path), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[1] },
-    { "material", (uint32_t)offsetof(render::MeshRenderer, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[2] },
-    { "material_overrides", (uint32_t)offsetof(render::MeshRenderer, material_overrides), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[3] },
-    { "cast_shadow", (uint32_t)offsetof(render::MeshRenderer, cast_shadow), MQ_TK_ENUM, 2098906413u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[4] },
-    { "receive_shadow", (uint32_t)offsetof(render::MeshRenderer, receive_shadow), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[5] },
-    { "visible", (uint32_t)offsetof(render::MeshRenderer, visible), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[6] },
-    { "culling_mask", (uint32_t)offsetof(render::MeshRenderer, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[7] },
-    { "layer", (uint32_t)offsetof(render::MeshRenderer, layer), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[8] },
-    { "skin_path", (uint32_t)offsetof(render::MeshRenderer, skin_path), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[9] },
-    { "clip", (uint32_t)offsetof(render::MeshRenderer, clip), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[10] },
-    { "playing", (uint32_t)offsetof(render::MeshRenderer, playing), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[11] },
-    { "loop", (uint32_t)offsetof(render::MeshRenderer, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[12] },
-    { "speed", (uint32_t)offsetof(render::MeshRenderer, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[13] },
-    { "time", (uint32_t)offsetof(render::MeshRenderer, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[14] },
-    { "duration", (uint32_t)offsetof(render::MeshRenderer, duration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[15] },
-    { "variant", (uint32_t)offsetof(render::MeshRenderer, variant), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[16] },
-    { "geometry", (uint32_t)offsetof(render::MeshRenderer, geometry), MQ_TK_ENUM, 488514272u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[17] },
-    { "geometry_size", (uint32_t)offsetof(render::MeshRenderer, geometry_size), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[18] },
-    { "geometry_segments", (uint32_t)offsetof(render::MeshRenderer, geometry_segments), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[19] },
-    { "frustum_culled", (uint32_t)offsetof(render::MeshRenderer, frustum_culled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[20] },
+    { "mesh", (uint32_t)offsetof(render::MeshRenderer, mesh), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[0], MQ_TK_BOOL },
+    { "mesh_path", (uint32_t)offsetof(render::MeshRenderer, mesh_path), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[1], MQ_TK_BOOL },
+    { "material", (uint32_t)offsetof(render::MeshRenderer, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[2], MQ_TK_BOOL },
+    { "material_overrides", (uint32_t)offsetof(render::MeshRenderer, material_overrides), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_render_MeshRenderer_material_overrides_clear, mq_dyn_render_MeshRenderer_material_overrides_size, mq_dyn_render_MeshRenderer_material_overrides_resize, mq_dyn_render_MeshRenderer_material_overrides_elem, &mq_acc_render_MeshRenderer[3], MQ_TK_ASSET_REF },
+    { "cast_shadow", (uint32_t)offsetof(render::MeshRenderer, cast_shadow), MQ_TK_ENUM, 2098906413u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[4], MQ_TK_BOOL },
+    { "receive_shadow", (uint32_t)offsetof(render::MeshRenderer, receive_shadow), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[5], MQ_TK_BOOL },
+    { "visible", (uint32_t)offsetof(render::MeshRenderer, visible), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[6], MQ_TK_BOOL },
+    { "culling_mask", (uint32_t)offsetof(render::MeshRenderer, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[7], MQ_TK_BOOL },
+    { "layer", (uint32_t)offsetof(render::MeshRenderer, layer), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[8], MQ_TK_BOOL },
+    { "skin_path", (uint32_t)offsetof(render::MeshRenderer, skin_path), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[9], MQ_TK_BOOL },
+    { "clip", (uint32_t)offsetof(render::MeshRenderer, clip), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[10], MQ_TK_BOOL },
+    { "playing", (uint32_t)offsetof(render::MeshRenderer, playing), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[11], MQ_TK_BOOL },
+    { "loop", (uint32_t)offsetof(render::MeshRenderer, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[12], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(render::MeshRenderer, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[13], MQ_TK_BOOL },
+    { "time", (uint32_t)offsetof(render::MeshRenderer, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[14], MQ_TK_BOOL },
+    { "duration", (uint32_t)offsetof(render::MeshRenderer, duration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[15], MQ_TK_BOOL },
+    { "variant", (uint32_t)offsetof(render::MeshRenderer, variant), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[16], MQ_TK_BOOL },
+    { "geometry", (uint32_t)offsetof(render::MeshRenderer, geometry), MQ_TK_ENUM, 488514272u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[17], MQ_TK_BOOL },
+    { "geometry_size", (uint32_t)offsetof(render::MeshRenderer, geometry_size), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[18], MQ_TK_BOOL },
+    { "geometry_segments", (uint32_t)offsetof(render::MeshRenderer, geometry_segments), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[19], MQ_TK_BOOL },
+    { "frustum_culled", (uint32_t)offsetof(render::MeshRenderer, frustum_culled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[20], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_MotionStreak_mode_getf(const void* p) { const auto& s = *static_cast<const render::MotionStreak*>(p); return static_cast<double>(static_cast<int64_t>(s.mode)); }
@@ -3128,25 +3164,29 @@ static void mq_dyn_render_MotionStreak_geometry_clear(void* f) { static_cast<std
 static uint32_t mq_dyn_render_MotionStreak_geometry_size(const void* f) { return (uint32_t)static_cast<const std::vector<math::Vec2>*>(f)->size(); }
 static void mq_dyn_render_MotionStreak_geometry_resize(void* f, uint32_t n) { static_cast<std::vector<math::Vec2>*>(f)->resize(n); }
 static void* mq_dyn_render_MotionStreak_geometry_elem(void* f, uint32_t i) { return &static_cast<std::vector<math::Vec2>*>(f)->at(i); }
+static void mq_dyn_render_MotionStreak_indices_clear(void* f) { static_cast<std::vector<uint32_t>*>(f)->clear(); }
+static uint32_t mq_dyn_render_MotionStreak_indices_size(const void* f) { return (uint32_t)static_cast<const std::vector<uint32_t>*>(f)->size(); }
+static void mq_dyn_render_MotionStreak_indices_resize(void* f, uint32_t n) { static_cast<std::vector<uint32_t>*>(f)->resize(n); }
+static void* mq_dyn_render_MotionStreak_indices_elem(void* f, uint32_t i) { return &static_cast<std::vector<uint32_t>*>(f)->at(i); }
 static const mq_field_desc mq_fields_render_MotionStreak[] = {
-    { "mode", (uint32_t)offsetof(render::MotionStreak, mode), MQ_TK_ENUM, 91681312u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[0] },
-    { "width", (uint32_t)offsetof(render::MotionStreak, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[1] },
-    { "width_curve", (uint32_t)offsetof(render::MotionStreak, width_curve), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[2] },
-    { "color_start", (uint32_t)offsetof(render::MotionStreak, color_start), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[3] },
-    { "color_end", (uint32_t)offsetof(render::MotionStreak, color_end), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[4] },
-    { "fade_mode", (uint32_t)offsetof(render::MotionStreak, fade_mode), MQ_TK_ENUM, 205328169u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[5] },
-    { "lifetime", (uint32_t)offsetof(render::MotionStreak, lifetime), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[6] },
-    { "min_distance", (uint32_t)offsetof(render::MotionStreak, min_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[7] },
-    { "max_points", (uint32_t)offsetof(render::MotionStreak, max_points), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[8] },
-    { "points_per_sec", (uint32_t)offsetof(render::MotionStreak, points_per_sec), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[9] },
-    { "point_size", (uint32_t)offsetof(render::MotionStreak, point_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[10] },
-    { "texture", (uint32_t)offsetof(render::MotionStreak, texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[11] },
-    { "material", (uint32_t)offsetof(render::MotionStreak, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[12] },
-    { "z_index", (uint32_t)offsetof(render::MotionStreak, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[13] },
-    { "emit", (uint32_t)offsetof(render::MotionStreak, emit), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[14] },
-    { "samples", (uint32_t)offsetof(render::MotionStreak, samples), MQ_TK_ARRAY_DYN, 1813093813u, 0u, 1u, 1813093813u, mq_dyn_render_MotionStreak_samples_clear, mq_dyn_render_MotionStreak_samples_size, mq_dyn_render_MotionStreak_samples_resize, mq_dyn_render_MotionStreak_samples_elem, &mq_acc_render_MotionStreak[15] },
-    { "geometry", (uint32_t)offsetof(render::MotionStreak, geometry), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 1u, 1876288095u, mq_dyn_render_MotionStreak_geometry_clear, mq_dyn_render_MotionStreak_geometry_size, mq_dyn_render_MotionStreak_geometry_resize, mq_dyn_render_MotionStreak_geometry_elem, &mq_acc_render_MotionStreak[16] },
-    { "indices", (uint32_t)offsetof(render::MotionStreak, indices), MQ_TK_ARRAY_DYN, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[17] },
+    { "mode", (uint32_t)offsetof(render::MotionStreak, mode), MQ_TK_ENUM, 91681312u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[0], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(render::MotionStreak, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[1], MQ_TK_BOOL },
+    { "width_curve", (uint32_t)offsetof(render::MotionStreak, width_curve), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[2], MQ_TK_BOOL },
+    { "color_start", (uint32_t)offsetof(render::MotionStreak, color_start), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[3], MQ_TK_BOOL },
+    { "color_end", (uint32_t)offsetof(render::MotionStreak, color_end), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[4], MQ_TK_BOOL },
+    { "fade_mode", (uint32_t)offsetof(render::MotionStreak, fade_mode), MQ_TK_ENUM, 205328169u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[5], MQ_TK_BOOL },
+    { "lifetime", (uint32_t)offsetof(render::MotionStreak, lifetime), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[6], MQ_TK_BOOL },
+    { "min_distance", (uint32_t)offsetof(render::MotionStreak, min_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[7], MQ_TK_BOOL },
+    { "max_points", (uint32_t)offsetof(render::MotionStreak, max_points), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[8], MQ_TK_BOOL },
+    { "points_per_sec", (uint32_t)offsetof(render::MotionStreak, points_per_sec), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[9], MQ_TK_BOOL },
+    { "point_size", (uint32_t)offsetof(render::MotionStreak, point_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[10], MQ_TK_BOOL },
+    { "texture", (uint32_t)offsetof(render::MotionStreak, texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[11], MQ_TK_BOOL },
+    { "material", (uint32_t)offsetof(render::MotionStreak, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[12], MQ_TK_BOOL },
+    { "z_index", (uint32_t)offsetof(render::MotionStreak, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[13], MQ_TK_BOOL },
+    { "emit", (uint32_t)offsetof(render::MotionStreak, emit), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MotionStreak[14], MQ_TK_BOOL },
+    { "samples", (uint32_t)offsetof(render::MotionStreak, samples), MQ_TK_ARRAY_DYN, 1813093813u, 0u, 1u, 1813093813u, mq_dyn_render_MotionStreak_samples_clear, mq_dyn_render_MotionStreak_samples_size, mq_dyn_render_MotionStreak_samples_resize, mq_dyn_render_MotionStreak_samples_elem, &mq_acc_render_MotionStreak[15], MQ_TK_STRUCT },
+    { "geometry", (uint32_t)offsetof(render::MotionStreak, geometry), MQ_TK_ARRAY_DYN, 1876288095u, 0u, 1u, 1876288095u, mq_dyn_render_MotionStreak_geometry_clear, mq_dyn_render_MotionStreak_geometry_size, mq_dyn_render_MotionStreak_geometry_resize, mq_dyn_render_MotionStreak_geometry_elem, &mq_acc_render_MotionStreak[16], MQ_TK_STRUCT },
+    { "indices", (uint32_t)offsetof(render::MotionStreak, indices), MQ_TK_ARRAY_DYN, 0u, 0u, 1u, 0u, mq_dyn_render_MotionStreak_indices_clear, mq_dyn_render_MotionStreak_indices_size, mq_dyn_render_MotionStreak_indices_resize, mq_dyn_render_MotionStreak_indices_elem, &mq_acc_render_MotionStreak[17], MQ_TK_U32 },
 };
 
 static double mq_acc_render_ParticleEmitter3D_emitting_getf(const void* p) { const auto& s = *static_cast<const render::ParticleEmitter3D*>(p); return s.emitting ? 1.0 : 0.0; }
@@ -3211,25 +3251,25 @@ static const mq_field_accessor mq_acc_render_ParticleEmitter3D[] = {
     { mq_acc_render_ParticleEmitter3D_culling_mask_getf, mq_acc_render_ParticleEmitter3D_culling_mask_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_ParticleEmitter3D[] = {
-    { "emitting", (uint32_t)offsetof(render::ParticleEmitter3D, emitting), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[0] },
-    { "rate", (uint32_t)offsetof(render::ParticleEmitter3D, rate), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[1] },
-    { "lifetime", (uint32_t)offsetof(render::ParticleEmitter3D, lifetime), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[2] },
-    { "speed", (uint32_t)offsetof(render::ParticleEmitter3D, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[3] },
-    { "spread", (uint32_t)offsetof(render::ParticleEmitter3D, spread), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[4] },
-    { "direction", (uint32_t)offsetof(render::ParticleEmitter3D, direction), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[5] },
-    { "gravity", (uint32_t)offsetof(render::ParticleEmitter3D, gravity), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[6] },
-    { "size_start", (uint32_t)offsetof(render::ParticleEmitter3D, size_start), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[7] },
-    { "size_end", (uint32_t)offsetof(render::ParticleEmitter3D, size_end), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[8] },
-    { "color_start", (uint32_t)offsetof(render::ParticleEmitter3D, color_start), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[9] },
-    { "color_end", (uint32_t)offsetof(render::ParticleEmitter3D, color_end), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[10] },
-    { "rotation", (uint32_t)offsetof(render::ParticleEmitter3D, rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[11] },
-    { "rotation_speed", (uint32_t)offsetof(render::ParticleEmitter3D, rotation_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[12] },
-    { "texture", (uint32_t)offsetof(render::ParticleEmitter3D, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[13] },
-    { "max_count", (uint32_t)offsetof(render::ParticleEmitter3D, max_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[14] },
-    { "blend", (uint32_t)offsetof(render::ParticleEmitter3D, blend), MQ_TK_ENUM, 1437811370u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[15] },
-    { "facing", (uint32_t)offsetof(render::ParticleEmitter3D, facing), MQ_TK_ENUM, 1267734405u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[16] },
-    { "sort", (uint32_t)offsetof(render::ParticleEmitter3D, sort), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[17] },
-    { "culling_mask", (uint32_t)offsetof(render::ParticleEmitter3D, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[18] },
+    { "emitting", (uint32_t)offsetof(render::ParticleEmitter3D, emitting), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[0], MQ_TK_BOOL },
+    { "rate", (uint32_t)offsetof(render::ParticleEmitter3D, rate), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[1], MQ_TK_BOOL },
+    { "lifetime", (uint32_t)offsetof(render::ParticleEmitter3D, lifetime), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[2], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(render::ParticleEmitter3D, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[3], MQ_TK_BOOL },
+    { "spread", (uint32_t)offsetof(render::ParticleEmitter3D, spread), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[4], MQ_TK_BOOL },
+    { "direction", (uint32_t)offsetof(render::ParticleEmitter3D, direction), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[5], MQ_TK_BOOL },
+    { "gravity", (uint32_t)offsetof(render::ParticleEmitter3D, gravity), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[6], MQ_TK_BOOL },
+    { "size_start", (uint32_t)offsetof(render::ParticleEmitter3D, size_start), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[7], MQ_TK_BOOL },
+    { "size_end", (uint32_t)offsetof(render::ParticleEmitter3D, size_end), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[8], MQ_TK_BOOL },
+    { "color_start", (uint32_t)offsetof(render::ParticleEmitter3D, color_start), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[9], MQ_TK_BOOL },
+    { "color_end", (uint32_t)offsetof(render::ParticleEmitter3D, color_end), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[10], MQ_TK_BOOL },
+    { "rotation", (uint32_t)offsetof(render::ParticleEmitter3D, rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[11], MQ_TK_BOOL },
+    { "rotation_speed", (uint32_t)offsetof(render::ParticleEmitter3D, rotation_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[12], MQ_TK_BOOL },
+    { "texture", (uint32_t)offsetof(render::ParticleEmitter3D, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[13], MQ_TK_BOOL },
+    { "max_count", (uint32_t)offsetof(render::ParticleEmitter3D, max_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[14], MQ_TK_BOOL },
+    { "blend", (uint32_t)offsetof(render::ParticleEmitter3D, blend), MQ_TK_ENUM, 1437811370u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[15], MQ_TK_BOOL },
+    { "facing", (uint32_t)offsetof(render::ParticleEmitter3D, facing), MQ_TK_ENUM, 1267734405u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[16], MQ_TK_BOOL },
+    { "sort", (uint32_t)offsetof(render::ParticleEmitter3D, sort), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[17], MQ_TK_BOOL },
+    { "culling_mask", (uint32_t)offsetof(render::ParticleEmitter3D, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleEmitter3D[18], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_ParticleField3D_enabled_getf(const void* p) { const auto& s = *static_cast<const render::ParticleField3D*>(p); return s.enabled ? 1.0 : 0.0; }
@@ -3249,10 +3289,10 @@ static const mq_field_accessor mq_acc_render_ParticleField3D[] = {
     { mq_acc_render_ParticleField3D_count_getf, mq_acc_render_ParticleField3D_count_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_ParticleField3D[] = {
-    { "enabled", (uint32_t)offsetof(render::ParticleField3D, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleField3D[0] },
-    { "max_count", (uint32_t)offsetof(render::ParticleField3D, max_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleField3D[1] },
-    { "texture", (uint32_t)offsetof(render::ParticleField3D, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleField3D[2] },
-    { "count", (uint32_t)offsetof(render::ParticleField3D, count), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleField3D[3] },
+    { "enabled", (uint32_t)offsetof(render::ParticleField3D, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleField3D[0], MQ_TK_BOOL },
+    { "max_count", (uint32_t)offsetof(render::ParticleField3D, max_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleField3D[1], MQ_TK_BOOL },
+    { "texture", (uint32_t)offsetof(render::ParticleField3D, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleField3D[2], MQ_TK_BOOL },
+    { "count", (uint32_t)offsetof(render::ParticleField3D, count), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_render_ParticleField3D[3], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_ReflectionProbe_source_getf(const void* p) { const auto& s = *static_cast<const render::ReflectionProbe*>(p); return static_cast<double>(static_cast<int64_t>(s.source)); }
@@ -3297,19 +3337,19 @@ static const mq_field_accessor mq_acc_render_ReflectionProbe[] = {
     { 0, 0, 0, 0, mq_acc_render_ReflectionProbe_baked_cubemap_getp, mq_acc_render_ReflectionProbe_baked_cubemap_getmp },
 };
 static const mq_field_desc mq_fields_render_ReflectionProbe[] = {
-    { "source", (uint32_t)offsetof(render::ReflectionProbe, source), MQ_TK_ENUM, 2860423504u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[0] },
-    { "update_mode", (uint32_t)offsetof(render::ReflectionProbe, update_mode), MQ_TK_ENUM, 2860543455u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[1] },
-    { "interval", (uint32_t)offsetof(render::ReflectionProbe, interval), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[2] },
-    { "resolution", (uint32_t)offsetof(render::ReflectionProbe, resolution), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[3] },
-    { "shape", (uint32_t)offsetof(render::ReflectionProbe, shape), MQ_TK_ENUM, 49615886u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[4] },
-    { "radius", (uint32_t)offsetof(render::ReflectionProbe, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[5] },
-    { "box_size", (uint32_t)offsetof(render::ReflectionProbe, box_size), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[6] },
-    { "blend_distance", (uint32_t)offsetof(render::ReflectionProbe, blend_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[7] },
-    { "intensity", (uint32_t)offsetof(render::ReflectionProbe, intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[8] },
-    { "priority", (uint32_t)offsetof(render::ReflectionProbe, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[9] },
-    { "culling_mask", (uint32_t)offsetof(render::ReflectionProbe, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[10] },
-    { "layer", (uint32_t)offsetof(render::ReflectionProbe, layer), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[11] },
-    { "baked_cubemap", (uint32_t)offsetof(render::ReflectionProbe, baked_cubemap), MQ_TK_ASSET_REF, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[12] },
+    { "source", (uint32_t)offsetof(render::ReflectionProbe, source), MQ_TK_ENUM, 2860423504u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[0], MQ_TK_BOOL },
+    { "update_mode", (uint32_t)offsetof(render::ReflectionProbe, update_mode), MQ_TK_ENUM, 2860543455u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[1], MQ_TK_BOOL },
+    { "interval", (uint32_t)offsetof(render::ReflectionProbe, interval), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[2], MQ_TK_BOOL },
+    { "resolution", (uint32_t)offsetof(render::ReflectionProbe, resolution), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[3], MQ_TK_BOOL },
+    { "shape", (uint32_t)offsetof(render::ReflectionProbe, shape), MQ_TK_ENUM, 49615886u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[4], MQ_TK_BOOL },
+    { "radius", (uint32_t)offsetof(render::ReflectionProbe, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[5], MQ_TK_BOOL },
+    { "box_size", (uint32_t)offsetof(render::ReflectionProbe, box_size), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[6], MQ_TK_BOOL },
+    { "blend_distance", (uint32_t)offsetof(render::ReflectionProbe, blend_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[7], MQ_TK_BOOL },
+    { "intensity", (uint32_t)offsetof(render::ReflectionProbe, intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[8], MQ_TK_BOOL },
+    { "priority", (uint32_t)offsetof(render::ReflectionProbe, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[9], MQ_TK_BOOL },
+    { "culling_mask", (uint32_t)offsetof(render::ReflectionProbe, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[10], MQ_TK_BOOL },
+    { "layer", (uint32_t)offsetof(render::ReflectionProbe, layer), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[11], MQ_TK_BOOL },
+    { "baked_cubemap", (uint32_t)offsetof(render::ReflectionProbe, baked_cubemap), MQ_TK_ASSET_REF, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_ReflectionProbe[12], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_RenderLayer_kind_getf(const void* p) { const auto& s = *static_cast<const render::RenderLayer*>(p); return static_cast<double>(static_cast<int64_t>(s.kind)); }
@@ -3348,17 +3388,17 @@ static const mq_field_accessor mq_acc_render_RenderLayer[] = {
     { mq_acc_render_RenderLayer_blend_getf, mq_acc_render_RenderLayer_blend_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_RenderLayer[] = {
-    { "kind", (uint32_t)offsetof(render::RenderLayer, kind), MQ_TK_ENUM, 523082708u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[0] },
-    { "order", (uint32_t)offsetof(render::RenderLayer, order), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[1] },
-    { "visible", (uint32_t)offsetof(render::RenderLayer, visible), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[2] },
-    { "camera", (uint32_t)offsetof(render::RenderLayer, camera), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[3] },
-    { "viewport", (uint32_t)offsetof(render::RenderLayer, viewport), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[4] },
-    { "clear", (uint32_t)offsetof(render::RenderLayer, clear), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[5] },
-    { "clear_color", (uint32_t)offsetof(render::RenderLayer, clear_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[6] },
-    { "target", (uint32_t)offsetof(render::RenderLayer, target), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[7] },
-    { "follow_viewport", (uint32_t)offsetof(render::RenderLayer, follow_viewport), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[8] },
-    { "offset", (uint32_t)offsetof(render::RenderLayer, offset), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[9] },
-    { "blend", (uint32_t)offsetof(render::RenderLayer, blend), MQ_TK_ENUM, 3958457383u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[10] },
+    { "kind", (uint32_t)offsetof(render::RenderLayer, kind), MQ_TK_ENUM, 523082708u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[0], MQ_TK_BOOL },
+    { "order", (uint32_t)offsetof(render::RenderLayer, order), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[1], MQ_TK_BOOL },
+    { "visible", (uint32_t)offsetof(render::RenderLayer, visible), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[2], MQ_TK_BOOL },
+    { "camera", (uint32_t)offsetof(render::RenderLayer, camera), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[3], MQ_TK_BOOL },
+    { "viewport", (uint32_t)offsetof(render::RenderLayer, viewport), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[4], MQ_TK_BOOL },
+    { "clear", (uint32_t)offsetof(render::RenderLayer, clear), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[5], MQ_TK_BOOL },
+    { "clear_color", (uint32_t)offsetof(render::RenderLayer, clear_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[6], MQ_TK_BOOL },
+    { "target", (uint32_t)offsetof(render::RenderLayer, target), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[7], MQ_TK_BOOL },
+    { "follow_viewport", (uint32_t)offsetof(render::RenderLayer, follow_viewport), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[8], MQ_TK_BOOL },
+    { "offset", (uint32_t)offsetof(render::RenderLayer, offset), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[9], MQ_TK_BOOL },
+    { "blend", (uint32_t)offsetof(render::RenderLayer, blend), MQ_TK_ENUM, 3958457383u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderLayer[10], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_render_RenderTexture_name_gets(const void* p) { const auto& s = *static_cast<const render::RenderTexture*>(p); return s.name.c_str(); }
@@ -3404,18 +3444,18 @@ static const mq_field_accessor mq_acc_render_RenderTexture[] = {
     { mq_acc_render_RenderTexture_last_frame_getf, mq_acc_render_RenderTexture_last_frame_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_RenderTexture[] = {
-    { "name", (uint32_t)offsetof(render::RenderTexture, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[0] },
-    { "width", (uint32_t)offsetof(render::RenderTexture, width), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[1] },
-    { "height", (uint32_t)offsetof(render::RenderTexture, height), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[2] },
-    { "update_mode", (uint32_t)offsetof(render::RenderTexture, update_mode), MQ_TK_ENUM, 1562192302u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[3] },
-    { "filter", (uint32_t)offsetof(render::RenderTexture, filter), MQ_TK_ENUM, 4056136834u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[4] },
-    { "include_ui", (uint32_t)offsetof(render::RenderTexture, include_ui), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[5] },
-    { "enabled", (uint32_t)offsetof(render::RenderTexture, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[6] },
-    { "clear_color", (uint32_t)offsetof(render::RenderTexture, clear_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[7] },
-    { "msaa_samples", (uint32_t)offsetof(render::RenderTexture, msaa_samples), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[8] },
-    { "texture", (uint32_t)offsetof(render::RenderTexture, texture), MQ_TK_STRING, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[9] },
-    { "ready", (uint32_t)offsetof(render::RenderTexture, ready), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[10] },
-    { "last_frame", (uint32_t)offsetof(render::RenderTexture, last_frame), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[11] },
+    { "name", (uint32_t)offsetof(render::RenderTexture, name), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[0], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(render::RenderTexture, width), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[1], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(render::RenderTexture, height), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[2], MQ_TK_BOOL },
+    { "update_mode", (uint32_t)offsetof(render::RenderTexture, update_mode), MQ_TK_ENUM, 1562192302u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[3], MQ_TK_BOOL },
+    { "filter", (uint32_t)offsetof(render::RenderTexture, filter), MQ_TK_ENUM, 4056136834u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[4], MQ_TK_BOOL },
+    { "include_ui", (uint32_t)offsetof(render::RenderTexture, include_ui), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[5], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(render::RenderTexture, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[6], MQ_TK_BOOL },
+    { "clear_color", (uint32_t)offsetof(render::RenderTexture, clear_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[7], MQ_TK_BOOL },
+    { "msaa_samples", (uint32_t)offsetof(render::RenderTexture, msaa_samples), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[8], MQ_TK_BOOL },
+    { "texture", (uint32_t)offsetof(render::RenderTexture, texture), MQ_TK_STRING, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[9], MQ_TK_BOOL },
+    { "ready", (uint32_t)offsetof(render::RenderTexture, ready), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[10], MQ_TK_BOOL },
+    { "last_frame", (uint32_t)offsetof(render::RenderTexture, last_frame), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_render_RenderTexture[11], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_RichRun_tag_getf(const void* p) { const auto& s = *static_cast<const render::RichRun*>(p); return static_cast<double>(static_cast<int64_t>(s.tag)); }
@@ -3439,12 +3479,12 @@ static const mq_field_accessor mq_acc_render_RichRun[] = {
     { mq_acc_render_RichRun_link_getf, mq_acc_render_RichRun_link_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_RichRun[] = {
-    { "tag", (uint32_t)offsetof(render::RichRun, tag), MQ_TK_ENUM, 2818671041u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[0] },
-    { "text_begin", (uint32_t)offsetof(render::RichRun, text_begin), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[1] },
-    { "text_len", (uint32_t)offsetof(render::RichRun, text_len), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[2] },
-    { "color", (uint32_t)offsetof(render::RichRun, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[3] },
-    { "font_size", (uint32_t)offsetof(render::RichRun, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[4] },
-    { "link", (uint32_t)offsetof(render::RichRun, link), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[5] },
+    { "tag", (uint32_t)offsetof(render::RichRun, tag), MQ_TK_ENUM, 2818671041u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[0], MQ_TK_BOOL },
+    { "text_begin", (uint32_t)offsetof(render::RichRun, text_begin), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[1], MQ_TK_BOOL },
+    { "text_len", (uint32_t)offsetof(render::RichRun, text_len), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[2], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(render::RichRun, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[3], MQ_TK_BOOL },
+    { "font_size", (uint32_t)offsetof(render::RichRun, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[4], MQ_TK_BOOL },
+    { "link", (uint32_t)offsetof(render::RichRun, link), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichRun[5], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_render_RichText_text_gets(const void* p) { const auto& s = *static_cast<const render::RichText*>(p); return s.text.c_str(); }
@@ -3510,24 +3550,24 @@ static uint32_t mq_dyn_render_RichText_links_size(const void* f) { return (uint3
 static void mq_dyn_render_RichText_links_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
 static void* mq_dyn_render_RichText_links_elem(void* f, uint32_t i) { return &static_cast<std::vector<std::string>*>(f)->at(i); }
 static const mq_field_desc mq_fields_render_RichText[] = {
-    { "text", (uint32_t)offsetof(render::RichText, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[0] },
-    { "parse_tags", (uint32_t)offsetof(render::RichText, parse_tags), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[1] },
-    { "max_width", (uint32_t)offsetof(render::RichText, max_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[2] },
-    { "font", (uint32_t)offsetof(render::RichText, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[3] },
-    { "font_size", (uint32_t)offsetof(render::RichText, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[4] },
-    { "color", (uint32_t)offsetof(render::RichText, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[5] },
-    { "outline_size", (uint32_t)offsetof(render::RichText, outline_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[6] },
-    { "outline_color", (uint32_t)offsetof(render::RichText, outline_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[7] },
-    { "align_h", (uint32_t)offsetof(render::RichText, align_h), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[8] },
-    { "align_v", (uint32_t)offsetof(render::RichText, align_v), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[9] },
-    { "wrap_mode", (uint32_t)offsetof(render::RichText, wrap_mode), MQ_TK_ENUM, 1869600876u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[10] },
-    { "line_spacing", (uint32_t)offsetof(render::RichText, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[11] },
-    { "image_align", (uint32_t)offsetof(render::RichText, image_align), MQ_TK_ENUM, 2410795103u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[12] },
-    { "meta_underlined", (uint32_t)offsetof(render::RichText, meta_underlined), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[13] },
-    { "content_size", (uint32_t)offsetof(render::RichText, content_size), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[14] },
-    { "runs", (uint32_t)offsetof(render::RichText, runs), MQ_TK_ARRAY_DYN, 2859154460u, 0u, 1u, 2859154460u, mq_dyn_render_RichText_runs_clear, mq_dyn_render_RichText_runs_size, mq_dyn_render_RichText_runs_resize, mq_dyn_render_RichText_runs_elem, &mq_acc_render_RichText[15] },
-    { "links", (uint32_t)offsetof(render::RichText, links), MQ_TK_ARRAY_DYN, 0u, 0u, 1u, MQ_ELEM_TYPE_STRING, mq_dyn_render_RichText_links_clear, mq_dyn_render_RichText_links_size, mq_dyn_render_RichText_links_resize, mq_dyn_render_RichText_links_elem, &mq_acc_render_RichText[16] },
-    { "line_count", (uint32_t)offsetof(render::RichText, line_count), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[17] },
+    { "text", (uint32_t)offsetof(render::RichText, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[0], MQ_TK_BOOL },
+    { "parse_tags", (uint32_t)offsetof(render::RichText, parse_tags), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[1], MQ_TK_BOOL },
+    { "max_width", (uint32_t)offsetof(render::RichText, max_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[2], MQ_TK_BOOL },
+    { "font", (uint32_t)offsetof(render::RichText, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[3], MQ_TK_BOOL },
+    { "font_size", (uint32_t)offsetof(render::RichText, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[4], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(render::RichText, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[5], MQ_TK_BOOL },
+    { "outline_size", (uint32_t)offsetof(render::RichText, outline_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[6], MQ_TK_BOOL },
+    { "outline_color", (uint32_t)offsetof(render::RichText, outline_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[7], MQ_TK_BOOL },
+    { "align_h", (uint32_t)offsetof(render::RichText, align_h), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[8], MQ_TK_BOOL },
+    { "align_v", (uint32_t)offsetof(render::RichText, align_v), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[9], MQ_TK_BOOL },
+    { "wrap_mode", (uint32_t)offsetof(render::RichText, wrap_mode), MQ_TK_ENUM, 1869600876u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[10], MQ_TK_BOOL },
+    { "line_spacing", (uint32_t)offsetof(render::RichText, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[11], MQ_TK_BOOL },
+    { "image_align", (uint32_t)offsetof(render::RichText, image_align), MQ_TK_ENUM, 2410795103u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[12], MQ_TK_BOOL },
+    { "meta_underlined", (uint32_t)offsetof(render::RichText, meta_underlined), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[13], MQ_TK_BOOL },
+    { "content_size", (uint32_t)offsetof(render::RichText, content_size), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[14], MQ_TK_BOOL },
+    { "runs", (uint32_t)offsetof(render::RichText, runs), MQ_TK_ARRAY_DYN, 2859154460u, 0u, 1u, 2859154460u, mq_dyn_render_RichText_runs_clear, mq_dyn_render_RichText_runs_size, mq_dyn_render_RichText_runs_resize, mq_dyn_render_RichText_runs_elem, &mq_acc_render_RichText[15], MQ_TK_STRUCT },
+    { "links", (uint32_t)offsetof(render::RichText, links), MQ_TK_ARRAY_DYN, 0u, 0u, 1u, MQ_ELEM_TYPE_STRING, mq_dyn_render_RichText_links_clear, mq_dyn_render_RichText_links_size, mq_dyn_render_RichText_links_resize, mq_dyn_render_RichText_links_elem, &mq_acc_render_RichText[16], MQ_TK_STRING },
+    { "line_count", (uint32_t)offsetof(render::RichText, line_count), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_RichText[17], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_render_ShaderGraph_program_gets(const void* p) { const auto& s = *static_cast<const render::ShaderGraph*>(p); return s.program.c_str(); }
@@ -3550,11 +3590,11 @@ static const mq_field_accessor mq_acc_render_ShaderGraph[] = {
     { mq_acc_render_ShaderGraph_time_getf, mq_acc_render_ShaderGraph_time_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_ShaderGraph[] = {
-    { "program", (uint32_t)offsetof(render::ShaderGraph, program), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[0] },
-    { "speed", (uint32_t)offsetof(render::ShaderGraph, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[1] },
-    { "paused", (uint32_t)offsetof(render::ShaderGraph, paused), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[2] },
-    { "enabled", (uint32_t)offsetof(render::ShaderGraph, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[3] },
-    { "time", (uint32_t)offsetof(render::ShaderGraph, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[4] },
+    { "program", (uint32_t)offsetof(render::ShaderGraph, program), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[0], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(render::ShaderGraph, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[1], MQ_TK_BOOL },
+    { "paused", (uint32_t)offsetof(render::ShaderGraph, paused), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[2], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(render::ShaderGraph, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[3], MQ_TK_BOOL },
+    { "time", (uint32_t)offsetof(render::ShaderGraph, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderGraph[4], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_render_ShaderPass_shader_gets(const void* p) { const auto& s = *static_cast<const render::ShaderPass*>(p); return s.shader.c_str(); }
@@ -3577,11 +3617,11 @@ static const mq_field_accessor mq_acc_render_ShaderPass[] = {
     { mq_acc_render_ShaderPass_time_getf, mq_acc_render_ShaderPass_time_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_ShaderPass[] = {
-    { "shader", (uint32_t)offsetof(render::ShaderPass, shader), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[0] },
-    { "speed", (uint32_t)offsetof(render::ShaderPass, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[1] },
-    { "paused", (uint32_t)offsetof(render::ShaderPass, paused), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[2] },
-    { "enabled", (uint32_t)offsetof(render::ShaderPass, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[3] },
-    { "time", (uint32_t)offsetof(render::ShaderPass, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[4] },
+    { "shader", (uint32_t)offsetof(render::ShaderPass, shader), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[0], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(render::ShaderPass, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[1], MQ_TK_BOOL },
+    { "paused", (uint32_t)offsetof(render::ShaderPass, paused), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[2], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(render::ShaderPass, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[3], MQ_TK_BOOL },
+    { "time", (uint32_t)offsetof(render::ShaderPass, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderPass[4], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_render_ShaderSprite_shader_gets(const void* p) { const auto& s = *static_cast<const render::ShaderSprite*>(p); return s.shader.c_str(); }
@@ -3610,13 +3650,13 @@ static const mq_field_accessor mq_acc_render_ShaderSprite[] = {
     { mq_acc_render_ShaderSprite_time_getf, mq_acc_render_ShaderSprite_time_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_ShaderSprite[] = {
-    { "shader", (uint32_t)offsetof(render::ShaderSprite, shader), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[0] },
-    { "width", (uint32_t)offsetof(render::ShaderSprite, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[1] },
-    { "height", (uint32_t)offsetof(render::ShaderSprite, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[2] },
-    { "speed", (uint32_t)offsetof(render::ShaderSprite, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[3] },
-    { "paused", (uint32_t)offsetof(render::ShaderSprite, paused), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[4] },
-    { "enabled", (uint32_t)offsetof(render::ShaderSprite, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[5] },
-    { "time", (uint32_t)offsetof(render::ShaderSprite, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[6] },
+    { "shader", (uint32_t)offsetof(render::ShaderSprite, shader), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[0], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(render::ShaderSprite, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[1], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(render::ShaderSprite, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[2], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(render::ShaderSprite, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[3], MQ_TK_BOOL },
+    { "paused", (uint32_t)offsetof(render::ShaderSprite, paused), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[4], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(render::ShaderSprite, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[5], MQ_TK_BOOL },
+    { "time", (uint32_t)offsetof(render::ShaderSprite, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_ShaderSprite[6], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_Skybox_skybox_mode_getf(const void* p) { const auto& s = *static_cast<const render::Skybox*>(p); return static_cast<double>(static_cast<int64_t>(s.skybox_mode)); }
@@ -3667,21 +3707,21 @@ static const mq_field_accessor mq_acc_render_Skybox[] = {
     { mq_acc_render_Skybox_active_getf, mq_acc_render_Skybox_active_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_Skybox[] = {
-    { "skybox_mode", (uint32_t)offsetof(render::Skybox, skybox_mode), MQ_TK_ENUM, 3367387160u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[0] },
-    { "skybox_texture", (uint32_t)offsetof(render::Skybox, skybox_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[1] },
-    { "skybox_color", (uint32_t)offsetof(render::Skybox, skybox_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[2] },
-    { "skybox_rotation", (uint32_t)offsetof(render::Skybox, skybox_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[3] },
-    { "skybox_intensity", (uint32_t)offsetof(render::Skybox, skybox_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[4] },
-    { "env_source", (uint32_t)offsetof(render::Skybox, env_source), MQ_TK_ENUM, 920726531u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[5] },
-    { "env_texture", (uint32_t)offsetof(render::Skybox, env_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[6] },
-    { "env_color", (uint32_t)offsetof(render::Skybox, env_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[7] },
-    { "env_sky_color", (uint32_t)offsetof(render::Skybox, env_sky_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[8] },
-    { "env_ground_color", (uint32_t)offsetof(render::Skybox, env_ground_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[9] },
-    { "env_intensity", (uint32_t)offsetof(render::Skybox, env_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[10] },
-    { "diffuse_contribution", (uint32_t)offsetof(render::Skybox, diffuse_contribution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[11] },
-    { "specular_contribution", (uint32_t)offsetof(render::Skybox, specular_contribution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[12] },
-    { "priority", (uint32_t)offsetof(render::Skybox, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[13] },
-    { "active", (uint32_t)offsetof(render::Skybox, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[14] },
+    { "skybox_mode", (uint32_t)offsetof(render::Skybox, skybox_mode), MQ_TK_ENUM, 3367387160u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[0], MQ_TK_BOOL },
+    { "skybox_texture", (uint32_t)offsetof(render::Skybox, skybox_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[1], MQ_TK_BOOL },
+    { "skybox_color", (uint32_t)offsetof(render::Skybox, skybox_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[2], MQ_TK_BOOL },
+    { "skybox_rotation", (uint32_t)offsetof(render::Skybox, skybox_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[3], MQ_TK_BOOL },
+    { "skybox_intensity", (uint32_t)offsetof(render::Skybox, skybox_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[4], MQ_TK_BOOL },
+    { "env_source", (uint32_t)offsetof(render::Skybox, env_source), MQ_TK_ENUM, 920726531u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[5], MQ_TK_BOOL },
+    { "env_texture", (uint32_t)offsetof(render::Skybox, env_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[6], MQ_TK_BOOL },
+    { "env_color", (uint32_t)offsetof(render::Skybox, env_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[7], MQ_TK_BOOL },
+    { "env_sky_color", (uint32_t)offsetof(render::Skybox, env_sky_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[8], MQ_TK_BOOL },
+    { "env_ground_color", (uint32_t)offsetof(render::Skybox, env_ground_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[9], MQ_TK_BOOL },
+    { "env_intensity", (uint32_t)offsetof(render::Skybox, env_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[10], MQ_TK_BOOL },
+    { "diffuse_contribution", (uint32_t)offsetof(render::Skybox, diffuse_contribution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[11], MQ_TK_BOOL },
+    { "specular_contribution", (uint32_t)offsetof(render::Skybox, specular_contribution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[12], MQ_TK_BOOL },
+    { "priority", (uint32_t)offsetof(render::Skybox, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[13], MQ_TK_BOOL },
+    { "active", (uint32_t)offsetof(render::Skybox, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Skybox[14], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_render_Sprite_texture_getp(const void* p) { const auto& s = *static_cast<const render::Sprite*>(p); return &s.texture; }
@@ -3720,17 +3760,17 @@ static const mq_field_accessor mq_acc_render_Sprite[] = {
     { mq_acc_render_Sprite_z_index_getf, mq_acc_render_Sprite_z_index_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_Sprite[] = {
-    { "texture", (uint32_t)offsetof(render::Sprite, texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[0] },
-    { "region", (uint32_t)offsetof(render::Sprite, region), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[1] },
-    { "hframes", (uint32_t)offsetof(render::Sprite, hframes), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[2] },
-    { "vframes", (uint32_t)offsetof(render::Sprite, vframes), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[3] },
-    { "frame", (uint32_t)offsetof(render::Sprite, frame), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[4] },
-    { "flip", (uint32_t)offsetof(render::Sprite, flip), MQ_TK_ENUM, 2410541537u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[5] },
-    { "color", (uint32_t)offsetof(render::Sprite, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[6] },
-    { "pivot", (uint32_t)offsetof(render::Sprite, pivot), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[7] },
-    { "pivot_anchor", (uint32_t)offsetof(render::Sprite, pivot_anchor), MQ_TK_ENUM, 4146125698u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[8] },
-    { "material", (uint32_t)offsetof(render::Sprite, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[9] },
-    { "z_index", (uint32_t)offsetof(render::Sprite, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[10] },
+    { "texture", (uint32_t)offsetof(render::Sprite, texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[0], MQ_TK_BOOL },
+    { "region", (uint32_t)offsetof(render::Sprite, region), MQ_TK_STRUCT, 3103843429u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[1], MQ_TK_BOOL },
+    { "hframes", (uint32_t)offsetof(render::Sprite, hframes), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[2], MQ_TK_BOOL },
+    { "vframes", (uint32_t)offsetof(render::Sprite, vframes), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[3], MQ_TK_BOOL },
+    { "frame", (uint32_t)offsetof(render::Sprite, frame), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[4], MQ_TK_BOOL },
+    { "flip", (uint32_t)offsetof(render::Sprite, flip), MQ_TK_ENUM, 2410541537u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[5], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(render::Sprite, color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[6], MQ_TK_BOOL },
+    { "pivot", (uint32_t)offsetof(render::Sprite, pivot), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[7], MQ_TK_BOOL },
+    { "pivot_anchor", (uint32_t)offsetof(render::Sprite, pivot_anchor), MQ_TK_ENUM, 4146125698u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[8], MQ_TK_BOOL },
+    { "material", (uint32_t)offsetof(render::Sprite, material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[9], MQ_TK_BOOL },
+    { "z_index", (uint32_t)offsetof(render::Sprite, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Sprite[10], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_render_StreakSample_pos_getp(const void* p) { const auto& s = *static_cast<const render::StreakSample*>(p); return &s.pos; }
@@ -3745,9 +3785,9 @@ static const mq_field_accessor mq_acc_render_StreakSample[] = {
     { mq_acc_render_StreakSample_width_getf, mq_acc_render_StreakSample_width_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_StreakSample[] = {
-    { "pos", (uint32_t)offsetof(render::StreakSample, pos), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_StreakSample[0] },
-    { "age", (uint32_t)offsetof(render::StreakSample, age), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_StreakSample[1] },
-    { "width", (uint32_t)offsetof(render::StreakSample, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_StreakSample[2] },
+    { "pos", (uint32_t)offsetof(render::StreakSample, pos), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_StreakSample[0], MQ_TK_BOOL },
+    { "age", (uint32_t)offsetof(render::StreakSample, age), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_StreakSample[1], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(render::StreakSample, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_StreakSample[2], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_render_Terrain_terrain_data_getp(const void* p) { const auto& s = *static_cast<const render::Terrain*>(p); return &s.terrain_data; }
@@ -3794,21 +3834,25 @@ static void mq_dyn_render_Terrain_lod_levels_clear(void* f) { static_cast<std::v
 static uint32_t mq_dyn_render_Terrain_lod_levels_size(const void* f) { return (uint32_t)static_cast<const std::vector<render::TerrainLevel>*>(f)->size(); }
 static void mq_dyn_render_Terrain_lod_levels_resize(void* f, uint32_t n) { static_cast<std::vector<render::TerrainLevel>*>(f)->resize(n); }
 static void* mq_dyn_render_Terrain_lod_levels_elem(void* f, uint32_t i) { return &static_cast<std::vector<render::TerrainLevel>*>(f)->at(i); }
+static void mq_dyn_render_Terrain_lod_chunks_clear(void* f) { static_cast<std::vector<uint16_t>*>(f)->clear(); }
+static uint32_t mq_dyn_render_Terrain_lod_chunks_size(const void* f) { return (uint32_t)static_cast<const std::vector<uint16_t>*>(f)->size(); }
+static void mq_dyn_render_Terrain_lod_chunks_resize(void* f, uint32_t n) { static_cast<std::vector<uint16_t>*>(f)->resize(n); }
+static void* mq_dyn_render_Terrain_lod_chunks_elem(void* f, uint32_t i) { return &static_cast<std::vector<uint16_t>*>(f)->at(i); }
 static const mq_field_desc mq_fields_render_Terrain[] = {
-    { "terrain_data", (uint32_t)offsetof(render::Terrain, terrain_data), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[0] },
-    { "layer_material", (uint32_t)offsetof(render::Terrain, layer_material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[1] },
-    { "tile_size", (uint32_t)offsetof(render::Terrain, tile_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[2] },
-    { "lod_mode", (uint32_t)offsetof(render::Terrain, lod_mode), MQ_TK_ENUM, 2833920478u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[3] },
-    { "lod_levels", (uint32_t)offsetof(render::Terrain, lod_levels), MQ_TK_ARRAY_DYN, 3217373296u, 0u, 0u, 3217373296u, mq_dyn_render_Terrain_lod_levels_clear, mq_dyn_render_Terrain_lod_levels_size, mq_dyn_render_Terrain_lod_levels_resize, mq_dyn_render_Terrain_lod_levels_elem, &mq_acc_render_Terrain[4] },
-    { "fixed_lod", (uint32_t)offsetof(render::Terrain, fixed_lod), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[5] },
-    { "lod_bias", (uint32_t)offsetof(render::Terrain, lod_bias), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[6] },
-    { "height_scale", (uint32_t)offsetof(render::Terrain, height_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[7] },
-    { "cast_shadow", (uint32_t)offsetof(render::Terrain, cast_shadow), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[8] },
-    { "receive_shadow", (uint32_t)offsetof(render::Terrain, receive_shadow), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[9] },
-    { "visible", (uint32_t)offsetof(render::Terrain, visible), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[10] },
-    { "culling_mask", (uint32_t)offsetof(render::Terrain, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[11] },
-    { "layer", (uint32_t)offsetof(render::Terrain, layer), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[12] },
-    { "lod_chunks", (uint32_t)offsetof(render::Terrain, lod_chunks), MQ_TK_ARRAY_DYN, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[13] },
+    { "terrain_data", (uint32_t)offsetof(render::Terrain, terrain_data), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[0], MQ_TK_BOOL },
+    { "layer_material", (uint32_t)offsetof(render::Terrain, layer_material), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[1], MQ_TK_BOOL },
+    { "tile_size", (uint32_t)offsetof(render::Terrain, tile_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[2], MQ_TK_BOOL },
+    { "lod_mode", (uint32_t)offsetof(render::Terrain, lod_mode), MQ_TK_ENUM, 2833920478u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[3], MQ_TK_BOOL },
+    { "lod_levels", (uint32_t)offsetof(render::Terrain, lod_levels), MQ_TK_ARRAY_DYN, 3217373296u, 0u, 0u, 3217373296u, mq_dyn_render_Terrain_lod_levels_clear, mq_dyn_render_Terrain_lod_levels_size, mq_dyn_render_Terrain_lod_levels_resize, mq_dyn_render_Terrain_lod_levels_elem, &mq_acc_render_Terrain[4], MQ_TK_STRUCT },
+    { "fixed_lod", (uint32_t)offsetof(render::Terrain, fixed_lod), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[5], MQ_TK_BOOL },
+    { "lod_bias", (uint32_t)offsetof(render::Terrain, lod_bias), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[6], MQ_TK_BOOL },
+    { "height_scale", (uint32_t)offsetof(render::Terrain, height_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[7], MQ_TK_BOOL },
+    { "cast_shadow", (uint32_t)offsetof(render::Terrain, cast_shadow), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[8], MQ_TK_BOOL },
+    { "receive_shadow", (uint32_t)offsetof(render::Terrain, receive_shadow), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[9], MQ_TK_BOOL },
+    { "visible", (uint32_t)offsetof(render::Terrain, visible), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[10], MQ_TK_BOOL },
+    { "culling_mask", (uint32_t)offsetof(render::Terrain, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[11], MQ_TK_BOOL },
+    { "layer", (uint32_t)offsetof(render::Terrain, layer), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Terrain[12], MQ_TK_BOOL },
+    { "lod_chunks", (uint32_t)offsetof(render::Terrain, lod_chunks), MQ_TK_ARRAY_DYN, 0u, 0u, 1u, 0u, mq_dyn_render_Terrain_lod_chunks_clear, mq_dyn_render_Terrain_lod_chunks_size, mq_dyn_render_Terrain_lod_chunks_resize, mq_dyn_render_Terrain_lod_chunks_elem, &mq_acc_render_Terrain[13], MQ_TK_U16 },
 };
 
 static double mq_acc_render_TerrainLevel_level_getf(const void* p) { const auto& s = *static_cast<const render::TerrainLevel*>(p); return static_cast<double>(s.level); }
@@ -3823,9 +3867,9 @@ static const mq_field_accessor mq_acc_render_TerrainLevel[] = {
     { mq_acc_render_TerrainLevel_resolution_getf, mq_acc_render_TerrainLevel_resolution_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_TerrainLevel[] = {
-    { "level", (uint32_t)offsetof(render::TerrainLevel, level), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TerrainLevel[0] },
-    { "max_distance", (uint32_t)offsetof(render::TerrainLevel, max_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TerrainLevel[1] },
-    { "resolution", (uint32_t)offsetof(render::TerrainLevel, resolution), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TerrainLevel[2] },
+    { "level", (uint32_t)offsetof(render::TerrainLevel, level), MQ_TK_U8, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TerrainLevel[0], MQ_TK_BOOL },
+    { "max_distance", (uint32_t)offsetof(render::TerrainLevel, max_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TerrainLevel[1], MQ_TK_BOOL },
+    { "resolution", (uint32_t)offsetof(render::TerrainLevel, resolution), MQ_TK_U16, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TerrainLevel[2], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_TileCoord_x_getf(const void* p) { const auto& s = *static_cast<const render::TileCoord*>(p); return static_cast<double>(s.x); }
@@ -3837,8 +3881,8 @@ static const mq_field_accessor mq_acc_render_TileCoord[] = {
     { mq_acc_render_TileCoord_y_getf, mq_acc_render_TileCoord_y_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_TileCoord[] = {
-    { "x", (uint32_t)offsetof(render::TileCoord, x), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileCoord[0] },
-    { "y", (uint32_t)offsetof(render::TileCoord, y), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileCoord[1] },
+    { "x", (uint32_t)offsetof(render::TileCoord, x), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileCoord[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(render::TileCoord, y), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileCoord[1], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_render_TileMap_tileset_getp(const void* p) { const auto& s = *static_cast<const render::TileMap*>(p); return &s.tileset; }
@@ -3868,16 +3912,20 @@ static const mq_field_accessor mq_acc_render_TileMap[] = {
     { mq_acc_render_TileMap_z_index_getf, mq_acc_render_TileMap_z_index_setf, 0, 0, 0, 0 },
     { 0, 0, 0, 0, mq_acc_render_TileMap_collision_source_getp, mq_acc_render_TileMap_collision_source_getmp },
 };
+static void mq_dyn_render_TileMap_tile_ids_clear(void* f) { static_cast<std::vector<uint32_t>*>(f)->clear(); }
+static uint32_t mq_dyn_render_TileMap_tile_ids_size(const void* f) { return (uint32_t)static_cast<const std::vector<uint32_t>*>(f)->size(); }
+static void mq_dyn_render_TileMap_tile_ids_resize(void* f, uint32_t n) { static_cast<std::vector<uint32_t>*>(f)->resize(n); }
+static void* mq_dyn_render_TileMap_tile_ids_elem(void* f, uint32_t i) { return &static_cast<std::vector<uint32_t>*>(f)->at(i); }
 static const mq_field_desc mq_fields_render_TileMap[] = {
-    { "tileset", (uint32_t)offsetof(render::TileMap, tileset), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[0] },
-    { "cell_size", (uint32_t)offsetof(render::TileMap, cell_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[1] },
-    { "columns", (uint32_t)offsetof(render::TileMap, columns), MQ_TK_U32, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[2] },
-    { "rows", (uint32_t)offsetof(render::TileMap, rows), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[3] },
-    { "tile_ids", (uint32_t)offsetof(render::TileMap, tile_ids), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[4] },
-    { "origin", (uint32_t)offsetof(render::TileMap, origin), MQ_TK_STRUCT, 566140942u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[5] },
-    { "modulate", (uint32_t)offsetof(render::TileMap, modulate), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[6] },
-    { "z_index", (uint32_t)offsetof(render::TileMap, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[7] },
-    { "collision_source", (uint32_t)offsetof(render::TileMap, collision_source), MQ_TK_ASSET_REF, 0u, 0u, 4u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[8] },
+    { "tileset", (uint32_t)offsetof(render::TileMap, tileset), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[0], MQ_TK_BOOL },
+    { "cell_size", (uint32_t)offsetof(render::TileMap, cell_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[1], MQ_TK_BOOL },
+    { "columns", (uint32_t)offsetof(render::TileMap, columns), MQ_TK_U32, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[2], MQ_TK_BOOL },
+    { "rows", (uint32_t)offsetof(render::TileMap, rows), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[3], MQ_TK_BOOL },
+    { "tile_ids", (uint32_t)offsetof(render::TileMap, tile_ids), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_render_TileMap_tile_ids_clear, mq_dyn_render_TileMap_tile_ids_size, mq_dyn_render_TileMap_tile_ids_resize, mq_dyn_render_TileMap_tile_ids_elem, &mq_acc_render_TileMap[4], MQ_TK_U32 },
+    { "origin", (uint32_t)offsetof(render::TileMap, origin), MQ_TK_STRUCT, 566140942u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[5], MQ_TK_BOOL },
+    { "modulate", (uint32_t)offsetof(render::TileMap, modulate), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[6], MQ_TK_BOOL },
+    { "z_index", (uint32_t)offsetof(render::TileMap, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[7], MQ_TK_BOOL },
+    { "collision_source", (uint32_t)offsetof(render::TileMap, collision_source), MQ_TK_ASSET_REF, 0u, 0u, 4u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[8], MQ_TK_BOOL },
 };
 
 static double mq_acc_scene_Active_enabled_getf(const void* p) { const auto& s = *static_cast<const scene::Active*>(p); return s.enabled ? 1.0 : 0.0; }
@@ -3889,8 +3937,8 @@ static const mq_field_accessor mq_acc_scene_Active[] = {
     { mq_acc_scene_Active_active_in_hierarchy_getf, mq_acc_scene_Active_active_in_hierarchy_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scene_Active[] = {
-    { "enabled", (uint32_t)offsetof(scene::Active, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Active[0] },
-    { "active_in_hierarchy", (uint32_t)offsetof(scene::Active, active_in_hierarchy), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_Active[1] },
+    { "enabled", (uint32_t)offsetof(scene::Active, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Active[0], MQ_TK_BOOL },
+    { "active_in_hierarchy", (uint32_t)offsetof(scene::Active, active_in_hierarchy), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_Active[1], MQ_TK_BOOL },
 };
 
 static double mq_acc_scene_Meta_stable_id_getf(const void* p) { const auto& s = *static_cast<const scene::Meta*>(p); return static_cast<double>(s.stable_id); }
@@ -3909,11 +3957,11 @@ static const mq_field_accessor mq_acc_scene_Meta[] = {
     { 0, 0, 0, 0, mq_acc_scene_Meta_source_prefab_getp, mq_acc_scene_Meta_source_prefab_getmp },
 };
 static const mq_field_desc mq_fields_scene_Meta[] = {
-    { "stable_id", (uint32_t)offsetof(scene::Meta, stable_id), MQ_TK_U64, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[0] },
-    { "entries", (uint32_t)offsetof(scene::Meta, entries), MQ_TK_MAP, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[1] },
-    { "comment", (uint32_t)offsetof(scene::Meta, comment), MQ_TK_ARRAY_FIXED, 0u, 256u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[2] },
-    { "source_scene", (uint32_t)offsetof(scene::Meta, source_scene), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[3] },
-    { "source_prefab", (uint32_t)offsetof(scene::Meta, source_prefab), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[4] },
+    { "stable_id", (uint32_t)offsetof(scene::Meta, stable_id), MQ_TK_U64, 0u, 0u, 2u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[0], MQ_TK_BOOL },
+    { "entries", (uint32_t)offsetof(scene::Meta, entries), MQ_TK_MAP, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[1], MQ_TK_BOOL },
+    { "comment", (uint32_t)offsetof(scene::Meta, comment), MQ_TK_ARRAY_FIXED, 0u, 256u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[2], MQ_TK_I8 },
+    { "source_scene", (uint32_t)offsetof(scene::Meta, source_scene), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[3], MQ_TK_BOOL },
+    { "source_prefab", (uint32_t)offsetof(scene::Meta, source_prefab), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Meta[4], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_scene_Name_value_getp(const void* p) { const auto& s = *static_cast<const scene::Name*>(p); return &s.value; }
@@ -3925,8 +3973,8 @@ static const mq_field_accessor mq_acc_scene_Name[] = {
     { mq_acc_scene_Name_hash_getf, mq_acc_scene_Name_hash_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scene_Name[] = {
-    { "value", (uint32_t)offsetof(scene::Name, value), MQ_TK_ARRAY_FIXED, 0u, 64u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Name[0] },
-    { "hash", (uint32_t)offsetof(scene::Name, hash), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_Name[1] },
+    { "value", (uint32_t)offsetof(scene::Name, value), MQ_TK_ARRAY_FIXED, 0u, 64u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Name[0], MQ_TK_I8 },
+    { "hash", (uint32_t)offsetof(scene::Name, hash), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_Name[1], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_scene_Node_parent_getp(const void* p) { const auto& s = *static_cast<const scene::Node*>(p); return &s.parent; }
@@ -3935,9 +3983,13 @@ static const mq_field_accessor mq_acc_scene_Node[] = {
     { 0, 0, 0, 0, mq_acc_scene_Node_parent_getp, mq_acc_scene_Node_parent_getmp },
     { 0, 0, 0, 0, 0, 0 },
 };
+static void mq_dyn_scene_Node_children_clear(void* f) { static_cast<std::vector<maque::EntityRef>*>(f)->clear(); }
+static uint32_t mq_dyn_scene_Node_children_size(const void* f) { return (uint32_t)static_cast<const std::vector<maque::EntityRef>*>(f)->size(); }
+static void mq_dyn_scene_Node_children_resize(void* f, uint32_t n) { static_cast<std::vector<maque::EntityRef>*>(f)->resize(n); }
+static void* mq_dyn_scene_Node_children_elem(void* f, uint32_t i) { return &static_cast<std::vector<maque::EntityRef>*>(f)->at(i); }
 static const mq_field_desc mq_fields_scene_Node[] = {
-    { "parent", (uint32_t)offsetof(scene::Node, parent), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Node[0] },
-    { "children", (uint32_t)offsetof(scene::Node, children), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Node[1] },
+    { "parent", (uint32_t)offsetof(scene::Node, parent), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Node[0], MQ_TK_BOOL },
+    { "children", (uint32_t)offsetof(scene::Node, children), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, 0u, mq_dyn_scene_Node_children_clear, mq_dyn_scene_Node_children_size, mq_dyn_scene_Node_children_resize, mq_dyn_scene_Node_children_elem, &mq_acc_scene_Node[1], MQ_TK_ENTITY_REF },
 };
 
 static const void* mq_acc_scene_PrefabInstance_source_getp(const void* p) { const auto& s = *static_cast<const scene::PrefabInstance*>(p); return &s.source; }
@@ -3960,11 +4012,11 @@ static uint32_t mq_dyn_scene_PrefabInstance_overrides_size(const void* f) { retu
 static void mq_dyn_scene_PrefabInstance_overrides_resize(void* f, uint32_t n) { static_cast<std::vector<scene::PrefabOverride>*>(f)->resize(n); }
 static void* mq_dyn_scene_PrefabInstance_overrides_elem(void* f, uint32_t i) { return &static_cast<std::vector<scene::PrefabOverride>*>(f)->at(i); }
 static const mq_field_desc mq_fields_scene_PrefabInstance[] = {
-    { "source", (uint32_t)offsetof(scene::PrefabInstance, source), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabInstance[0] },
-    { "overrides", (uint32_t)offsetof(scene::PrefabInstance, overrides), MQ_TK_ARRAY_DYN, 276815009u, 0u, 0u, 276815009u, mq_dyn_scene_PrefabInstance_overrides_clear, mq_dyn_scene_PrefabInstance_overrides_size, mq_dyn_scene_PrefabInstance_overrides_resize, mq_dyn_scene_PrefabInstance_overrides_elem, &mq_acc_scene_PrefabInstance[1] },
-    { "is_variant", (uint32_t)offsetof(scene::PrefabInstance, is_variant), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabInstance[2] },
-    { "override_count", (uint32_t)offsetof(scene::PrefabInstance, override_count), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabInstance[3] },
-    { "dirty", (uint32_t)offsetof(scene::PrefabInstance, dirty), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabInstance[4] },
+    { "source", (uint32_t)offsetof(scene::PrefabInstance, source), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabInstance[0], MQ_TK_BOOL },
+    { "overrides", (uint32_t)offsetof(scene::PrefabInstance, overrides), MQ_TK_ARRAY_DYN, 276815009u, 0u, 0u, 276815009u, mq_dyn_scene_PrefabInstance_overrides_clear, mq_dyn_scene_PrefabInstance_overrides_size, mq_dyn_scene_PrefabInstance_overrides_resize, mq_dyn_scene_PrefabInstance_overrides_elem, &mq_acc_scene_PrefabInstance[1], MQ_TK_STRUCT },
+    { "is_variant", (uint32_t)offsetof(scene::PrefabInstance, is_variant), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabInstance[2], MQ_TK_BOOL },
+    { "override_count", (uint32_t)offsetof(scene::PrefabInstance, override_count), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabInstance[3], MQ_TK_BOOL },
+    { "dirty", (uint32_t)offsetof(scene::PrefabInstance, dirty), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabInstance[4], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_scene_PrefabOverride_node_getp(const void* p) { const auto& s = *static_cast<const scene::PrefabOverride*>(p); return &s.node; }
@@ -3982,10 +4034,10 @@ static const mq_field_accessor mq_acc_scene_PrefabOverride[] = {
     { 0, 0, 0, 0, mq_acc_scene_PrefabOverride_field_path_getp, mq_acc_scene_PrefabOverride_field_path_getmp },
 };
 static const mq_field_desc mq_fields_scene_PrefabOverride[] = {
-    { "node", (uint32_t)offsetof(scene::PrefabOverride, node), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabOverride[0] },
-    { "source_stable_id", (uint32_t)offsetof(scene::PrefabOverride, source_stable_id), MQ_TK_U64, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabOverride[1] },
-    { "component_type_id", (uint32_t)offsetof(scene::PrefabOverride, component_type_id), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabOverride[2] },
-    { "field_path", (uint32_t)offsetof(scene::PrefabOverride, field_path), MQ_TK_ARRAY_FIXED, 0u, 128u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabOverride[3] },
+    { "node", (uint32_t)offsetof(scene::PrefabOverride, node), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabOverride[0], MQ_TK_BOOL },
+    { "source_stable_id", (uint32_t)offsetof(scene::PrefabOverride, source_stable_id), MQ_TK_U64, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabOverride[1], MQ_TK_BOOL },
+    { "component_type_id", (uint32_t)offsetof(scene::PrefabOverride, component_type_id), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabOverride[2], MQ_TK_BOOL },
+    { "field_path", (uint32_t)offsetof(scene::PrefabOverride, field_path), MQ_TK_ARRAY_FIXED, 0u, 128u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_PrefabOverride[3], MQ_TK_I8 },
 };
 
 static double mq_acc_scene_Tags_count_getf(const void* p) { const auto& s = *static_cast<const scene::Tags*>(p); return static_cast<double>(s.count); }
@@ -3999,8 +4051,8 @@ static uint32_t mq_dyn_scene_Tags_values_size(const void* f) { return (uint32_t)
 static void mq_dyn_scene_Tags_values_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
 static void* mq_dyn_scene_Tags_values_elem(void* f, uint32_t i) { return &static_cast<std::vector<std::string>*>(f)->at(i); }
 static const mq_field_desc mq_fields_scene_Tags[] = {
-    { "values", (uint32_t)offsetof(scene::Tags, values), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_scene_Tags_values_clear, mq_dyn_scene_Tags_values_size, mq_dyn_scene_Tags_values_resize, mq_dyn_scene_Tags_values_elem, &mq_acc_scene_Tags[0] },
-    { "count", (uint32_t)offsetof(scene::Tags, count), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_Tags[1] },
+    { "values", (uint32_t)offsetof(scene::Tags, values), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_scene_Tags_values_clear, mq_dyn_scene_Tags_values_size, mq_dyn_scene_Tags_values_resize, mq_dyn_scene_Tags_values_elem, &mq_acc_scene_Tags[0], MQ_TK_STRING },
+    { "count", (uint32_t)offsetof(scene::Tags, count), MQ_TK_U32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scene_Tags[1], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_scene_Transform2D_local_getp(const void* p) { const auto& s = *static_cast<const scene::Transform2D*>(p); return &s.local; }
@@ -4015,9 +4067,9 @@ static const mq_field_accessor mq_acc_scene_Transform2D[] = {
     { mq_acc_scene_Transform2D_world_dirty_getf, mq_acc_scene_Transform2D_world_dirty_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scene_Transform2D[] = {
-    { "local", (uint32_t)offsetof(scene::Transform2D, local), MQ_TK_STRUCT, 2157848323u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform2D[0] },
-    { "world", (uint32_t)offsetof(scene::Transform2D, world), MQ_TK_STRUCT, 4101091764u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform2D[1] },
-    { "world_dirty", (uint32_t)offsetof(scene::Transform2D, world_dirty), MQ_TK_U8, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform2D[2] },
+    { "local", (uint32_t)offsetof(scene::Transform2D, local), MQ_TK_STRUCT, 2157848323u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform2D[0], MQ_TK_BOOL },
+    { "world", (uint32_t)offsetof(scene::Transform2D, world), MQ_TK_STRUCT, 4101091764u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform2D[1], MQ_TK_BOOL },
+    { "world_dirty", (uint32_t)offsetof(scene::Transform2D, world_dirty), MQ_TK_U8, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform2D[2], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_scene_Transform3D_local_getp(const void* p) { const auto& s = *static_cast<const scene::Transform3D*>(p); return &s.local; }
@@ -4035,10 +4087,10 @@ static const mq_field_accessor mq_acc_scene_Transform3D[] = {
     { mq_acc_scene_Transform3D_world_dirty_getf, mq_acc_scene_Transform3D_world_dirty_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scene_Transform3D[] = {
-    { "local", (uint32_t)offsetof(scene::Transform3D, local), MQ_TK_STRUCT, 1654372658u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform3D[0] },
-    { "world", (uint32_t)offsetof(scene::Transform3D, world), MQ_TK_STRUCT, 4084314145u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform3D[1] },
-    { "rotation_quat", (uint32_t)offsetof(scene::Transform3D, rotation_quat), MQ_TK_STRUCT, 1809161124u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform3D[2] },
-    { "world_dirty", (uint32_t)offsetof(scene::Transform3D, world_dirty), MQ_TK_U8, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform3D[3] },
+    { "local", (uint32_t)offsetof(scene::Transform3D, local), MQ_TK_STRUCT, 1654372658u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform3D[0], MQ_TK_BOOL },
+    { "world", (uint32_t)offsetof(scene::Transform3D, world), MQ_TK_STRUCT, 4084314145u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform3D[1], MQ_TK_BOOL },
+    { "rotation_quat", (uint32_t)offsetof(scene::Transform3D, rotation_quat), MQ_TK_STRUCT, 1809161124u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform3D[2], MQ_TK_BOOL },
+    { "world_dirty", (uint32_t)offsetof(scene::Transform3D, world_dirty), MQ_TK_U8, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scene_Transform3D[3], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_scn_AnimationPlayer_clip_gets(const void* p) { const auto& s = *static_cast<const scn::AnimationPlayer*>(p); return s.clip.c_str(); }
@@ -4072,14 +4124,14 @@ static uint32_t mq_dyn_scn_AnimationPlayer_clips_size(const void* f) { return (u
 static void mq_dyn_scn_AnimationPlayer_clips_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
 static void* mq_dyn_scn_AnimationPlayer_clips_elem(void* f, uint32_t i) { return &static_cast<std::vector<std::string>*>(f)->at(i); }
 static const mq_field_desc mq_fields_scn_AnimationPlayer[] = {
-    { "clip", (uint32_t)offsetof(scn::AnimationPlayer, clip), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[0] },
-    { "time", (uint32_t)offsetof(scn::AnimationPlayer, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[1] },
-    { "speed", (uint32_t)offsetof(scn::AnimationPlayer, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[2] },
-    { "loop", (uint32_t)offsetof(scn::AnimationPlayer, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[3] },
-    { "playing", (uint32_t)offsetof(scn::AnimationPlayer, playing), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[4] },
-    { "duration", (uint32_t)offsetof(scn::AnimationPlayer, duration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[5] },
-    { "clips", (uint32_t)offsetof(scn::AnimationPlayer, clips), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_scn_AnimationPlayer_clips_clear, mq_dyn_scn_AnimationPlayer_clips_size, mq_dyn_scn_AnimationPlayer_clips_resize, mq_dyn_scn_AnimationPlayer_clips_elem, &mq_acc_scn_AnimationPlayer[6] },
-    { "clip_index", (uint32_t)offsetof(scn::AnimationPlayer, clip_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[7] },
+    { "clip", (uint32_t)offsetof(scn::AnimationPlayer, clip), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[0], MQ_TK_BOOL },
+    { "time", (uint32_t)offsetof(scn::AnimationPlayer, time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[1], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(scn::AnimationPlayer, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[2], MQ_TK_BOOL },
+    { "loop", (uint32_t)offsetof(scn::AnimationPlayer, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[3], MQ_TK_BOOL },
+    { "playing", (uint32_t)offsetof(scn::AnimationPlayer, playing), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[4], MQ_TK_BOOL },
+    { "duration", (uint32_t)offsetof(scn::AnimationPlayer, duration), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[5], MQ_TK_BOOL },
+    { "clips", (uint32_t)offsetof(scn::AnimationPlayer, clips), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_scn_AnimationPlayer_clips_clear, mq_dyn_scn_AnimationPlayer_clips_size, mq_dyn_scn_AnimationPlayer_clips_resize, mq_dyn_scn_AnimationPlayer_clips_elem, &mq_acc_scn_AnimationPlayer[6], MQ_TK_STRING },
+    { "clip_index", (uint32_t)offsetof(scn::AnimationPlayer, clip_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_AnimationPlayer[7], MQ_TK_BOOL },
 };
 
 static double mq_acc_scn_Button_x_getf(const void* p) { const auto& s = *static_cast<const scn::Button*>(p); return static_cast<double>(s.x); }
@@ -4123,18 +4175,18 @@ static const mq_field_accessor mq_acc_scn_Button[] = {
     { mq_acc_scn_Button_enabled_getf, mq_acc_scn_Button_enabled_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scn_Button[] = {
-    { "x", (uint32_t)offsetof(scn::Button, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[0] },
-    { "y", (uint32_t)offsetof(scn::Button, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[1] },
-    { "width", (uint32_t)offsetof(scn::Button, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[2] },
-    { "height", (uint32_t)offsetof(scn::Button, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[3] },
-    { "z", (uint32_t)offsetof(scn::Button, z), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[4] },
-    { "label", (uint32_t)offsetof(scn::Button, label), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[5] },
-    { "r", (uint32_t)offsetof(scn::Button, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[6] },
-    { "g", (uint32_t)offsetof(scn::Button, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[7] },
-    { "b", (uint32_t)offsetof(scn::Button, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[8] },
-    { "pressed", (uint32_t)offsetof(scn::Button, pressed), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[9] },
-    { "hovered", (uint32_t)offsetof(scn::Button, hovered), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[10] },
-    { "enabled", (uint32_t)offsetof(scn::Button, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[11] },
+    { "x", (uint32_t)offsetof(scn::Button, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(scn::Button, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[1], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(scn::Button, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[2], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(scn::Button, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[3], MQ_TK_BOOL },
+    { "z", (uint32_t)offsetof(scn::Button, z), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[4], MQ_TK_BOOL },
+    { "label", (uint32_t)offsetof(scn::Button, label), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[5], MQ_TK_BOOL },
+    { "r", (uint32_t)offsetof(scn::Button, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[6], MQ_TK_BOOL },
+    { "g", (uint32_t)offsetof(scn::Button, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[7], MQ_TK_BOOL },
+    { "b", (uint32_t)offsetof(scn::Button, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[8], MQ_TK_BOOL },
+    { "pressed", (uint32_t)offsetof(scn::Button, pressed), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[9], MQ_TK_BOOL },
+    { "hovered", (uint32_t)offsetof(scn::Button, hovered), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[10], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(scn::Button, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Button[11], MQ_TK_BOOL },
 };
 
 static double mq_acc_scn_Camera_x_getf(const void* p) { const auto& s = *static_cast<const scn::Camera*>(p); return static_cast<double>(s.x); }
@@ -4155,11 +4207,11 @@ static const mq_field_accessor mq_acc_scn_Camera[] = {
     { mq_acc_scn_Camera_active_getf, mq_acc_scn_Camera_active_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scn_Camera[] = {
-    { "x", (uint32_t)offsetof(scn::Camera, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[0] },
-    { "y", (uint32_t)offsetof(scn::Camera, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[1] },
-    { "zoom", (uint32_t)offsetof(scn::Camera, zoom), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[2] },
-    { "rotation", (uint32_t)offsetof(scn::Camera, rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[3] },
-    { "active", (uint32_t)offsetof(scn::Camera, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[4] },
+    { "x", (uint32_t)offsetof(scn::Camera, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(scn::Camera, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[1], MQ_TK_BOOL },
+    { "zoom", (uint32_t)offsetof(scn::Camera, zoom), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[2], MQ_TK_BOOL },
+    { "rotation", (uint32_t)offsetof(scn::Camera, rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[3], MQ_TK_BOOL },
+    { "active", (uint32_t)offsetof(scn::Camera, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Camera[4], MQ_TK_BOOL },
 };
 
 static double mq_acc_scn_Label_x_getf(const void* p) { const auto& s = *static_cast<const scn::Label*>(p); return static_cast<double>(s.x); }
@@ -4268,39 +4320,39 @@ static const mq_field_accessor mq_acc_scn_Label[] = {
     { mq_acc_scn_Label_fit_font_size_getf, mq_acc_scn_Label_fit_font_size_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scn_Label[] = {
-    { "x", (uint32_t)offsetof(scn::Label, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[0] },
-    { "y", (uint32_t)offsetof(scn::Label, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[1] },
-    { "z", (uint32_t)offsetof(scn::Label, z), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[2] },
-    { "text", (uint32_t)offsetof(scn::Label, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[3] },
-    { "r", (uint32_t)offsetof(scn::Label, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[4] },
-    { "g", (uint32_t)offsetof(scn::Label, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[5] },
-    { "b", (uint32_t)offsetof(scn::Label, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[6] },
-    { "a", (uint32_t)offsetof(scn::Label, a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[7] },
-    { "font_size", (uint32_t)offsetof(scn::Label, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[8] },
-    { "align", (uint32_t)offsetof(scn::Label, align), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[9] },
-    { "wrap", (uint32_t)offsetof(scn::Label, wrap), MQ_TK_ENUM, 1869600876u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[10] },
-    { "max_width", (uint32_t)offsetof(scn::Label, max_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[11] },
-    { "line_spacing", (uint32_t)offsetof(scn::Label, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[12] },
-    { "outline_size", (uint32_t)offsetof(scn::Label, outline_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[13] },
-    { "outline_r", (uint32_t)offsetof(scn::Label, outline_r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[14] },
-    { "outline_g", (uint32_t)offsetof(scn::Label, outline_g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[15] },
-    { "outline_b", (uint32_t)offsetof(scn::Label, outline_b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[16] },
-    { "outline_a", (uint32_t)offsetof(scn::Label, outline_a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[17] },
-    { "font", (uint32_t)offsetof(scn::Label, font), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[18] },
-    { "text_w", (uint32_t)offsetof(scn::Label, text_w), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[19] },
-    { "text_h", (uint32_t)offsetof(scn::Label, text_h), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[20] },
-    { "line_count", (uint32_t)offsetof(scn::Label, line_count), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[21] },
-    { "max_height", (uint32_t)offsetof(scn::Label, max_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[22] },
-    { "overflow", (uint32_t)offsetof(scn::Label, overflow), MQ_TK_ENUM, 752426990u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[23] },
-    { "bold", (uint32_t)offsetof(scn::Label, bold), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[24] },
-    { "italic", (uint32_t)offsetof(scn::Label, italic), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[25] },
-    { "shadow_x", (uint32_t)offsetof(scn::Label, shadow_x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[26] },
-    { "shadow_y", (uint32_t)offsetof(scn::Label, shadow_y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[27] },
-    { "shadow_r", (uint32_t)offsetof(scn::Label, shadow_r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[28] },
-    { "shadow_g", (uint32_t)offsetof(scn::Label, shadow_g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[29] },
-    { "shadow_b", (uint32_t)offsetof(scn::Label, shadow_b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[30] },
-    { "shadow_a", (uint32_t)offsetof(scn::Label, shadow_a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[31] },
-    { "fit_font_size", (uint32_t)offsetof(scn::Label, fit_font_size), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[32] },
+    { "x", (uint32_t)offsetof(scn::Label, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(scn::Label, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[1], MQ_TK_BOOL },
+    { "z", (uint32_t)offsetof(scn::Label, z), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[2], MQ_TK_BOOL },
+    { "text", (uint32_t)offsetof(scn::Label, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[3], MQ_TK_BOOL },
+    { "r", (uint32_t)offsetof(scn::Label, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[4], MQ_TK_BOOL },
+    { "g", (uint32_t)offsetof(scn::Label, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[5], MQ_TK_BOOL },
+    { "b", (uint32_t)offsetof(scn::Label, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[6], MQ_TK_BOOL },
+    { "a", (uint32_t)offsetof(scn::Label, a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[7], MQ_TK_BOOL },
+    { "font_size", (uint32_t)offsetof(scn::Label, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[8], MQ_TK_BOOL },
+    { "align", (uint32_t)offsetof(scn::Label, align), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[9], MQ_TK_BOOL },
+    { "wrap", (uint32_t)offsetof(scn::Label, wrap), MQ_TK_ENUM, 1869600876u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[10], MQ_TK_BOOL },
+    { "max_width", (uint32_t)offsetof(scn::Label, max_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[11], MQ_TK_BOOL },
+    { "line_spacing", (uint32_t)offsetof(scn::Label, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[12], MQ_TK_BOOL },
+    { "outline_size", (uint32_t)offsetof(scn::Label, outline_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[13], MQ_TK_BOOL },
+    { "outline_r", (uint32_t)offsetof(scn::Label, outline_r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[14], MQ_TK_BOOL },
+    { "outline_g", (uint32_t)offsetof(scn::Label, outline_g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[15], MQ_TK_BOOL },
+    { "outline_b", (uint32_t)offsetof(scn::Label, outline_b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[16], MQ_TK_BOOL },
+    { "outline_a", (uint32_t)offsetof(scn::Label, outline_a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[17], MQ_TK_BOOL },
+    { "font", (uint32_t)offsetof(scn::Label, font), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[18], MQ_TK_BOOL },
+    { "text_w", (uint32_t)offsetof(scn::Label, text_w), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[19], MQ_TK_BOOL },
+    { "text_h", (uint32_t)offsetof(scn::Label, text_h), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[20], MQ_TK_BOOL },
+    { "line_count", (uint32_t)offsetof(scn::Label, line_count), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[21], MQ_TK_BOOL },
+    { "max_height", (uint32_t)offsetof(scn::Label, max_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[22], MQ_TK_BOOL },
+    { "overflow", (uint32_t)offsetof(scn::Label, overflow), MQ_TK_ENUM, 752426990u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[23], MQ_TK_BOOL },
+    { "bold", (uint32_t)offsetof(scn::Label, bold), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[24], MQ_TK_BOOL },
+    { "italic", (uint32_t)offsetof(scn::Label, italic), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[25], MQ_TK_BOOL },
+    { "shadow_x", (uint32_t)offsetof(scn::Label, shadow_x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[26], MQ_TK_BOOL },
+    { "shadow_y", (uint32_t)offsetof(scn::Label, shadow_y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[27], MQ_TK_BOOL },
+    { "shadow_r", (uint32_t)offsetof(scn::Label, shadow_r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[28], MQ_TK_BOOL },
+    { "shadow_g", (uint32_t)offsetof(scn::Label, shadow_g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[29], MQ_TK_BOOL },
+    { "shadow_b", (uint32_t)offsetof(scn::Label, shadow_b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[30], MQ_TK_BOOL },
+    { "shadow_a", (uint32_t)offsetof(scn::Label, shadow_a), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[31], MQ_TK_BOOL },
+    { "fit_font_size", (uint32_t)offsetof(scn::Label, fit_font_size), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_scn_Label[32], MQ_TK_BOOL },
 };
 
 static double mq_acc_scn_NavAgent_tx_getf(const void* p) { const auto& s = *static_cast<const scn::NavAgent*>(p); return static_cast<double>(s.tx); }
@@ -4327,13 +4379,13 @@ static const mq_field_accessor mq_acc_scn_NavAgent[] = {
     { mq_acc_scn_NavAgent_state_getf, mq_acc_scn_NavAgent_state_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scn_NavAgent[] = {
-    { "tx", (uint32_t)offsetof(scn::NavAgent, tx), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[0] },
-    { "ty", (uint32_t)offsetof(scn::NavAgent, ty), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[1] },
-    { "speed", (uint32_t)offsetof(scn::NavAgent, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[2] },
-    { "arrive_dist", (uint32_t)offsetof(scn::NavAgent, arrive_dist), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[3] },
-    { "repath", (uint32_t)offsetof(scn::NavAgent, repath), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[4] },
-    { "has_target", (uint32_t)offsetof(scn::NavAgent, has_target), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[5] },
-    { "state", (uint32_t)offsetof(scn::NavAgent, state), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[6] },
+    { "tx", (uint32_t)offsetof(scn::NavAgent, tx), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[0], MQ_TK_BOOL },
+    { "ty", (uint32_t)offsetof(scn::NavAgent, ty), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[1], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(scn::NavAgent, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[2], MQ_TK_BOOL },
+    { "arrive_dist", (uint32_t)offsetof(scn::NavAgent, arrive_dist), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[3], MQ_TK_BOOL },
+    { "repath", (uint32_t)offsetof(scn::NavAgent, repath), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[4], MQ_TK_BOOL },
+    { "has_target", (uint32_t)offsetof(scn::NavAgent, has_target), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[5], MQ_TK_BOOL },
+    { "state", (uint32_t)offsetof(scn::NavAgent, state), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_NavAgent[6], MQ_TK_BOOL },
 };
 
 static double mq_acc_scn_ParticleEmitter_rate_getf(const void* p) { const auto& s = *static_cast<const scn::ParticleEmitter*>(p); return static_cast<double>(s.rate); }
@@ -4372,17 +4424,17 @@ static const mq_field_accessor mq_acc_scn_ParticleEmitter[] = {
     { mq_acc_scn_ParticleEmitter_enabled_getf, mq_acc_scn_ParticleEmitter_enabled_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scn_ParticleEmitter[] = {
-    { "rate", (uint32_t)offsetof(scn::ParticleEmitter, rate), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[0] },
-    { "lifetime", (uint32_t)offsetof(scn::ParticleEmitter, lifetime), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[1] },
-    { "speed", (uint32_t)offsetof(scn::ParticleEmitter, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[2] },
-    { "spread", (uint32_t)offsetof(scn::ParticleEmitter, spread), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[3] },
-    { "gravity", (uint32_t)offsetof(scn::ParticleEmitter, gravity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[4] },
-    { "size", (uint32_t)offsetof(scn::ParticleEmitter, size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[5] },
-    { "r", (uint32_t)offsetof(scn::ParticleEmitter, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[6] },
-    { "g", (uint32_t)offsetof(scn::ParticleEmitter, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[7] },
-    { "b", (uint32_t)offsetof(scn::ParticleEmitter, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[8] },
-    { "max_count", (uint32_t)offsetof(scn::ParticleEmitter, max_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[9] },
-    { "enabled", (uint32_t)offsetof(scn::ParticleEmitter, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[10] },
+    { "rate", (uint32_t)offsetof(scn::ParticleEmitter, rate), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[0], MQ_TK_BOOL },
+    { "lifetime", (uint32_t)offsetof(scn::ParticleEmitter, lifetime), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[1], MQ_TK_BOOL },
+    { "speed", (uint32_t)offsetof(scn::ParticleEmitter, speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[2], MQ_TK_BOOL },
+    { "spread", (uint32_t)offsetof(scn::ParticleEmitter, spread), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[3], MQ_TK_BOOL },
+    { "gravity", (uint32_t)offsetof(scn::ParticleEmitter, gravity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[4], MQ_TK_BOOL },
+    { "size", (uint32_t)offsetof(scn::ParticleEmitter, size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[5], MQ_TK_BOOL },
+    { "r", (uint32_t)offsetof(scn::ParticleEmitter, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[6], MQ_TK_BOOL },
+    { "g", (uint32_t)offsetof(scn::ParticleEmitter, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[7], MQ_TK_BOOL },
+    { "b", (uint32_t)offsetof(scn::ParticleEmitter, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[8], MQ_TK_BOOL },
+    { "max_count", (uint32_t)offsetof(scn::ParticleEmitter, max_count), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[9], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(scn::ParticleEmitter, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_ParticleEmitter[10], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_scn_PrefabInstance_source_gets(const void* p) { const auto& s = *static_cast<const scn::PrefabInstance*>(p); return s.source.c_str(); }
@@ -4396,8 +4448,8 @@ static const mq_field_accessor mq_acc_scn_PrefabInstance[] = {
     { mq_acc_scn_PrefabInstance_detached_getf, mq_acc_scn_PrefabInstance_detached_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scn_PrefabInstance[] = {
-    { "source", (uint32_t)offsetof(scn::PrefabInstance, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_PrefabInstance[0] },
-    { "detached", (uint32_t)offsetof(scn::PrefabInstance, detached), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_PrefabInstance[1] },
+    { "source", (uint32_t)offsetof(scn::PrefabInstance, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_PrefabInstance[0], MQ_TK_BOOL },
+    { "detached", (uint32_t)offsetof(scn::PrefabInstance, detached), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_PrefabInstance[1], MQ_TK_BOOL },
 };
 
 static double mq_acc_scn_Scene_version_getf(const void* p) { const auto& s = *static_cast<const scn::Scene*>(p); return static_cast<double>(s.version); }
@@ -4510,37 +4562,37 @@ static uint32_t mq_dyn_scn_Scene_scripts_size(const void* f) { return (uint32_t)
 static void mq_dyn_scn_Scene_scripts_resize(void* f, uint32_t n) { static_cast<std::vector<std::string>*>(f)->resize(n); }
 static void* mq_dyn_scn_Scene_scripts_elem(void* f, uint32_t i) { return &static_cast<std::vector<std::string>*>(f)->at(i); }
 static const mq_field_desc mq_fields_scn_Scene[] = {
-    { "version", (uint32_t)offsetof(scn::Scene, version), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[0] },
-    { "title", (uint32_t)offsetof(scn::Scene, title), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[1] },
-    { "script", (uint32_t)offsetof(scn::Scene, script), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[2] },
-    { "scripts", (uint32_t)offsetof(scn::Scene, scripts), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_scn_Scene_scripts_clear, mq_dyn_scn_Scene_scripts_size, mq_dyn_scn_Scene_scripts_resize, mq_dyn_scn_Scene_scripts_elem, &mq_acc_scn_Scene[3] },
-    { "overlay_script", (uint32_t)offsetof(scn::Scene, overlay_script), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[4] },
-    { "global_script", (uint32_t)offsetof(scn::Scene, global_script), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[5] },
-    { "width", (uint32_t)offsetof(scn::Scene, width), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[6] },
-    { "height", (uint32_t)offsetof(scn::Scene, height), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[7] },
-    { "seed", (uint32_t)offsetof(scn::Scene, seed), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[8] },
-    { "views", (uint32_t)offsetof(scn::Scene, views), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[9] },
-    { "eye_sep", (uint32_t)offsetof(scn::Scene, eye_sep), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[10] },
-    { "render_scale", (uint32_t)offsetof(scn::Scene, render_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[11] },
-    { "env_color", (uint32_t)offsetof(scn::Scene, env_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[12] },
-    { "env_intensity", (uint32_t)offsetof(scn::Scene, env_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[13] },
-    { "env_sky_color", (uint32_t)offsetof(scn::Scene, env_sky_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[14] },
-    { "env_ground_color", (uint32_t)offsetof(scn::Scene, env_ground_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[15] },
-    { "env_highlight", (uint32_t)offsetof(scn::Scene, env_highlight), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[16] },
-    { "env_rotation", (uint32_t)offsetof(scn::Scene, env_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[17] },
-    { "env_texture", (uint32_t)offsetof(scn::Scene, env_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[18] },
-    { "env_background", (uint32_t)offsetof(scn::Scene, env_background), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[19] },
-    { "env_cubemap", (uint32_t)offsetof(scn::Scene, env_cubemap), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[20] },
-    { "msaa_samples", (uint32_t)offsetof(scn::Scene, msaa_samples), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[21] },
-    { "gravity_y", (uint32_t)offsetof(scn::Scene, gravity_y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[22] },
-    { "gravity_3d", (uint32_t)offsetof(scn::Scene, gravity_3d), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[23] },
-    { "restitution", (uint32_t)offsetof(scn::Scene, restitution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[24] },
-    { "fog_mode", (uint32_t)offsetof(scn::Scene, fog_mode), MQ_TK_ENUM, 32639722u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[25] },
-    { "fog_color", (uint32_t)offsetof(scn::Scene, fog_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[26] },
-    { "fog_near", (uint32_t)offsetof(scn::Scene, fog_near), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[27] },
-    { "fog_far", (uint32_t)offsetof(scn::Scene, fog_far), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[28] },
-    { "fog_density", (uint32_t)offsetof(scn::Scene, fog_density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[29] },
-    { "tone_mapping", (uint32_t)offsetof(scn::Scene, tone_mapping), MQ_TK_ENUM, 1117886059u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[30] },
+    { "version", (uint32_t)offsetof(scn::Scene, version), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[0], MQ_TK_BOOL },
+    { "title", (uint32_t)offsetof(scn::Scene, title), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[1], MQ_TK_BOOL },
+    { "script", (uint32_t)offsetof(scn::Scene, script), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[2], MQ_TK_BOOL },
+    { "scripts", (uint32_t)offsetof(scn::Scene, scripts), MQ_TK_ARRAY_DYN, 0u, 0u, 0u, MQ_ELEM_TYPE_STRING, mq_dyn_scn_Scene_scripts_clear, mq_dyn_scn_Scene_scripts_size, mq_dyn_scn_Scene_scripts_resize, mq_dyn_scn_Scene_scripts_elem, &mq_acc_scn_Scene[3], MQ_TK_STRING },
+    { "overlay_script", (uint32_t)offsetof(scn::Scene, overlay_script), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[4], MQ_TK_BOOL },
+    { "global_script", (uint32_t)offsetof(scn::Scene, global_script), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[5], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(scn::Scene, width), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[6], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(scn::Scene, height), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[7], MQ_TK_BOOL },
+    { "seed", (uint32_t)offsetof(scn::Scene, seed), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[8], MQ_TK_BOOL },
+    { "views", (uint32_t)offsetof(scn::Scene, views), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[9], MQ_TK_BOOL },
+    { "eye_sep", (uint32_t)offsetof(scn::Scene, eye_sep), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[10], MQ_TK_BOOL },
+    { "render_scale", (uint32_t)offsetof(scn::Scene, render_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[11], MQ_TK_BOOL },
+    { "env_color", (uint32_t)offsetof(scn::Scene, env_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[12], MQ_TK_BOOL },
+    { "env_intensity", (uint32_t)offsetof(scn::Scene, env_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[13], MQ_TK_BOOL },
+    { "env_sky_color", (uint32_t)offsetof(scn::Scene, env_sky_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[14], MQ_TK_BOOL },
+    { "env_ground_color", (uint32_t)offsetof(scn::Scene, env_ground_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[15], MQ_TK_BOOL },
+    { "env_highlight", (uint32_t)offsetof(scn::Scene, env_highlight), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[16], MQ_TK_BOOL },
+    { "env_rotation", (uint32_t)offsetof(scn::Scene, env_rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[17], MQ_TK_BOOL },
+    { "env_texture", (uint32_t)offsetof(scn::Scene, env_texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[18], MQ_TK_BOOL },
+    { "env_background", (uint32_t)offsetof(scn::Scene, env_background), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[19], MQ_TK_BOOL },
+    { "env_cubemap", (uint32_t)offsetof(scn::Scene, env_cubemap), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[20], MQ_TK_BOOL },
+    { "msaa_samples", (uint32_t)offsetof(scn::Scene, msaa_samples), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[21], MQ_TK_BOOL },
+    { "gravity_y", (uint32_t)offsetof(scn::Scene, gravity_y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[22], MQ_TK_BOOL },
+    { "gravity_3d", (uint32_t)offsetof(scn::Scene, gravity_3d), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[23], MQ_TK_BOOL },
+    { "restitution", (uint32_t)offsetof(scn::Scene, restitution), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[24], MQ_TK_BOOL },
+    { "fog_mode", (uint32_t)offsetof(scn::Scene, fog_mode), MQ_TK_ENUM, 32639722u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[25], MQ_TK_BOOL },
+    { "fog_color", (uint32_t)offsetof(scn::Scene, fog_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[26], MQ_TK_BOOL },
+    { "fog_near", (uint32_t)offsetof(scn::Scene, fog_near), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[27], MQ_TK_BOOL },
+    { "fog_far", (uint32_t)offsetof(scn::Scene, fog_far), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[28], MQ_TK_BOOL },
+    { "fog_density", (uint32_t)offsetof(scn::Scene, fog_density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[29], MQ_TK_BOOL },
+    { "tone_mapping", (uint32_t)offsetof(scn::Scene, tone_mapping), MQ_TK_ENUM, 1117886059u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Scene[30], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_scn_SceneInstance_source_gets(const void* p) { const auto& s = *static_cast<const scn::SceneInstance*>(p); return s.source.c_str(); }
@@ -4574,14 +4626,14 @@ static const mq_field_accessor mq_acc_scn_SceneInstance[] = {
     { mq_acc_scn_SceneInstance_error_getf, mq_acc_scn_SceneInstance_error_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scn_SceneInstance[] = {
-    { "source", (uint32_t)offsetof(scn::SceneInstance, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[0] },
-    { "params", (uint32_t)offsetof(scn::SceneInstance, params), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[1] },
-    { "paused", (uint32_t)offsetof(scn::SceneInstance, paused), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[2] },
-    { "active", (uint32_t)offsetof(scn::SceneInstance, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[3] },
-    { "detached", (uint32_t)offsetof(scn::SceneInstance, detached), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[4] },
-    { "instance_id", (uint32_t)offsetof(scn::SceneInstance, instance_id), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[5] },
-    { "state", (uint32_t)offsetof(scn::SceneInstance, state), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[6] },
-    { "error", (uint32_t)offsetof(scn::SceneInstance, error), MQ_TK_U16, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[7] },
+    { "source", (uint32_t)offsetof(scn::SceneInstance, source), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[0], MQ_TK_BOOL },
+    { "params", (uint32_t)offsetof(scn::SceneInstance, params), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[1], MQ_TK_BOOL },
+    { "paused", (uint32_t)offsetof(scn::SceneInstance, paused), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[2], MQ_TK_BOOL },
+    { "active", (uint32_t)offsetof(scn::SceneInstance, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[3], MQ_TK_BOOL },
+    { "detached", (uint32_t)offsetof(scn::SceneInstance, detached), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[4], MQ_TK_BOOL },
+    { "instance_id", (uint32_t)offsetof(scn::SceneInstance, instance_id), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[5], MQ_TK_BOOL },
+    { "state", (uint32_t)offsetof(scn::SceneInstance, state), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[6], MQ_TK_BOOL },
+    { "error", (uint32_t)offsetof(scn::SceneInstance, error), MQ_TK_U16, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_scn_SceneInstance[7], MQ_TK_BOOL },
 };
 
 static double mq_acc_scn_Sprite_radius_getf(const void* p) { const auto& s = *static_cast<const scn::Sprite*>(p); return static_cast<double>(s.radius); }
@@ -4615,14 +4667,14 @@ static const mq_field_accessor mq_acc_scn_Sprite[] = {
     { 0, 0, mq_acc_scn_Sprite_material_gets, mq_acc_scn_Sprite_material_sets, mq_acc_scn_Sprite_material_getp, mq_acc_scn_Sprite_material_getmp },
 };
 static const mq_field_desc mq_fields_scn_Sprite[] = {
-    { "radius", (uint32_t)offsetof(scn::Sprite, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[0] },
-    { "width", (uint32_t)offsetof(scn::Sprite, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[1] },
-    { "height", (uint32_t)offsetof(scn::Sprite, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[2] },
-    { "r", (uint32_t)offsetof(scn::Sprite, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[3] },
-    { "g", (uint32_t)offsetof(scn::Sprite, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[4] },
-    { "b", (uint32_t)offsetof(scn::Sprite, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[5] },
-    { "texture", (uint32_t)offsetof(scn::Sprite, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[6] },
-    { "material", (uint32_t)offsetof(scn::Sprite, material), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[7] },
+    { "radius", (uint32_t)offsetof(scn::Sprite, radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[0], MQ_TK_BOOL },
+    { "width", (uint32_t)offsetof(scn::Sprite, width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[1], MQ_TK_BOOL },
+    { "height", (uint32_t)offsetof(scn::Sprite, height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[2], MQ_TK_BOOL },
+    { "r", (uint32_t)offsetof(scn::Sprite, r), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[3], MQ_TK_BOOL },
+    { "g", (uint32_t)offsetof(scn::Sprite, g), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[4], MQ_TK_BOOL },
+    { "b", (uint32_t)offsetof(scn::Sprite, b), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[5], MQ_TK_BOOL },
+    { "texture", (uint32_t)offsetof(scn::Sprite, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[6], MQ_TK_BOOL },
+    { "material", (uint32_t)offsetof(scn::Sprite, material), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Sprite[7], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_scn_SpriteMaterial_base_color_getp(const void* p) { const auto& s = *static_cast<const scn::SpriteMaterial*>(p); return &s.base_color; }
@@ -4636,8 +4688,8 @@ static const mq_field_accessor mq_acc_scn_SpriteMaterial[] = {
     { 0, 0, mq_acc_scn_SpriteMaterial_texture_gets, mq_acc_scn_SpriteMaterial_texture_sets, mq_acc_scn_SpriteMaterial_texture_getp, mq_acc_scn_SpriteMaterial_texture_getmp },
 };
 static const mq_field_desc mq_fields_scn_SpriteMaterial[] = {
-    { "base_color", (uint32_t)offsetof(scn::SpriteMaterial, base_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SpriteMaterial[0] },
-    { "texture", (uint32_t)offsetof(scn::SpriteMaterial, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SpriteMaterial[1] },
+    { "base_color", (uint32_t)offsetof(scn::SpriteMaterial, base_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SpriteMaterial[0], MQ_TK_BOOL },
+    { "texture", (uint32_t)offsetof(scn::SpriteMaterial, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_SpriteMaterial[1], MQ_TK_BOOL },
 };
 
 static double mq_acc_scn_Transform2D_x_getf(const void* p) { const auto& s = *static_cast<const scn::Transform2D*>(p); return static_cast<double>(s.x); }
@@ -4649,8 +4701,8 @@ static const mq_field_accessor mq_acc_scn_Transform2D[] = {
     { mq_acc_scn_Transform2D_y_getf, mq_acc_scn_Transform2D_y_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_scn_Transform2D[] = {
-    { "x", (uint32_t)offsetof(scn::Transform2D, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Transform2D[0] },
-    { "y", (uint32_t)offsetof(scn::Transform2D, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Transform2D[1] },
+    { "x", (uint32_t)offsetof(scn::Transform2D, x), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Transform2D[0], MQ_TK_BOOL },
+    { "y", (uint32_t)offsetof(scn::Transform2D, y), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_scn_Transform2D[1], MQ_TK_BOOL },
 };
 
 static double mq_acc_script_PropertyVariant_type_getf(const void* p) { const auto& s = *static_cast<const script::PropertyVariant*>(p); return static_cast<double>(static_cast<int64_t>(s.type)); }
@@ -4676,12 +4728,12 @@ static const mq_field_accessor mq_acc_script_PropertyVariant[] = {
     { 0, 0, mq_acc_script_PropertyVariant_s_gets, mq_acc_script_PropertyVariant_s_sets, mq_acc_script_PropertyVariant_s_getp, mq_acc_script_PropertyVariant_s_getmp },
 };
 static const mq_field_desc mq_fields_script_PropertyVariant[] = {
-    { "type", (uint32_t)offsetof(script::PropertyVariant, type), MQ_TK_ENUM, 1710326670u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[0] },
-    { "b", (uint32_t)offsetof(script::PropertyVariant, b), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[1] },
-    { "i", (uint32_t)offsetof(script::PropertyVariant, i), MQ_TK_I64, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[2] },
-    { "f", (uint32_t)offsetof(script::PropertyVariant, f), MQ_TK_F64, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[3] },
-    { "v", (uint32_t)offsetof(script::PropertyVariant, v), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[4] },
-    { "s", (uint32_t)offsetof(script::PropertyVariant, s), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[5] },
+    { "type", (uint32_t)offsetof(script::PropertyVariant, type), MQ_TK_ENUM, 1710326670u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[0], MQ_TK_BOOL },
+    { "b", (uint32_t)offsetof(script::PropertyVariant, b), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[1], MQ_TK_BOOL },
+    { "i", (uint32_t)offsetof(script::PropertyVariant, i), MQ_TK_I64, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[2], MQ_TK_BOOL },
+    { "f", (uint32_t)offsetof(script::PropertyVariant, f), MQ_TK_F64, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[3], MQ_TK_BOOL },
+    { "v", (uint32_t)offsetof(script::PropertyVariant, v), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[4], MQ_TK_BOOL },
+    { "s", (uint32_t)offsetof(script::PropertyVariant, s), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_PropertyVariant[5], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_script_Script_source_getp(const void* p) { const auto& s = *static_cast<const script::Script*>(p); return &s.source; }
@@ -4709,14 +4761,14 @@ static const mq_field_accessor mq_acc_script_Script[] = {
     { mq_acc_script_Script_init_err_getf, mq_acc_script_Script_init_err_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_script_Script[] = {
-    { "source", (uint32_t)offsetof(script::Script, source), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[0] },
-    { "language", (uint32_t)offsetof(script::Script, language), MQ_TK_ENUM, 3668652633u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[1] },
-    { "enabled", (uint32_t)offsetof(script::Script, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[2] },
-    { "callbacks", (uint32_t)offsetof(script::Script, callbacks), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[3] },
-    { "exposed", (uint32_t)offsetof(script::Script, exposed), MQ_TK_MAP, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[4] },
-    { "vm", (uint32_t)offsetof(script::Script, vm), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[5] },
-    { "expose_defs", (uint32_t)offsetof(script::Script, expose_defs), MQ_TK_U64, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[6] },
-    { "init_err", (uint32_t)offsetof(script::Script, init_err), MQ_TK_U16, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[7] },
+    { "source", (uint32_t)offsetof(script::Script, source), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[0], MQ_TK_BOOL },
+    { "language", (uint32_t)offsetof(script::Script, language), MQ_TK_ENUM, 3668652633u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[1], MQ_TK_BOOL },
+    { "enabled", (uint32_t)offsetof(script::Script, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[2], MQ_TK_BOOL },
+    { "callbacks", (uint32_t)offsetof(script::Script, callbacks), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[3], MQ_TK_BOOL },
+    { "exposed", (uint32_t)offsetof(script::Script, exposed), MQ_TK_MAP, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[4], MQ_TK_BOOL },
+    { "vm", (uint32_t)offsetof(script::Script, vm), MQ_TK_U64, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[5], MQ_TK_BOOL },
+    { "expose_defs", (uint32_t)offsetof(script::Script, expose_defs), MQ_TK_U64, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[6], MQ_TK_BOOL },
+    { "init_err", (uint32_t)offsetof(script::Script, init_err), MQ_TK_U16, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_script_Script[7], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_ui_Button_text_gets(const void* p) { const auto& s = *static_cast<const ui::Button*>(p); return s.text.c_str(); }
@@ -4774,22 +4826,22 @@ static const mq_field_accessor mq_acc_ui_Button[] = {
     { mq_acc_ui_Button_state_getf, mq_acc_ui_Button_state_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_Button[] = {
-    { "text", (uint32_t)offsetof(ui::Button, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[0] },
-    { "icon", (uint32_t)offsetof(ui::Button, icon), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[1] },
-    { "font", (uint32_t)offsetof(ui::Button, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[2] },
-    { "font_size", (uint32_t)offsetof(ui::Button, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[3] },
-    { "icon_align", (uint32_t)offsetof(ui::Button, icon_align), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[4] },
-    { "text_color", (uint32_t)offsetof(ui::Button, text_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[5] },
-    { "style_normal", (uint32_t)offsetof(ui::Button, style_normal), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[6] },
-    { "style_hover", (uint32_t)offsetof(ui::Button, style_hover), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[7] },
-    { "style_pressed", (uint32_t)offsetof(ui::Button, style_pressed), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[8] },
-    { "style_disabled", (uint32_t)offsetof(ui::Button, style_disabled), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[9] },
-    { "bg_color", (uint32_t)offsetof(ui::Button, bg_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[10] },
-    { "toggle_mode", (uint32_t)offsetof(ui::Button, toggle_mode), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[11] },
-    { "button_pressed", (uint32_t)offsetof(ui::Button, button_pressed), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[12] },
-    { "disabled", (uint32_t)offsetof(ui::Button, disabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[13] },
-    { "action", (uint32_t)offsetof(ui::Button, action), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[14] },
-    { "state", (uint32_t)offsetof(ui::Button, state), MQ_TK_ENUM, 1789463920u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[15] },
+    { "text", (uint32_t)offsetof(ui::Button, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[0], MQ_TK_BOOL },
+    { "icon", (uint32_t)offsetof(ui::Button, icon), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[1], MQ_TK_BOOL },
+    { "font", (uint32_t)offsetof(ui::Button, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[2], MQ_TK_BOOL },
+    { "font_size", (uint32_t)offsetof(ui::Button, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[3], MQ_TK_BOOL },
+    { "icon_align", (uint32_t)offsetof(ui::Button, icon_align), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[4], MQ_TK_BOOL },
+    { "text_color", (uint32_t)offsetof(ui::Button, text_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[5], MQ_TK_BOOL },
+    { "style_normal", (uint32_t)offsetof(ui::Button, style_normal), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[6], MQ_TK_BOOL },
+    { "style_hover", (uint32_t)offsetof(ui::Button, style_hover), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[7], MQ_TK_BOOL },
+    { "style_pressed", (uint32_t)offsetof(ui::Button, style_pressed), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[8], MQ_TK_BOOL },
+    { "style_disabled", (uint32_t)offsetof(ui::Button, style_disabled), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[9], MQ_TK_BOOL },
+    { "bg_color", (uint32_t)offsetof(ui::Button, bg_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[10], MQ_TK_BOOL },
+    { "toggle_mode", (uint32_t)offsetof(ui::Button, toggle_mode), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[11], MQ_TK_BOOL },
+    { "button_pressed", (uint32_t)offsetof(ui::Button, button_pressed), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[12], MQ_TK_BOOL },
+    { "disabled", (uint32_t)offsetof(ui::Button, disabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[13], MQ_TK_BOOL },
+    { "action", (uint32_t)offsetof(ui::Button, action), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[14], MQ_TK_BOOL },
+    { "state", (uint32_t)offsetof(ui::Button, state), MQ_TK_ENUM, 1789463920u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Button[15], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_Canvas_design_width_getf(const void* p) { const auto& s = *static_cast<const ui::Canvas*>(p); return static_cast<double>(s.design_width); }
@@ -4861,28 +4913,28 @@ static const mq_field_accessor mq_acc_ui_Canvas[] = {
     { mq_acc_ui_Canvas_safe_bottom_getf, mq_acc_ui_Canvas_safe_bottom_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_Canvas[] = {
-    { "design_width", (uint32_t)offsetof(ui::Canvas, design_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[0] },
-    { "design_height", (uint32_t)offsetof(ui::Canvas, design_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[1] },
-    { "fit_mode", (uint32_t)offsetof(ui::Canvas, fit_mode), MQ_TK_ENUM, 2154508541u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[2] },
-    { "align", (uint32_t)offsetof(ui::Canvas, align), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[3] },
-    { "dpi_scale", (uint32_t)offsetof(ui::Canvas, dpi_scale), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[4] },
-    { "render_scale", (uint32_t)offsetof(ui::Canvas, render_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[5] },
-    { "min_scale", (uint32_t)offsetof(ui::Canvas, min_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[6] },
-    { "max_scale", (uint32_t)offsetof(ui::Canvas, max_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[7] },
-    { "scale", (uint32_t)offsetof(ui::Canvas, scale), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[8] },
-    { "scale_x", (uint32_t)offsetof(ui::Canvas, scale_x), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[9] },
-    { "scale_y", (uint32_t)offsetof(ui::Canvas, scale_y), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[10] },
-    { "offset_x", (uint32_t)offsetof(ui::Canvas, offset_x), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[11] },
-    { "offset_y", (uint32_t)offsetof(ui::Canvas, offset_y), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[12] },
-    { "viewport_w", (uint32_t)offsetof(ui::Canvas, viewport_w), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[13] },
-    { "viewport_h", (uint32_t)offsetof(ui::Canvas, viewport_h), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[14] },
-    { "window_w", (uint32_t)offsetof(ui::Canvas, window_w), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[15] },
-    { "window_h", (uint32_t)offsetof(ui::Canvas, window_h), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[16] },
-    { "device_scale", (uint32_t)offsetof(ui::Canvas, device_scale), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[17] },
-    { "safe_left", (uint32_t)offsetof(ui::Canvas, safe_left), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[18] },
-    { "safe_top", (uint32_t)offsetof(ui::Canvas, safe_top), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[19] },
-    { "safe_right", (uint32_t)offsetof(ui::Canvas, safe_right), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[20] },
-    { "safe_bottom", (uint32_t)offsetof(ui::Canvas, safe_bottom), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[21] },
+    { "design_width", (uint32_t)offsetof(ui::Canvas, design_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[0], MQ_TK_BOOL },
+    { "design_height", (uint32_t)offsetof(ui::Canvas, design_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[1], MQ_TK_BOOL },
+    { "fit_mode", (uint32_t)offsetof(ui::Canvas, fit_mode), MQ_TK_ENUM, 2154508541u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[2], MQ_TK_BOOL },
+    { "align", (uint32_t)offsetof(ui::Canvas, align), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[3], MQ_TK_BOOL },
+    { "dpi_scale", (uint32_t)offsetof(ui::Canvas, dpi_scale), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[4], MQ_TK_BOOL },
+    { "render_scale", (uint32_t)offsetof(ui::Canvas, render_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[5], MQ_TK_BOOL },
+    { "min_scale", (uint32_t)offsetof(ui::Canvas, min_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[6], MQ_TK_BOOL },
+    { "max_scale", (uint32_t)offsetof(ui::Canvas, max_scale), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[7], MQ_TK_BOOL },
+    { "scale", (uint32_t)offsetof(ui::Canvas, scale), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[8], MQ_TK_BOOL },
+    { "scale_x", (uint32_t)offsetof(ui::Canvas, scale_x), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[9], MQ_TK_BOOL },
+    { "scale_y", (uint32_t)offsetof(ui::Canvas, scale_y), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[10], MQ_TK_BOOL },
+    { "offset_x", (uint32_t)offsetof(ui::Canvas, offset_x), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[11], MQ_TK_BOOL },
+    { "offset_y", (uint32_t)offsetof(ui::Canvas, offset_y), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[12], MQ_TK_BOOL },
+    { "viewport_w", (uint32_t)offsetof(ui::Canvas, viewport_w), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[13], MQ_TK_BOOL },
+    { "viewport_h", (uint32_t)offsetof(ui::Canvas, viewport_h), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[14], MQ_TK_BOOL },
+    { "window_w", (uint32_t)offsetof(ui::Canvas, window_w), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[15], MQ_TK_BOOL },
+    { "window_h", (uint32_t)offsetof(ui::Canvas, window_h), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[16], MQ_TK_BOOL },
+    { "device_scale", (uint32_t)offsetof(ui::Canvas, device_scale), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[17], MQ_TK_BOOL },
+    { "safe_left", (uint32_t)offsetof(ui::Canvas, safe_left), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[18], MQ_TK_BOOL },
+    { "safe_top", (uint32_t)offsetof(ui::Canvas, safe_top), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[19], MQ_TK_BOOL },
+    { "safe_right", (uint32_t)offsetof(ui::Canvas, safe_right), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[20], MQ_TK_BOOL },
+    { "safe_bottom", (uint32_t)offsetof(ui::Canvas, safe_bottom), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Canvas[21], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_CheckBox_checked_getf(const void* p) { const auto& s = *static_cast<const ui::CheckBox*>(p); return s.checked ? 1.0 : 0.0; }
@@ -4929,19 +4981,19 @@ static const mq_field_accessor mq_acc_ui_CheckBox[] = {
     { mq_acc_ui_CheckBox_state_getf, mq_acc_ui_CheckBox_state_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_CheckBox[] = {
-    { "checked", (uint32_t)offsetof(ui::CheckBox, checked), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[0] },
-    { "tristate", (uint32_t)offsetof(ui::CheckBox, tristate), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[1] },
-    { "indeterminate", (uint32_t)offsetof(ui::CheckBox, indeterminate), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[2] },
-    { "disabled", (uint32_t)offsetof(ui::CheckBox, disabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[3] },
-    { "text", (uint32_t)offsetof(ui::CheckBox, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[4] },
-    { "font", (uint32_t)offsetof(ui::CheckBox, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[5] },
-    { "font_size", (uint32_t)offsetof(ui::CheckBox, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[6] },
-    { "text_color", (uint32_t)offsetof(ui::CheckBox, text_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[7] },
-    { "icon_checked", (uint32_t)offsetof(ui::CheckBox, icon_checked), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[8] },
-    { "icon_unchecked", (uint32_t)offsetof(ui::CheckBox, icon_unchecked), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[9] },
-    { "icon_indeterminate", (uint32_t)offsetof(ui::CheckBox, icon_indeterminate), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[10] },
-    { "box_position", (uint32_t)offsetof(ui::CheckBox, box_position), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[11] },
-    { "state", (uint32_t)offsetof(ui::CheckBox, state), MQ_TK_ENUM, 2420402546u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[12] },
+    { "checked", (uint32_t)offsetof(ui::CheckBox, checked), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[0], MQ_TK_BOOL },
+    { "tristate", (uint32_t)offsetof(ui::CheckBox, tristate), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[1], MQ_TK_BOOL },
+    { "indeterminate", (uint32_t)offsetof(ui::CheckBox, indeterminate), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[2], MQ_TK_BOOL },
+    { "disabled", (uint32_t)offsetof(ui::CheckBox, disabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[3], MQ_TK_BOOL },
+    { "text", (uint32_t)offsetof(ui::CheckBox, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[4], MQ_TK_BOOL },
+    { "font", (uint32_t)offsetof(ui::CheckBox, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[5], MQ_TK_BOOL },
+    { "font_size", (uint32_t)offsetof(ui::CheckBox, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[6], MQ_TK_BOOL },
+    { "text_color", (uint32_t)offsetof(ui::CheckBox, text_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[7], MQ_TK_BOOL },
+    { "icon_checked", (uint32_t)offsetof(ui::CheckBox, icon_checked), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[8], MQ_TK_BOOL },
+    { "icon_unchecked", (uint32_t)offsetof(ui::CheckBox, icon_unchecked), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[9], MQ_TK_BOOL },
+    { "icon_indeterminate", (uint32_t)offsetof(ui::CheckBox, icon_indeterminate), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[10], MQ_TK_BOOL },
+    { "box_position", (uint32_t)offsetof(ui::CheckBox, box_position), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[11], MQ_TK_BOOL },
+    { "state", (uint32_t)offsetof(ui::CheckBox, state), MQ_TK_ENUM, 2420402546u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_CheckBox[12], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_Container_mode_getf(const void* p) { const auto& s = *static_cast<const ui::Container*>(p); return static_cast<double>(static_cast<int64_t>(s.mode)); }
@@ -4971,14 +5023,14 @@ static const mq_field_accessor mq_acc_ui_Container[] = {
     { mq_acc_ui_Container_fit_content_getf, mq_acc_ui_Container_fit_content_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_Container[] = {
-    { "mode", (uint32_t)offsetof(ui::Container, mode), MQ_TK_ENUM, 3458834513u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[0] },
-    { "padding", (uint32_t)offsetof(ui::Container, padding), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[1] },
-    { "spacing", (uint32_t)offsetof(ui::Container, spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[2] },
-    { "align_main", (uint32_t)offsetof(ui::Container, align_main), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[3] },
-    { "align_cross", (uint32_t)offsetof(ui::Container, align_cross), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[4] },
-    { "columns", (uint32_t)offsetof(ui::Container, columns), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[5] },
-    { "grid_cell", (uint32_t)offsetof(ui::Container, grid_cell), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[6] },
-    { "fit_content", (uint32_t)offsetof(ui::Container, fit_content), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[7] },
+    { "mode", (uint32_t)offsetof(ui::Container, mode), MQ_TK_ENUM, 3458834513u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[0], MQ_TK_BOOL },
+    { "padding", (uint32_t)offsetof(ui::Container, padding), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[1], MQ_TK_BOOL },
+    { "spacing", (uint32_t)offsetof(ui::Container, spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[2], MQ_TK_BOOL },
+    { "align_main", (uint32_t)offsetof(ui::Container, align_main), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[3], MQ_TK_BOOL },
+    { "align_cross", (uint32_t)offsetof(ui::Container, align_cross), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[4], MQ_TK_BOOL },
+    { "columns", (uint32_t)offsetof(ui::Container, columns), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[5], MQ_TK_BOOL },
+    { "grid_cell", (uint32_t)offsetof(ui::Container, grid_cell), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[6], MQ_TK_BOOL },
+    { "fit_content", (uint32_t)offsetof(ui::Container, fit_content), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Container[7], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_Control_anchor_preset_getf(const void* p) { const auto& s = *static_cast<const ui::Control*>(p); return static_cast<double>(static_cast<int64_t>(s.anchor_preset)); }
@@ -5032,22 +5084,22 @@ static const mq_field_accessor mq_acc_ui_Control[] = {
     { mq_acc_ui_Control_rotation_getf, mq_acc_ui_Control_rotation_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_Control[] = {
-    { "anchor_preset", (uint32_t)offsetof(ui::Control, anchor_preset), MQ_TK_ENUM, 1385295158u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[0] },
-    { "anchor_min", (uint32_t)offsetof(ui::Control, anchor_min), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[1] },
-    { "anchor_max", (uint32_t)offsetof(ui::Control, anchor_max), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[2] },
-    { "offset_min", (uint32_t)offsetof(ui::Control, offset_min), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[3] },
-    { "offset_max", (uint32_t)offsetof(ui::Control, offset_max), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[4] },
-    { "pivot", (uint32_t)offsetof(ui::Control, pivot), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[5] },
-    { "min_size", (uint32_t)offsetof(ui::Control, min_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[6] },
-    { "max_size", (uint32_t)offsetof(ui::Control, max_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[7] },
-    { "size_flags_h", (uint32_t)offsetof(ui::Control, size_flags_h), MQ_TK_ENUM, 3528633672u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[8] },
-    { "size_flags_v", (uint32_t)offsetof(ui::Control, size_flags_v), MQ_TK_ENUM, 3528633672u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[9] },
-    { "visible", (uint32_t)offsetof(ui::Control, visible), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[10] },
-    { "mouse_filter", (uint32_t)offsetof(ui::Control, mouse_filter), MQ_TK_ENUM, 2414255908u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[11] },
-    { "z_index", (uint32_t)offsetof(ui::Control, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[12] },
-    { "rect", (uint32_t)offsetof(ui::Control, rect), MQ_TK_STRUCT, 1842732857u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[13] },
-    { "scale", (uint32_t)offsetof(ui::Control, scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[14] },
-    { "rotation", (uint32_t)offsetof(ui::Control, rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[15] },
+    { "anchor_preset", (uint32_t)offsetof(ui::Control, anchor_preset), MQ_TK_ENUM, 1385295158u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[0], MQ_TK_BOOL },
+    { "anchor_min", (uint32_t)offsetof(ui::Control, anchor_min), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[1], MQ_TK_BOOL },
+    { "anchor_max", (uint32_t)offsetof(ui::Control, anchor_max), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[2], MQ_TK_BOOL },
+    { "offset_min", (uint32_t)offsetof(ui::Control, offset_min), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[3], MQ_TK_BOOL },
+    { "offset_max", (uint32_t)offsetof(ui::Control, offset_max), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[4], MQ_TK_BOOL },
+    { "pivot", (uint32_t)offsetof(ui::Control, pivot), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[5], MQ_TK_BOOL },
+    { "min_size", (uint32_t)offsetof(ui::Control, min_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[6], MQ_TK_BOOL },
+    { "max_size", (uint32_t)offsetof(ui::Control, max_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[7], MQ_TK_BOOL },
+    { "size_flags_h", (uint32_t)offsetof(ui::Control, size_flags_h), MQ_TK_ENUM, 3528633672u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[8], MQ_TK_BOOL },
+    { "size_flags_v", (uint32_t)offsetof(ui::Control, size_flags_v), MQ_TK_ENUM, 3528633672u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[9], MQ_TK_BOOL },
+    { "visible", (uint32_t)offsetof(ui::Control, visible), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[10], MQ_TK_BOOL },
+    { "mouse_filter", (uint32_t)offsetof(ui::Control, mouse_filter), MQ_TK_ENUM, 2414255908u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[11], MQ_TK_BOOL },
+    { "z_index", (uint32_t)offsetof(ui::Control, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[12], MQ_TK_BOOL },
+    { "rect", (uint32_t)offsetof(ui::Control, rect), MQ_TK_STRUCT, 1842732857u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[13], MQ_TK_BOOL },
+    { "scale", (uint32_t)offsetof(ui::Control, scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[14], MQ_TK_BOOL },
+    { "rotation", (uint32_t)offsetof(ui::Control, rotation), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Control[15], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_ui_EditBox_text_gets(const void* p) { const auto& s = *static_cast<const ui::EditBox*>(p); return s.text.c_str(); }
@@ -5135,32 +5187,32 @@ static const mq_field_accessor mq_acc_ui_EditBox[] = {
     { mq_acc_ui_EditBox_ime_composing_getf, mq_acc_ui_EditBox_ime_composing_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_EditBox[] = {
-    { "text", (uint32_t)offsetof(ui::EditBox, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[0] },
-    { "placeholder", (uint32_t)offsetof(ui::EditBox, placeholder), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[1] },
-    { "line_mode", (uint32_t)offsetof(ui::EditBox, line_mode), MQ_TK_ENUM, 450189638u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[2] },
-    { "max_length", (uint32_t)offsetof(ui::EditBox, max_length), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[3] },
-    { "editable", (uint32_t)offsetof(ui::EditBox, editable), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[4] },
-    { "secret", (uint32_t)offsetof(ui::EditBox, secret), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[5] },
-    { "secret_char", (uint32_t)offsetof(ui::EditBox, secret_char), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[6] },
-    { "select_all_on_focus", (uint32_t)offsetof(ui::EditBox, select_all_on_focus), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[7] },
-    { "clear_button", (uint32_t)offsetof(ui::EditBox, clear_button), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[8] },
-    { "text_color", (uint32_t)offsetof(ui::EditBox, text_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[9] },
-    { "placeholder_color", (uint32_t)offsetof(ui::EditBox, placeholder_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[10] },
-    { "selection_color", (uint32_t)offsetof(ui::EditBox, selection_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[11] },
-    { "caret_color", (uint32_t)offsetof(ui::EditBox, caret_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[12] },
-    { "caret_width", (uint32_t)offsetof(ui::EditBox, caret_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[13] },
-    { "font", (uint32_t)offsetof(ui::EditBox, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[14] },
-    { "font_size", (uint32_t)offsetof(ui::EditBox, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[15] },
-    { "align", (uint32_t)offsetof(ui::EditBox, align), MQ_TK_ENUM, 3667898117u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[16] },
-    { "overflow", (uint32_t)offsetof(ui::EditBox, overflow), MQ_TK_ENUM, 752426990u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[17] },
-    { "wrap_mode", (uint32_t)offsetof(ui::EditBox, wrap_mode), MQ_TK_ENUM, 4215617008u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[18] },
-    { "line_spacing", (uint32_t)offsetof(ui::EditBox, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[19] },
-    { "caret_pos", (uint32_t)offsetof(ui::EditBox, caret_pos), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[20] },
-    { "sel_start", (uint32_t)offsetof(ui::EditBox, sel_start), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[21] },
-    { "sel_end", (uint32_t)offsetof(ui::EditBox, sel_end), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[22] },
-    { "scroll_offset", (uint32_t)offsetof(ui::EditBox, scroll_offset), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[23] },
-    { "focused", (uint32_t)offsetof(ui::EditBox, focused), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[24] },
-    { "ime_composing", (uint32_t)offsetof(ui::EditBox, ime_composing), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[25] },
+    { "text", (uint32_t)offsetof(ui::EditBox, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[0], MQ_TK_BOOL },
+    { "placeholder", (uint32_t)offsetof(ui::EditBox, placeholder), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[1], MQ_TK_BOOL },
+    { "line_mode", (uint32_t)offsetof(ui::EditBox, line_mode), MQ_TK_ENUM, 450189638u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[2], MQ_TK_BOOL },
+    { "max_length", (uint32_t)offsetof(ui::EditBox, max_length), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[3], MQ_TK_BOOL },
+    { "editable", (uint32_t)offsetof(ui::EditBox, editable), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[4], MQ_TK_BOOL },
+    { "secret", (uint32_t)offsetof(ui::EditBox, secret), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[5], MQ_TK_BOOL },
+    { "secret_char", (uint32_t)offsetof(ui::EditBox, secret_char), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[6], MQ_TK_BOOL },
+    { "select_all_on_focus", (uint32_t)offsetof(ui::EditBox, select_all_on_focus), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[7], MQ_TK_BOOL },
+    { "clear_button", (uint32_t)offsetof(ui::EditBox, clear_button), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[8], MQ_TK_BOOL },
+    { "text_color", (uint32_t)offsetof(ui::EditBox, text_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[9], MQ_TK_BOOL },
+    { "placeholder_color", (uint32_t)offsetof(ui::EditBox, placeholder_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[10], MQ_TK_BOOL },
+    { "selection_color", (uint32_t)offsetof(ui::EditBox, selection_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[11], MQ_TK_BOOL },
+    { "caret_color", (uint32_t)offsetof(ui::EditBox, caret_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[12], MQ_TK_BOOL },
+    { "caret_width", (uint32_t)offsetof(ui::EditBox, caret_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[13], MQ_TK_BOOL },
+    { "font", (uint32_t)offsetof(ui::EditBox, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[14], MQ_TK_BOOL },
+    { "font_size", (uint32_t)offsetof(ui::EditBox, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[15], MQ_TK_BOOL },
+    { "align", (uint32_t)offsetof(ui::EditBox, align), MQ_TK_ENUM, 3667898117u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[16], MQ_TK_BOOL },
+    { "overflow", (uint32_t)offsetof(ui::EditBox, overflow), MQ_TK_ENUM, 752426990u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[17], MQ_TK_BOOL },
+    { "wrap_mode", (uint32_t)offsetof(ui::EditBox, wrap_mode), MQ_TK_ENUM, 4215617008u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[18], MQ_TK_BOOL },
+    { "line_spacing", (uint32_t)offsetof(ui::EditBox, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[19], MQ_TK_BOOL },
+    { "caret_pos", (uint32_t)offsetof(ui::EditBox, caret_pos), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[20], MQ_TK_BOOL },
+    { "sel_start", (uint32_t)offsetof(ui::EditBox, sel_start), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[21], MQ_TK_BOOL },
+    { "sel_end", (uint32_t)offsetof(ui::EditBox, sel_end), MQ_TK_I32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[22], MQ_TK_BOOL },
+    { "scroll_offset", (uint32_t)offsetof(ui::EditBox, scroll_offset), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[23], MQ_TK_BOOL },
+    { "focused", (uint32_t)offsetof(ui::EditBox, focused), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[24], MQ_TK_BOOL },
+    { "ime_composing", (uint32_t)offsetof(ui::EditBox, ime_composing), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_EditBox[25], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_FlexBox_direction_getf(const void* p) { const auto& s = *static_cast<const ui::FlexBox*>(p); return static_cast<double>(static_cast<int64_t>(s.direction)); }
@@ -5196,16 +5248,16 @@ static const mq_field_accessor mq_acc_ui_FlexBox[] = {
     { mq_acc_ui_FlexBox_dirty_getf, mq_acc_ui_FlexBox_dirty_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_FlexBox[] = {
-    { "direction", (uint32_t)offsetof(ui::FlexBox, direction), MQ_TK_ENUM, 357432953u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[0] },
-    { "wrap", (uint32_t)offsetof(ui::FlexBox, wrap), MQ_TK_ENUM, 1917247420u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[1] },
-    { "justify_content", (uint32_t)offsetof(ui::FlexBox, justify_content), MQ_TK_ENUM, 1390300838u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[2] },
-    { "align_items", (uint32_t)offsetof(ui::FlexBox, align_items), MQ_TK_ENUM, 4183022536u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[3] },
-    { "align_content", (uint32_t)offsetof(ui::FlexBox, align_content), MQ_TK_ENUM, 189175393u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[4] },
-    { "gap_main", (uint32_t)offsetof(ui::FlexBox, gap_main), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[5] },
-    { "gap_cross", (uint32_t)offsetof(ui::FlexBox, gap_cross), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[6] },
-    { "padding", (uint32_t)offsetof(ui::FlexBox, padding), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[7] },
-    { "reverse_safe", (uint32_t)offsetof(ui::FlexBox, reverse_safe), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[8] },
-    { "dirty", (uint32_t)offsetof(ui::FlexBox, dirty), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[9] },
+    { "direction", (uint32_t)offsetof(ui::FlexBox, direction), MQ_TK_ENUM, 357432953u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[0], MQ_TK_BOOL },
+    { "wrap", (uint32_t)offsetof(ui::FlexBox, wrap), MQ_TK_ENUM, 1917247420u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[1], MQ_TK_BOOL },
+    { "justify_content", (uint32_t)offsetof(ui::FlexBox, justify_content), MQ_TK_ENUM, 1390300838u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[2], MQ_TK_BOOL },
+    { "align_items", (uint32_t)offsetof(ui::FlexBox, align_items), MQ_TK_ENUM, 4183022536u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[3], MQ_TK_BOOL },
+    { "align_content", (uint32_t)offsetof(ui::FlexBox, align_content), MQ_TK_ENUM, 189175393u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[4], MQ_TK_BOOL },
+    { "gap_main", (uint32_t)offsetof(ui::FlexBox, gap_main), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[5], MQ_TK_BOOL },
+    { "gap_cross", (uint32_t)offsetof(ui::FlexBox, gap_cross), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[6], MQ_TK_BOOL },
+    { "padding", (uint32_t)offsetof(ui::FlexBox, padding), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[7], MQ_TK_BOOL },
+    { "reverse_safe", (uint32_t)offsetof(ui::FlexBox, reverse_safe), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[8], MQ_TK_BOOL },
+    { "dirty", (uint32_t)offsetof(ui::FlexBox, dirty), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexBox[9], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_FlexItem_grow_getf(const void* p) { const auto& s = *static_cast<const ui::FlexItem*>(p); return static_cast<double>(s.grow); }
@@ -5235,14 +5287,14 @@ static const mq_field_accessor mq_acc_ui_FlexItem[] = {
     { mq_acc_ui_FlexItem_max_main_getf, mq_acc_ui_FlexItem_max_main_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_FlexItem[] = {
-    { "grow", (uint32_t)offsetof(ui::FlexItem, grow), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[0] },
-    { "shrink", (uint32_t)offsetof(ui::FlexItem, shrink), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[1] },
-    { "basis_mode", (uint32_t)offsetof(ui::FlexItem, basis_mode), MQ_TK_ENUM, 4147169845u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[2] },
-    { "basis_value", (uint32_t)offsetof(ui::FlexItem, basis_value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[3] },
-    { "align_self", (uint32_t)offsetof(ui::FlexItem, align_self), MQ_TK_ENUM, 2309682278u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[4] },
-    { "order", (uint32_t)offsetof(ui::FlexItem, order), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[5] },
-    { "min_main", (uint32_t)offsetof(ui::FlexItem, min_main), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[6] },
-    { "max_main", (uint32_t)offsetof(ui::FlexItem, max_main), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[7] },
+    { "grow", (uint32_t)offsetof(ui::FlexItem, grow), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[0], MQ_TK_BOOL },
+    { "shrink", (uint32_t)offsetof(ui::FlexItem, shrink), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[1], MQ_TK_BOOL },
+    { "basis_mode", (uint32_t)offsetof(ui::FlexItem, basis_mode), MQ_TK_ENUM, 4147169845u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[2], MQ_TK_BOOL },
+    { "basis_value", (uint32_t)offsetof(ui::FlexItem, basis_value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[3], MQ_TK_BOOL },
+    { "align_self", (uint32_t)offsetof(ui::FlexItem, align_self), MQ_TK_ENUM, 2309682278u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[4], MQ_TK_BOOL },
+    { "order", (uint32_t)offsetof(ui::FlexItem, order), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[5], MQ_TK_BOOL },
+    { "min_main", (uint32_t)offsetof(ui::FlexItem, min_main), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[6], MQ_TK_BOOL },
+    { "max_main", (uint32_t)offsetof(ui::FlexItem, max_main), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_FlexItem[7], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_ui_Image_texture_gets(const void* p) { const auto& s = *static_cast<const ui::Image*>(p); return s.texture.c_str(); }
@@ -5277,15 +5329,15 @@ static const mq_field_accessor mq_acc_ui_Image[] = {
     { 0, 0, 0, 0, mq_acc_ui_Image_texture_size_getp, mq_acc_ui_Image_texture_size_getmp },
 };
 static const mq_field_desc mq_fields_ui_Image[] = {
-    { "texture", (uint32_t)offsetof(ui::Image, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[0] },
-    { "region", (uint32_t)offsetof(ui::Image, region), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[1] },
-    { "modulate", (uint32_t)offsetof(ui::Image, modulate), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[2] },
-    { "stretch_mode", (uint32_t)offsetof(ui::Image, stretch_mode), MQ_TK_ENUM, 2031275343u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[3] },
-    { "flip_h", (uint32_t)offsetof(ui::Image, flip_h), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[4] },
-    { "flip_v", (uint32_t)offsetof(ui::Image, flip_v), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[5] },
-    { "tile_scale", (uint32_t)offsetof(ui::Image, tile_scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[6] },
-    { "nine_patch_margin", (uint32_t)offsetof(ui::Image, nine_patch_margin), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[7] },
-    { "texture_size", (uint32_t)offsetof(ui::Image, texture_size), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[8] },
+    { "texture", (uint32_t)offsetof(ui::Image, texture), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[0], MQ_TK_BOOL },
+    { "region", (uint32_t)offsetof(ui::Image, region), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[1], MQ_TK_BOOL },
+    { "modulate", (uint32_t)offsetof(ui::Image, modulate), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[2], MQ_TK_BOOL },
+    { "stretch_mode", (uint32_t)offsetof(ui::Image, stretch_mode), MQ_TK_ENUM, 2031275343u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[3], MQ_TK_BOOL },
+    { "flip_h", (uint32_t)offsetof(ui::Image, flip_h), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[4], MQ_TK_BOOL },
+    { "flip_v", (uint32_t)offsetof(ui::Image, flip_v), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[5], MQ_TK_BOOL },
+    { "tile_scale", (uint32_t)offsetof(ui::Image, tile_scale), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[6], MQ_TK_BOOL },
+    { "nine_patch_margin", (uint32_t)offsetof(ui::Image, nine_patch_margin), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[7], MQ_TK_BOOL },
+    { "texture_size", (uint32_t)offsetof(ui::Image, texture_size), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Image[8], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_ui_ListView_item_template_getp(const void* p) { const auto& s = *static_cast<const ui::ListView*>(p); return &s.item_template; }
@@ -5442,55 +5494,55 @@ static const mq_field_accessor mq_acc_ui_ListView[] = {
     { mq_acc_ui_ListView_content_alpha_getf, mq_acc_ui_ListView_content_alpha_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_ListView[] = {
-    { "item_template", (uint32_t)offsetof(ui::ListView, item_template), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[0] },
-    { "data_source", (uint32_t)offsetof(ui::ListView, data_source), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[1] },
-    { "item_count", (uint32_t)offsetof(ui::ListView, item_count), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[2] },
-    { "item_extent", (uint32_t)offsetof(ui::ListView, item_extent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[3] },
-    { "orientation", (uint32_t)offsetof(ui::ListView, orientation), MQ_TK_ENUM, 1035951539u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[4] },
-    { "spacing", (uint32_t)offsetof(ui::ListView, spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[5] },
-    { "overscan", (uint32_t)offsetof(ui::ListView, overscan), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[6] },
-    { "selection_mode", (uint32_t)offsetof(ui::ListView, selection_mode), MQ_TK_ENUM, 3220632740u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[7] },
-    { "selected_index", (uint32_t)offsetof(ui::ListView, selected_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[8] },
-    { "scroll", (uint32_t)offsetof(ui::ListView, scroll), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[9] },
-    { "pool_size", (uint32_t)offsetof(ui::ListView, pool_size), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[10] },
-    { "text", (uint32_t)offsetof(ui::ListView, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[11] },
-    { "font", (uint32_t)offsetof(ui::ListView, font), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[12] },
-    { "font_size", (uint32_t)offsetof(ui::ListView, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[13] },
-    { "text_color", (uint32_t)offsetof(ui::ListView, text_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[14] },
-    { "padding", (uint32_t)offsetof(ui::ListView, padding), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[15] },
-    { "line_spacing", (uint32_t)offsetof(ui::ListView, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[16] },
-    { "wrap", (uint32_t)offsetof(ui::ListView, wrap), MQ_TK_ENUM, 1869600876u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[17] },
-    { "clip_content", (uint32_t)offsetof(ui::ListView, clip_content), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[18] },
-    { "scroll_pos", (uint32_t)offsetof(ui::ListView, scroll_pos), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[19] },
-    { "wheel_step", (uint32_t)offsetof(ui::ListView, wheel_step), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[20] },
-    { "show_scrollbar", (uint32_t)offsetof(ui::ListView, show_scrollbar), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[21] },
-    { "scrollbar_width", (uint32_t)offsetof(ui::ListView, scrollbar_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[22] },
-    { "scrollbar_margin", (uint32_t)offsetof(ui::ListView, scrollbar_margin), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[23] },
-    { "scrollbar_color", (uint32_t)offsetof(ui::ListView, scrollbar_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[24] },
-    { "scrollbar_track_color", (uint32_t)offsetof(ui::ListView, scrollbar_track_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[25] },
-    { "show_scroll_percent", (uint32_t)offsetof(ui::ListView, show_scroll_percent), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[26] },
-    { "scroll_percent", (uint32_t)offsetof(ui::ListView, scroll_percent), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[27] },
-    { "scroll_label", (uint32_t)offsetof(ui::ListView, scroll_label), MQ_TK_ENTITY_REF, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[28] },
-    { "scroll_offset", (uint32_t)offsetof(ui::ListView, scroll_offset), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[29] },
-    { "content_height", (uint32_t)offsetof(ui::ListView, content_height), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[30] },
-    { "content_root", (uint32_t)offsetof(ui::ListView, content_root), MQ_TK_ENTITY_REF, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[31] },
-    { "content", (uint32_t)offsetof(ui::ListView, content), MQ_TK_ENTITY_REF, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[32] },
-    { "dragging", (uint32_t)offsetof(ui::ListView, dragging), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[33] },
-    { "drag_start_y", (uint32_t)offsetof(ui::ListView, drag_start_y), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[34] },
-    { "drag_start_scroll", (uint32_t)offsetof(ui::ListView, drag_start_scroll), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[35] },
-    { "scrollbar_dragging", (uint32_t)offsetof(ui::ListView, scrollbar_dragging), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[36] },
-    { "scrollbar_drag_start_y", (uint32_t)offsetof(ui::ListView, scrollbar_drag_start_y), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[37] },
-    { "drag_last_y", (uint32_t)offsetof(ui::ListView, drag_last_y), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[38] },
-    { "scroll_velocity", (uint32_t)offsetof(ui::ListView, scroll_velocity), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[39] },
-    { "inertia", (uint32_t)offsetof(ui::ListView, inertia), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[40] },
-    { "friction", (uint32_t)offsetof(ui::ListView, friction), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[41] },
-    { "fade_top", (uint32_t)offsetof(ui::ListView, fade_top), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[42] },
-    { "fade_bottom", (uint32_t)offsetof(ui::ListView, fade_bottom), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[43] },
-    { "fade_left", (uint32_t)offsetof(ui::ListView, fade_left), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[44] },
-    { "fade_right", (uint32_t)offsetof(ui::ListView, fade_right), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[45] },
-    { "fade_curve", (uint32_t)offsetof(ui::ListView, fade_curve), MQ_TK_ENUM, 2555815200u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[46] },
-    { "fade_unit", (uint32_t)offsetof(ui::ListView, fade_unit), MQ_TK_ENUM, 868027883u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[47] },
-    { "content_alpha", (uint32_t)offsetof(ui::ListView, content_alpha), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[48] },
+    { "item_template", (uint32_t)offsetof(ui::ListView, item_template), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[0], MQ_TK_BOOL },
+    { "data_source", (uint32_t)offsetof(ui::ListView, data_source), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[1], MQ_TK_BOOL },
+    { "item_count", (uint32_t)offsetof(ui::ListView, item_count), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[2], MQ_TK_BOOL },
+    { "item_extent", (uint32_t)offsetof(ui::ListView, item_extent), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[3], MQ_TK_BOOL },
+    { "orientation", (uint32_t)offsetof(ui::ListView, orientation), MQ_TK_ENUM, 1035951539u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[4], MQ_TK_BOOL },
+    { "spacing", (uint32_t)offsetof(ui::ListView, spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[5], MQ_TK_BOOL },
+    { "overscan", (uint32_t)offsetof(ui::ListView, overscan), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[6], MQ_TK_BOOL },
+    { "selection_mode", (uint32_t)offsetof(ui::ListView, selection_mode), MQ_TK_ENUM, 3220632740u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[7], MQ_TK_BOOL },
+    { "selected_index", (uint32_t)offsetof(ui::ListView, selected_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[8], MQ_TK_BOOL },
+    { "scroll", (uint32_t)offsetof(ui::ListView, scroll), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[9], MQ_TK_BOOL },
+    { "pool_size", (uint32_t)offsetof(ui::ListView, pool_size), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[10], MQ_TK_BOOL },
+    { "text", (uint32_t)offsetof(ui::ListView, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[11], MQ_TK_BOOL },
+    { "font", (uint32_t)offsetof(ui::ListView, font), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[12], MQ_TK_BOOL },
+    { "font_size", (uint32_t)offsetof(ui::ListView, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[13], MQ_TK_BOOL },
+    { "text_color", (uint32_t)offsetof(ui::ListView, text_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[14], MQ_TK_BOOL },
+    { "padding", (uint32_t)offsetof(ui::ListView, padding), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[15], MQ_TK_BOOL },
+    { "line_spacing", (uint32_t)offsetof(ui::ListView, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[16], MQ_TK_BOOL },
+    { "wrap", (uint32_t)offsetof(ui::ListView, wrap), MQ_TK_ENUM, 1869600876u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[17], MQ_TK_BOOL },
+    { "clip_content", (uint32_t)offsetof(ui::ListView, clip_content), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[18], MQ_TK_BOOL },
+    { "scroll_pos", (uint32_t)offsetof(ui::ListView, scroll_pos), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[19], MQ_TK_BOOL },
+    { "wheel_step", (uint32_t)offsetof(ui::ListView, wheel_step), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[20], MQ_TK_BOOL },
+    { "show_scrollbar", (uint32_t)offsetof(ui::ListView, show_scrollbar), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[21], MQ_TK_BOOL },
+    { "scrollbar_width", (uint32_t)offsetof(ui::ListView, scrollbar_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[22], MQ_TK_BOOL },
+    { "scrollbar_margin", (uint32_t)offsetof(ui::ListView, scrollbar_margin), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[23], MQ_TK_BOOL },
+    { "scrollbar_color", (uint32_t)offsetof(ui::ListView, scrollbar_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[24], MQ_TK_BOOL },
+    { "scrollbar_track_color", (uint32_t)offsetof(ui::ListView, scrollbar_track_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[25], MQ_TK_BOOL },
+    { "show_scroll_percent", (uint32_t)offsetof(ui::ListView, show_scroll_percent), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[26], MQ_TK_BOOL },
+    { "scroll_percent", (uint32_t)offsetof(ui::ListView, scroll_percent), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[27], MQ_TK_BOOL },
+    { "scroll_label", (uint32_t)offsetof(ui::ListView, scroll_label), MQ_TK_ENTITY_REF, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[28], MQ_TK_BOOL },
+    { "scroll_offset", (uint32_t)offsetof(ui::ListView, scroll_offset), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[29], MQ_TK_BOOL },
+    { "content_height", (uint32_t)offsetof(ui::ListView, content_height), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[30], MQ_TK_BOOL },
+    { "content_root", (uint32_t)offsetof(ui::ListView, content_root), MQ_TK_ENTITY_REF, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[31], MQ_TK_BOOL },
+    { "content", (uint32_t)offsetof(ui::ListView, content), MQ_TK_ENTITY_REF, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[32], MQ_TK_BOOL },
+    { "dragging", (uint32_t)offsetof(ui::ListView, dragging), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[33], MQ_TK_BOOL },
+    { "drag_start_y", (uint32_t)offsetof(ui::ListView, drag_start_y), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[34], MQ_TK_BOOL },
+    { "drag_start_scroll", (uint32_t)offsetof(ui::ListView, drag_start_scroll), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[35], MQ_TK_BOOL },
+    { "scrollbar_dragging", (uint32_t)offsetof(ui::ListView, scrollbar_dragging), MQ_TK_BOOL, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[36], MQ_TK_BOOL },
+    { "scrollbar_drag_start_y", (uint32_t)offsetof(ui::ListView, scrollbar_drag_start_y), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[37], MQ_TK_BOOL },
+    { "drag_last_y", (uint32_t)offsetof(ui::ListView, drag_last_y), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[38], MQ_TK_BOOL },
+    { "scroll_velocity", (uint32_t)offsetof(ui::ListView, scroll_velocity), MQ_TK_F32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[39], MQ_TK_BOOL },
+    { "inertia", (uint32_t)offsetof(ui::ListView, inertia), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[40], MQ_TK_BOOL },
+    { "friction", (uint32_t)offsetof(ui::ListView, friction), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[41], MQ_TK_BOOL },
+    { "fade_top", (uint32_t)offsetof(ui::ListView, fade_top), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[42], MQ_TK_BOOL },
+    { "fade_bottom", (uint32_t)offsetof(ui::ListView, fade_bottom), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[43], MQ_TK_BOOL },
+    { "fade_left", (uint32_t)offsetof(ui::ListView, fade_left), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[44], MQ_TK_BOOL },
+    { "fade_right", (uint32_t)offsetof(ui::ListView, fade_right), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[45], MQ_TK_BOOL },
+    { "fade_curve", (uint32_t)offsetof(ui::ListView, fade_curve), MQ_TK_ENUM, 2555815200u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[46], MQ_TK_BOOL },
+    { "fade_unit", (uint32_t)offsetof(ui::ListView, fade_unit), MQ_TK_ENUM, 868027883u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[47], MQ_TK_BOOL },
+    { "content_alpha", (uint32_t)offsetof(ui::ListView, content_alpha), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ListView[48], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_Mask_mask_mode_getf(const void* p) { const auto& s = *static_cast<const ui::Mask*>(p); return static_cast<double>(static_cast<int64_t>(s.mask_mode)); }
@@ -5526,16 +5578,16 @@ static const mq_field_accessor mq_acc_ui_Mask[] = {
     { mq_acc_ui_Mask_feather_getf, mq_acc_ui_Mask_feather_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_Mask[] = {
-    { "mask_mode", (uint32_t)offsetof(ui::Mask, mask_mode), MQ_TK_ENUM, 2955577236u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[0] },
-    { "clip_children", (uint32_t)offsetof(ui::Mask, clip_children), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[1] },
-    { "corner_radius", (uint32_t)offsetof(ui::Mask, corner_radius), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[2] },
-    { "mask_texture", (uint32_t)offsetof(ui::Mask, mask_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[3] },
-    { "texture_channel", (uint32_t)offsetof(ui::Mask, texture_channel), MQ_TK_ENUM, 3613271938u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[4] },
-    { "invert", (uint32_t)offsetof(ui::Mask, invert), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[5] },
-    { "stencil_ref", (uint32_t)offsetof(ui::Mask, stencil_ref), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[6] },
-    { "stencil_write", (uint32_t)offsetof(ui::Mask, stencil_write), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[7] },
-    { "stencil_compare", (uint32_t)offsetof(ui::Mask, stencil_compare), MQ_TK_ENUM, 2014811752u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[8] },
-    { "feather", (uint32_t)offsetof(ui::Mask, feather), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[9] },
+    { "mask_mode", (uint32_t)offsetof(ui::Mask, mask_mode), MQ_TK_ENUM, 2955577236u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[0], MQ_TK_BOOL },
+    { "clip_children", (uint32_t)offsetof(ui::Mask, clip_children), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[1], MQ_TK_BOOL },
+    { "corner_radius", (uint32_t)offsetof(ui::Mask, corner_radius), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[2], MQ_TK_BOOL },
+    { "mask_texture", (uint32_t)offsetof(ui::Mask, mask_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[3], MQ_TK_BOOL },
+    { "texture_channel", (uint32_t)offsetof(ui::Mask, texture_channel), MQ_TK_ENUM, 3613271938u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[4], MQ_TK_BOOL },
+    { "invert", (uint32_t)offsetof(ui::Mask, invert), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[5], MQ_TK_BOOL },
+    { "stencil_ref", (uint32_t)offsetof(ui::Mask, stencil_ref), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[6], MQ_TK_BOOL },
+    { "stencil_write", (uint32_t)offsetof(ui::Mask, stencil_write), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[7], MQ_TK_BOOL },
+    { "stencil_compare", (uint32_t)offsetof(ui::Mask, stencil_compare), MQ_TK_ENUM, 2014811752u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[8], MQ_TK_BOOL },
+    { "feather", (uint32_t)offsetof(ui::Mask, feather), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Mask[9], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_PageView_current_page_getf(const void* p) { const auto& s = *static_cast<const ui::PageView*>(p); return static_cast<double>(s.current_page); }
@@ -5580,19 +5632,19 @@ static const mq_field_accessor mq_acc_ui_PageView[] = {
     { 0, 0, 0, 0, mq_acc_ui_PageView_current_node_getp, mq_acc_ui_PageView_current_node_getmp },
 };
 static const mq_field_desc mq_fields_ui_PageView[] = {
-    { "current_page", (uint32_t)offsetof(ui::PageView, current_page), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[0] },
-    { "direction", (uint32_t)offsetof(ui::PageView, direction), MQ_TK_ENUM, 464382003u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[1] },
-    { "loop", (uint32_t)offsetof(ui::PageView, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[2] },
-    { "transition", (uint32_t)offsetof(ui::PageView, transition), MQ_TK_ENUM, 1742345199u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[3] },
-    { "transition_time", (uint32_t)offsetof(ui::PageView, transition_time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[4] },
-    { "drag_threshold", (uint32_t)offsetof(ui::PageView, drag_threshold), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[5] },
-    { "fling_threshold", (uint32_t)offsetof(ui::PageView, fling_threshold), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[6] },
-    { "deadzone", (uint32_t)offsetof(ui::PageView, deadzone), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[7] },
-    { "snap", (uint32_t)offsetof(ui::PageView, snap), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[8] },
-    { "clip_content", (uint32_t)offsetof(ui::PageView, clip_content), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[9] },
-    { "page_count", (uint32_t)offsetof(ui::PageView, page_count), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[10] },
-    { "page_ratio", (uint32_t)offsetof(ui::PageView, page_ratio), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[11] },
-    { "current_node", (uint32_t)offsetof(ui::PageView, current_node), MQ_TK_ENTITY_REF, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[12] },
+    { "current_page", (uint32_t)offsetof(ui::PageView, current_page), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[0], MQ_TK_BOOL },
+    { "direction", (uint32_t)offsetof(ui::PageView, direction), MQ_TK_ENUM, 464382003u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[1], MQ_TK_BOOL },
+    { "loop", (uint32_t)offsetof(ui::PageView, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[2], MQ_TK_BOOL },
+    { "transition", (uint32_t)offsetof(ui::PageView, transition), MQ_TK_ENUM, 1742345199u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[3], MQ_TK_BOOL },
+    { "transition_time", (uint32_t)offsetof(ui::PageView, transition_time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[4], MQ_TK_BOOL },
+    { "drag_threshold", (uint32_t)offsetof(ui::PageView, drag_threshold), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[5], MQ_TK_BOOL },
+    { "fling_threshold", (uint32_t)offsetof(ui::PageView, fling_threshold), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[6], MQ_TK_BOOL },
+    { "deadzone", (uint32_t)offsetof(ui::PageView, deadzone), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[7], MQ_TK_BOOL },
+    { "snap", (uint32_t)offsetof(ui::PageView, snap), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[8], MQ_TK_BOOL },
+    { "clip_content", (uint32_t)offsetof(ui::PageView, clip_content), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[9], MQ_TK_BOOL },
+    { "page_count", (uint32_t)offsetof(ui::PageView, page_count), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[10], MQ_TK_BOOL },
+    { "page_ratio", (uint32_t)offsetof(ui::PageView, page_ratio), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[11], MQ_TK_BOOL },
+    { "current_node", (uint32_t)offsetof(ui::PageView, current_node), MQ_TK_ENTITY_REF, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_PageView[12], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_ProgressBar_value_getf(const void* p) { const auto& s = *static_cast<const ui::ProgressBar*>(p); return static_cast<double>(s.value); }
@@ -5646,22 +5698,22 @@ static const mq_field_accessor mq_acc_ui_ProgressBar[] = {
     { mq_acc_ui_ProgressBar_phase_getf, mq_acc_ui_ProgressBar_phase_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_ProgressBar[] = {
-    { "value", (uint32_t)offsetof(ui::ProgressBar, value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[0] },
-    { "min_display", (uint32_t)offsetof(ui::ProgressBar, min_display), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[1] },
-    { "mode", (uint32_t)offsetof(ui::ProgressBar, mode), MQ_TK_ENUM, 528587395u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[2] },
-    { "fill_mode", (uint32_t)offsetof(ui::ProgressBar, fill_mode), MQ_TK_ENUM, 3297947197u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[3] },
-    { "radial_center", (uint32_t)offsetof(ui::ProgressBar, radial_center), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[4] },
-    { "radial_begin", (uint32_t)offsetof(ui::ProgressBar, radial_begin), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[5] },
-    { "radial_fill", (uint32_t)offsetof(ui::ProgressBar, radial_fill), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[6] },
-    { "indeterminate_speed", (uint32_t)offsetof(ui::ProgressBar, indeterminate_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[7] },
-    { "overlay", (uint32_t)offsetof(ui::ProgressBar, overlay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[8] },
-    { "back_texture", (uint32_t)offsetof(ui::ProgressBar, back_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[9] },
-    { "fill_texture", (uint32_t)offsetof(ui::ProgressBar, fill_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[10] },
-    { "back_color", (uint32_t)offsetof(ui::ProgressBar, back_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[11] },
-    { "fill_color", (uint32_t)offsetof(ui::ProgressBar, fill_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[12] },
-    { "show_percentage", (uint32_t)offsetof(ui::ProgressBar, show_percentage), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[13] },
-    { "font", (uint32_t)offsetof(ui::ProgressBar, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[14] },
-    { "phase", (uint32_t)offsetof(ui::ProgressBar, phase), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[15] },
+    { "value", (uint32_t)offsetof(ui::ProgressBar, value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[0], MQ_TK_BOOL },
+    { "min_display", (uint32_t)offsetof(ui::ProgressBar, min_display), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[1], MQ_TK_BOOL },
+    { "mode", (uint32_t)offsetof(ui::ProgressBar, mode), MQ_TK_ENUM, 528587395u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[2], MQ_TK_BOOL },
+    { "fill_mode", (uint32_t)offsetof(ui::ProgressBar, fill_mode), MQ_TK_ENUM, 3297947197u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[3], MQ_TK_BOOL },
+    { "radial_center", (uint32_t)offsetof(ui::ProgressBar, radial_center), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[4], MQ_TK_BOOL },
+    { "radial_begin", (uint32_t)offsetof(ui::ProgressBar, radial_begin), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[5], MQ_TK_BOOL },
+    { "radial_fill", (uint32_t)offsetof(ui::ProgressBar, radial_fill), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[6], MQ_TK_BOOL },
+    { "indeterminate_speed", (uint32_t)offsetof(ui::ProgressBar, indeterminate_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[7], MQ_TK_BOOL },
+    { "overlay", (uint32_t)offsetof(ui::ProgressBar, overlay), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[8], MQ_TK_BOOL },
+    { "back_texture", (uint32_t)offsetof(ui::ProgressBar, back_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[9], MQ_TK_BOOL },
+    { "fill_texture", (uint32_t)offsetof(ui::ProgressBar, fill_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[10], MQ_TK_BOOL },
+    { "back_color", (uint32_t)offsetof(ui::ProgressBar, back_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[11], MQ_TK_BOOL },
+    { "fill_color", (uint32_t)offsetof(ui::ProgressBar, fill_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[12], MQ_TK_BOOL },
+    { "show_percentage", (uint32_t)offsetof(ui::ProgressBar, show_percentage), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[13], MQ_TK_BOOL },
+    { "font", (uint32_t)offsetof(ui::ProgressBar, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[14], MQ_TK_BOOL },
+    { "phase", (uint32_t)offsetof(ui::ProgressBar, phase), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_ProgressBar[15], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_RadioGroup_selected_index_getf(const void* p) { const auto& s = *static_cast<const ui::RadioGroup*>(p); return static_cast<double>(s.selected_index); }
@@ -5688,13 +5740,13 @@ static const mq_field_accessor mq_acc_ui_RadioGroup[] = {
     { mq_acc_ui_RadioGroup_member_count_getf, mq_acc_ui_RadioGroup_member_count_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_RadioGroup[] = {
-    { "selected_index", (uint32_t)offsetof(ui::RadioGroup, selected_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[0] },
-    { "allow_unselect", (uint32_t)offsetof(ui::RadioGroup, allow_unselect), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[1] },
-    { "loop", (uint32_t)offsetof(ui::RadioGroup, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[2] },
-    { "orientation", (uint32_t)offsetof(ui::RadioGroup, orientation), MQ_TK_ENUM, 1035951539u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[3] },
-    { "disabled", (uint32_t)offsetof(ui::RadioGroup, disabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[4] },
-    { "selected", (uint32_t)offsetof(ui::RadioGroup, selected), MQ_TK_ENTITY_REF, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[5] },
-    { "member_count", (uint32_t)offsetof(ui::RadioGroup, member_count), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[6] },
+    { "selected_index", (uint32_t)offsetof(ui::RadioGroup, selected_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[0], MQ_TK_BOOL },
+    { "allow_unselect", (uint32_t)offsetof(ui::RadioGroup, allow_unselect), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[1], MQ_TK_BOOL },
+    { "loop", (uint32_t)offsetof(ui::RadioGroup, loop), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[2], MQ_TK_BOOL },
+    { "orientation", (uint32_t)offsetof(ui::RadioGroup, orientation), MQ_TK_ENUM, 1035951539u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[3], MQ_TK_BOOL },
+    { "disabled", (uint32_t)offsetof(ui::RadioGroup, disabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[4], MQ_TK_BOOL },
+    { "selected", (uint32_t)offsetof(ui::RadioGroup, selected), MQ_TK_ENTITY_REF, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[5], MQ_TK_BOOL },
+    { "member_count", (uint32_t)offsetof(ui::RadioGroup, member_count), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_RadioGroup[6], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_SafeArea_mode_getf(const void* p) { const auto& s = *static_cast<const ui::SafeArea*>(p); return static_cast<double>(static_cast<int64_t>(s.mode)); }
@@ -5730,16 +5782,16 @@ static const mq_field_accessor mq_acc_ui_SafeArea[] = {
     { 0, 0, 0, 0, mq_acc_ui_SafeArea_resolved_inset_getp, mq_acc_ui_SafeArea_resolved_inset_getmp },
 };
 static const mq_field_desc mq_fields_ui_SafeArea[] = {
-    { "mode", (uint32_t)offsetof(ui::SafeArea, mode), MQ_TK_ENUM, 750329384u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[0] },
-    { "anchor", (uint32_t)offsetof(ui::SafeArea, anchor), MQ_TK_ENUM, 2829172726u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[1] },
-    { "target", (uint32_t)offsetof(ui::SafeArea, target), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[2] },
-    { "inset_left", (uint32_t)offsetof(ui::SafeArea, inset_left), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[3] },
-    { "inset_top", (uint32_t)offsetof(ui::SafeArea, inset_top), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[4] },
-    { "inset_right", (uint32_t)offsetof(ui::SafeArea, inset_right), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[5] },
-    { "inset_bottom", (uint32_t)offsetof(ui::SafeArea, inset_bottom), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[6] },
-    { "min_size", (uint32_t)offsetof(ui::SafeArea, min_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[7] },
-    { "debug_draw", (uint32_t)offsetof(ui::SafeArea, debug_draw), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[8] },
-    { "resolved_inset", (uint32_t)offsetof(ui::SafeArea, resolved_inset), MQ_TK_STRUCT, 1842732857u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[9] },
+    { "mode", (uint32_t)offsetof(ui::SafeArea, mode), MQ_TK_ENUM, 750329384u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[0], MQ_TK_BOOL },
+    { "anchor", (uint32_t)offsetof(ui::SafeArea, anchor), MQ_TK_ENUM, 2829172726u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[1], MQ_TK_BOOL },
+    { "target", (uint32_t)offsetof(ui::SafeArea, target), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[2], MQ_TK_BOOL },
+    { "inset_left", (uint32_t)offsetof(ui::SafeArea, inset_left), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[3], MQ_TK_BOOL },
+    { "inset_top", (uint32_t)offsetof(ui::SafeArea, inset_top), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[4], MQ_TK_BOOL },
+    { "inset_right", (uint32_t)offsetof(ui::SafeArea, inset_right), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[5], MQ_TK_BOOL },
+    { "inset_bottom", (uint32_t)offsetof(ui::SafeArea, inset_bottom), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[6], MQ_TK_BOOL },
+    { "min_size", (uint32_t)offsetof(ui::SafeArea, min_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[7], MQ_TK_BOOL },
+    { "debug_draw", (uint32_t)offsetof(ui::SafeArea, debug_draw), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[8], MQ_TK_BOOL },
+    { "resolved_inset", (uint32_t)offsetof(ui::SafeArea, resolved_inset), MQ_TK_STRUCT, 1842732857u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_SafeArea[9], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_ui_ScrollView_content_getp(const void* p) { const auto& s = *static_cast<const ui::ScrollView*>(p); return &s.content; }
@@ -5781,18 +5833,18 @@ static const mq_field_accessor mq_acc_ui_ScrollView[] = {
     { 0, 0, 0, 0, mq_acc_ui_ScrollView_content_size_getp, mq_acc_ui_ScrollView_content_size_getmp },
 };
 static const mq_field_desc mq_fields_ui_ScrollView[] = {
-    { "content", (uint32_t)offsetof(ui::ScrollView, content), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[0] },
-    { "scroll_h", (uint32_t)offsetof(ui::ScrollView, scroll_h), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[1] },
-    { "scroll_v", (uint32_t)offsetof(ui::ScrollView, scroll_v), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[2] },
-    { "scroll_mode_h", (uint32_t)offsetof(ui::ScrollView, scroll_mode_h), MQ_TK_ENUM, 3377444981u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[3] },
-    { "scroll_mode_v", (uint32_t)offsetof(ui::ScrollView, scroll_mode_v), MQ_TK_ENUM, 3377444981u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[4] },
-    { "scroll_step", (uint32_t)offsetof(ui::ScrollView, scroll_step), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[5] },
-    { "follow_focus", (uint32_t)offsetof(ui::ScrollView, follow_focus), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[6] },
-    { "deadzone", (uint32_t)offsetof(ui::ScrollView, deadzone), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[7] },
-    { "smooth", (uint32_t)offsetof(ui::ScrollView, smooth), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[8] },
-    { "bar_thickness", (uint32_t)offsetof(ui::ScrollView, bar_thickness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[9] },
-    { "scroll_offset", (uint32_t)offsetof(ui::ScrollView, scroll_offset), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[10] },
-    { "content_size", (uint32_t)offsetof(ui::ScrollView, content_size), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[11] },
+    { "content", (uint32_t)offsetof(ui::ScrollView, content), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[0], MQ_TK_BOOL },
+    { "scroll_h", (uint32_t)offsetof(ui::ScrollView, scroll_h), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[1], MQ_TK_BOOL },
+    { "scroll_v", (uint32_t)offsetof(ui::ScrollView, scroll_v), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[2], MQ_TK_BOOL },
+    { "scroll_mode_h", (uint32_t)offsetof(ui::ScrollView, scroll_mode_h), MQ_TK_ENUM, 3377444981u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[3], MQ_TK_BOOL },
+    { "scroll_mode_v", (uint32_t)offsetof(ui::ScrollView, scroll_mode_v), MQ_TK_ENUM, 3377444981u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[4], MQ_TK_BOOL },
+    { "scroll_step", (uint32_t)offsetof(ui::ScrollView, scroll_step), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[5], MQ_TK_BOOL },
+    { "follow_focus", (uint32_t)offsetof(ui::ScrollView, follow_focus), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[6], MQ_TK_BOOL },
+    { "deadzone", (uint32_t)offsetof(ui::ScrollView, deadzone), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[7], MQ_TK_BOOL },
+    { "smooth", (uint32_t)offsetof(ui::ScrollView, smooth), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[8], MQ_TK_BOOL },
+    { "bar_thickness", (uint32_t)offsetof(ui::ScrollView, bar_thickness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[9], MQ_TK_BOOL },
+    { "scroll_offset", (uint32_t)offsetof(ui::ScrollView, scroll_offset), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[10], MQ_TK_BOOL },
+    { "content_size", (uint32_t)offsetof(ui::ScrollView, content_size), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_ScrollView[11], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_Slider_min_value_getf(const void* p) { const auto& s = *static_cast<const ui::Slider*>(p); return static_cast<double>(s.min_value); }
@@ -5849,23 +5901,23 @@ static const mq_field_accessor mq_acc_ui_Slider[] = {
     { mq_acc_ui_Slider_ratio_getf, mq_acc_ui_Slider_ratio_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_Slider[] = {
-    { "min_value", (uint32_t)offsetof(ui::Slider, min_value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[0] },
-    { "max_value", (uint32_t)offsetof(ui::Slider, max_value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[1] },
-    { "value", (uint32_t)offsetof(ui::Slider, value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[2] },
-    { "step", (uint32_t)offsetof(ui::Slider, step), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[3] },
-    { "step_mode", (uint32_t)offsetof(ui::Slider, step_mode), MQ_TK_ENUM, 685304586u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[4] },
-    { "orientation", (uint32_t)offsetof(ui::Slider, orientation), MQ_TK_ENUM, 3112813784u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[5] },
-    { "invert", (uint32_t)offsetof(ui::Slider, invert), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[6] },
-    { "exp_edit", (uint32_t)offsetof(ui::Slider, exp_edit), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[7] },
-    { "allow_greater", (uint32_t)offsetof(ui::Slider, allow_greater), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[8] },
-    { "disabled", (uint32_t)offsetof(ui::Slider, disabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[9] },
-    { "track_texture", (uint32_t)offsetof(ui::Slider, track_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[10] },
-    { "grabber_texture", (uint32_t)offsetof(ui::Slider, grabber_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[11] },
-    { "grabber_radius", (uint32_t)offsetof(ui::Slider, grabber_radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[12] },
-    { "show_value_label", (uint32_t)offsetof(ui::Slider, show_value_label), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[13] },
-    { "font", (uint32_t)offsetof(ui::Slider, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[14] },
-    { "dragging", (uint32_t)offsetof(ui::Slider, dragging), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[15] },
-    { "ratio", (uint32_t)offsetof(ui::Slider, ratio), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[16] },
+    { "min_value", (uint32_t)offsetof(ui::Slider, min_value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[0], MQ_TK_BOOL },
+    { "max_value", (uint32_t)offsetof(ui::Slider, max_value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[1], MQ_TK_BOOL },
+    { "value", (uint32_t)offsetof(ui::Slider, value), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[2], MQ_TK_BOOL },
+    { "step", (uint32_t)offsetof(ui::Slider, step), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[3], MQ_TK_BOOL },
+    { "step_mode", (uint32_t)offsetof(ui::Slider, step_mode), MQ_TK_ENUM, 685304586u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[4], MQ_TK_BOOL },
+    { "orientation", (uint32_t)offsetof(ui::Slider, orientation), MQ_TK_ENUM, 3112813784u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[5], MQ_TK_BOOL },
+    { "invert", (uint32_t)offsetof(ui::Slider, invert), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[6], MQ_TK_BOOL },
+    { "exp_edit", (uint32_t)offsetof(ui::Slider, exp_edit), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[7], MQ_TK_BOOL },
+    { "allow_greater", (uint32_t)offsetof(ui::Slider, allow_greater), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[8], MQ_TK_BOOL },
+    { "disabled", (uint32_t)offsetof(ui::Slider, disabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[9], MQ_TK_BOOL },
+    { "track_texture", (uint32_t)offsetof(ui::Slider, track_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[10], MQ_TK_BOOL },
+    { "grabber_texture", (uint32_t)offsetof(ui::Slider, grabber_texture), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[11], MQ_TK_BOOL },
+    { "grabber_radius", (uint32_t)offsetof(ui::Slider, grabber_radius), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[12], MQ_TK_BOOL },
+    { "show_value_label", (uint32_t)offsetof(ui::Slider, show_value_label), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[13], MQ_TK_BOOL },
+    { "font", (uint32_t)offsetof(ui::Slider, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[14], MQ_TK_BOOL },
+    { "dragging", (uint32_t)offsetof(ui::Slider, dragging), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[15], MQ_TK_BOOL },
+    { "ratio", (uint32_t)offsetof(ui::Slider, ratio), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Slider[16], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_Tabs_current_tab_getf(const void* p) { const auto& s = *static_cast<const ui::Tabs*>(p); return static_cast<double>(s.current_tab); }
@@ -5892,13 +5944,13 @@ static const mq_field_accessor mq_acc_ui_Tabs[] = {
     { 0, 0, 0, 0, mq_acc_ui_Tabs_current_page_getp, mq_acc_ui_Tabs_current_page_getmp },
 };
 static const mq_field_desc mq_fields_ui_Tabs[] = {
-    { "current_tab", (uint32_t)offsetof(ui::Tabs, current_tab), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[0] },
-    { "tab_bar", (uint32_t)offsetof(ui::Tabs, tab_bar), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[1] },
-    { "side", (uint32_t)offsetof(ui::Tabs, side), MQ_TK_ENUM, 3691923508u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[2] },
-    { "transition", (uint32_t)offsetof(ui::Tabs, transition), MQ_TK_ENUM, 770710813u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[3] },
-    { "transition_time", (uint32_t)offsetof(ui::Tabs, transition_time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[4] },
-    { "tab_count", (uint32_t)offsetof(ui::Tabs, tab_count), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[5] },
-    { "current_page", (uint32_t)offsetof(ui::Tabs, current_page), MQ_TK_ENTITY_REF, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[6] },
+    { "current_tab", (uint32_t)offsetof(ui::Tabs, current_tab), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[0], MQ_TK_BOOL },
+    { "tab_bar", (uint32_t)offsetof(ui::Tabs, tab_bar), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[1], MQ_TK_BOOL },
+    { "side", (uint32_t)offsetof(ui::Tabs, side), MQ_TK_ENUM, 3691923508u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[2], MQ_TK_BOOL },
+    { "transition", (uint32_t)offsetof(ui::Tabs, transition), MQ_TK_ENUM, 770710813u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[3], MQ_TK_BOOL },
+    { "transition_time", (uint32_t)offsetof(ui::Tabs, transition_time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[4], MQ_TK_BOOL },
+    { "tab_count", (uint32_t)offsetof(ui::Tabs, tab_count), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[5], MQ_TK_BOOL },
+    { "current_page", (uint32_t)offsetof(ui::Tabs, current_page), MQ_TK_ENTITY_REF, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_Tabs[6], MQ_TK_BOOL },
 };
 
 static const char* mq_acc_ui_TextLabel_text_gets(const void* p) { const auto& s = *static_cast<const ui::TextLabel*>(p); return s.text.c_str(); }
@@ -5942,18 +5994,18 @@ static const mq_field_accessor mq_acc_ui_TextLabel[] = {
     { 0, 0, 0, 0, mq_acc_ui_TextLabel_text_size_getp, mq_acc_ui_TextLabel_text_size_getmp },
 };
 static const mq_field_desc mq_fields_ui_TextLabel[] = {
-    { "text", (uint32_t)offsetof(ui::TextLabel, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[0] },
-    { "font", (uint32_t)offsetof(ui::TextLabel, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[1] },
-    { "font_size", (uint32_t)offsetof(ui::TextLabel, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[2] },
-    { "color", (uint32_t)offsetof(ui::TextLabel, color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[3] },
-    { "align_h", (uint32_t)offsetof(ui::TextLabel, align_h), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[4] },
-    { "align_v", (uint32_t)offsetof(ui::TextLabel, align_v), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[5] },
-    { "wrap_mode", (uint32_t)offsetof(ui::TextLabel, wrap_mode), MQ_TK_ENUM, 1869600876u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[6] },
-    { "line_spacing", (uint32_t)offsetof(ui::TextLabel, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[7] },
-    { "outline_size", (uint32_t)offsetof(ui::TextLabel, outline_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[8] },
-    { "outline_color", (uint32_t)offsetof(ui::TextLabel, outline_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[9] },
-    { "uppercase", (uint32_t)offsetof(ui::TextLabel, uppercase), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[10] },
-    { "text_size", (uint32_t)offsetof(ui::TextLabel, text_size), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[11] },
+    { "text", (uint32_t)offsetof(ui::TextLabel, text), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[0], MQ_TK_BOOL },
+    { "font", (uint32_t)offsetof(ui::TextLabel, font), MQ_TK_ASSET_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[1], MQ_TK_BOOL },
+    { "font_size", (uint32_t)offsetof(ui::TextLabel, font_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[2], MQ_TK_BOOL },
+    { "color", (uint32_t)offsetof(ui::TextLabel, color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[3], MQ_TK_BOOL },
+    { "align_h", (uint32_t)offsetof(ui::TextLabel, align_h), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[4], MQ_TK_BOOL },
+    { "align_v", (uint32_t)offsetof(ui::TextLabel, align_v), MQ_TK_ENUM, 1234036308u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[5], MQ_TK_BOOL },
+    { "wrap_mode", (uint32_t)offsetof(ui::TextLabel, wrap_mode), MQ_TK_ENUM, 1869600876u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[6], MQ_TK_BOOL },
+    { "line_spacing", (uint32_t)offsetof(ui::TextLabel, line_spacing), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[7], MQ_TK_BOOL },
+    { "outline_size", (uint32_t)offsetof(ui::TextLabel, outline_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[8], MQ_TK_BOOL },
+    { "outline_color", (uint32_t)offsetof(ui::TextLabel, outline_color), MQ_TK_STRUCT, 1842732857u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[9], MQ_TK_BOOL },
+    { "uppercase", (uint32_t)offsetof(ui::TextLabel, uppercase), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[10], MQ_TK_BOOL },
+    { "text_size", (uint32_t)offsetof(ui::TextLabel, text_size), MQ_TK_STRUCT, 1876288095u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_TextLabel[11], MQ_TK_BOOL },
 };
 
 static double mq_acc_ui_UIOpacity_opacity_getf(const void* p) { const auto& s = *static_cast<const ui::UIOpacity*>(p); return static_cast<double>(s.opacity); }
@@ -5977,12 +6029,12 @@ static const mq_field_accessor mq_acc_ui_UIOpacity[] = {
     { mq_acc_ui_UIOpacity_final_alpha_getf, mq_acc_ui_UIOpacity_final_alpha_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_ui_UIOpacity[] = {
-    { "opacity", (uint32_t)offsetof(ui::UIOpacity, opacity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[0] },
-    { "mode", (uint32_t)offsetof(ui::UIOpacity, mode), MQ_TK_ENUM, 1908508991u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[1] },
-    { "affect_children", (uint32_t)offsetof(ui::UIOpacity, affect_children), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[2] },
-    { "root", (uint32_t)offsetof(ui::UIOpacity, root), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[3] },
-    { "visible_threshold", (uint32_t)offsetof(ui::UIOpacity, visible_threshold), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[4] },
-    { "final_alpha", (uint32_t)offsetof(ui::UIOpacity, final_alpha), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[5] },
+    { "opacity", (uint32_t)offsetof(ui::UIOpacity, opacity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[0], MQ_TK_BOOL },
+    { "mode", (uint32_t)offsetof(ui::UIOpacity, mode), MQ_TK_ENUM, 1908508991u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[1], MQ_TK_BOOL },
+    { "affect_children", (uint32_t)offsetof(ui::UIOpacity, affect_children), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[2], MQ_TK_BOOL },
+    { "root", (uint32_t)offsetof(ui::UIOpacity, root), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[3], MQ_TK_BOOL },
+    { "visible_threshold", (uint32_t)offsetof(ui::UIOpacity, visible_threshold), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[4], MQ_TK_BOOL },
+    { "final_alpha", (uint32_t)offsetof(ui::UIOpacity, final_alpha), MQ_TK_F32, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_ui_UIOpacity[5], MQ_TK_BOOL },
 };
 
 static const mq_enum_value mq_values_anim_AnimParamType[] = {
@@ -6849,273 +6901,541 @@ static const mq_enum_value mq_values_ui_WrapMode[] = {
 };
 
 static void mq_defaults_anim_AnimatedSprite(void* p) { new (p) anim::AnimatedSprite{}; }
+static void mq_destroy_anim_AnimatedSprite(void* p) { using T = anim::AnimatedSprite; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_AnimationPlayer(void* p) { new (p) anim::AnimationPlayer{}; }
+static void mq_destroy_anim_AnimationPlayer(void* p) { using T = anim::AnimationPlayer; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_Animator(void* p) { new (p) anim::Animator{}; }
+static void mq_destroy_anim_Animator(void* p) { using T = anim::Animator; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_AnimParam(void* p) { new (p) anim::AnimParam{}; }
+static void mq_destroy_anim_AnimParam(void* p) { using T = anim::AnimParam; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_AnimParamType(void* p) { new (p) anim::AnimParamType{}; }
+static void mq_destroy_anim_AnimParamType(void*) {}
 static void mq_defaults_anim_BlendMode(void* p) { new (p) anim::BlendMode{}; }
+static void mq_destroy_anim_BlendMode(void*) {}
 static void mq_defaults_anim_BonePose(void* p) { new (p) anim::BonePose{}; }
+static void mq_destroy_anim_BonePose(void* p) { using T = anim::BonePose; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_Curve(void* p) { new (p) anim::Curve{}; }
+static void mq_destroy_anim_Curve(void* p) { using T = anim::Curve; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_CurveKey(void* p) { new (p) anim::CurveKey{}; }
+static void mq_destroy_anim_CurveKey(void* p) { using T = anim::CurveKey; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_DbAnimState(void* p) { new (p) anim::DbAnimState{}; }
+static void mq_destroy_anim_DbAnimState(void* p) { using T = anim::DbAnimState; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_DragonBonesSkeleton(void* p) { new (p) anim::DragonBonesSkeleton{}; }
+static void mq_destroy_anim_DragonBonesSkeleton(void* p) { using T = anim::DragonBonesSkeleton; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_FlipMode(void* p) { new (p) anim::FlipMode{}; }
+static void mq_destroy_anim_FlipMode(void*) {}
 static void mq_defaults_anim_Gradient(void* p) { new (p) anim::Gradient{}; }
+static void mq_destroy_anim_Gradient(void* p) { using T = anim::Gradient; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_GradientStop(void* p) { new (p) anim::GradientStop{}; }
+static void mq_destroy_anim_GradientStop(void* p) { using T = anim::GradientStop; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_InterpMode(void* p) { new (p) anim::InterpMode{}; }
+static void mq_destroy_anim_InterpMode(void*) {}
 static void mq_defaults_anim_LoopMode(void* p) { new (p) anim::LoopMode{}; }
+static void mq_destroy_anim_LoopMode(void*) {}
 static void mq_defaults_anim_ParticleEmitter(void* p) { new (p) anim::ParticleEmitter{}; }
+static void mq_destroy_anim_ParticleEmitter(void* p) { using T = anim::ParticleEmitter; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_ParticleMode(void* p) { new (p) anim::ParticleMode{}; }
+static void mq_destroy_anim_ParticleMode(void*) {}
 static void mq_defaults_anim_PlayMode(void* p) { new (p) anim::PlayMode{}; }
+static void mq_destroy_anim_PlayMode(void*) {}
 static void mq_defaults_anim_ShapeType(void* p) { new (p) anim::ShapeType{}; }
+static void mq_destroy_anim_ShapeType(void*) {}
 static void mq_defaults_anim_SimSpace(void* p) { new (p) anim::SimSpace{}; }
+static void mq_destroy_anim_SimSpace(void*) {}
 static void mq_defaults_anim_Skeleton(void* p) { new (p) anim::Skeleton{}; }
+static void mq_destroy_anim_Skeleton(void* p) { using T = anim::Skeleton; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_SkinningMode(void* p) { new (p) anim::SkinningMode{}; }
+static void mq_destroy_anim_SkinningMode(void*) {}
 static void mq_defaults_anim_SortMode(void* p) { new (p) anim::SortMode{}; }
+static void mq_destroy_anim_SortMode(void*) {}
 static void mq_defaults_anim_SpineAnimState(void* p) { new (p) anim::SpineAnimState{}; }
+static void mq_destroy_anim_SpineAnimState(void* p) { using T = anim::SpineAnimState; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_SpineBlend(void* p) { new (p) anim::SpineBlend{}; }
+static void mq_destroy_anim_SpineBlend(void*) {}
 static void mq_defaults_anim_SpinePhysTimestep(void* p) { new (p) anim::SpinePhysTimestep{}; }
+static void mq_destroy_anim_SpinePhysTimestep(void*) {}
 static void mq_defaults_anim_SpineSkeleton(void* p) { new (p) anim::SpineSkeleton{}; }
+static void mq_destroy_anim_SpineSkeleton(void* p) { using T = anim::SpineSkeleton; static_cast<T*>(p)->~T(); }
 static void mq_defaults_anim_SpineUpdate(void* p) { new (p) anim::SpineUpdate{}; }
+static void mq_destroy_anim_SpineUpdate(void*) {}
 static void mq_defaults_anim_TransitionMode(void* p) { new (p) anim::TransitionMode{}; }
+static void mq_destroy_anim_TransitionMode(void*) {}
 static void mq_defaults_anim_UpdateMode(void* p) { new (p) anim::UpdateMode{}; }
+static void mq_destroy_anim_UpdateMode(void*) {}
 static void mq_defaults_asset_AnimationClip(void* p) { new (p) asset::AnimationClip{}; }
+static void mq_destroy_asset_AnimationClip(void* p) { using T = asset::AnimationClip; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_AnimatorController(void* p) { new (p) asset::AnimatorController{}; }
+static void mq_destroy_asset_AnimatorController(void* p) { using T = asset::AnimatorController; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_AudioBus(void* p) { new (p) asset::AudioBus{}; }
+static void mq_destroy_asset_AudioBus(void* p) { using T = asset::AudioBus; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_AudioClip(void* p) { new (p) asset::AudioClip{}; }
+static void mq_destroy_asset_AudioClip(void* p) { using T = asset::AudioClip; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_AudioCurve(void* p) { new (p) asset::AudioCurve{}; }
+static void mq_destroy_asset_AudioCurve(void* p) { using T = asset::AudioCurve; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_BlendFactor(void* p) { new (p) asset::BlendFactor{}; }
+static void mq_destroy_asset_BlendFactor(void*) {}
 static void mq_defaults_asset_BoneB(void* p) { new (p) asset::BoneB{}; }
+static void mq_destroy_asset_BoneB(void* p) { using T = asset::BoneB; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_CharsetPreset(void* p) { new (p) asset::CharsetPreset{}; }
+static void mq_destroy_asset_CharsetPreset(void*) {}
 static void mq_defaults_asset_CullMode(void* p) { new (p) asset::CullMode{}; }
+static void mq_destroy_asset_CullMode(void*) {}
 static void mq_defaults_asset_DepthPacking(void* p) { new (p) asset::DepthPacking{}; }
+static void mq_destroy_asset_DepthPacking(void*) {}
 static void mq_defaults_asset_Effect(void* p) { new (p) asset::Effect{}; }
+static void mq_destroy_asset_Effect(void* p) { using T = asset::Effect; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_EffectParam(void* p) { new (p) asset::EffectParam{}; }
+static void mq_destroy_asset_EffectParam(void* p) { using T = asset::EffectParam; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_FileFormat(void* p) { new (p) asset::FileFormat{}; }
+static void mq_destroy_asset_FileFormat(void*) {}
 static void mq_defaults_asset_FilterMode(void* p) { new (p) asset::FilterMode{}; }
+static void mq_destroy_asset_FilterMode(void*) {}
 static void mq_defaults_asset_Font(void* p) { new (p) asset::Font{}; }
+static void mq_destroy_asset_Font(void* p) { using T = asset::Font; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_FontMode(void* p) { new (p) asset::FontMode{}; }
+static void mq_destroy_asset_FontMode(void*) {}
 static void mq_defaults_asset_Key(void* p) { new (p) asset::Key{}; }
+static void mq_destroy_asset_Key(void* p) { using T = asset::Key; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_Material(void* p) { new (p) asset::Material{}; }
+static void mq_destroy_asset_Material(void* p) { using T = asset::Material; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_MaterialInstance(void* p) { new (p) asset::MaterialInstance{}; }
+static void mq_destroy_asset_MaterialInstance(void* p) { using T = asset::MaterialInstance; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_MaterialParam(void* p) { new (p) asset::MaterialParam{}; }
+static void mq_destroy_asset_MaterialParam(void* p) { using T = asset::MaterialParam; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_MaterialShadingModel(void* p) { new (p) asset::MaterialShadingModel{}; }
+static void mq_destroy_asset_MaterialShadingModel(void*) {}
 static void mq_defaults_asset_MaterialSide(void* p) { new (p) asset::MaterialSide{}; }
+static void mq_destroy_asset_MaterialSide(void*) {}
 static void mq_defaults_asset_Mesh(void* p) { new (p) asset::Mesh{}; }
+static void mq_destroy_asset_Mesh(void* p) { using T = asset::Mesh; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_NavMeshData(void* p) { new (p) asset::NavMeshData{}; }
+static void mq_destroy_asset_NavMeshData(void* p) { using T = asset::NavMeshData; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_ParamType(void* p) { new (p) asset::ParamType{}; }
+static void mq_destroy_asset_ParamType(void*) {}
 static void mq_defaults_asset_PbrAlphaMode(void* p) { new (p) asset::PbrAlphaMode{}; }
+static void mq_destroy_asset_PbrAlphaMode(void*) {}
 static void mq_defaults_asset_PbrMaterial(void* p) { new (p) asset::PbrMaterial{}; }
+static void mq_destroy_asset_PbrMaterial(void* p) { using T = asset::PbrMaterial; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_PixelFormat(void* p) { new (p) asset::PixelFormat{}; }
+static void mq_destroy_asset_PixelFormat(void*) {}
 static void mq_defaults_asset_Prefab(void* p) { new (p) asset::Prefab{}; }
+static void mq_destroy_asset_Prefab(void* p) { using T = asset::Prefab; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_RenderTarget(void* p) { new (p) asset::RenderTarget{}; }
+static void mq_destroy_asset_RenderTarget(void* p) { using T = asset::RenderTarget; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_Scene(void* p) { new (p) asset::Scene{}; }
+static void mq_destroy_asset_Scene(void* p) { using T = asset::Scene; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_ScriptAsset(void* p) { new (p) asset::ScriptAsset{}; }
+static void mq_destroy_asset_ScriptAsset(void* p) { using T = asset::ScriptAsset; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_SkeletonData(void* p) { new (p) asset::SkeletonData{}; }
+static void mq_destroy_asset_SkeletonData(void* p) { using T = asset::SkeletonData; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_SpineAtlas(void* p) { new (p) asset::SpineAtlas{}; }
+static void mq_destroy_asset_SpineAtlas(void* p) { using T = asset::SpineAtlas; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_SpineData(void* p) { new (p) asset::SpineData{}; }
+static void mq_destroy_asset_SpineData(void* p) { using T = asset::SpineData; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_SpriteFrame(void* p) { new (p) asset::SpriteFrame{}; }
+static void mq_destroy_asset_SpriteFrame(void* p) { using T = asset::SpriteFrame; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_SpriteFrames(void* p) { new (p) asset::SpriteFrames{}; }
+static void mq_destroy_asset_SpriteFrames(void* p) { using T = asset::SpriteFrames; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_SubMesh(void* p) { new (p) asset::SubMesh{}; }
+static void mq_destroy_asset_SubMesh(void* p) { using T = asset::SubMesh; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_TerrainData(void* p) { new (p) asset::TerrainData{}; }
+static void mq_destroy_asset_TerrainData(void* p) { using T = asset::TerrainData; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_Texture(void* p) { new (p) asset::Texture{}; }
+static void mq_destroy_asset_Texture(void* p) { using T = asset::Texture; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_TileSet(void* p) { new (p) asset::TileSet{}; }
+static void mq_destroy_asset_TileSet(void* p) { using T = asset::TileSet; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_Topology(void* p) { new (p) asset::Topology{}; }
+static void mq_destroy_asset_Topology(void*) {}
 static void mq_defaults_asset_Track(void* p) { new (p) asset::Track{}; }
+static void mq_destroy_asset_Track(void* p) { using T = asset::Track; static_cast<T*>(p)->~T(); }
 static void mq_defaults_asset_TrackKind(void* p) { new (p) asset::TrackKind{}; }
+static void mq_destroy_asset_TrackKind(void*) {}
 static void mq_defaults_asset_ValueType(void* p) { new (p) asset::ValueType{}; }
+static void mq_destroy_asset_ValueType(void*) {}
 static void mq_defaults_asset_WrapMode(void* p) { new (p) asset::WrapMode{}; }
+static void mq_destroy_asset_WrapMode(void*) {}
 static void mq_defaults_audio_AttenuationModel(void* p) { new (p) audio::AttenuationModel{}; }
+static void mq_destroy_audio_AttenuationModel(void*) {}
 static void mq_defaults_audio_AudioListener(void* p) { new (p) audio::AudioListener{}; }
+static void mq_destroy_audio_AudioListener(void* p) { using T = audio::AudioListener; static_cast<T*>(p)->~T(); }
 static void mq_defaults_audio_AudioPlayState(void* p) { new (p) audio::AudioPlayState{}; }
+static void mq_destroy_audio_AudioPlayState(void*) {}
 static void mq_defaults_audio_AudioSource(void* p) { new (p) audio::AudioSource{}; }
+static void mq_destroy_audio_AudioSource(void* p) { using T = audio::AudioSource; static_cast<T*>(p)->~T(); }
 static void mq_defaults_audio_PanningMode(void* p) { new (p) audio::PanningMode{}; }
+static void mq_destroy_audio_PanningMode(void*) {}
 static void mq_defaults_input_CursorShape(void* p) { new (p) input::CursorShape{}; }
+static void mq_destroy_input_CursorShape(void*) {}
 static void mq_defaults_input_InputTarget(void* p) { new (p) input::InputTarget{}; }
+static void mq_destroy_input_InputTarget(void* p) { using T = input::InputTarget; static_cast<T*>(p)->~T(); }
 static void mq_defaults_input_PointerType(void* p) { new (p) input::PointerType{}; }
+static void mq_destroy_input_PointerType(void*) {}
 static void mq_defaults_math_Aabb(void* p) { new (p) math::Aabb{}; }
+static void mq_destroy_math_Aabb(void* p) { using T = math::Aabb; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Color(void* p) { new (p) math::Color{}; }
+static void mq_destroy_math_Color(void* p) { using T = math::Color; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Mat3(void* p) { new (p) math::Mat3{}; }
+static void mq_destroy_math_Mat3(void* p) { using T = math::Mat3; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Mat4(void* p) { new (p) math::Mat4{}; }
+static void mq_destroy_math_Mat4(void* p) { using T = math::Mat4; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Plane(void* p) { new (p) math::Plane{}; }
+static void mq_destroy_math_Plane(void* p) { using T = math::Plane; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Quat(void* p) { new (p) math::Quat{}; }
+static void mq_destroy_math_Quat(void* p) { using T = math::Quat; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Ray(void* p) { new (p) math::Ray{}; }
+static void mq_destroy_math_Ray(void* p) { using T = math::Ray; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Rect(void* p) { new (p) math::Rect{}; }
+static void mq_destroy_math_Rect(void* p) { using T = math::Rect; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Rgba(void* p) { new (p) math::Rgba{}; }
+static void mq_destroy_math_Rgba(void* p) { using T = math::Rgba; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Transform2D(void* p) { new (p) math::Transform2D{}; }
+static void mq_destroy_math_Transform2D(void* p) { using T = math::Transform2D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Transform3D(void* p) { new (p) math::Transform3D{}; }
+static void mq_destroy_math_Transform3D(void* p) { using T = math::Transform3D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Vec2(void* p) { new (p) math::Vec2{}; }
+static void mq_destroy_math_Vec2(void* p) { using T = math::Vec2; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Vec3(void* p) { new (p) math::Vec3{}; }
+static void mq_destroy_math_Vec3(void* p) { using T = math::Vec3; static_cast<T*>(p)->~T(); }
 static void mq_defaults_math_Vec4(void* p) { new (p) math::Vec4{}; }
+static void mq_destroy_math_Vec4(void* p) { using T = math::Vec4; static_cast<T*>(p)->~T(); }
 static void mq_defaults_nav_NavAgent(void* p) { new (p) nav::NavAgent{}; }
+static void mq_destroy_nav_NavAgent(void* p) { using T = nav::NavAgent; static_cast<T*>(p)->~T(); }
 static void mq_defaults_nav_NavAgentState(void* p) { new (p) nav::NavAgentState{}; }
+static void mq_destroy_nav_NavAgentState(void*) {}
 static void mq_defaults_nav_NavAvoidance(void* p) { new (p) nav::NavAvoidance{}; }
+static void mq_destroy_nav_NavAvoidance(void*) {}
 static void mq_defaults_nav_NavMesh(void* p) { new (p) nav::NavMesh{}; }
+static void mq_destroy_nav_NavMesh(void* p) { using T = nav::NavMesh; static_cast<T*>(p)->~T(); }
 static void mq_defaults_nav_NavMeshBakeState(void* p) { new (p) nav::NavMeshBakeState{}; }
+static void mq_destroy_nav_NavMeshBakeState(void*) {}
 static void mq_defaults_nav_NavMeshSource(void* p) { new (p) nav::NavMeshSource{}; }
+static void mq_destroy_nav_NavMeshSource(void*) {}
 static void mq_defaults_physics_Area(void* p) { new (p) physics::Area{}; }
+static void mq_destroy_physics_Area(void* p) { using T = physics::Area; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_BodyType(void* p) { new (p) physics::BodyType{}; }
+static void mq_destroy_physics_BodyType(void*) {}
 static void mq_defaults_physics_CharacterBody(void* p) { new (p) physics::CharacterBody{}; }
+static void mq_destroy_physics_CharacterBody(void* p) { using T = physics::CharacterBody; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_Collider(void* p) { new (p) physics::Collider{}; }
+static void mq_destroy_physics_Collider(void* p) { using T = physics::Collider; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_Collider3D(void* p) { new (p) physics::Collider3D{}; }
+static void mq_destroy_physics_Collider3D(void* p) { using T = physics::Collider3D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_CombineRule(void* p) { new (p) physics::CombineRule{}; }
+static void mq_destroy_physics_CombineRule(void*) {}
 static void mq_defaults_physics_ConstantForce(void* p) { new (p) physics::ConstantForce{}; }
+static void mq_destroy_physics_ConstantForce(void* p) { using T = physics::ConstantForce; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_DampingOverride(void* p) { new (p) physics::DampingOverride{}; }
+static void mq_destroy_physics_DampingOverride(void* p) { using T = physics::DampingOverride; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_ForceApplyMode(void* p) { new (p) physics::ForceApplyMode{}; }
+static void mq_destroy_physics_ForceApplyMode(void*) {}
 static void mq_defaults_physics_ForceSpace(void* p) { new (p) physics::ForceSpace{}; }
+static void mq_destroy_physics_ForceSpace(void*) {}
 static void mq_defaults_physics_Joint(void* p) { new (p) physics::Joint{}; }
+static void mq_destroy_physics_Joint(void* p) { using T = physics::Joint; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_JointType(void* p) { new (p) physics::JointType{}; }
+static void mq_destroy_physics_JointType(void*) {}
 static void mq_defaults_physics_LinearVelocityLimit(void* p) { new (p) physics::LinearVelocityLimit{}; }
+static void mq_destroy_physics_LinearVelocityLimit(void* p) { using T = physics::LinearVelocityLimit; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_RigidBody(void* p) { new (p) physics::RigidBody{}; }
+static void mq_destroy_physics_RigidBody(void* p) { using T = physics::RigidBody; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_RigidBody3D(void* p) { new (p) physics::RigidBody3D{}; }
+static void mq_destroy_physics_RigidBody3D(void* p) { using T = physics::RigidBody3D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_physics_ShapeType(void* p) { new (p) physics::ShapeType{}; }
+static void mq_destroy_physics_ShapeType(void*) {}
 static void mq_defaults_physics_ShapeType3D(void* p) { new (p) physics::ShapeType3D{}; }
+static void mq_destroy_physics_ShapeType3D(void*) {}
 static void mq_defaults_physics_SpaceOverride(void* p) { new (p) physics::SpaceOverride{}; }
+static void mq_destroy_physics_SpaceOverride(void*) {}
 static void mq_defaults_render_Billboard(void* p) { new (p) render::Billboard{}; }
+static void mq_destroy_render_Billboard(void* p) { using T = render::Billboard; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_BillboardFacing(void* p) { new (p) render::BillboardFacing{}; }
+static void mq_destroy_render_BillboardFacing(void*) {}
 static void mq_defaults_render_BillboardPivot(void* p) { new (p) render::BillboardPivot{}; }
+static void mq_destroy_render_BillboardPivot(void*) {}
 static void mq_defaults_render_BlendMode(void* p) { new (p) render::BlendMode{}; }
+static void mq_destroy_render_BlendMode(void*) {}
 static void mq_defaults_render_Camera2D(void* p) { new (p) render::Camera2D{}; }
+static void mq_destroy_render_Camera2D(void* p) { using T = render::Camera2D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_Camera3D(void* p) { new (p) render::Camera3D{}; }
+static void mq_destroy_render_Camera3D(void* p) { using T = render::Camera3D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_CameraProjection(void* p) { new (p) render::CameraProjection{}; }
+static void mq_destroy_render_CameraProjection(void*) {}
 static void mq_defaults_render_ClearMode(void* p) { new (p) render::ClearMode{}; }
+static void mq_destroy_render_ClearMode(void*) {}
 static void mq_defaults_render_DrawCommand(void* p) { new (p) render::DrawCommand{}; }
+static void mq_destroy_render_DrawCommand(void* p) { using T = render::DrawCommand; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_EnvironmentSource(void* p) { new (p) render::EnvironmentSource{}; }
+static void mq_destroy_render_EnvironmentSource(void*) {}
 static void mq_defaults_render_FillRule(void* p) { new (p) render::FillRule{}; }
+static void mq_destroy_render_FillRule(void*) {}
 static void mq_defaults_render_FlipMode(void* p) { new (p) render::FlipMode{}; }
+static void mq_destroy_render_FlipMode(void*) {}
 static void mq_defaults_render_Graphics(void* p) { new (p) render::Graphics{}; }
+static void mq_destroy_render_Graphics(void* p) { using T = render::Graphics; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_GraphicsFlags(void* p) { new (p) render::GraphicsFlags{}; }
+static void mq_destroy_render_GraphicsFlags(void*) {}
 static void mq_defaults_render_GraphicsOp(void* p) { new (p) render::GraphicsOp{}; }
+static void mq_destroy_render_GraphicsOp(void*) {}
 static void mq_defaults_render_ImageAlign(void* p) { new (p) render::ImageAlign{}; }
+static void mq_destroy_render_ImageAlign(void*) {}
 static void mq_defaults_render_LayerKind(void* p) { new (p) render::LayerKind{}; }
+static void mq_destroy_render_LayerKind(void*) {}
 static void mq_defaults_render_Light(void* p) { new (p) render::Light{}; }
+static void mq_destroy_render_Light(void* p) { using T = render::Light; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_LightType(void* p) { new (p) render::LightType{}; }
+static void mq_destroy_render_LightType(void*) {}
 static void mq_defaults_render_LineCap(void* p) { new (p) render::LineCap{}; }
+static void mq_destroy_render_LineCap(void*) {}
 static void mq_defaults_render_LineJoin(void* p) { new (p) render::LineJoin{}; }
+static void mq_destroy_render_LineJoin(void*) {}
 static void mq_defaults_render_MeshGeometry(void* p) { new (p) render::MeshGeometry{}; }
+static void mq_destroy_render_MeshGeometry(void*) {}
 static void mq_defaults_render_MeshRenderer(void* p) { new (p) render::MeshRenderer{}; }
+static void mq_destroy_render_MeshRenderer(void* p) { using T = render::MeshRenderer; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_MotionStreak(void* p) { new (p) render::MotionStreak{}; }
+static void mq_destroy_render_MotionStreak(void* p) { using T = render::MotionStreak; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_ParticleBlend(void* p) { new (p) render::ParticleBlend{}; }
+static void mq_destroy_render_ParticleBlend(void*) {}
 static void mq_defaults_render_ParticleEmitter3D(void* p) { new (p) render::ParticleEmitter3D{}; }
+static void mq_destroy_render_ParticleEmitter3D(void* p) { using T = render::ParticleEmitter3D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_ParticleFacing(void* p) { new (p) render::ParticleFacing{}; }
+static void mq_destroy_render_ParticleFacing(void*) {}
 static void mq_defaults_render_ParticleField3D(void* p) { new (p) render::ParticleField3D{}; }
+static void mq_destroy_render_ParticleField3D(void* p) { using T = render::ParticleField3D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_PivotAnchor(void* p) { new (p) render::PivotAnchor{}; }
+static void mq_destroy_render_PivotAnchor(void*) {}
 static void mq_defaults_render_ProbeShape(void* p) { new (p) render::ProbeShape{}; }
+static void mq_destroy_render_ProbeShape(void*) {}
 static void mq_defaults_render_ProbeSource(void* p) { new (p) render::ProbeSource{}; }
+static void mq_destroy_render_ProbeSource(void*) {}
 static void mq_defaults_render_ProbeUpdateMode(void* p) { new (p) render::ProbeUpdateMode{}; }
+static void mq_destroy_render_ProbeUpdateMode(void*) {}
 static void mq_defaults_render_ReflectionProbe(void* p) { new (p) render::ReflectionProbe{}; }
+static void mq_destroy_render_ReflectionProbe(void* p) { using T = render::ReflectionProbe; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_RenderLayer(void* p) { new (p) render::RenderLayer{}; }
+static void mq_destroy_render_RenderLayer(void* p) { using T = render::RenderLayer; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_RenderTexture(void* p) { new (p) render::RenderTexture{}; }
+static void mq_destroy_render_RenderTexture(void* p) { using T = render::RenderTexture; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_RenderTextureFilter(void* p) { new (p) render::RenderTextureFilter{}; }
+static void mq_destroy_render_RenderTextureFilter(void*) {}
 static void mq_defaults_render_RenderTextureUpdateMode(void* p) { new (p) render::RenderTextureUpdateMode{}; }
+static void mq_destroy_render_RenderTextureUpdateMode(void*) {}
 static void mq_defaults_render_RichRun(void* p) { new (p) render::RichRun{}; }
+static void mq_destroy_render_RichRun(void* p) { using T = render::RichRun; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_RichTagType(void* p) { new (p) render::RichTagType{}; }
+static void mq_destroy_render_RichTagType(void*) {}
 static void mq_defaults_render_RichText(void* p) { new (p) render::RichText{}; }
+static void mq_destroy_render_RichText(void* p) { using T = render::RichText; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_ShaderGraph(void* p) { new (p) render::ShaderGraph{}; }
+static void mq_destroy_render_ShaderGraph(void* p) { using T = render::ShaderGraph; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_ShaderPass(void* p) { new (p) render::ShaderPass{}; }
+static void mq_destroy_render_ShaderPass(void* p) { using T = render::ShaderPass; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_ShaderSprite(void* p) { new (p) render::ShaderSprite{}; }
+static void mq_destroy_render_ShaderSprite(void* p) { using T = render::ShaderSprite; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_ShadowCastMode(void* p) { new (p) render::ShadowCastMode{}; }
+static void mq_destroy_render_ShadowCastMode(void*) {}
 static void mq_defaults_render_ShadowMode(void* p) { new (p) render::ShadowMode{}; }
+static void mq_destroy_render_ShadowMode(void*) {}
 static void mq_defaults_render_Skybox(void* p) { new (p) render::Skybox{}; }
+static void mq_destroy_render_Skybox(void* p) { using T = render::Skybox; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_SkyboxMode(void* p) { new (p) render::SkyboxMode{}; }
+static void mq_destroy_render_SkyboxMode(void*) {}
 static void mq_defaults_render_Sprite(void* p) { new (p) render::Sprite{}; }
+static void mq_destroy_render_Sprite(void* p) { using T = render::Sprite; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_StreakFade(void* p) { new (p) render::StreakFade{}; }
+static void mq_destroy_render_StreakFade(void*) {}
 static void mq_defaults_render_StreakMode(void* p) { new (p) render::StreakMode{}; }
+static void mq_destroy_render_StreakMode(void*) {}
 static void mq_defaults_render_StreakSample(void* p) { new (p) render::StreakSample{}; }
+static void mq_destroy_render_StreakSample(void* p) { using T = render::StreakSample; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_Terrain(void* p) { new (p) render::Terrain{}; }
+static void mq_destroy_render_Terrain(void* p) { using T = render::Terrain; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_TerrainLevel(void* p) { new (p) render::TerrainLevel{}; }
+static void mq_destroy_render_TerrainLevel(void* p) { using T = render::TerrainLevel; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_TerrainLodMode(void* p) { new (p) render::TerrainLodMode{}; }
+static void mq_destroy_render_TerrainLodMode(void*) {}
 static void mq_defaults_render_TileCoord(void* p) { new (p) render::TileCoord{}; }
+static void mq_destroy_render_TileCoord(void* p) { using T = render::TileCoord; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_TileMap(void* p) { new (p) render::TileMap{}; }
+static void mq_destroy_render_TileMap(void* p) { using T = render::TileMap; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_Active(void* p) { new (p) scene::Active{}; }
+static void mq_destroy_scene_Active(void* p) { using T = scene::Active; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_Meta(void* p) { new (p) scene::Meta{}; }
+static void mq_destroy_scene_Meta(void* p) { using T = scene::Meta; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_Name(void* p) { new (p) scene::Name{}; }
+static void mq_destroy_scene_Name(void* p) { using T = scene::Name; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_Node(void* p) { new (p) scene::Node{}; }
+static void mq_destroy_scene_Node(void* p) { using T = scene::Node; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_PrefabInstance(void* p) { new (p) scene::PrefabInstance{}; }
+static void mq_destroy_scene_PrefabInstance(void* p) { using T = scene::PrefabInstance; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_PrefabOverride(void* p) { new (p) scene::PrefabOverride{}; }
+static void mq_destroy_scene_PrefabOverride(void* p) { using T = scene::PrefabOverride; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_Tags(void* p) { new (p) scene::Tags{}; }
+static void mq_destroy_scene_Tags(void* p) { using T = scene::Tags; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_Transform2D(void* p) { new (p) scene::Transform2D{}; }
+static void mq_destroy_scene_Transform2D(void* p) { using T = scene::Transform2D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_Transform3D(void* p) { new (p) scene::Transform3D{}; }
+static void mq_destroy_scene_Transform3D(void* p) { using T = scene::Transform3D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_AnimationPlayer(void* p) { new (p) scn::AnimationPlayer{}; }
+static void mq_destroy_scn_AnimationPlayer(void* p) { using T = scn::AnimationPlayer; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_Button(void* p) { new (p) scn::Button{}; }
+static void mq_destroy_scn_Button(void* p) { using T = scn::Button; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_Camera(void* p) { new (p) scn::Camera{}; }
+static void mq_destroy_scn_Camera(void* p) { using T = scn::Camera; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_FogMode(void* p) { new (p) scn::FogMode{}; }
+static void mq_destroy_scn_FogMode(void*) {}
 static void mq_defaults_scn_Label(void* p) { new (p) scn::Label{}; }
+static void mq_destroy_scn_Label(void* p) { using T = scn::Label; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_NavAgent(void* p) { new (p) scn::NavAgent{}; }
+static void mq_destroy_scn_NavAgent(void* p) { using T = scn::NavAgent; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_ParticleEmitter(void* p) { new (p) scn::ParticleEmitter{}; }
+static void mq_destroy_scn_ParticleEmitter(void* p) { using T = scn::ParticleEmitter; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_PrefabInstance(void* p) { new (p) scn::PrefabInstance{}; }
+static void mq_destroy_scn_PrefabInstance(void* p) { using T = scn::PrefabInstance; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_Scene(void* p) { new (p) scn::Scene{}; }
+static void mq_destroy_scn_Scene(void* p) { using T = scn::Scene; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_SceneInstance(void* p) { new (p) scn::SceneInstance{}; }
+static void mq_destroy_scn_SceneInstance(void* p) { using T = scn::SceneInstance; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_Sprite(void* p) { new (p) scn::Sprite{}; }
+static void mq_destroy_scn_Sprite(void* p) { using T = scn::Sprite; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_SpriteMaterial(void* p) { new (p) scn::SpriteMaterial{}; }
+static void mq_destroy_scn_SpriteMaterial(void* p) { using T = scn::SpriteMaterial; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scn_ToneMapping(void* p) { new (p) scn::ToneMapping{}; }
+static void mq_destroy_scn_ToneMapping(void*) {}
 static void mq_defaults_scn_Transform2D(void* p) { new (p) scn::Transform2D{}; }
+static void mq_destroy_scn_Transform2D(void* p) { using T = scn::Transform2D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_script_PropertyVariant(void* p) { new (p) script::PropertyVariant{}; }
+static void mq_destroy_script_PropertyVariant(void* p) { using T = script::PropertyVariant; static_cast<T*>(p)->~T(); }
 static void mq_defaults_script_PropertyVariantType(void* p) { new (p) script::PropertyVariantType{}; }
+static void mq_destroy_script_PropertyVariantType(void*) {}
 static void mq_defaults_script_Script(void* p) { new (p) script::Script{}; }
+static void mq_destroy_script_Script(void* p) { using T = script::Script; static_cast<T*>(p)->~T(); }
 static void mq_defaults_script_ScriptCallback(void* p) { new (p) script::ScriptCallback{}; }
+static void mq_destroy_script_ScriptCallback(void*) {}
 static void mq_defaults_script_ScriptLanguage(void* p) { new (p) script::ScriptLanguage{}; }
+static void mq_destroy_script_ScriptLanguage(void*) {}
 static void mq_defaults_ui_Align(void* p) { new (p) ui::Align{}; }
+static void mq_destroy_ui_Align(void*) {}
 static void mq_defaults_ui_AlignContent(void* p) { new (p) ui::AlignContent{}; }
+static void mq_destroy_ui_AlignContent(void*) {}
 static void mq_defaults_ui_AlignItems(void* p) { new (p) ui::AlignItems{}; }
+static void mq_destroy_ui_AlignItems(void*) {}
 static void mq_defaults_ui_AlignSelf(void* p) { new (p) ui::AlignSelf{}; }
+static void mq_destroy_ui_AlignSelf(void*) {}
 static void mq_defaults_ui_Anchor(void* p) { new (p) ui::Anchor{}; }
+static void mq_destroy_ui_Anchor(void*) {}
 static void mq_defaults_ui_Button(void* p) { new (p) ui::Button{}; }
+static void mq_destroy_ui_Button(void* p) { using T = ui::Button; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_ButtonState(void* p) { new (p) ui::ButtonState{}; }
+static void mq_destroy_ui_ButtonState(void*) {}
 static void mq_defaults_ui_Canvas(void* p) { new (p) ui::Canvas{}; }
+static void mq_destroy_ui_Canvas(void* p) { using T = ui::Canvas; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_CheckBox(void* p) { new (p) ui::CheckBox{}; }
+static void mq_destroy_ui_CheckBox(void* p) { using T = ui::CheckBox; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_CheckState(void* p) { new (p) ui::CheckState{}; }
+static void mq_destroy_ui_CheckState(void*) {}
 static void mq_defaults_ui_CompareFunc(void* p) { new (p) ui::CompareFunc{}; }
+static void mq_destroy_ui_CompareFunc(void*) {}
 static void mq_defaults_ui_Container(void* p) { new (p) ui::Container{}; }
+static void mq_destroy_ui_Container(void* p) { using T = ui::Container; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_ContainerMode(void* p) { new (p) ui::ContainerMode{}; }
+static void mq_destroy_ui_ContainerMode(void*) {}
 static void mq_defaults_ui_Control(void* p) { new (p) ui::Control{}; }
+static void mq_destroy_ui_Control(void* p) { using T = ui::Control; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_EditBox(void* p) { new (p) ui::EditBox{}; }
+static void mq_destroy_ui_EditBox(void* p) { using T = ui::EditBox; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_EditLineMode(void* p) { new (p) ui::EditLineMode{}; }
+static void mq_destroy_ui_EditLineMode(void*) {}
 static void mq_defaults_ui_FadeCurve(void* p) { new (p) ui::FadeCurve{}; }
+static void mq_destroy_ui_FadeCurve(void*) {}
 static void mq_defaults_ui_FadeUnit(void* p) { new (p) ui::FadeUnit{}; }
+static void mq_destroy_ui_FadeUnit(void*) {}
 static void mq_defaults_ui_FillMode(void* p) { new (p) ui::FillMode{}; }
+static void mq_destroy_ui_FillMode(void*) {}
 static void mq_defaults_ui_FitMode(void* p) { new (p) ui::FitMode{}; }
+static void mq_destroy_ui_FitMode(void*) {}
 static void mq_defaults_ui_FlexBasisMode(void* p) { new (p) ui::FlexBasisMode{}; }
+static void mq_destroy_ui_FlexBasisMode(void*) {}
 static void mq_defaults_ui_FlexBox(void* p) { new (p) ui::FlexBox{}; }
+static void mq_destroy_ui_FlexBox(void* p) { using T = ui::FlexBox; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_FlexDirection(void* p) { new (p) ui::FlexDirection{}; }
+static void mq_destroy_ui_FlexDirection(void*) {}
 static void mq_defaults_ui_FlexItem(void* p) { new (p) ui::FlexItem{}; }
+static void mq_destroy_ui_FlexItem(void* p) { using T = ui::FlexItem; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_FlexWrap(void* p) { new (p) ui::FlexWrap{}; }
+static void mq_destroy_ui_FlexWrap(void*) {}
 static void mq_defaults_ui_Image(void* p) { new (p) ui::Image{}; }
+static void mq_destroy_ui_Image(void* p) { using T = ui::Image; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_JustifyContent(void* p) { new (p) ui::JustifyContent{}; }
+static void mq_destroy_ui_JustifyContent(void*) {}
 static void mq_defaults_ui_ListView(void* p) { new (p) ui::ListView{}; }
+static void mq_destroy_ui_ListView(void* p) { using T = ui::ListView; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_Mask(void* p) { new (p) ui::Mask{}; }
+static void mq_destroy_ui_Mask(void* p) { using T = ui::Mask; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_MaskChannel(void* p) { new (p) ui::MaskChannel{}; }
+static void mq_destroy_ui_MaskChannel(void*) {}
 static void mq_defaults_ui_MaskMode(void* p) { new (p) ui::MaskMode{}; }
+static void mq_destroy_ui_MaskMode(void*) {}
 static void mq_defaults_ui_MouseFilter(void* p) { new (p) ui::MouseFilter{}; }
+static void mq_destroy_ui_MouseFilter(void*) {}
 static void mq_defaults_ui_OpacityMode(void* p) { new (p) ui::OpacityMode{}; }
+static void mq_destroy_ui_OpacityMode(void*) {}
 static void mq_defaults_ui_Orientation(void* p) { new (p) ui::Orientation{}; }
+static void mq_destroy_ui_Orientation(void*) {}
 static void mq_defaults_ui_PageTransition(void* p) { new (p) ui::PageTransition{}; }
+static void mq_destroy_ui_PageTransition(void*) {}
 static void mq_defaults_ui_PageView(void* p) { new (p) ui::PageView{}; }
+static void mq_destroy_ui_PageView(void* p) { using T = ui::PageView; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_ProgressBar(void* p) { new (p) ui::ProgressBar{}; }
+static void mq_destroy_ui_ProgressBar(void* p) { using T = ui::ProgressBar; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_ProgressMode(void* p) { new (p) ui::ProgressMode{}; }
+static void mq_destroy_ui_ProgressMode(void*) {}
 static void mq_defaults_ui_RadioGroup(void* p) { new (p) ui::RadioGroup{}; }
+static void mq_destroy_ui_RadioGroup(void* p) { using T = ui::RadioGroup; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_SafeArea(void* p) { new (p) ui::SafeArea{}; }
+static void mq_destroy_ui_SafeArea(void* p) { using T = ui::SafeArea; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_SafeAreaAnchor(void* p) { new (p) ui::SafeAreaAnchor{}; }
+static void mq_destroy_ui_SafeAreaAnchor(void*) {}
 static void mq_defaults_ui_SafeAreaMode(void* p) { new (p) ui::SafeAreaMode{}; }
+static void mq_destroy_ui_SafeAreaMode(void*) {}
 static void mq_defaults_ui_ScrollDirection(void* p) { new (p) ui::ScrollDirection{}; }
+static void mq_destroy_ui_ScrollDirection(void*) {}
 static void mq_defaults_ui_ScrollMode(void* p) { new (p) ui::ScrollMode{}; }
+static void mq_destroy_ui_ScrollMode(void*) {}
 static void mq_defaults_ui_ScrollOrientation(void* p) { new (p) ui::ScrollOrientation{}; }
+static void mq_destroy_ui_ScrollOrientation(void*) {}
 static void mq_defaults_ui_ScrollView(void* p) { new (p) ui::ScrollView{}; }
+static void mq_destroy_ui_ScrollView(void* p) { using T = ui::ScrollView; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_SelectionMode(void* p) { new (p) ui::SelectionMode{}; }
+static void mq_destroy_ui_SelectionMode(void*) {}
 static void mq_defaults_ui_Side(void* p) { new (p) ui::Side{}; }
+static void mq_destroy_ui_Side(void*) {}
 static void mq_defaults_ui_SizeFlag(void* p) { new (p) ui::SizeFlag{}; }
+static void mq_destroy_ui_SizeFlag(void*) {}
 static void mq_defaults_ui_Slider(void* p) { new (p) ui::Slider{}; }
+static void mq_destroy_ui_Slider(void* p) { using T = ui::Slider; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_SliderOrientation(void* p) { new (p) ui::SliderOrientation{}; }
+static void mq_destroy_ui_SliderOrientation(void*) {}
 static void mq_defaults_ui_StepMode(void* p) { new (p) ui::StepMode{}; }
+static void mq_destroy_ui_StepMode(void*) {}
 static void mq_defaults_ui_StretchMode(void* p) { new (p) ui::StretchMode{}; }
+static void mq_destroy_ui_StretchMode(void*) {}
 static void mq_defaults_ui_Tabs(void* p) { new (p) ui::Tabs{}; }
+static void mq_destroy_ui_Tabs(void* p) { using T = ui::Tabs; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_TabTransition(void* p) { new (p) ui::TabTransition{}; }
+static void mq_destroy_ui_TabTransition(void*) {}
 static void mq_defaults_ui_TextAlign(void* p) { new (p) ui::TextAlign{}; }
+static void mq_destroy_ui_TextAlign(void*) {}
 static void mq_defaults_ui_TextLabel(void* p) { new (p) ui::TextLabel{}; }
+static void mq_destroy_ui_TextLabel(void* p) { using T = ui::TextLabel; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_TextOverflow(void* p) { new (p) ui::TextOverflow{}; }
+static void mq_destroy_ui_TextOverflow(void*) {}
 static void mq_defaults_ui_TextWrap(void* p) { new (p) ui::TextWrap{}; }
+static void mq_destroy_ui_TextWrap(void*) {}
 static void mq_defaults_ui_UIOpacity(void* p) { new (p) ui::UIOpacity{}; }
+static void mq_destroy_ui_UIOpacity(void* p) { using T = ui::UIOpacity; static_cast<T*>(p)->~T(); }
 static void mq_defaults_ui_WrapMode(void* p) { new (p) ui::WrapMode{}; }
+static void mq_destroy_ui_WrapMode(void*) {}
 
 extern const mq_type_desc mq_type_anim_AnimatedSprite = {
     "anim.AnimatedSprite",
@@ -7129,6 +7449,7 @@ extern const mq_type_desc mq_type_anim_AnimatedSprite = {
     0,
     0u,
     mq_defaults_anim_AnimatedSprite,
+    mq_destroy_anim_AnimatedSprite,
 };
 
 extern const mq_type_desc mq_type_anim_AnimationPlayer = {
@@ -7143,6 +7464,7 @@ extern const mq_type_desc mq_type_anim_AnimationPlayer = {
     0,
     0u,
     mq_defaults_anim_AnimationPlayer,
+    mq_destroy_anim_AnimationPlayer,
 };
 
 extern const mq_type_desc mq_type_anim_Animator = {
@@ -7157,6 +7479,7 @@ extern const mq_type_desc mq_type_anim_Animator = {
     0,
     0u,
     mq_defaults_anim_Animator,
+    mq_destroy_anim_Animator,
 };
 
 extern const mq_type_desc mq_type_anim_AnimParam = {
@@ -7171,6 +7494,7 @@ extern const mq_type_desc mq_type_anim_AnimParam = {
     0,
     0u,
     mq_defaults_anim_AnimParam,
+    mq_destroy_anim_AnimParam,
 };
 
 extern const mq_type_desc mq_type_anim_AnimParamType = {
@@ -7185,6 +7509,7 @@ extern const mq_type_desc mq_type_anim_AnimParamType = {
     mq_values_anim_AnimParamType,
     4u,
     mq_defaults_anim_AnimParamType,
+    mq_destroy_anim_AnimParamType,
 };
 
 extern const mq_type_desc mq_type_anim_BlendMode = {
@@ -7199,6 +7524,7 @@ extern const mq_type_desc mq_type_anim_BlendMode = {
     mq_values_anim_BlendMode,
     3u,
     mq_defaults_anim_BlendMode,
+    mq_destroy_anim_BlendMode,
 };
 
 extern const mq_type_desc mq_type_anim_BonePose = {
@@ -7213,6 +7539,7 @@ extern const mq_type_desc mq_type_anim_BonePose = {
     0,
     0u,
     mq_defaults_anim_BonePose,
+    mq_destroy_anim_BonePose,
 };
 
 extern const mq_type_desc mq_type_anim_Curve = {
@@ -7227,6 +7554,7 @@ extern const mq_type_desc mq_type_anim_Curve = {
     0,
     0u,
     mq_defaults_anim_Curve,
+    mq_destroy_anim_Curve,
 };
 
 extern const mq_type_desc mq_type_anim_CurveKey = {
@@ -7241,6 +7569,7 @@ extern const mq_type_desc mq_type_anim_CurveKey = {
     0,
     0u,
     mq_defaults_anim_CurveKey,
+    mq_destroy_anim_CurveKey,
 };
 
 extern const mq_type_desc mq_type_anim_DbAnimState = {
@@ -7255,6 +7584,7 @@ extern const mq_type_desc mq_type_anim_DbAnimState = {
     0,
     0u,
     mq_defaults_anim_DbAnimState,
+    mq_destroy_anim_DbAnimState,
 };
 
 extern const mq_type_desc mq_type_anim_DragonBonesSkeleton = {
@@ -7269,6 +7599,7 @@ extern const mq_type_desc mq_type_anim_DragonBonesSkeleton = {
     0,
     0u,
     mq_defaults_anim_DragonBonesSkeleton,
+    mq_destroy_anim_DragonBonesSkeleton,
 };
 
 extern const mq_type_desc mq_type_anim_FlipMode = {
@@ -7283,6 +7614,7 @@ extern const mq_type_desc mq_type_anim_FlipMode = {
     mq_values_anim_FlipMode,
     4u,
     mq_defaults_anim_FlipMode,
+    mq_destroy_anim_FlipMode,
 };
 
 extern const mq_type_desc mq_type_anim_Gradient = {
@@ -7297,6 +7629,7 @@ extern const mq_type_desc mq_type_anim_Gradient = {
     0,
     0u,
     mq_defaults_anim_Gradient,
+    mq_destroy_anim_Gradient,
 };
 
 extern const mq_type_desc mq_type_anim_GradientStop = {
@@ -7311,6 +7644,7 @@ extern const mq_type_desc mq_type_anim_GradientStop = {
     0,
     0u,
     mq_defaults_anim_GradientStop,
+    mq_destroy_anim_GradientStop,
 };
 
 extern const mq_type_desc mq_type_anim_InterpMode = {
@@ -7325,6 +7659,7 @@ extern const mq_type_desc mq_type_anim_InterpMode = {
     mq_values_anim_InterpMode,
     4u,
     mq_defaults_anim_InterpMode,
+    mq_destroy_anim_InterpMode,
 };
 
 extern const mq_type_desc mq_type_anim_LoopMode = {
@@ -7339,6 +7674,7 @@ extern const mq_type_desc mq_type_anim_LoopMode = {
     mq_values_anim_LoopMode,
     4u,
     mq_defaults_anim_LoopMode,
+    mq_destroy_anim_LoopMode,
 };
 
 extern const mq_type_desc mq_type_anim_ParticleEmitter = {
@@ -7353,6 +7689,7 @@ extern const mq_type_desc mq_type_anim_ParticleEmitter = {
     0,
     0u,
     mq_defaults_anim_ParticleEmitter,
+    mq_destroy_anim_ParticleEmitter,
 };
 
 extern const mq_type_desc mq_type_anim_ParticleMode = {
@@ -7367,6 +7704,7 @@ extern const mq_type_desc mq_type_anim_ParticleMode = {
     mq_values_anim_ParticleMode,
     2u,
     mq_defaults_anim_ParticleMode,
+    mq_destroy_anim_ParticleMode,
 };
 
 extern const mq_type_desc mq_type_anim_PlayMode = {
@@ -7381,6 +7719,7 @@ extern const mq_type_desc mq_type_anim_PlayMode = {
     mq_values_anim_PlayMode,
     4u,
     mq_defaults_anim_PlayMode,
+    mq_destroy_anim_PlayMode,
 };
 
 extern const mq_type_desc mq_type_anim_ShapeType = {
@@ -7395,6 +7734,7 @@ extern const mq_type_desc mq_type_anim_ShapeType = {
     mq_values_anim_ShapeType,
     7u,
     mq_defaults_anim_ShapeType,
+    mq_destroy_anim_ShapeType,
 };
 
 extern const mq_type_desc mq_type_anim_SimSpace = {
@@ -7409,6 +7749,7 @@ extern const mq_type_desc mq_type_anim_SimSpace = {
     mq_values_anim_SimSpace,
     2u,
     mq_defaults_anim_SimSpace,
+    mq_destroy_anim_SimSpace,
 };
 
 extern const mq_type_desc mq_type_anim_Skeleton = {
@@ -7423,6 +7764,7 @@ extern const mq_type_desc mq_type_anim_Skeleton = {
     0,
     0u,
     mq_defaults_anim_Skeleton,
+    mq_destroy_anim_Skeleton,
 };
 
 extern const mq_type_desc mq_type_anim_SkinningMode = {
@@ -7437,6 +7779,7 @@ extern const mq_type_desc mq_type_anim_SkinningMode = {
     mq_values_anim_SkinningMode,
     2u,
     mq_defaults_anim_SkinningMode,
+    mq_destroy_anim_SkinningMode,
 };
 
 extern const mq_type_desc mq_type_anim_SortMode = {
@@ -7451,6 +7794,7 @@ extern const mq_type_desc mq_type_anim_SortMode = {
     mq_values_anim_SortMode,
     3u,
     mq_defaults_anim_SortMode,
+    mq_destroy_anim_SortMode,
 };
 
 extern const mq_type_desc mq_type_anim_SpineAnimState = {
@@ -7465,6 +7809,7 @@ extern const mq_type_desc mq_type_anim_SpineAnimState = {
     0,
     0u,
     mq_defaults_anim_SpineAnimState,
+    mq_destroy_anim_SpineAnimState,
 };
 
 extern const mq_type_desc mq_type_anim_SpineBlend = {
@@ -7479,6 +7824,7 @@ extern const mq_type_desc mq_type_anim_SpineBlend = {
     mq_values_anim_SpineBlend,
     6u,
     mq_defaults_anim_SpineBlend,
+    mq_destroy_anim_SpineBlend,
 };
 
 extern const mq_type_desc mq_type_anim_SpinePhysTimestep = {
@@ -7493,6 +7839,7 @@ extern const mq_type_desc mq_type_anim_SpinePhysTimestep = {
     mq_values_anim_SpinePhysTimestep,
     3u,
     mq_defaults_anim_SpinePhysTimestep,
+    mq_destroy_anim_SpinePhysTimestep,
 };
 
 extern const mq_type_desc mq_type_anim_SpineSkeleton = {
@@ -7507,6 +7854,7 @@ extern const mq_type_desc mq_type_anim_SpineSkeleton = {
     0,
     0u,
     mq_defaults_anim_SpineSkeleton,
+    mq_destroy_anim_SpineSkeleton,
 };
 
 extern const mq_type_desc mq_type_anim_SpineUpdate = {
@@ -7521,6 +7869,7 @@ extern const mq_type_desc mq_type_anim_SpineUpdate = {
     mq_values_anim_SpineUpdate,
     2u,
     mq_defaults_anim_SpineUpdate,
+    mq_destroy_anim_SpineUpdate,
 };
 
 extern const mq_type_desc mq_type_anim_TransitionMode = {
@@ -7535,6 +7884,7 @@ extern const mq_type_desc mq_type_anim_TransitionMode = {
     mq_values_anim_TransitionMode,
     2u,
     mq_defaults_anim_TransitionMode,
+    mq_destroy_anim_TransitionMode,
 };
 
 extern const mq_type_desc mq_type_anim_UpdateMode = {
@@ -7549,6 +7899,7 @@ extern const mq_type_desc mq_type_anim_UpdateMode = {
     mq_values_anim_UpdateMode,
     2u,
     mq_defaults_anim_UpdateMode,
+    mq_destroy_anim_UpdateMode,
 };
 
 extern const mq_type_desc mq_type_asset_AnimationClip = {
@@ -7563,6 +7914,7 @@ extern const mq_type_desc mq_type_asset_AnimationClip = {
     0,
     0u,
     mq_defaults_asset_AnimationClip,
+    mq_destroy_asset_AnimationClip,
 };
 
 extern const mq_type_desc mq_type_asset_AnimatorController = {
@@ -7577,6 +7929,7 @@ extern const mq_type_desc mq_type_asset_AnimatorController = {
     0,
     0u,
     mq_defaults_asset_AnimatorController,
+    mq_destroy_asset_AnimatorController,
 };
 
 extern const mq_type_desc mq_type_asset_AudioBus = {
@@ -7591,6 +7944,7 @@ extern const mq_type_desc mq_type_asset_AudioBus = {
     0,
     0u,
     mq_defaults_asset_AudioBus,
+    mq_destroy_asset_AudioBus,
 };
 
 extern const mq_type_desc mq_type_asset_AudioClip = {
@@ -7605,6 +7959,7 @@ extern const mq_type_desc mq_type_asset_AudioClip = {
     0,
     0u,
     mq_defaults_asset_AudioClip,
+    mq_destroy_asset_AudioClip,
 };
 
 extern const mq_type_desc mq_type_asset_AudioCurve = {
@@ -7619,6 +7974,7 @@ extern const mq_type_desc mq_type_asset_AudioCurve = {
     0,
     0u,
     mq_defaults_asset_AudioCurve,
+    mq_destroy_asset_AudioCurve,
 };
 
 extern const mq_type_desc mq_type_asset_BlendFactor = {
@@ -7633,6 +7989,7 @@ extern const mq_type_desc mq_type_asset_BlendFactor = {
     mq_values_asset_BlendFactor,
     6u,
     mq_defaults_asset_BlendFactor,
+    mq_destroy_asset_BlendFactor,
 };
 
 extern const mq_type_desc mq_type_asset_BoneB = {
@@ -7647,6 +8004,7 @@ extern const mq_type_desc mq_type_asset_BoneB = {
     0,
     0u,
     mq_defaults_asset_BoneB,
+    mq_destroy_asset_BoneB,
 };
 
 extern const mq_type_desc mq_type_asset_CharsetPreset = {
@@ -7661,6 +8019,7 @@ extern const mq_type_desc mq_type_asset_CharsetPreset = {
     mq_values_asset_CharsetPreset,
     4u,
     mq_defaults_asset_CharsetPreset,
+    mq_destroy_asset_CharsetPreset,
 };
 
 extern const mq_type_desc mq_type_asset_CullMode = {
@@ -7675,6 +8034,7 @@ extern const mq_type_desc mq_type_asset_CullMode = {
     mq_values_asset_CullMode,
     3u,
     mq_defaults_asset_CullMode,
+    mq_destroy_asset_CullMode,
 };
 
 extern const mq_type_desc mq_type_asset_DepthPacking = {
@@ -7689,6 +8049,7 @@ extern const mq_type_desc mq_type_asset_DepthPacking = {
     mq_values_asset_DepthPacking,
     2u,
     mq_defaults_asset_DepthPacking,
+    mq_destroy_asset_DepthPacking,
 };
 
 extern const mq_type_desc mq_type_asset_Effect = {
@@ -7703,6 +8064,7 @@ extern const mq_type_desc mq_type_asset_Effect = {
     0,
     0u,
     mq_defaults_asset_Effect,
+    mq_destroy_asset_Effect,
 };
 
 extern const mq_type_desc mq_type_asset_EffectParam = {
@@ -7717,6 +8079,7 @@ extern const mq_type_desc mq_type_asset_EffectParam = {
     0,
     0u,
     mq_defaults_asset_EffectParam,
+    mq_destroy_asset_EffectParam,
 };
 
 extern const mq_type_desc mq_type_asset_FileFormat = {
@@ -7731,6 +8094,7 @@ extern const mq_type_desc mq_type_asset_FileFormat = {
     mq_values_asset_FileFormat,
     3u,
     mq_defaults_asset_FileFormat,
+    mq_destroy_asset_FileFormat,
 };
 
 extern const mq_type_desc mq_type_asset_FilterMode = {
@@ -7745,6 +8109,7 @@ extern const mq_type_desc mq_type_asset_FilterMode = {
     mq_values_asset_FilterMode,
     2u,
     mq_defaults_asset_FilterMode,
+    mq_destroy_asset_FilterMode,
 };
 
 extern const mq_type_desc mq_type_asset_Font = {
@@ -7759,6 +8124,7 @@ extern const mq_type_desc mq_type_asset_Font = {
     0,
     0u,
     mq_defaults_asset_Font,
+    mq_destroy_asset_Font,
 };
 
 extern const mq_type_desc mq_type_asset_FontMode = {
@@ -7773,6 +8139,7 @@ extern const mq_type_desc mq_type_asset_FontMode = {
     mq_values_asset_FontMode,
     3u,
     mq_defaults_asset_FontMode,
+    mq_destroy_asset_FontMode,
 };
 
 extern const mq_type_desc mq_type_asset_Key = {
@@ -7787,6 +8154,7 @@ extern const mq_type_desc mq_type_asset_Key = {
     0,
     0u,
     mq_defaults_asset_Key,
+    mq_destroy_asset_Key,
 };
 
 extern const mq_type_desc mq_type_asset_Material = {
@@ -7801,6 +8169,7 @@ extern const mq_type_desc mq_type_asset_Material = {
     0,
     0u,
     mq_defaults_asset_Material,
+    mq_destroy_asset_Material,
 };
 
 extern const mq_type_desc mq_type_asset_MaterialInstance = {
@@ -7815,6 +8184,7 @@ extern const mq_type_desc mq_type_asset_MaterialInstance = {
     0,
     0u,
     mq_defaults_asset_MaterialInstance,
+    mq_destroy_asset_MaterialInstance,
 };
 
 extern const mq_type_desc mq_type_asset_MaterialParam = {
@@ -7829,6 +8199,7 @@ extern const mq_type_desc mq_type_asset_MaterialParam = {
     0,
     0u,
     mq_defaults_asset_MaterialParam,
+    mq_destroy_asset_MaterialParam,
 };
 
 extern const mq_type_desc mq_type_asset_MaterialShadingModel = {
@@ -7843,6 +8214,7 @@ extern const mq_type_desc mq_type_asset_MaterialShadingModel = {
     mq_values_asset_MaterialShadingModel,
     10u,
     mq_defaults_asset_MaterialShadingModel,
+    mq_destroy_asset_MaterialShadingModel,
 };
 
 extern const mq_type_desc mq_type_asset_MaterialSide = {
@@ -7857,6 +8229,7 @@ extern const mq_type_desc mq_type_asset_MaterialSide = {
     mq_values_asset_MaterialSide,
     3u,
     mq_defaults_asset_MaterialSide,
+    mq_destroy_asset_MaterialSide,
 };
 
 extern const mq_type_desc mq_type_asset_Mesh = {
@@ -7871,6 +8244,7 @@ extern const mq_type_desc mq_type_asset_Mesh = {
     0,
     0u,
     mq_defaults_asset_Mesh,
+    mq_destroy_asset_Mesh,
 };
 
 extern const mq_type_desc mq_type_asset_NavMeshData = {
@@ -7885,6 +8259,7 @@ extern const mq_type_desc mq_type_asset_NavMeshData = {
     0,
     0u,
     mq_defaults_asset_NavMeshData,
+    mq_destroy_asset_NavMeshData,
 };
 
 extern const mq_type_desc mq_type_asset_ParamType = {
@@ -7899,6 +8274,7 @@ extern const mq_type_desc mq_type_asset_ParamType = {
     mq_values_asset_ParamType,
     11u,
     mq_defaults_asset_ParamType,
+    mq_destroy_asset_ParamType,
 };
 
 extern const mq_type_desc mq_type_asset_PbrAlphaMode = {
@@ -7913,6 +8289,7 @@ extern const mq_type_desc mq_type_asset_PbrAlphaMode = {
     mq_values_asset_PbrAlphaMode,
     3u,
     mq_defaults_asset_PbrAlphaMode,
+    mq_destroy_asset_PbrAlphaMode,
 };
 
 extern const mq_type_desc mq_type_asset_PbrMaterial = {
@@ -7923,10 +8300,11 @@ extern const mq_type_desc mq_type_asset_PbrMaterial = {
     72u,
     mq_fields_asset_PbrMaterial,
     4u,
-    0u,
+    MQ_ROLE_PBR_MATERIAL,
     0,
     0u,
     mq_defaults_asset_PbrMaterial,
+    mq_destroy_asset_PbrMaterial,
 };
 
 extern const mq_type_desc mq_type_asset_PixelFormat = {
@@ -7941,6 +8319,7 @@ extern const mq_type_desc mq_type_asset_PixelFormat = {
     mq_values_asset_PixelFormat,
     7u,
     mq_defaults_asset_PixelFormat,
+    mq_destroy_asset_PixelFormat,
 };
 
 extern const mq_type_desc mq_type_asset_Prefab = {
@@ -7955,6 +8334,7 @@ extern const mq_type_desc mq_type_asset_Prefab = {
     0,
     0u,
     mq_defaults_asset_Prefab,
+    mq_destroy_asset_Prefab,
 };
 
 extern const mq_type_desc mq_type_asset_RenderTarget = {
@@ -7969,6 +8349,7 @@ extern const mq_type_desc mq_type_asset_RenderTarget = {
     0,
     0u,
     mq_defaults_asset_RenderTarget,
+    mq_destroy_asset_RenderTarget,
 };
 
 extern const mq_type_desc mq_type_asset_Scene = {
@@ -7983,6 +8364,7 @@ extern const mq_type_desc mq_type_asset_Scene = {
     0,
     0u,
     mq_defaults_asset_Scene,
+    mq_destroy_asset_Scene,
 };
 
 extern const mq_type_desc mq_type_asset_ScriptAsset = {
@@ -7997,6 +8379,7 @@ extern const mq_type_desc mq_type_asset_ScriptAsset = {
     0,
     0u,
     mq_defaults_asset_ScriptAsset,
+    mq_destroy_asset_ScriptAsset,
 };
 
 extern const mq_type_desc mq_type_asset_SkeletonData = {
@@ -8011,6 +8394,7 @@ extern const mq_type_desc mq_type_asset_SkeletonData = {
     0,
     0u,
     mq_defaults_asset_SkeletonData,
+    mq_destroy_asset_SkeletonData,
 };
 
 extern const mq_type_desc mq_type_asset_SpineAtlas = {
@@ -8025,6 +8409,7 @@ extern const mq_type_desc mq_type_asset_SpineAtlas = {
     0,
     0u,
     mq_defaults_asset_SpineAtlas,
+    mq_destroy_asset_SpineAtlas,
 };
 
 extern const mq_type_desc mq_type_asset_SpineData = {
@@ -8039,6 +8424,7 @@ extern const mq_type_desc mq_type_asset_SpineData = {
     0,
     0u,
     mq_defaults_asset_SpineData,
+    mq_destroy_asset_SpineData,
 };
 
 extern const mq_type_desc mq_type_asset_SpriteFrame = {
@@ -8053,6 +8439,7 @@ extern const mq_type_desc mq_type_asset_SpriteFrame = {
     0,
     0u,
     mq_defaults_asset_SpriteFrame,
+    mq_destroy_asset_SpriteFrame,
 };
 
 extern const mq_type_desc mq_type_asset_SpriteFrames = {
@@ -8067,6 +8454,7 @@ extern const mq_type_desc mq_type_asset_SpriteFrames = {
     0,
     0u,
     mq_defaults_asset_SpriteFrames,
+    mq_destroy_asset_SpriteFrames,
 };
 
 extern const mq_type_desc mq_type_asset_SubMesh = {
@@ -8081,6 +8469,7 @@ extern const mq_type_desc mq_type_asset_SubMesh = {
     0,
     0u,
     mq_defaults_asset_SubMesh,
+    mq_destroy_asset_SubMesh,
 };
 
 extern const mq_type_desc mq_type_asset_TerrainData = {
@@ -8095,6 +8484,7 @@ extern const mq_type_desc mq_type_asset_TerrainData = {
     0,
     0u,
     mq_defaults_asset_TerrainData,
+    mq_destroy_asset_TerrainData,
 };
 
 extern const mq_type_desc mq_type_asset_Texture = {
@@ -8109,6 +8499,7 @@ extern const mq_type_desc mq_type_asset_Texture = {
     0,
     0u,
     mq_defaults_asset_Texture,
+    mq_destroy_asset_Texture,
 };
 
 extern const mq_type_desc mq_type_asset_TileSet = {
@@ -8123,6 +8514,7 @@ extern const mq_type_desc mq_type_asset_TileSet = {
     0,
     0u,
     mq_defaults_asset_TileSet,
+    mq_destroy_asset_TileSet,
 };
 
 extern const mq_type_desc mq_type_asset_Topology = {
@@ -8137,6 +8529,7 @@ extern const mq_type_desc mq_type_asset_Topology = {
     mq_values_asset_Topology,
     3u,
     mq_defaults_asset_Topology,
+    mq_destroy_asset_Topology,
 };
 
 extern const mq_type_desc mq_type_asset_Track = {
@@ -8151,6 +8544,7 @@ extern const mq_type_desc mq_type_asset_Track = {
     0,
     0u,
     mq_defaults_asset_Track,
+    mq_destroy_asset_Track,
 };
 
 extern const mq_type_desc mq_type_asset_TrackKind = {
@@ -8165,6 +8559,7 @@ extern const mq_type_desc mq_type_asset_TrackKind = {
     mq_values_asset_TrackKind,
     2u,
     mq_defaults_asset_TrackKind,
+    mq_destroy_asset_TrackKind,
 };
 
 extern const mq_type_desc mq_type_asset_ValueType = {
@@ -8179,6 +8574,7 @@ extern const mq_type_desc mq_type_asset_ValueType = {
     mq_values_asset_ValueType,
     6u,
     mq_defaults_asset_ValueType,
+    mq_destroy_asset_ValueType,
 };
 
 extern const mq_type_desc mq_type_asset_WrapMode = {
@@ -8193,6 +8589,7 @@ extern const mq_type_desc mq_type_asset_WrapMode = {
     mq_values_asset_WrapMode,
     3u,
     mq_defaults_asset_WrapMode,
+    mq_destroy_asset_WrapMode,
 };
 
 extern const mq_type_desc mq_type_audio_AttenuationModel = {
@@ -8207,6 +8604,7 @@ extern const mq_type_desc mq_type_audio_AttenuationModel = {
     mq_values_audio_AttenuationModel,
     4u,
     mq_defaults_audio_AttenuationModel,
+    mq_destroy_audio_AttenuationModel,
 };
 
 extern const mq_type_desc mq_type_audio_AudioListener = {
@@ -8221,6 +8619,7 @@ extern const mq_type_desc mq_type_audio_AudioListener = {
     0,
     0u,
     mq_defaults_audio_AudioListener,
+    mq_destroy_audio_AudioListener,
 };
 
 extern const mq_type_desc mq_type_audio_AudioPlayState = {
@@ -8235,6 +8634,7 @@ extern const mq_type_desc mq_type_audio_AudioPlayState = {
     mq_values_audio_AudioPlayState,
     3u,
     mq_defaults_audio_AudioPlayState,
+    mq_destroy_audio_AudioPlayState,
 };
 
 extern const mq_type_desc mq_type_audio_AudioSource = {
@@ -8249,6 +8649,7 @@ extern const mq_type_desc mq_type_audio_AudioSource = {
     0,
     0u,
     mq_defaults_audio_AudioSource,
+    mq_destroy_audio_AudioSource,
 };
 
 extern const mq_type_desc mq_type_audio_PanningMode = {
@@ -8263,6 +8664,7 @@ extern const mq_type_desc mq_type_audio_PanningMode = {
     mq_values_audio_PanningMode,
     3u,
     mq_defaults_audio_PanningMode,
+    mq_destroy_audio_PanningMode,
 };
 
 extern const mq_type_desc mq_type_input_CursorShape = {
@@ -8277,6 +8679,7 @@ extern const mq_type_desc mq_type_input_CursorShape = {
     mq_values_input_CursorShape,
     8u,
     mq_defaults_input_CursorShape,
+    mq_destroy_input_CursorShape,
 };
 
 extern const mq_type_desc mq_type_input_InputTarget = {
@@ -8291,6 +8694,7 @@ extern const mq_type_desc mq_type_input_InputTarget = {
     0,
     0u,
     mq_defaults_input_InputTarget,
+    mq_destroy_input_InputTarget,
 };
 
 extern const mq_type_desc mq_type_input_PointerType = {
@@ -8305,6 +8709,7 @@ extern const mq_type_desc mq_type_input_PointerType = {
     mq_values_input_PointerType,
     3u,
     mq_defaults_input_PointerType,
+    mq_destroy_input_PointerType,
 };
 
 extern const mq_type_desc mq_type_math_Aabb = {
@@ -8319,6 +8724,7 @@ extern const mq_type_desc mq_type_math_Aabb = {
     0,
     0u,
     mq_defaults_math_Aabb,
+    mq_destroy_math_Aabb,
 };
 
 extern const mq_type_desc mq_type_math_Color = {
@@ -8333,6 +8739,7 @@ extern const mq_type_desc mq_type_math_Color = {
     0,
     0u,
     mq_defaults_math_Color,
+    mq_destroy_math_Color,
 };
 
 extern const mq_type_desc mq_type_math_Mat3 = {
@@ -8347,6 +8754,7 @@ extern const mq_type_desc mq_type_math_Mat3 = {
     0,
     0u,
     mq_defaults_math_Mat3,
+    mq_destroy_math_Mat3,
 };
 
 extern const mq_type_desc mq_type_math_Mat4 = {
@@ -8361,6 +8769,7 @@ extern const mq_type_desc mq_type_math_Mat4 = {
     0,
     0u,
     mq_defaults_math_Mat4,
+    mq_destroy_math_Mat4,
 };
 
 extern const mq_type_desc mq_type_math_Plane = {
@@ -8375,6 +8784,7 @@ extern const mq_type_desc mq_type_math_Plane = {
     0,
     0u,
     mq_defaults_math_Plane,
+    mq_destroy_math_Plane,
 };
 
 extern const mq_type_desc mq_type_math_Quat = {
@@ -8389,6 +8799,7 @@ extern const mq_type_desc mq_type_math_Quat = {
     0,
     0u,
     mq_defaults_math_Quat,
+    mq_destroy_math_Quat,
 };
 
 extern const mq_type_desc mq_type_math_Ray = {
@@ -8403,6 +8814,7 @@ extern const mq_type_desc mq_type_math_Ray = {
     0,
     0u,
     mq_defaults_math_Ray,
+    mq_destroy_math_Ray,
 };
 
 extern const mq_type_desc mq_type_math_Rect = {
@@ -8417,6 +8829,7 @@ extern const mq_type_desc mq_type_math_Rect = {
     0,
     0u,
     mq_defaults_math_Rect,
+    mq_destroy_math_Rect,
 };
 
 extern const mq_type_desc mq_type_math_Rgba = {
@@ -8431,6 +8844,7 @@ extern const mq_type_desc mq_type_math_Rgba = {
     0,
     0u,
     mq_defaults_math_Rgba,
+    mq_destroy_math_Rgba,
 };
 
 extern const mq_type_desc mq_type_math_Transform2D = {
@@ -8445,6 +8859,7 @@ extern const mq_type_desc mq_type_math_Transform2D = {
     0,
     0u,
     mq_defaults_math_Transform2D,
+    mq_destroy_math_Transform2D,
 };
 
 extern const mq_type_desc mq_type_math_Transform3D = {
@@ -8459,6 +8874,7 @@ extern const mq_type_desc mq_type_math_Transform3D = {
     0,
     0u,
     mq_defaults_math_Transform3D,
+    mq_destroy_math_Transform3D,
 };
 
 extern const mq_type_desc mq_type_math_Vec2 = {
@@ -8473,6 +8889,7 @@ extern const mq_type_desc mq_type_math_Vec2 = {
     0,
     0u,
     mq_defaults_math_Vec2,
+    mq_destroy_math_Vec2,
 };
 
 extern const mq_type_desc mq_type_math_Vec3 = {
@@ -8487,6 +8904,7 @@ extern const mq_type_desc mq_type_math_Vec3 = {
     0,
     0u,
     mq_defaults_math_Vec3,
+    mq_destroy_math_Vec3,
 };
 
 extern const mq_type_desc mq_type_math_Vec4 = {
@@ -8501,6 +8919,7 @@ extern const mq_type_desc mq_type_math_Vec4 = {
     0,
     0u,
     mq_defaults_math_Vec4,
+    mq_destroy_math_Vec4,
 };
 
 extern const mq_type_desc mq_type_nav_NavAgent = {
@@ -8515,6 +8934,7 @@ extern const mq_type_desc mq_type_nav_NavAgent = {
     0,
     0u,
     mq_defaults_nav_NavAgent,
+    mq_destroy_nav_NavAgent,
 };
 
 extern const mq_type_desc mq_type_nav_NavAgentState = {
@@ -8529,6 +8949,7 @@ extern const mq_type_desc mq_type_nav_NavAgentState = {
     mq_values_nav_NavAgentState,
     6u,
     mq_defaults_nav_NavAgentState,
+    mq_destroy_nav_NavAgentState,
 };
 
 extern const mq_type_desc mq_type_nav_NavAvoidance = {
@@ -8543,6 +8964,7 @@ extern const mq_type_desc mq_type_nav_NavAvoidance = {
     mq_values_nav_NavAvoidance,
     2u,
     mq_defaults_nav_NavAvoidance,
+    mq_destroy_nav_NavAvoidance,
 };
 
 extern const mq_type_desc mq_type_nav_NavMesh = {
@@ -8557,6 +8979,7 @@ extern const mq_type_desc mq_type_nav_NavMesh = {
     0,
     0u,
     mq_defaults_nav_NavMesh,
+    mq_destroy_nav_NavMesh,
 };
 
 extern const mq_type_desc mq_type_nav_NavMeshBakeState = {
@@ -8571,6 +8994,7 @@ extern const mq_type_desc mq_type_nav_NavMeshBakeState = {
     mq_values_nav_NavMeshBakeState,
     4u,
     mq_defaults_nav_NavMeshBakeState,
+    mq_destroy_nav_NavMeshBakeState,
 };
 
 extern const mq_type_desc mq_type_nav_NavMeshSource = {
@@ -8585,6 +9009,7 @@ extern const mq_type_desc mq_type_nav_NavMeshSource = {
     mq_values_nav_NavMeshSource,
     3u,
     mq_defaults_nav_NavMeshSource,
+    mq_destroy_nav_NavMeshSource,
 };
 
 extern const mq_type_desc mq_type_physics_Area = {
@@ -8599,6 +9024,7 @@ extern const mq_type_desc mq_type_physics_Area = {
     0,
     0u,
     mq_defaults_physics_Area,
+    mq_destroy_physics_Area,
 };
 
 extern const mq_type_desc mq_type_physics_BodyType = {
@@ -8613,6 +9039,7 @@ extern const mq_type_desc mq_type_physics_BodyType = {
     mq_values_physics_BodyType,
     3u,
     mq_defaults_physics_BodyType,
+    mq_destroy_physics_BodyType,
 };
 
 extern const mq_type_desc mq_type_physics_CharacterBody = {
@@ -8627,6 +9054,7 @@ extern const mq_type_desc mq_type_physics_CharacterBody = {
     0,
     0u,
     mq_defaults_physics_CharacterBody,
+    mq_destroy_physics_CharacterBody,
 };
 
 extern const mq_type_desc mq_type_physics_Collider = {
@@ -8641,6 +9069,7 @@ extern const mq_type_desc mq_type_physics_Collider = {
     0,
     0u,
     mq_defaults_physics_Collider,
+    mq_destroy_physics_Collider,
 };
 
 extern const mq_type_desc mq_type_physics_Collider3D = {
@@ -8655,6 +9084,7 @@ extern const mq_type_desc mq_type_physics_Collider3D = {
     0,
     0u,
     mq_defaults_physics_Collider3D,
+    mq_destroy_physics_Collider3D,
 };
 
 extern const mq_type_desc mq_type_physics_CombineRule = {
@@ -8669,6 +9099,7 @@ extern const mq_type_desc mq_type_physics_CombineRule = {
     mq_values_physics_CombineRule,
     4u,
     mq_defaults_physics_CombineRule,
+    mq_destroy_physics_CombineRule,
 };
 
 extern const mq_type_desc mq_type_physics_ConstantForce = {
@@ -8683,6 +9114,7 @@ extern const mq_type_desc mq_type_physics_ConstantForce = {
     0,
     0u,
     mq_defaults_physics_ConstantForce,
+    mq_destroy_physics_ConstantForce,
 };
 
 extern const mq_type_desc mq_type_physics_DampingOverride = {
@@ -8697,6 +9129,7 @@ extern const mq_type_desc mq_type_physics_DampingOverride = {
     0,
     0u,
     mq_defaults_physics_DampingOverride,
+    mq_destroy_physics_DampingOverride,
 };
 
 extern const mq_type_desc mq_type_physics_ForceApplyMode = {
@@ -8711,6 +9144,7 @@ extern const mq_type_desc mq_type_physics_ForceApplyMode = {
     mq_values_physics_ForceApplyMode,
     2u,
     mq_defaults_physics_ForceApplyMode,
+    mq_destroy_physics_ForceApplyMode,
 };
 
 extern const mq_type_desc mq_type_physics_ForceSpace = {
@@ -8725,6 +9159,7 @@ extern const mq_type_desc mq_type_physics_ForceSpace = {
     mq_values_physics_ForceSpace,
     2u,
     mq_defaults_physics_ForceSpace,
+    mq_destroy_physics_ForceSpace,
 };
 
 extern const mq_type_desc mq_type_physics_Joint = {
@@ -8739,6 +9174,7 @@ extern const mq_type_desc mq_type_physics_Joint = {
     0,
     0u,
     mq_defaults_physics_Joint,
+    mq_destroy_physics_Joint,
 };
 
 extern const mq_type_desc mq_type_physics_JointType = {
@@ -8753,6 +9189,7 @@ extern const mq_type_desc mq_type_physics_JointType = {
     mq_values_physics_JointType,
     7u,
     mq_defaults_physics_JointType,
+    mq_destroy_physics_JointType,
 };
 
 extern const mq_type_desc mq_type_physics_LinearVelocityLimit = {
@@ -8767,6 +9204,7 @@ extern const mq_type_desc mq_type_physics_LinearVelocityLimit = {
     0,
     0u,
     mq_defaults_physics_LinearVelocityLimit,
+    mq_destroy_physics_LinearVelocityLimit,
 };
 
 extern const mq_type_desc mq_type_physics_RigidBody = {
@@ -8781,6 +9219,7 @@ extern const mq_type_desc mq_type_physics_RigidBody = {
     0,
     0u,
     mq_defaults_physics_RigidBody,
+    mq_destroy_physics_RigidBody,
 };
 
 extern const mq_type_desc mq_type_physics_RigidBody3D = {
@@ -8795,6 +9234,7 @@ extern const mq_type_desc mq_type_physics_RigidBody3D = {
     0,
     0u,
     mq_defaults_physics_RigidBody3D,
+    mq_destroy_physics_RigidBody3D,
 };
 
 extern const mq_type_desc mq_type_physics_ShapeType = {
@@ -8809,6 +9249,7 @@ extern const mq_type_desc mq_type_physics_ShapeType = {
     mq_values_physics_ShapeType,
     7u,
     mq_defaults_physics_ShapeType,
+    mq_destroy_physics_ShapeType,
 };
 
 extern const mq_type_desc mq_type_physics_ShapeType3D = {
@@ -8823,6 +9264,7 @@ extern const mq_type_desc mq_type_physics_ShapeType3D = {
     mq_values_physics_ShapeType3D,
     4u,
     mq_defaults_physics_ShapeType3D,
+    mq_destroy_physics_ShapeType3D,
 };
 
 extern const mq_type_desc mq_type_physics_SpaceOverride = {
@@ -8837,6 +9279,7 @@ extern const mq_type_desc mq_type_physics_SpaceOverride = {
     mq_values_physics_SpaceOverride,
     3u,
     mq_defaults_physics_SpaceOverride,
+    mq_destroy_physics_SpaceOverride,
 };
 
 extern const mq_type_desc mq_type_render_Billboard = {
@@ -8851,6 +9294,7 @@ extern const mq_type_desc mq_type_render_Billboard = {
     0,
     0u,
     mq_defaults_render_Billboard,
+    mq_destroy_render_Billboard,
 };
 
 extern const mq_type_desc mq_type_render_BillboardFacing = {
@@ -8865,6 +9309,7 @@ extern const mq_type_desc mq_type_render_BillboardFacing = {
     mq_values_render_BillboardFacing,
     4u,
     mq_defaults_render_BillboardFacing,
+    mq_destroy_render_BillboardFacing,
 };
 
 extern const mq_type_desc mq_type_render_BillboardPivot = {
@@ -8879,6 +9324,7 @@ extern const mq_type_desc mq_type_render_BillboardPivot = {
     mq_values_render_BillboardPivot,
     2u,
     mq_defaults_render_BillboardPivot,
+    mq_destroy_render_BillboardPivot,
 };
 
 extern const mq_type_desc mq_type_render_BlendMode = {
@@ -8893,6 +9339,7 @@ extern const mq_type_desc mq_type_render_BlendMode = {
     mq_values_render_BlendMode,
     3u,
     mq_defaults_render_BlendMode,
+    mq_destroy_render_BlendMode,
 };
 
 extern const mq_type_desc mq_type_render_Camera2D = {
@@ -8907,6 +9354,7 @@ extern const mq_type_desc mq_type_render_Camera2D = {
     0,
     0u,
     mq_defaults_render_Camera2D,
+    mq_destroy_render_Camera2D,
 };
 
 extern const mq_type_desc mq_type_render_Camera3D = {
@@ -8921,6 +9369,7 @@ extern const mq_type_desc mq_type_render_Camera3D = {
     0,
     0u,
     mq_defaults_render_Camera3D,
+    mq_destroy_render_Camera3D,
 };
 
 extern const mq_type_desc mq_type_render_CameraProjection = {
@@ -8935,6 +9384,7 @@ extern const mq_type_desc mq_type_render_CameraProjection = {
     mq_values_render_CameraProjection,
     2u,
     mq_defaults_render_CameraProjection,
+    mq_destroy_render_CameraProjection,
 };
 
 extern const mq_type_desc mq_type_render_ClearMode = {
@@ -8949,6 +9399,7 @@ extern const mq_type_desc mq_type_render_ClearMode = {
     mq_values_render_ClearMode,
     4u,
     mq_defaults_render_ClearMode,
+    mq_destroy_render_ClearMode,
 };
 
 extern const mq_type_desc mq_type_render_DrawCommand = {
@@ -8963,6 +9414,7 @@ extern const mq_type_desc mq_type_render_DrawCommand = {
     0,
     0u,
     mq_defaults_render_DrawCommand,
+    mq_destroy_render_DrawCommand,
 };
 
 extern const mq_type_desc mq_type_render_EnvironmentSource = {
@@ -8977,6 +9429,7 @@ extern const mq_type_desc mq_type_render_EnvironmentSource = {
     mq_values_render_EnvironmentSource,
     4u,
     mq_defaults_render_EnvironmentSource,
+    mq_destroy_render_EnvironmentSource,
 };
 
 extern const mq_type_desc mq_type_render_FillRule = {
@@ -8991,6 +9444,7 @@ extern const mq_type_desc mq_type_render_FillRule = {
     mq_values_render_FillRule,
     2u,
     mq_defaults_render_FillRule,
+    mq_destroy_render_FillRule,
 };
 
 extern const mq_type_desc mq_type_render_FlipMode = {
@@ -9005,6 +9459,7 @@ extern const mq_type_desc mq_type_render_FlipMode = {
     mq_values_render_FlipMode,
     4u,
     mq_defaults_render_FlipMode,
+    mq_destroy_render_FlipMode,
 };
 
 extern const mq_type_desc mq_type_render_Graphics = {
@@ -9019,6 +9474,7 @@ extern const mq_type_desc mq_type_render_Graphics = {
     0,
     0u,
     mq_defaults_render_Graphics,
+    mq_destroy_render_Graphics,
 };
 
 extern const mq_type_desc mq_type_render_GraphicsFlags = {
@@ -9033,6 +9489,7 @@ extern const mq_type_desc mq_type_render_GraphicsFlags = {
     mq_values_render_GraphicsFlags,
     3u,
     mq_defaults_render_GraphicsFlags,
+    mq_destroy_render_GraphicsFlags,
 };
 
 extern const mq_type_desc mq_type_render_GraphicsOp = {
@@ -9047,6 +9504,7 @@ extern const mq_type_desc mq_type_render_GraphicsOp = {
     mq_values_render_GraphicsOp,
     10u,
     mq_defaults_render_GraphicsOp,
+    mq_destroy_render_GraphicsOp,
 };
 
 extern const mq_type_desc mq_type_render_ImageAlign = {
@@ -9061,6 +9519,7 @@ extern const mq_type_desc mq_type_render_ImageAlign = {
     mq_values_render_ImageAlign,
     4u,
     mq_defaults_render_ImageAlign,
+    mq_destroy_render_ImageAlign,
 };
 
 extern const mq_type_desc mq_type_render_LayerKind = {
@@ -9075,6 +9534,7 @@ extern const mq_type_desc mq_type_render_LayerKind = {
     mq_values_render_LayerKind,
     3u,
     mq_defaults_render_LayerKind,
+    mq_destroy_render_LayerKind,
 };
 
 extern const mq_type_desc mq_type_render_Light = {
@@ -9089,6 +9549,7 @@ extern const mq_type_desc mq_type_render_Light = {
     0,
     0u,
     mq_defaults_render_Light,
+    mq_destroy_render_Light,
 };
 
 extern const mq_type_desc mq_type_render_LightType = {
@@ -9103,6 +9564,7 @@ extern const mq_type_desc mq_type_render_LightType = {
     mq_values_render_LightType,
     3u,
     mq_defaults_render_LightType,
+    mq_destroy_render_LightType,
 };
 
 extern const mq_type_desc mq_type_render_LineCap = {
@@ -9117,6 +9579,7 @@ extern const mq_type_desc mq_type_render_LineCap = {
     mq_values_render_LineCap,
     4u,
     mq_defaults_render_LineCap,
+    mq_destroy_render_LineCap,
 };
 
 extern const mq_type_desc mq_type_render_LineJoin = {
@@ -9131,6 +9594,7 @@ extern const mq_type_desc mq_type_render_LineJoin = {
     mq_values_render_LineJoin,
     3u,
     mq_defaults_render_LineJoin,
+    mq_destroy_render_LineJoin,
 };
 
 extern const mq_type_desc mq_type_render_MeshGeometry = {
@@ -9145,6 +9609,7 @@ extern const mq_type_desc mq_type_render_MeshGeometry = {
     mq_values_render_MeshGeometry,
     7u,
     mq_defaults_render_MeshGeometry,
+    mq_destroy_render_MeshGeometry,
 };
 
 extern const mq_type_desc mq_type_render_MeshRenderer = {
@@ -9159,6 +9624,7 @@ extern const mq_type_desc mq_type_render_MeshRenderer = {
     0,
     0u,
     mq_defaults_render_MeshRenderer,
+    mq_destroy_render_MeshRenderer,
 };
 
 extern const mq_type_desc mq_type_render_MotionStreak = {
@@ -9173,6 +9639,7 @@ extern const mq_type_desc mq_type_render_MotionStreak = {
     0,
     0u,
     mq_defaults_render_MotionStreak,
+    mq_destroy_render_MotionStreak,
 };
 
 extern const mq_type_desc mq_type_render_ParticleBlend = {
@@ -9187,6 +9654,7 @@ extern const mq_type_desc mq_type_render_ParticleBlend = {
     mq_values_render_ParticleBlend,
     3u,
     mq_defaults_render_ParticleBlend,
+    mq_destroy_render_ParticleBlend,
 };
 
 extern const mq_type_desc mq_type_render_ParticleEmitter3D = {
@@ -9201,6 +9669,7 @@ extern const mq_type_desc mq_type_render_ParticleEmitter3D = {
     0,
     0u,
     mq_defaults_render_ParticleEmitter3D,
+    mq_destroy_render_ParticleEmitter3D,
 };
 
 extern const mq_type_desc mq_type_render_ParticleFacing = {
@@ -9215,6 +9684,7 @@ extern const mq_type_desc mq_type_render_ParticleFacing = {
     mq_values_render_ParticleFacing,
     2u,
     mq_defaults_render_ParticleFacing,
+    mq_destroy_render_ParticleFacing,
 };
 
 extern const mq_type_desc mq_type_render_ParticleField3D = {
@@ -9229,6 +9699,7 @@ extern const mq_type_desc mq_type_render_ParticleField3D = {
     0,
     0u,
     mq_defaults_render_ParticleField3D,
+    mq_destroy_render_ParticleField3D,
 };
 
 extern const mq_type_desc mq_type_render_PivotAnchor = {
@@ -9243,6 +9714,7 @@ extern const mq_type_desc mq_type_render_PivotAnchor = {
     mq_values_render_PivotAnchor,
     4u,
     mq_defaults_render_PivotAnchor,
+    mq_destroy_render_PivotAnchor,
 };
 
 extern const mq_type_desc mq_type_render_ProbeShape = {
@@ -9257,6 +9729,7 @@ extern const mq_type_desc mq_type_render_ProbeShape = {
     mq_values_render_ProbeShape,
     2u,
     mq_defaults_render_ProbeShape,
+    mq_destroy_render_ProbeShape,
 };
 
 extern const mq_type_desc mq_type_render_ProbeSource = {
@@ -9271,6 +9744,7 @@ extern const mq_type_desc mq_type_render_ProbeSource = {
     mq_values_render_ProbeSource,
     2u,
     mq_defaults_render_ProbeSource,
+    mq_destroy_render_ProbeSource,
 };
 
 extern const mq_type_desc mq_type_render_ProbeUpdateMode = {
@@ -9285,6 +9759,7 @@ extern const mq_type_desc mq_type_render_ProbeUpdateMode = {
     mq_values_render_ProbeUpdateMode,
     3u,
     mq_defaults_render_ProbeUpdateMode,
+    mq_destroy_render_ProbeUpdateMode,
 };
 
 extern const mq_type_desc mq_type_render_ReflectionProbe = {
@@ -9299,6 +9774,7 @@ extern const mq_type_desc mq_type_render_ReflectionProbe = {
     0,
     0u,
     mq_defaults_render_ReflectionProbe,
+    mq_destroy_render_ReflectionProbe,
 };
 
 extern const mq_type_desc mq_type_render_RenderLayer = {
@@ -9313,6 +9789,7 @@ extern const mq_type_desc mq_type_render_RenderLayer = {
     0,
     0u,
     mq_defaults_render_RenderLayer,
+    mq_destroy_render_RenderLayer,
 };
 
 extern const mq_type_desc mq_type_render_RenderTexture = {
@@ -9327,6 +9804,7 @@ extern const mq_type_desc mq_type_render_RenderTexture = {
     0,
     0u,
     mq_defaults_render_RenderTexture,
+    mq_destroy_render_RenderTexture,
 };
 
 extern const mq_type_desc mq_type_render_RenderTextureFilter = {
@@ -9341,6 +9819,7 @@ extern const mq_type_desc mq_type_render_RenderTextureFilter = {
     mq_values_render_RenderTextureFilter,
     2u,
     mq_defaults_render_RenderTextureFilter,
+    mq_destroy_render_RenderTextureFilter,
 };
 
 extern const mq_type_desc mq_type_render_RenderTextureUpdateMode = {
@@ -9355,6 +9834,7 @@ extern const mq_type_desc mq_type_render_RenderTextureUpdateMode = {
     mq_values_render_RenderTextureUpdateMode,
     2u,
     mq_defaults_render_RenderTextureUpdateMode,
+    mq_destroy_render_RenderTextureUpdateMode,
 };
 
 extern const mq_type_desc mq_type_render_RichRun = {
@@ -9369,6 +9849,7 @@ extern const mq_type_desc mq_type_render_RichRun = {
     0,
     0u,
     mq_defaults_render_RichRun,
+    mq_destroy_render_RichRun,
 };
 
 extern const mq_type_desc mq_type_render_RichTagType = {
@@ -9383,6 +9864,7 @@ extern const mq_type_desc mq_type_render_RichTagType = {
     mq_values_render_RichTagType,
     11u,
     mq_defaults_render_RichTagType,
+    mq_destroy_render_RichTagType,
 };
 
 extern const mq_type_desc mq_type_render_RichText = {
@@ -9397,6 +9879,7 @@ extern const mq_type_desc mq_type_render_RichText = {
     0,
     0u,
     mq_defaults_render_RichText,
+    mq_destroy_render_RichText,
 };
 
 extern const mq_type_desc mq_type_render_ShaderGraph = {
@@ -9411,6 +9894,7 @@ extern const mq_type_desc mq_type_render_ShaderGraph = {
     0,
     0u,
     mq_defaults_render_ShaderGraph,
+    mq_destroy_render_ShaderGraph,
 };
 
 extern const mq_type_desc mq_type_render_ShaderPass = {
@@ -9425,6 +9909,7 @@ extern const mq_type_desc mq_type_render_ShaderPass = {
     0,
     0u,
     mq_defaults_render_ShaderPass,
+    mq_destroy_render_ShaderPass,
 };
 
 extern const mq_type_desc mq_type_render_ShaderSprite = {
@@ -9439,6 +9924,7 @@ extern const mq_type_desc mq_type_render_ShaderSprite = {
     0,
     0u,
     mq_defaults_render_ShaderSprite,
+    mq_destroy_render_ShaderSprite,
 };
 
 extern const mq_type_desc mq_type_render_ShadowCastMode = {
@@ -9453,6 +9939,7 @@ extern const mq_type_desc mq_type_render_ShadowCastMode = {
     mq_values_render_ShadowCastMode,
     3u,
     mq_defaults_render_ShadowCastMode,
+    mq_destroy_render_ShadowCastMode,
 };
 
 extern const mq_type_desc mq_type_render_ShadowMode = {
@@ -9467,6 +9954,7 @@ extern const mq_type_desc mq_type_render_ShadowMode = {
     mq_values_render_ShadowMode,
     3u,
     mq_defaults_render_ShadowMode,
+    mq_destroy_render_ShadowMode,
 };
 
 extern const mq_type_desc mq_type_render_Skybox = {
@@ -9481,6 +9969,7 @@ extern const mq_type_desc mq_type_render_Skybox = {
     0,
     0u,
     mq_defaults_render_Skybox,
+    mq_destroy_render_Skybox,
 };
 
 extern const mq_type_desc mq_type_render_SkyboxMode = {
@@ -9495,6 +9984,7 @@ extern const mq_type_desc mq_type_render_SkyboxMode = {
     mq_values_render_SkyboxMode,
     4u,
     mq_defaults_render_SkyboxMode,
+    mq_destroy_render_SkyboxMode,
 };
 
 extern const mq_type_desc mq_type_render_Sprite = {
@@ -9509,6 +9999,7 @@ extern const mq_type_desc mq_type_render_Sprite = {
     0,
     0u,
     mq_defaults_render_Sprite,
+    mq_destroy_render_Sprite,
 };
 
 extern const mq_type_desc mq_type_render_StreakFade = {
@@ -9523,6 +10014,7 @@ extern const mq_type_desc mq_type_render_StreakFade = {
     mq_values_render_StreakFade,
     4u,
     mq_defaults_render_StreakFade,
+    mq_destroy_render_StreakFade,
 };
 
 extern const mq_type_desc mq_type_render_StreakMode = {
@@ -9537,6 +10029,7 @@ extern const mq_type_desc mq_type_render_StreakMode = {
     mq_values_render_StreakMode,
     3u,
     mq_defaults_render_StreakMode,
+    mq_destroy_render_StreakMode,
 };
 
 extern const mq_type_desc mq_type_render_StreakSample = {
@@ -9551,6 +10044,7 @@ extern const mq_type_desc mq_type_render_StreakSample = {
     0,
     0u,
     mq_defaults_render_StreakSample,
+    mq_destroy_render_StreakSample,
 };
 
 extern const mq_type_desc mq_type_render_Terrain = {
@@ -9565,6 +10059,7 @@ extern const mq_type_desc mq_type_render_Terrain = {
     0,
     0u,
     mq_defaults_render_Terrain,
+    mq_destroy_render_Terrain,
 };
 
 extern const mq_type_desc mq_type_render_TerrainLevel = {
@@ -9579,6 +10074,7 @@ extern const mq_type_desc mq_type_render_TerrainLevel = {
     0,
     0u,
     mq_defaults_render_TerrainLevel,
+    mq_destroy_render_TerrainLevel,
 };
 
 extern const mq_type_desc mq_type_render_TerrainLodMode = {
@@ -9593,6 +10089,7 @@ extern const mq_type_desc mq_type_render_TerrainLodMode = {
     mq_values_render_TerrainLodMode,
     2u,
     mq_defaults_render_TerrainLodMode,
+    mq_destroy_render_TerrainLodMode,
 };
 
 extern const mq_type_desc mq_type_render_TileCoord = {
@@ -9607,6 +10104,7 @@ extern const mq_type_desc mq_type_render_TileCoord = {
     0,
     0u,
     mq_defaults_render_TileCoord,
+    mq_destroy_render_TileCoord,
 };
 
 extern const mq_type_desc mq_type_render_TileMap = {
@@ -9621,6 +10119,7 @@ extern const mq_type_desc mq_type_render_TileMap = {
     0,
     0u,
     mq_defaults_render_TileMap,
+    mq_destroy_render_TileMap,
 };
 
 extern const mq_type_desc mq_type_scene_Active = {
@@ -9635,6 +10134,7 @@ extern const mq_type_desc mq_type_scene_Active = {
     0,
     0u,
     mq_defaults_scene_Active,
+    mq_destroy_scene_Active,
 };
 
 extern const mq_type_desc mq_type_scene_Meta = {
@@ -9649,6 +10149,7 @@ extern const mq_type_desc mq_type_scene_Meta = {
     0,
     0u,
     mq_defaults_scene_Meta,
+    mq_destroy_scene_Meta,
 };
 
 extern const mq_type_desc mq_type_scene_Name = {
@@ -9663,6 +10164,7 @@ extern const mq_type_desc mq_type_scene_Name = {
     0,
     0u,
     mq_defaults_scene_Name,
+    mq_destroy_scene_Name,
 };
 
 extern const mq_type_desc mq_type_scene_Node = {
@@ -9677,6 +10179,7 @@ extern const mq_type_desc mq_type_scene_Node = {
     0,
     0u,
     mq_defaults_scene_Node,
+    mq_destroy_scene_Node,
 };
 
 extern const mq_type_desc mq_type_scene_PrefabInstance = {
@@ -9691,6 +10194,7 @@ extern const mq_type_desc mq_type_scene_PrefabInstance = {
     0,
     0u,
     mq_defaults_scene_PrefabInstance,
+    mq_destroy_scene_PrefabInstance,
 };
 
 extern const mq_type_desc mq_type_scene_PrefabOverride = {
@@ -9705,6 +10209,7 @@ extern const mq_type_desc mq_type_scene_PrefabOverride = {
     0,
     0u,
     mq_defaults_scene_PrefabOverride,
+    mq_destroy_scene_PrefabOverride,
 };
 
 extern const mq_type_desc mq_type_scene_Tags = {
@@ -9719,6 +10224,7 @@ extern const mq_type_desc mq_type_scene_Tags = {
     0,
     0u,
     mq_defaults_scene_Tags,
+    mq_destroy_scene_Tags,
 };
 
 extern const mq_type_desc mq_type_scene_Transform2D = {
@@ -9733,6 +10239,7 @@ extern const mq_type_desc mq_type_scene_Transform2D = {
     0,
     0u,
     mq_defaults_scene_Transform2D,
+    mq_destroy_scene_Transform2D,
 };
 
 extern const mq_type_desc mq_type_scene_Transform3D = {
@@ -9747,6 +10254,7 @@ extern const mq_type_desc mq_type_scene_Transform3D = {
     0,
     0u,
     mq_defaults_scene_Transform3D,
+    mq_destroy_scene_Transform3D,
 };
 
 extern const mq_type_desc mq_type_scn_AnimationPlayer = {
@@ -9761,6 +10269,7 @@ extern const mq_type_desc mq_type_scn_AnimationPlayer = {
     0,
     0u,
     mq_defaults_scn_AnimationPlayer,
+    mq_destroy_scn_AnimationPlayer,
 };
 
 extern const mq_type_desc mq_type_scn_Button = {
@@ -9775,6 +10284,7 @@ extern const mq_type_desc mq_type_scn_Button = {
     0,
     0u,
     mq_defaults_scn_Button,
+    mq_destroy_scn_Button,
 };
 
 extern const mq_type_desc mq_type_scn_Camera = {
@@ -9789,6 +10299,7 @@ extern const mq_type_desc mq_type_scn_Camera = {
     0,
     0u,
     mq_defaults_scn_Camera,
+    mq_destroy_scn_Camera,
 };
 
 extern const mq_type_desc mq_type_scn_FogMode = {
@@ -9803,6 +10314,7 @@ extern const mq_type_desc mq_type_scn_FogMode = {
     mq_values_scn_FogMode,
     3u,
     mq_defaults_scn_FogMode,
+    mq_destroy_scn_FogMode,
 };
 
 extern const mq_type_desc mq_type_scn_Label = {
@@ -9817,6 +10329,7 @@ extern const mq_type_desc mq_type_scn_Label = {
     0,
     0u,
     mq_defaults_scn_Label,
+    mq_destroy_scn_Label,
 };
 
 extern const mq_type_desc mq_type_scn_NavAgent = {
@@ -9831,6 +10344,7 @@ extern const mq_type_desc mq_type_scn_NavAgent = {
     0,
     0u,
     mq_defaults_scn_NavAgent,
+    mq_destroy_scn_NavAgent,
 };
 
 extern const mq_type_desc mq_type_scn_ParticleEmitter = {
@@ -9845,6 +10359,7 @@ extern const mq_type_desc mq_type_scn_ParticleEmitter = {
     0,
     0u,
     mq_defaults_scn_ParticleEmitter,
+    mq_destroy_scn_ParticleEmitter,
 };
 
 extern const mq_type_desc mq_type_scn_PrefabInstance = {
@@ -9859,6 +10374,7 @@ extern const mq_type_desc mq_type_scn_PrefabInstance = {
     0,
     0u,
     mq_defaults_scn_PrefabInstance,
+    mq_destroy_scn_PrefabInstance,
 };
 
 extern const mq_type_desc mq_type_scn_Scene = {
@@ -9873,6 +10389,7 @@ extern const mq_type_desc mq_type_scn_Scene = {
     0,
     0u,
     mq_defaults_scn_Scene,
+    mq_destroy_scn_Scene,
 };
 
 extern const mq_type_desc mq_type_scn_SceneInstance = {
@@ -9887,6 +10404,7 @@ extern const mq_type_desc mq_type_scn_SceneInstance = {
     0,
     0u,
     mq_defaults_scn_SceneInstance,
+    mq_destroy_scn_SceneInstance,
 };
 
 extern const mq_type_desc mq_type_scn_Sprite = {
@@ -9901,6 +10419,7 @@ extern const mq_type_desc mq_type_scn_Sprite = {
     0,
     0u,
     mq_defaults_scn_Sprite,
+    mq_destroy_scn_Sprite,
 };
 
 extern const mq_type_desc mq_type_scn_SpriteMaterial = {
@@ -9915,6 +10434,7 @@ extern const mq_type_desc mq_type_scn_SpriteMaterial = {
     0,
     0u,
     mq_defaults_scn_SpriteMaterial,
+    mq_destroy_scn_SpriteMaterial,
 };
 
 extern const mq_type_desc mq_type_scn_ToneMapping = {
@@ -9929,6 +10449,7 @@ extern const mq_type_desc mq_type_scn_ToneMapping = {
     mq_values_scn_ToneMapping,
     5u,
     mq_defaults_scn_ToneMapping,
+    mq_destroy_scn_ToneMapping,
 };
 
 extern const mq_type_desc mq_type_scn_Transform2D = {
@@ -9943,6 +10464,7 @@ extern const mq_type_desc mq_type_scn_Transform2D = {
     0,
     0u,
     mq_defaults_scn_Transform2D,
+    mq_destroy_scn_Transform2D,
 };
 
 extern const mq_type_desc mq_type_script_PropertyVariant = {
@@ -9957,6 +10479,7 @@ extern const mq_type_desc mq_type_script_PropertyVariant = {
     0,
     0u,
     mq_defaults_script_PropertyVariant,
+    mq_destroy_script_PropertyVariant,
 };
 
 extern const mq_type_desc mq_type_script_PropertyVariantType = {
@@ -9971,6 +10494,7 @@ extern const mq_type_desc mq_type_script_PropertyVariantType = {
     mq_values_script_PropertyVariantType,
     9u,
     mq_defaults_script_PropertyVariantType,
+    mq_destroy_script_PropertyVariantType,
 };
 
 extern const mq_type_desc mq_type_script_Script = {
@@ -9985,6 +10509,7 @@ extern const mq_type_desc mq_type_script_Script = {
     0,
     0u,
     mq_defaults_script_Script,
+    mq_destroy_script_Script,
 };
 
 extern const mq_type_desc mq_type_script_ScriptCallback = {
@@ -9999,6 +10524,7 @@ extern const mq_type_desc mq_type_script_ScriptCallback = {
     mq_values_script_ScriptCallback,
     6u,
     mq_defaults_script_ScriptCallback,
+    mq_destroy_script_ScriptCallback,
 };
 
 extern const mq_type_desc mq_type_script_ScriptLanguage = {
@@ -10013,6 +10539,7 @@ extern const mq_type_desc mq_type_script_ScriptLanguage = {
     mq_values_script_ScriptLanguage,
     5u,
     mq_defaults_script_ScriptLanguage,
+    mq_destroy_script_ScriptLanguage,
 };
 
 extern const mq_type_desc mq_type_ui_Align = {
@@ -10027,6 +10554,7 @@ extern const mq_type_desc mq_type_ui_Align = {
     mq_values_ui_Align,
     3u,
     mq_defaults_ui_Align,
+    mq_destroy_ui_Align,
 };
 
 extern const mq_type_desc mq_type_ui_AlignContent = {
@@ -10041,6 +10569,7 @@ extern const mq_type_desc mq_type_ui_AlignContent = {
     mq_values_ui_AlignContent,
     6u,
     mq_defaults_ui_AlignContent,
+    mq_destroy_ui_AlignContent,
 };
 
 extern const mq_type_desc mq_type_ui_AlignItems = {
@@ -10055,6 +10584,7 @@ extern const mq_type_desc mq_type_ui_AlignItems = {
     mq_values_ui_AlignItems,
     5u,
     mq_defaults_ui_AlignItems,
+    mq_destroy_ui_AlignItems,
 };
 
 extern const mq_type_desc mq_type_ui_AlignSelf = {
@@ -10069,6 +10599,7 @@ extern const mq_type_desc mq_type_ui_AlignSelf = {
     mq_values_ui_AlignSelf,
     6u,
     mq_defaults_ui_AlignSelf,
+    mq_destroy_ui_AlignSelf,
 };
 
 extern const mq_type_desc mq_type_ui_Anchor = {
@@ -10083,6 +10614,7 @@ extern const mq_type_desc mq_type_ui_Anchor = {
     mq_values_ui_Anchor,
     11u,
     mq_defaults_ui_Anchor,
+    mq_destroy_ui_Anchor,
 };
 
 extern const mq_type_desc mq_type_ui_Button = {
@@ -10097,6 +10629,7 @@ extern const mq_type_desc mq_type_ui_Button = {
     0,
     0u,
     mq_defaults_ui_Button,
+    mq_destroy_ui_Button,
 };
 
 extern const mq_type_desc mq_type_ui_ButtonState = {
@@ -10111,6 +10644,7 @@ extern const mq_type_desc mq_type_ui_ButtonState = {
     mq_values_ui_ButtonState,
     4u,
     mq_defaults_ui_ButtonState,
+    mq_destroy_ui_ButtonState,
 };
 
 extern const mq_type_desc mq_type_ui_Canvas = {
@@ -10125,6 +10659,7 @@ extern const mq_type_desc mq_type_ui_Canvas = {
     0,
     0u,
     mq_defaults_ui_Canvas,
+    mq_destroy_ui_Canvas,
 };
 
 extern const mq_type_desc mq_type_ui_CheckBox = {
@@ -10139,6 +10674,7 @@ extern const mq_type_desc mq_type_ui_CheckBox = {
     0,
     0u,
     mq_defaults_ui_CheckBox,
+    mq_destroy_ui_CheckBox,
 };
 
 extern const mq_type_desc mq_type_ui_CheckState = {
@@ -10153,6 +10689,7 @@ extern const mq_type_desc mq_type_ui_CheckState = {
     mq_values_ui_CheckState,
     3u,
     mq_defaults_ui_CheckState,
+    mq_destroy_ui_CheckState,
 };
 
 extern const mq_type_desc mq_type_ui_CompareFunc = {
@@ -10167,6 +10704,7 @@ extern const mq_type_desc mq_type_ui_CompareFunc = {
     mq_values_ui_CompareFunc,
     5u,
     mq_defaults_ui_CompareFunc,
+    mq_destroy_ui_CompareFunc,
 };
 
 extern const mq_type_desc mq_type_ui_Container = {
@@ -10181,6 +10719,7 @@ extern const mq_type_desc mq_type_ui_Container = {
     0,
     0u,
     mq_defaults_ui_Container,
+    mq_destroy_ui_Container,
 };
 
 extern const mq_type_desc mq_type_ui_ContainerMode = {
@@ -10195,6 +10734,7 @@ extern const mq_type_desc mq_type_ui_ContainerMode = {
     mq_values_ui_ContainerMode,
     4u,
     mq_defaults_ui_ContainerMode,
+    mq_destroy_ui_ContainerMode,
 };
 
 extern const mq_type_desc mq_type_ui_Control = {
@@ -10209,6 +10749,7 @@ extern const mq_type_desc mq_type_ui_Control = {
     0,
     0u,
     mq_defaults_ui_Control,
+    mq_destroy_ui_Control,
 };
 
 extern const mq_type_desc mq_type_ui_EditBox = {
@@ -10223,6 +10764,7 @@ extern const mq_type_desc mq_type_ui_EditBox = {
     0,
     0u,
     mq_defaults_ui_EditBox,
+    mq_destroy_ui_EditBox,
 };
 
 extern const mq_type_desc mq_type_ui_EditLineMode = {
@@ -10237,6 +10779,7 @@ extern const mq_type_desc mq_type_ui_EditLineMode = {
     mq_values_ui_EditLineMode,
     2u,
     mq_defaults_ui_EditLineMode,
+    mq_destroy_ui_EditLineMode,
 };
 
 extern const mq_type_desc mq_type_ui_FadeCurve = {
@@ -10251,6 +10794,7 @@ extern const mq_type_desc mq_type_ui_FadeCurve = {
     mq_values_ui_FadeCurve,
     2u,
     mq_defaults_ui_FadeCurve,
+    mq_destroy_ui_FadeCurve,
 };
 
 extern const mq_type_desc mq_type_ui_FadeUnit = {
@@ -10265,6 +10809,7 @@ extern const mq_type_desc mq_type_ui_FadeUnit = {
     mq_values_ui_FadeUnit,
     2u,
     mq_defaults_ui_FadeUnit,
+    mq_destroy_ui_FadeUnit,
 };
 
 extern const mq_type_desc mq_type_ui_FillMode = {
@@ -10279,6 +10824,7 @@ extern const mq_type_desc mq_type_ui_FillMode = {
     mq_values_ui_FillMode,
     5u,
     mq_defaults_ui_FillMode,
+    mq_destroy_ui_FillMode,
 };
 
 extern const mq_type_desc mq_type_ui_FitMode = {
@@ -10293,6 +10839,7 @@ extern const mq_type_desc mq_type_ui_FitMode = {
     mq_values_ui_FitMode,
     6u,
     mq_defaults_ui_FitMode,
+    mq_destroy_ui_FitMode,
 };
 
 extern const mq_type_desc mq_type_ui_FlexBasisMode = {
@@ -10307,6 +10854,7 @@ extern const mq_type_desc mq_type_ui_FlexBasisMode = {
     mq_values_ui_FlexBasisMode,
     3u,
     mq_defaults_ui_FlexBasisMode,
+    mq_destroy_ui_FlexBasisMode,
 };
 
 extern const mq_type_desc mq_type_ui_FlexBox = {
@@ -10321,6 +10869,7 @@ extern const mq_type_desc mq_type_ui_FlexBox = {
     0,
     0u,
     mq_defaults_ui_FlexBox,
+    mq_destroy_ui_FlexBox,
 };
 
 extern const mq_type_desc mq_type_ui_FlexDirection = {
@@ -10335,6 +10884,7 @@ extern const mq_type_desc mq_type_ui_FlexDirection = {
     mq_values_ui_FlexDirection,
     4u,
     mq_defaults_ui_FlexDirection,
+    mq_destroy_ui_FlexDirection,
 };
 
 extern const mq_type_desc mq_type_ui_FlexItem = {
@@ -10349,6 +10899,7 @@ extern const mq_type_desc mq_type_ui_FlexItem = {
     0,
     0u,
     mq_defaults_ui_FlexItem,
+    mq_destroy_ui_FlexItem,
 };
 
 extern const mq_type_desc mq_type_ui_FlexWrap = {
@@ -10363,6 +10914,7 @@ extern const mq_type_desc mq_type_ui_FlexWrap = {
     mq_values_ui_FlexWrap,
     3u,
     mq_defaults_ui_FlexWrap,
+    mq_destroy_ui_FlexWrap,
 };
 
 extern const mq_type_desc mq_type_ui_Image = {
@@ -10377,6 +10929,7 @@ extern const mq_type_desc mq_type_ui_Image = {
     0,
     0u,
     mq_defaults_ui_Image,
+    mq_destroy_ui_Image,
 };
 
 extern const mq_type_desc mq_type_ui_JustifyContent = {
@@ -10391,6 +10944,7 @@ extern const mq_type_desc mq_type_ui_JustifyContent = {
     mq_values_ui_JustifyContent,
     6u,
     mq_defaults_ui_JustifyContent,
+    mq_destroy_ui_JustifyContent,
 };
 
 extern const mq_type_desc mq_type_ui_ListView = {
@@ -10405,6 +10959,7 @@ extern const mq_type_desc mq_type_ui_ListView = {
     0,
     0u,
     mq_defaults_ui_ListView,
+    mq_destroy_ui_ListView,
 };
 
 extern const mq_type_desc mq_type_ui_Mask = {
@@ -10419,6 +10974,7 @@ extern const mq_type_desc mq_type_ui_Mask = {
     0,
     0u,
     mq_defaults_ui_Mask,
+    mq_destroy_ui_Mask,
 };
 
 extern const mq_type_desc mq_type_ui_MaskChannel = {
@@ -10433,6 +10989,7 @@ extern const mq_type_desc mq_type_ui_MaskChannel = {
     mq_values_ui_MaskChannel,
     3u,
     mq_defaults_ui_MaskChannel,
+    mq_destroy_ui_MaskChannel,
 };
 
 extern const mq_type_desc mq_type_ui_MaskMode = {
@@ -10447,6 +11004,7 @@ extern const mq_type_desc mq_type_ui_MaskMode = {
     mq_values_ui_MaskMode,
     4u,
     mq_defaults_ui_MaskMode,
+    mq_destroy_ui_MaskMode,
 };
 
 extern const mq_type_desc mq_type_ui_MouseFilter = {
@@ -10461,6 +11019,7 @@ extern const mq_type_desc mq_type_ui_MouseFilter = {
     mq_values_ui_MouseFilter,
     3u,
     mq_defaults_ui_MouseFilter,
+    mq_destroy_ui_MouseFilter,
 };
 
 extern const mq_type_desc mq_type_ui_OpacityMode = {
@@ -10475,6 +11034,7 @@ extern const mq_type_desc mq_type_ui_OpacityMode = {
     mq_values_ui_OpacityMode,
     2u,
     mq_defaults_ui_OpacityMode,
+    mq_destroy_ui_OpacityMode,
 };
 
 extern const mq_type_desc mq_type_ui_Orientation = {
@@ -10489,6 +11049,7 @@ extern const mq_type_desc mq_type_ui_Orientation = {
     mq_values_ui_Orientation,
     2u,
     mq_defaults_ui_Orientation,
+    mq_destroy_ui_Orientation,
 };
 
 extern const mq_type_desc mq_type_ui_PageTransition = {
@@ -10503,6 +11064,7 @@ extern const mq_type_desc mq_type_ui_PageTransition = {
     mq_values_ui_PageTransition,
     4u,
     mq_defaults_ui_PageTransition,
+    mq_destroy_ui_PageTransition,
 };
 
 extern const mq_type_desc mq_type_ui_PageView = {
@@ -10517,6 +11079,7 @@ extern const mq_type_desc mq_type_ui_PageView = {
     0,
     0u,
     mq_defaults_ui_PageView,
+    mq_destroy_ui_PageView,
 };
 
 extern const mq_type_desc mq_type_ui_ProgressBar = {
@@ -10531,6 +11094,7 @@ extern const mq_type_desc mq_type_ui_ProgressBar = {
     0,
     0u,
     mq_defaults_ui_ProgressBar,
+    mq_destroy_ui_ProgressBar,
 };
 
 extern const mq_type_desc mq_type_ui_ProgressMode = {
@@ -10545,6 +11109,7 @@ extern const mq_type_desc mq_type_ui_ProgressMode = {
     mq_values_ui_ProgressMode,
     2u,
     mq_defaults_ui_ProgressMode,
+    mq_destroy_ui_ProgressMode,
 };
 
 extern const mq_type_desc mq_type_ui_RadioGroup = {
@@ -10559,6 +11124,7 @@ extern const mq_type_desc mq_type_ui_RadioGroup = {
     0,
     0u,
     mq_defaults_ui_RadioGroup,
+    mq_destroy_ui_RadioGroup,
 };
 
 extern const mq_type_desc mq_type_ui_SafeArea = {
@@ -10573,6 +11139,7 @@ extern const mq_type_desc mq_type_ui_SafeArea = {
     0,
     0u,
     mq_defaults_ui_SafeArea,
+    mq_destroy_ui_SafeArea,
 };
 
 extern const mq_type_desc mq_type_ui_SafeAreaAnchor = {
@@ -10587,6 +11154,7 @@ extern const mq_type_desc mq_type_ui_SafeAreaAnchor = {
     mq_values_ui_SafeAreaAnchor,
     2u,
     mq_defaults_ui_SafeAreaAnchor,
+    mq_destroy_ui_SafeAreaAnchor,
 };
 
 extern const mq_type_desc mq_type_ui_SafeAreaMode = {
@@ -10601,6 +11169,7 @@ extern const mq_type_desc mq_type_ui_SafeAreaMode = {
     mq_values_ui_SafeAreaMode,
     2u,
     mq_defaults_ui_SafeAreaMode,
+    mq_destroy_ui_SafeAreaMode,
 };
 
 extern const mq_type_desc mq_type_ui_ScrollDirection = {
@@ -10615,6 +11184,7 @@ extern const mq_type_desc mq_type_ui_ScrollDirection = {
     mq_values_ui_ScrollDirection,
     2u,
     mq_defaults_ui_ScrollDirection,
+    mq_destroy_ui_ScrollDirection,
 };
 
 extern const mq_type_desc mq_type_ui_ScrollMode = {
@@ -10629,6 +11199,7 @@ extern const mq_type_desc mq_type_ui_ScrollMode = {
     mq_values_ui_ScrollMode,
     3u,
     mq_defaults_ui_ScrollMode,
+    mq_destroy_ui_ScrollMode,
 };
 
 extern const mq_type_desc mq_type_ui_ScrollOrientation = {
@@ -10643,6 +11214,7 @@ extern const mq_type_desc mq_type_ui_ScrollOrientation = {
     mq_values_ui_ScrollOrientation,
     3u,
     mq_defaults_ui_ScrollOrientation,
+    mq_destroy_ui_ScrollOrientation,
 };
 
 extern const mq_type_desc mq_type_ui_ScrollView = {
@@ -10657,6 +11229,7 @@ extern const mq_type_desc mq_type_ui_ScrollView = {
     0,
     0u,
     mq_defaults_ui_ScrollView,
+    mq_destroy_ui_ScrollView,
 };
 
 extern const mq_type_desc mq_type_ui_SelectionMode = {
@@ -10671,6 +11244,7 @@ extern const mq_type_desc mq_type_ui_SelectionMode = {
     mq_values_ui_SelectionMode,
     3u,
     mq_defaults_ui_SelectionMode,
+    mq_destroy_ui_SelectionMode,
 };
 
 extern const mq_type_desc mq_type_ui_Side = {
@@ -10685,6 +11259,7 @@ extern const mq_type_desc mq_type_ui_Side = {
     mq_values_ui_Side,
     4u,
     mq_defaults_ui_Side,
+    mq_destroy_ui_Side,
 };
 
 extern const mq_type_desc mq_type_ui_SizeFlag = {
@@ -10699,6 +11274,7 @@ extern const mq_type_desc mq_type_ui_SizeFlag = {
     mq_values_ui_SizeFlag,
     5u,
     mq_defaults_ui_SizeFlag,
+    mq_destroy_ui_SizeFlag,
 };
 
 extern const mq_type_desc mq_type_ui_Slider = {
@@ -10713,6 +11289,7 @@ extern const mq_type_desc mq_type_ui_Slider = {
     0,
     0u,
     mq_defaults_ui_Slider,
+    mq_destroy_ui_Slider,
 };
 
 extern const mq_type_desc mq_type_ui_SliderOrientation = {
@@ -10727,6 +11304,7 @@ extern const mq_type_desc mq_type_ui_SliderOrientation = {
     mq_values_ui_SliderOrientation,
     2u,
     mq_defaults_ui_SliderOrientation,
+    mq_destroy_ui_SliderOrientation,
 };
 
 extern const mq_type_desc mq_type_ui_StepMode = {
@@ -10741,6 +11319,7 @@ extern const mq_type_desc mq_type_ui_StepMode = {
     mq_values_ui_StepMode,
     2u,
     mq_defaults_ui_StepMode,
+    mq_destroy_ui_StepMode,
 };
 
 extern const mq_type_desc mq_type_ui_StretchMode = {
@@ -10755,6 +11334,7 @@ extern const mq_type_desc mq_type_ui_StretchMode = {
     mq_values_ui_StretchMode,
     6u,
     mq_defaults_ui_StretchMode,
+    mq_destroy_ui_StretchMode,
 };
 
 extern const mq_type_desc mq_type_ui_Tabs = {
@@ -10769,6 +11349,7 @@ extern const mq_type_desc mq_type_ui_Tabs = {
     0,
     0u,
     mq_defaults_ui_Tabs,
+    mq_destroy_ui_Tabs,
 };
 
 extern const mq_type_desc mq_type_ui_TabTransition = {
@@ -10783,6 +11364,7 @@ extern const mq_type_desc mq_type_ui_TabTransition = {
     mq_values_ui_TabTransition,
     3u,
     mq_defaults_ui_TabTransition,
+    mq_destroy_ui_TabTransition,
 };
 
 extern const mq_type_desc mq_type_ui_TextAlign = {
@@ -10797,6 +11379,7 @@ extern const mq_type_desc mq_type_ui_TextAlign = {
     mq_values_ui_TextAlign,
     4u,
     mq_defaults_ui_TextAlign,
+    mq_destroy_ui_TextAlign,
 };
 
 extern const mq_type_desc mq_type_ui_TextLabel = {
@@ -10811,6 +11394,7 @@ extern const mq_type_desc mq_type_ui_TextLabel = {
     0,
     0u,
     mq_defaults_ui_TextLabel,
+    mq_destroy_ui_TextLabel,
 };
 
 extern const mq_type_desc mq_type_ui_TextOverflow = {
@@ -10825,6 +11409,7 @@ extern const mq_type_desc mq_type_ui_TextOverflow = {
     mq_values_ui_TextOverflow,
     4u,
     mq_defaults_ui_TextOverflow,
+    mq_destroy_ui_TextOverflow,
 };
 
 extern const mq_type_desc mq_type_ui_TextWrap = {
@@ -10839,6 +11424,7 @@ extern const mq_type_desc mq_type_ui_TextWrap = {
     mq_values_ui_TextWrap,
     4u,
     mq_defaults_ui_TextWrap,
+    mq_destroy_ui_TextWrap,
 };
 
 extern const mq_type_desc mq_type_ui_UIOpacity = {
@@ -10853,6 +11439,7 @@ extern const mq_type_desc mq_type_ui_UIOpacity = {
     0,
     0u,
     mq_defaults_ui_UIOpacity,
+    mq_destroy_ui_UIOpacity,
 };
 
 extern const mq_type_desc mq_type_ui_WrapMode = {
@@ -10867,6 +11454,7 @@ extern const mq_type_desc mq_type_ui_WrapMode = {
     mq_values_ui_WrapMode,
     3u,
     mq_defaults_ui_WrapMode,
+    mq_destroy_ui_WrapMode,
 };
 
 static uint32_t mq_field_hash(const char* s) {

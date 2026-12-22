@@ -7,10 +7,9 @@ namespace maque::rt {
 
 void Engine::text_setup() {
     if (font) return;
-    const char* env = std::getenv("MAQUE_FONT");
-    if (env && *env) {
-        font = mq_font_load_file(env);
-        if (font) font_path = env;
+    if (!cfg.font.empty()) {
+        font = mq_font_load_file(cfg.font.c_str());
+        if (font) font_path = cfg.font;
     }
     /* 项目字体：scenes/fonts/ 下按文件名排序取第一个 .ttf。
      * 搜索根顺序 = 场景目录 → CWD（与组件级 font 字段的解析规则一致）。 */
@@ -76,13 +75,15 @@ void Engine::invalidate_text_fonts() {
     font_path.clear();
     for (auto& a : font_atlases) if (a.texture >= 0) retired_textures.push_back(a.texture);
     font_atlases.clear();
+    text_layout_cache.clear();
     pending_quads.clear();
 }
 
 /* 字体选择：标签的 font 字段（相对路径按 CWD 与场景目录解析）→ 缓存 */
 mq_font* Engine::text_font_for(const std::string& path) {
     if (path.empty()) return font;
-    for (const auto& fe : fonts) if (fe.path == path && fe.font) return fe.font;
+    /* 命中失败缓存（fe.font == nullptr）也直接返回默认字体，避免缺失字体每帧重复读盘并无限扩容 fonts。 */
+    for (const auto& fe : fonts) if (fe.path == path) return fe.font ? fe.font : font;
     std::vector<std::string> tries = { path, scn_dir + "/" + path };
     for (const auto& t : tries) {
         if (mq_font* f = mq_font_load_file(t.c_str())) {
@@ -125,7 +126,7 @@ int Engine::glyph_texture(const mq_font* f, float size) {
         if (mq_font_atlas(const_cast<mq_font*>(f), sz, rgba.data(), rgba.size(), &w, &h) != MQ_TEXT_OK) return a.texture;
         const int tex = rapi->create_texture(rself, rgba.data(), (int32_t)w, (int32_t)h);
         if (tex < 0) return a.texture;
-        if (const char* dp = std::getenv("MAQUE_TEXT_DUMP"); dp && *dp) dump_atlas(dp, sz, rgba, w, h);
+        if (!cfg.text_dump.empty()) dump_atlas(cfg.text_dump.c_str(), sz, rgba, w, h);
         if (a.texture >= 0) retired_textures.push_back(a.texture);      // 延迟释放（见成员注释）
         a.texture = tex; a.w = w; a.h = h; a.generation = gen;
         return tex;
@@ -134,7 +135,7 @@ int Engine::glyph_texture(const mq_font* f, float size) {
     if (mq_font_atlas(const_cast<mq_font*>(f), sz, nullptr, 0, &w, &h) != MQ_TEXT_ERR_CAP) return -1;
     std::vector<uint8_t> rgba((size_t)w * h * 4);
     if (mq_font_atlas(const_cast<mq_font*>(f), sz, rgba.data(), rgba.size(), &w, &h) != MQ_TEXT_OK) return -1;
-    if (const char* dp = std::getenv("MAQUE_TEXT_DUMP"); dp && *dp) dump_atlas(dp, sz, rgba, w, h);
+    if (!cfg.text_dump.empty()) dump_atlas(cfg.text_dump.c_str(), sz, rgba, w, h);
     const int tex = rapi->create_texture(rself, rgba.data(), (int32_t)w, (int32_t)h);
     if (tex < 0) return -1;
     font_atlases.push_back({ f, sz, tex, w, h, gen });
@@ -224,39 +225,73 @@ void Engine::extract_text(Engine& eng, int idx, SceneNode& e, const mq_type_desc
      * （比例缩放会因折行数突变而过缩，文字小到看不清）。16 轮二分 = 0.0004px 精度。 */
     const bool shrink_mode = max_h > 0.0F && overflow == (int)ui::TextOverflow::Shrink;
     mq_text_metrics m{};
-    if (shrink_mode) {
-        st.font_size = size;
-        const bool ok0 = mq_text_measure(label_font, &st, text.c_str(), &m) == MQ_TEXT_OK;
-        if (!ok0 || m.height > max_h + 0.01F) {
-            float lo = 1.0F, hi = size;             /* lo = 假定装得下，hi = 装不下 */
-            for (int it = 0; it < 16; ++it) {
-                const float mid = (lo + hi) * 0.5F;
-                st.font_size = mid;
-                if (mq_text_measure(label_font, &st, text.c_str(), &m) != MQ_TEXT_OK) break;
-                if (m.height <= max_h + 0.01F) lo = mid; else hi = mid;
-            }
-            size = std::floor(lo * 100.0F) / 100.0F;
-            if (size < 1.0F) size = 1.0F;
-        }
-    }
-    st.font_size = size;
-
-    /* 先测量（写回 transient 字段，供脚本/控制面读取），再排版 */
-    const int mrc = mq_text_measure(label_font, &st, text.c_str(), &m);
-    if (std::getenv("MAQUE_TRACE_TEXT"))
-        std::print("[text] id={} type={} len={} size={:.1f}(req {:.1f}) maxw={:.0f} maxh={:.0f} overflow={} wrap={} rc={} lines={}\n",
-                   idx, d->name, text.size(), st.font_size, req_size, max_w, max_h, overflow, st.wrap, mrc,
-                   m.line_count);
-    if (mrc != MQ_TEXT_OK) return;
-    std::vector<mq_text_glyph> glyphs(m.glyph_count ? m.glyph_count : 1);
     uint32_t n = 0;
-    const int lrc = mq_text_layout(label_font, &st, text.c_str(), glyphs.data(), (uint32_t)glyphs.size(), &n, &m);
-    if (std::getenv("MAQUE_TRACE_TEXT"))
-        std::print("[text]   layout rc={} glyphs={} pos=({:.0f},{:.0f}) tex={} first=({:.1f},{:.1f},{:.1f}x{:.1f})\n",
-                   lrc, n, e.world_x, e.world_y, n ? glyph_texture(label_font, glyphs[0].device_size) : -1,
-                   n ? glyphs[0].x : 0.0F, n ? glyphs[0].y : 0.0F,
-                   n ? glyphs[0].w : 0.0F, n ? glyphs[0].h : 0.0F);
-    if (lrc != MQ_TEXT_OK) return;
+    std::vector<mq_text_glyph> local_glyphs;
+    const std::vector<mq_text_glyph>* glyphs_ptr = &local_glyphs;
+    Engine::TextCacheKey ckey{ label_font, text, req_size, max_w, max_h, line_spacing,
+                               st.device_scale, st.r, st.g, st.b, st.a,
+                               st.wrap, st.align, overflow, st.bold, st.italic };
+    uint64_t chash = 1469598103934665603ull;
+    auto hmix = [&](const void* p, size_t len) {
+        const auto* b = static_cast<const uint8_t*>(p);
+        for (size_t i = 0; i < len; ++i) { chash ^= b[i]; chash *= 1099511628211ull; }
+    };
+    hmix(&ckey.font, sizeof ckey.font);
+    hmix(ckey.text.data(), ckey.text.size());
+    hmix(&ckey.req_size, sizeof(float) * 9);
+    hmix(&ckey.wrap, sizeof(uint32_t) * 2);
+    hmix(&ckey.overflow, sizeof(int) * 3);
+
+    auto cit = eng.text_layout_cache.find(chash);
+    const bool cache_hit = (cit != eng.text_layout_cache.end() && cit->second.key == ckey);
+    if (cache_hit) {
+        cit->second.last_used = eng.frame;
+        size = cit->second.final_size;
+        st.font_size = size;
+        m = cit->second.metrics;
+        glyphs_ptr = &cit->second.glyphs;
+        n = (uint32_t)cit->second.glyphs.size();
+    } else {
+        if (shrink_mode) {
+            st.font_size = size;
+            const bool ok0 = mq_text_measure(label_font, &st, text.c_str(), &m) == MQ_TEXT_OK;
+            if (!ok0 || m.height > max_h + 0.01F) {
+                float lo = 1.0F, hi = size;
+                for (int it = 0; it < 16; ++it) {
+                    const float mid = (lo + hi) * 0.5F;
+                    st.font_size = mid;
+                    if (mq_text_measure(label_font, &st, text.c_str(), &m) != MQ_TEXT_OK) break;
+                    if (m.height <= max_h + 0.01F) lo = mid; else hi = mid;
+                }
+                size = std::floor(lo * 100.0F) / 100.0F;
+                if (size < 1.0F) size = 1.0F;
+            }
+        }
+        st.font_size = size;
+        /* 单次 layout 即可同时得到 metrics 与全部字形，避免同帧 measure+layout 做两遍 HarfBuzz shaping。 */
+        local_glyphs.resize(std::max<size_t>(text.size() + 16, 64));
+        int lrc = mq_text_layout(label_font, &st, text.c_str(), local_glyphs.data(),
+                                 (uint32_t)local_glyphs.size(), &n, &m);
+        if (lrc == MQ_TEXT_OK && m.glyph_count > local_glyphs.size()) {
+            local_glyphs.resize(m.glyph_count);
+            lrc = mq_text_layout(label_font, &st, text.c_str(), local_glyphs.data(),
+                                 (uint32_t)local_glyphs.size(), &n, &m);
+        }
+        if (lrc != MQ_TEXT_OK) return;
+        local_glyphs.resize(n);
+        if (eng.text_layout_cache.size() >= 512) eng.text_layout_cache.clear();
+        auto& slot = eng.text_layout_cache[chash];
+        slot.key = std::move(ckey);
+        slot.final_size = size;
+        slot.metrics = m;
+        slot.glyphs = local_glyphs;
+        slot.last_used = eng.frame;
+        glyphs_ptr = &slot.glyphs;
+        if (eng.cfg.trace_text)
+            std::print("[text] id={} type={} len={} size={:.1f}(req {:.1f}) maxw={:.0f} maxh={:.0f} overflow={} wrap={} glyphs={} lines={}\n",
+                       idx, d->name, text.size(), st.font_size, req_size, max_w, max_h, overflow, st.wrap, n, m.line_count);
+    }
+    const auto& glyphs = *glyphs_ptr;
     /* 度量写回：text 模块现在直接返回**设计像素**度量（与窗口/渲染倍率无关）。
      * 宽度/高度限制时夹到限制值（Clip 语义：盒子就是限制尺寸；Shrink 时通常已装下）。 */
     const float measured_w = m.width, measured_h = m.height;
@@ -280,7 +315,8 @@ void Engine::extract_text(Engine& eng, int idx, SceneNode& e, const mq_type_desc
      * 字形自身朝向（整块文本刚体旋转）。angle=0 时 cos=1/sin=0 精确，走旧路径逐字节不变。 */
     float node_angle = 0.0F, node_scale = 1.0F, node_opacity = 1.0F;
     accumulate_node_attrs(eng, idx, node_angle, node_scale, node_opacity);
-    (void)node_scale; (void)node_opacity;
+    (void)node_opacity;
+    const float sc = node_scale > 0.0F ? node_scale : 1.0F;
     const float rot = -node_angle * 3.14159265358979323846F / 180.0F;
     const float rot_cs = std::cos(rot), rot_sn = std::sin(rot);
     const bool rotated = rot_sn != 0.0F || rot_cs != 1.0F;
@@ -294,7 +330,7 @@ void Engine::extract_text(Engine& eng, int idx, SceneNode& e, const mq_type_desc
         if (gl.w <= 0.0F || gl.h <= 0.0F) return;
         /* x0/y0 已是**设计像素**（text 模块布局空间）；只有字形位图 w/h 是设备像素
          * （按渲染倍率栅格化），换算回设计像素后落位 —— 布局与窗口大小无关。 */
-        const float half_w = gl.w * 0.5F * inv, half_h = gl.h * 0.5F * inv;
+        const float half_w = gl.w * 0.5F * inv * sc, half_h = gl.h * 0.5F * inv * sc;
         PendingQuad q{};
         q.font = label_font; q.size = gl.device_size;
         q.mask = mask;
@@ -302,8 +338,8 @@ void Engine::extract_text(Engine& eng, int idx, SceneNode& e, const mq_type_desc
         q.tw = (int)gl.w; q.th = (int)gl.h;
         q.cp = gl.codepoint;
         /* 锚点 = 位图左上角 (x0,y0)；排版 y 向下、屏幕 y 向下 → 基准翻转后相加 */
-        const float lx = ox + gl.x0 + half_w + dx;
-        const float ly = -oy + gl.y0 + half_h + dy;
+        const float lx = (ox + gl.x0 + dx) * sc + half_w;
+        const float ly = (-oy + gl.y0 + dy) * sc + half_h;
         q.x = pivot_x + (rotated ? lx * rot_cs - ly * rot_sn : lx);
         q.y = pivot_y + (rotated ? lx * rot_sn + ly * rot_cs : ly);
         q.rotation = rot;
@@ -403,7 +439,7 @@ void Engine::text_flush(std::vector<mq_renderer_item>& out) {
         out.push_back(it);
     }
     int traced = 0;
-    if (std::getenv("MAQUE_TRACE_TEXT")) {
+    if (cfg.trace_text) {
       for (const PendingQuad& tq : pending_quads) {
         if (tq.tw <= 0 || traced >= 80) continue;
         ++traced;
@@ -419,7 +455,7 @@ void Engine::text_flush(std::vector<mq_renderer_item>& out) {
                    (double)(tq.ax + tq.tw) / tw_, (double)(tq.ay + tq.th) / th_);
       }
     }
-    if (std::getenv("MAQUE_TRACE_TEXT")) {
+    if (cfg.trace_text) {
         const PendingQuad& q0 = pending_quads.front();
         uint32_t aw0 = 1, ah0 = 1;
         for (const auto& a : font_atlases)

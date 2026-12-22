@@ -35,11 +35,6 @@ std::string strip_leading_slash(std::string s) {
     return s.substr(i);
 }
 
-const char* native_mode() {
-    const char* m = std::getenv("MAQUE_NATIVE");
-    return (m && *m) ? m : "local";
-}
-
 } // namespace
 
 mq_script_vm* Engine::make_script_vm(const char* lang, const std::string& source_path) {
@@ -72,7 +67,7 @@ int Engine::native_resolve(const std::string& source_path, char* out, int cap) {
     if (!out || cap <= 0) return 1;
     out[0] = '\0';
 
-    const char* mode = native_mode();
+    const char* mode = cfg.native_mode.empty() ? "local" : cfg.native_mode.c_str();
     if (std::strcmp(mode, "0") == 0 || std::strcmp(mode, "off") == 0) {
         std::print(stderr, "runtime: native scripts disabled (MAQUE_NATIVE={})\n", mode);
         return 1;
@@ -93,8 +88,8 @@ int Engine::native_resolve(const std::string& source_path, char* out, int cap) {
     }
 
     fs::path manifest;
-    if (const char* env = std::getenv("MAQUE_NATIVE_MANIFEST"); env && *env) {
-        manifest = fs::path(env);
+    if (!cfg.native_manifest.empty()) {
+        manifest = fs::path(cfg.native_manifest);
     } else if (!module_pkg.root_dir.empty()) {
         manifest = fs::path(module_pkg.root_dir) / "native" / MQ_TARGET_KEY / "manifest.json";
         std::error_code ec;
@@ -168,11 +163,24 @@ int Engine::native_resolve(const std::string& source_path, char* out, int cap) {
         const char* k = mq_json_str(mq_json_get(entry, "key"), key.c_str());
         spec = std::string("static:") + k;
     } else if (std::strcmp(kind, "soname") == 0) {
+        if (artifact.find('/') != std::string::npos || artifact.find('\\') != std::string::npos ||
+            artifact.find("..") != std::string::npos)
+            return fail("soname artifact must not contain path separators");
         spec = std::string("soname:") + artifact;
     } else {
         fs::path p(artifact);
+        if (p.is_absolute()) return fail("shared artifact must be relative to manifest directory");
         if (p.is_relative()) p = manifest.parent_path() / p;
-        p = p.lexically_normal();
+        std::error_code ec_r, ec_p;
+        const fs::path croot = fs::weakly_canonical(manifest.parent_path(), ec_r);
+        const fs::path cp = fs::weakly_canonical(p, ec_p);
+        if (ec_r || ec_p) return fail("cannot canonicalize shared artifact path");
+        auto ir = croot.begin(), ip = cp.begin();
+        for (; ir != croot.end(); ++ir, ++ip) {
+            if (ip == cp.end() || *ir != *ip)
+                return fail("shared artifact escapes manifest directory");
+        }
+        p = cp;
         spec = "so:" + p.string();
     }
 
@@ -182,7 +190,7 @@ int Engine::native_resolve(const std::string& source_path, char* out, int cap) {
         return 1;
     }
     std::snprintf(out, (size_t)cap, "%s", spec.c_str());
-    if (const char* info = std::getenv("MAQUE_NATIVE_INFO"); info && *info && *info != '0')
+    if (cfg.native_info)
         std::print("runtime: native '{}' -> {}\n", rel, spec);
     return 0;
 }

@@ -126,7 +126,9 @@ int load_entity(Engine& eng, Scene& sc, const mq_json* e, int parent,
 
     for (uint32_t i = 0; i < cn; ++i) {
         const mq_json* c = mq_json_at(comps, i);
-        const char* tname = mq_json_str(mq_json_get(c, "type"), nullptr);
+        /* 优先读 "$type"（避免与 render.Light.type 等字段键冲突，符合 RFC 8259），同时兼容旧 "type"。 */
+        const char* tname = mq_json_str(mq_json_get(c, "$type"), nullptr);
+        if (!tname) tname = mq_json_str(mq_json_get(c, "type"), nullptr);
         if (!tname) continue;
         const mq_type_desc* d = mq_reflect_type_by_name(eng.reflect, tname);
         if (!d) { std::print("runtime: unknown component '{}'\n", tname); continue; }
@@ -186,7 +188,7 @@ int load_entity(Engine& eng, Scene& sc, const mq_json* e, int parent,
                                 ci->paused = field_get_bool(f, blob.data());
                             if (const mq_field_desc* f = mq_reflect_field(sid, "active"))
                                 ci->active = field_get_bool(f, blob.data());
-                            if (!ci->active) { if (SceneNode* se = eng.scene->at(idx)) se->active = false; }
+                            if (!ci->active) { if (SceneNode* se = sc.at(idx)) se->active = false; }
                         }
                     }
                     if (const mq_field_desc* f = mq_reflect_field(sid, "instance_id"))
@@ -210,7 +212,7 @@ int load_entity(Engine& eng, Scene& sc, const mq_json* e, int parent,
         const char* pfx = mq_json_str(mq_json_get(e, "name_prefix"), nullptr);
         expand_prefab(eng, sc, inline_src, idx, chain, depth, pfx ? pfx : "");
     }
-    for (uint32_t i = 0; i < kn; ++i) load_entity(eng, sc, mq_json_at(ch, i), idx, chain, depth);
+    for (uint32_t i = 0; i < kn; ++i) load_entity(eng, sc, mq_json_at(ch, i), idx, chain, depth + 1);
     return idx;
 }
 

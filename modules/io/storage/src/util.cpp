@@ -1,6 +1,7 @@
 /* 存储共享工具：键/命名空间校验、键 → 路径 / URL、固定协议用的极简 JSON（见 storage_internal.h）。 */
 #include "storage_internal.h"
 
+#include <cctype>
 #include <cstdio>
 #include <cstring>
 
@@ -10,11 +11,25 @@
 
 namespace maque::storage {
 
+static bool is_windows_reserved_name(const std::string& seg) {
+    std::string up;
+    up.reserve(seg.size());
+    for (char c : seg) {
+        if (c == '.') break;
+        up.push_back((char)std::toupper((unsigned char)c));
+    }
+    if (up == "CON" || up == "PRN" || up == "AUX" || up == "NUL") return true;
+    if (up.size() == 4 && (up.rfind("COM", 0) == 0 || up.rfind("LPT", 0) == 0) &&
+        up[3] >= '1' && up[3] <= '9') return true;
+    return false;
+}
+
 bool segment_is_valid(const std::string& seg) {
     if (seg.empty() || seg == "." || seg == "..") return false;
     for (const unsigned char c : seg) {
-        if (c == '/' || c == '\\' || c < 0x20 || c == 0x7F) return false;   // 分隔符 / 控制字符
+        if (c == '/' || c == '\\' || c == ':' || c < 0x20 || c == 0x7F) return false;   // 分隔符 / 冒号(盘符·ADS) / 控制字符
     }
+    if (is_windows_reserved_name(seg)) return false;
     return true;
 }
 

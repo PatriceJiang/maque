@@ -14,6 +14,7 @@ void Scene::encode(Engine& eng, SnapshotWriter& w) {
     for (auto& [k, v] : nodes) idx.push_back(k);
     std::sort(idx.begin(), idx.end());
     w.pod((uint32_t)idx.size());
+    std::vector<uint8_t> tmp;
     for (int k : idx) {
         SceneNode& e = nodes[k];
         w.pod((int32_t)k);
@@ -33,8 +34,14 @@ void Scene::encode(Engine& eng, SnapshotWriter& w) {
             auto& slot = e.comps[t];
             const mq_type_desc* d = slot.desc;
             auto& blob = slot.bytes;
-            std::vector<uint8_t> tmp(blob.size() + 64);
-            size_t n = d ? mq_persist_encode(eng.reflect, d, blob.data(), tmp.data(), tmp.size()) : 0;
+            size_t n = 0;
+            if (d) {
+                const size_t need = mq_persist_encode(eng.reflect, d, blob.data(), nullptr, 0);
+                if (need > 0) {
+                    if (tmp.size() < need) tmp.resize(need);
+                    n = mq_persist_encode(eng.reflect, d, blob.data(), tmp.data(), tmp.size());
+                }
+            }
             w.pod(t);
             w.pod((uint32_t)n);
             if (n) w.bytes(tmp.data(), n);
@@ -47,10 +54,14 @@ size_t Scene::decode(Engine& eng, const uint8_t* in, size_t n) {
     const int id_floor = next_id;      // 回滚也不回收已发放的 id（单调契约）
     size_t pos = 0;
     auto take = [&](void* dst, size_t bytes) -> bool {
-        if (pos + bytes > n) return false;
+        if (bytes > n - pos) return false;
         std::memcpy(dst, in + pos, bytes);
         pos += bytes;
         return true;
+    };
+    auto cleanup_node = [&](SceneNode& node) {
+        for (auto& [t, b] : node.comps) destroy_blob(eng, t, b.bytes);
+        node.comps.clear();
     };
     uint32_t count = 0;
     if (!take(&count, 4) || count > (1u << 20)) return 0;
@@ -67,7 +78,7 @@ size_t Scene::decode(Engine& eng, const uint8_t* in, size_t n) {
         if (!take(&k, 4) || !take(&parent, 4) || !take(&active, 1)
             || !take(&scale, 4) || !take(&angle, 4) || !take(&opacity, 4) || !take(&z_index, 4)
             || !take(&name_len, 4)) return 0;
-        if (name_len > 4096 || pos + name_len > n) return 0;
+        if (name_len > 4096 || (size_t)name_len > n - pos) return 0;
         std::string nm((const char*)in + pos, name_len);
         pos += name_len;
         uint32_t comps = 0;
@@ -83,7 +94,10 @@ size_t Scene::decode(Engine& eng, const uint8_t* in, size_t n) {
         if (k < 0) return 0;              // 实体索引按快照重建（脚本 id 稳定，docs/10 D4）
         for (uint32_t c = 0; c < comps; ++c) {
             uint32_t tid = 0, len = 0;
-            if (!take(&tid, 4) || !take(&len, 4) || pos + len > n) return 0;
+            if (!take(&tid, 4) || !take(&len, 4) || (size_t)len > n - pos) {
+                cleanup_node(e);
+                return 0;
+            }
             const mq_type_desc* d = mq_reflect_type_by_id(eng.reflect, tid);
             std::vector<uint8_t> blob;
             if (d) {
@@ -91,13 +105,17 @@ size_t Scene::decode(Engine& eng, const uint8_t* in, size_t n) {
                 construct_blob(eng, d, blob);          // 先构造（析构由 destroy_blob 负责）
                 if (len && mq_persist_decode(eng.reflect, d, in + pos, len, blob.data()) < 0) {
                     destroy_blob(eng, tid, blob);
+                    cleanup_node(e);
                     return 0;
                 }
+                auto prev = e.comps.find(tid);
+                if (prev != e.comps.end()) destroy_blob(eng, tid, prev->second.bytes);
                 e.comps[tid].desc = d;
                 e.comps[tid].bytes = std::move(blob);
             }
             pos += len;
         }
+        if (auto old = nodes.find(k); old != nodes.end()) cleanup_node(old->second);
         nodes[k] = std::move(e);
         if (k + 1 > next_id) next_id = k + 1;
     }
@@ -119,6 +137,54 @@ uint64_t Scene::checksum(Engine& eng) {
         const uint8_t* b = (const uint8_t*)p;
         for (size_t i = 0; i < n; ++i) { h ^= b[i]; h *= 1099511628211ull; }
     };
+    auto scalar_bytes = [](mq_type_kind k) -> size_t {
+        switch (k) {
+            case MQ_TK_BOOL: case MQ_TK_I8: case MQ_TK_U8:   return 1;
+            case MQ_TK_I16:  case MQ_TK_U16:                 return 2;
+            case MQ_TK_I32:  case MQ_TK_U32: case MQ_TK_F32: return 4;
+            case MQ_TK_I64:  case MQ_TK_U64: case MQ_TK_F64: return 8;
+            case MQ_TK_ENTITY_REF: case MQ_TK_ASSET_REF:     return 8;
+            default: return 0;
+        }
+    };
+    auto hash_value = [&](auto&& self, const mq_type_desc* d, const uint8_t* obj) -> void {
+        if (!d) return;
+        if (d->flags & MQ_TYPE_ENUM) { mix(obj, d->size ? d->size : 4); return; }
+        for (uint32_t fi = 0; fi < d->field_count; ++fi) {
+            const mq_field_desc* f = &d->fields[fi];
+            /* transient 字段是派生/装饰状态（排版度量、控件 phase、rect…）：
+             * 不进快照（docs/10 §4）→ 也不进校验和，否则回滚后必然不等 */
+            if (f->attrs_flags & MQ_ATTR_TRANSIENT) continue;
+            const uint8_t* fp = obj + f->offset;
+            switch (f->kind) {
+                case MQ_TK_STRUCT: {
+                    const mq_type_desc* ft = mq_reflect_type_by_id(eng.reflect, f->type_id);
+                    if (ft) self(self, ft, fp);
+                    break;
+                }
+                case MQ_TK_ENUM: {
+                    const mq_type_desc* et = mq_reflect_type_by_id(eng.reflect, f->type_id);
+                    mix(fp, et && et->size ? et->size : 4);
+                    break;
+                }
+                case MQ_TK_ARRAY_FIXED: {
+                    const mq_type_desc* et = mq_reflect_type_by_id(eng.reflect, f->type_id);
+                    if (et) {
+                        for (uint32_t i = 0; i < f->count; ++i) self(self, et, fp + (size_t)i * et->size);
+                    } else {
+                        const size_t ew = scalar_bytes(f->elem_kind);
+                        if (ew && f->count) mix(fp, ew * (size_t)f->count);
+                    }
+                    break;
+                }
+                default: {
+                    const size_t w = scalar_bytes(f->kind);
+                    if (w) mix(fp, w);
+                    break;
+                }
+            }
+        }
+    };
     std::vector<int> idx;
     for (auto& [k, v] : nodes) idx.push_back(k);
     std::sort(idx.begin(), idx.end());
@@ -127,6 +193,7 @@ uint64_t Scene::checksum(Engine& eng) {
         mix(&k, sizeof k); mix(&e.parent, sizeof e.parent); mix(&e.world_x, sizeof e.world_x); mix(&e.world_y, sizeof e.world_y);
         mix(&e.active, sizeof e.active); mix(&e.scale, sizeof e.scale); mix(&e.angle, sizeof e.angle);
         mix(&e.opacity, sizeof e.opacity); mix(&e.z_index, sizeof e.z_index);
+        if (eng.has_3d) mix(e.world_m, sizeof e.world_m);
         std::vector<uint32_t> tids_spill;
         constexpr size_t kInlineTids = 16;
         uint32_t tids_inline[kInlineTids];
@@ -160,22 +227,7 @@ uint64_t Scene::checksum(Engine& eng) {
             auto& blob = it->second.bytes;
             mix(&t, sizeof t);
             if (!d) continue;
-            for (uint32_t fi = 0; fi < d->field_count; ++fi) {
-                const mq_field_desc* f = &d->fields[fi];
-                /* transient 字段是派生/装饰状态（排版度量、控件 phase、rect…）：
-                 * 不进快照（docs/10 §4）→ 也不进校验和，否则回滚后必然不等 */
-                if (f->attrs_flags & MQ_ATTR_TRANSIENT) continue;
-                switch (f->kind) {
-                    case MQ_TK_BOOL: case MQ_TK_I8: case MQ_TK_U8:
-                    case MQ_TK_I16: case MQ_TK_U16: case MQ_TK_I32: case MQ_TK_U32:
-                    case MQ_TK_I64: case MQ_TK_U64: case MQ_TK_F32: case MQ_TK_F64:
-                        mix(blob.data() + f->offset, f->kind == MQ_TK_F32 ? 4 :
-                            (f->kind == MQ_TK_F64 || f->kind == MQ_TK_I64 || f->kind == MQ_TK_U64) ? 8 :
-                            (f->kind == MQ_TK_I16 || f->kind == MQ_TK_U16) ? 2 : 1);
-                        break;
-                    default: break;   // 字符串/容器/引用：跳过（非确定性来源）
-                }
-            }
+            hash_value(hash_value, d, blob.data());
         }
     }
     return h;

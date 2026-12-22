@@ -951,8 +951,8 @@ static Sequence *sequence_of_slot(mq_spine_instance *inst, int slot_index) {
     if (!s) return nullptr;
     Attachment *a = s->getAttachment();
     if (!a) return nullptr;
-    if (auto *ra = dynamic_cast<RegionAttachment *>(a)) return ra->getSequence();
-    if (auto *ma = dynamic_cast<MeshAttachment *>(a)) return ma->getSequence();
+    if (a->getRTTI().isExactly(RegionAttachment::rtti)) return static_cast<RegionAttachment *>(a)->getSequence();
+    if (a->getRTTI().instanceOf(MeshAttachment::rtti)) return static_cast<MeshAttachment *>(a)->getSequence();
     return nullptr;
 }
 int mq_spine_attachment_sequence_info(mq_spine_instance *inst, int slot_index, mq_spine_sequence_info *out) {
@@ -961,8 +961,8 @@ int mq_spine_attachment_sequence_info(mq_spine_instance *inst, int slot_index, m
     if (!s) return MQ_SPINE_ERR_ARG;
     Attachment *a = s->getAttachment();
     if (!a) return MQ_SPINE_ERR_NOTFOUND;
-    RegionAttachment *ra = dynamic_cast<RegionAttachment *>(a);
-    MeshAttachment *ma = dynamic_cast<MeshAttachment *>(a);
+    RegionAttachment *ra = a->getRTTI().isExactly(RegionAttachment::rtti) ? static_cast<RegionAttachment *>(a) : nullptr;
+    MeshAttachment *ma = a->getRTTI().instanceOf(MeshAttachment::rtti) ? static_cast<MeshAttachment *>(a) : nullptr;
     Sequence *seq = ra ? ra->getSequence() : (ma ? ma->getSequence() : nullptr);
     if (!seq) return MQ_SPINE_ERR_NOTFOUND;
     /* ⚠️ 必须先 apply 再用 region：序列帧附件的区域**不是**加载期设好的
@@ -1056,12 +1056,10 @@ int mq_spine_instance_draw(mq_spine_instance *inst, float *vertices, float *uvs,
         if (!att) { clipper.clipEnd(*slot); continue; }
         if (!slot->getData().getName().buffer()) { clipper.clipEnd(*slot); continue; }
 
-        /* 附件类型判别用 C++ RTTI（本项目为 spine 打开 /GR，见 third_party/spine-cpp/CMakeLists.txt）。
-         * LinkedMesh 派生自 MeshAttachment，故一个 dynamic_cast 覆盖两者。
-         * 包围盒/路径/点不产生填充几何，跳过。 */
-        RegionAttachment *ra = dynamic_cast<RegionAttachment *>(att);
-        MeshAttachment *ma = dynamic_cast<MeshAttachment *>(att);
-        ClippingAttachment *clip = dynamic_cast<ClippingAttachment *>(att);
+        /* 使用 spine-cpp 原生 RTTI（isExactly / instanceOf），不依赖 C++ RTTI / dynamic_cast。 */
+        RegionAttachment *ra = att->getRTTI().isExactly(RegionAttachment::rtti) ? static_cast<RegionAttachment *>(att) : nullptr;
+        MeshAttachment *ma = att->getRTTI().instanceOf(MeshAttachment::rtti) ? static_cast<MeshAttachment *>(att) : nullptr;
+        ClippingAttachment *clip = att->getRTTI().isExactly(ClippingAttachment::rtti) ? static_cast<ClippingAttachment *>(att) : nullptr;
 
         /* 裁剪遮罩（mask）：spine 的"裁剪附件"从该槽起生效、直到它的 endSlot。
          * 官方参考实现（SkeletonRenderer::render）：遇到裁剪附件就 clipStart 并 continue；

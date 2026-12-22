@@ -5,6 +5,7 @@ add_library(maque_runtime STATIC
     src/gltf_model.cpp
     # 入口与引擎装配（原 runtime.cpp 的编排层；按关注点分文件，见 plans/25）
     src/entry.cpp src/engine/globals.cpp src/engine/frame.cpp src/engine/setup.cpp
+    src/engine/config.cpp
     src/engine/window.cpp src/engine/run.cpp src/engine/crash.cpp src/engine/tracy.cpp
     src/engine/profile.cpp
     src/engine/ui.cpp src/engine/sim.cpp src/engine/canvas.cpp src/engine/storage.cpp
@@ -12,6 +13,9 @@ add_library(maque_runtime STATIC
     # 输入分发
     src/input/dispatch.cpp
     src/runtime_common.h src/runtime_scene.h src/runtime_engine.h src/runtime_math3d.h
+    src/engine/config.h
+    src/state/anim_state.h src/state/systems_state.h src/state/physics_state.h
+    src/state/script_state.h src/state/assets_state.h src/state/render_state.h
     # 宿主 API（schema api_list 的 310 个实现）按前缀分域
     src/api/system.cpp src/api/node.cpp src/api/ui.cpp src/api/scene.cpp
     src/api/spine.cpp src/api/dragonbones.cpp src/api/imgui.cpp src/api/physics.cpp src/api/physics3d.cpp src/api/nav.cpp
@@ -35,7 +39,6 @@ add_library(maque_runtime STATIC
     # 脚本宿主（模块 VM / 热重载 / 覆盖层 / 全局脚本 / native guest）与运行时控制
     src/script/module.cpp src/script/reload.cpp src/script/overlay.cpp src/script/global.cpp
     src/script/native.cpp
-    src/engine/run.cpp src/engine/crash.cpp
     # 场景（树 / 加载 / 实例 / 世界变换 / 快照编解码 / 2D 提取 / 3D 拾取）
     src/scene/tree.cpp src/scene/loader.cpp src/scene/instance.cpp
     src/scene/world.cpp src/scene/codec.cpp src/scene/world_state.cpp src/scene/pick.cpp

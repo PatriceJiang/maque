@@ -55,10 +55,10 @@ double load_as_double(const uint8_t* p, mq_type_kind kind, size_t width) {
     if (kind == MQ_TK_BOOL) return *p ? 1.0 : 0.0;
     const bool uns = (kind == MQ_TK_U8 || kind == MQ_TK_U16 || kind == MQ_TK_U32 || kind == MQ_TK_U64);
     switch (width) {
-        case 1: return uns ? (double)*(const uint8_t*)p : (double)*(const int8_t*)p;
-        case 2: return uns ? (double)*(const uint16_t*)p : (double)*(const int16_t*)p;
-        case 4: return uns ? (double)*(const uint32_t*)p : (double)*(const int32_t*)p;
-        case 8: return uns ? (double)*(const uint64_t*)p : (double)*(const int64_t*)p;
+        case 1: { if (uns) { uint8_t v; std::memcpy(&v, p, 1); return (double)v; } int8_t v; std::memcpy(&v, p, 1); return (double)v; }
+        case 2: { if (uns) { uint16_t v; std::memcpy(&v, p, 2); return (double)v; } int16_t v; std::memcpy(&v, p, 2); return (double)v; }
+        case 4: { if (uns) { uint32_t v; std::memcpy(&v, p, 4); return (double)v; } int32_t v; std::memcpy(&v, p, 4); return (double)v; }
+        case 8: { if (uns) { uint64_t v; std::memcpy(&v, p, 8); return (double)v; } int64_t v; std::memcpy(&v, p, 8); return (double)v; }
         default: return 0.0;
     }
 }
@@ -68,10 +68,36 @@ bool store_from_double(uint8_t* p, mq_type_kind kind, size_t width, double v) {
     if (kind == MQ_TK_BOOL) { *p = v != 0.0 ? 1 : 0; return true; }
     const bool uns = (kind == MQ_TK_U8 || kind == MQ_TK_U16 || kind == MQ_TK_U32 || kind == MQ_TK_U64);
     switch (width) {
-        case 1: if (uns) *(uint8_t*)p = (uint8_t)v; else *(int8_t*)p = (int8_t)v; return true;
-        case 2: if (uns) *(uint16_t*)p = (uint16_t)v; else *(int16_t*)p = (int16_t)v; return true;
-        case 4: if (uns) *(uint32_t*)p = (uint32_t)v; else *(int32_t*)p = (int32_t)v; return true;
-        case 8: if (uns) *(uint64_t*)p = (uint64_t)v; else *(int64_t*)p = (int64_t)v; return true;
+        case 1: { if (uns) { uint8_t x = (uint8_t)v; std::memcpy(p, &x, 1); } else { int8_t x = (int8_t)v; std::memcpy(p, &x, 1); } return true; }
+        case 2: { if (uns) { uint16_t x = (uint16_t)v; std::memcpy(p, &x, 2); } else { int16_t x = (int16_t)v; std::memcpy(p, &x, 2); } return true; }
+        case 4: { if (uns) { uint32_t x = (uint32_t)v; std::memcpy(p, &x, 4); } else { int32_t x = (int32_t)v; std::memcpy(p, &x, 4); } return true; }
+        case 8: { if (uns) { uint64_t x = (uint64_t)v; std::memcpy(p, &x, 8); } else { int64_t x = (int64_t)v; std::memcpy(p, &x, 8); } return true; }
+        default: return false;
+    }
+}
+bool load_as_i64(const uint8_t* p, mq_type_kind kind, size_t width, int64_t& out) {
+    if (kind == MQ_TK_F32) { float v; std::memcpy(&v, p, 4); out = (int64_t)v; return true; }
+    if (kind == MQ_TK_F64) { double v; std::memcpy(&v, p, 8); out = (int64_t)v; return true; }
+    if (kind == MQ_TK_BOOL) { out = *p ? 1 : 0; return true; }
+    const bool uns = (kind == MQ_TK_U8 || kind == MQ_TK_U16 || kind == MQ_TK_U32 || kind == MQ_TK_U64);
+    switch (width) {
+        case 1: { if (uns) { uint8_t v; std::memcpy(&v, p, 1); out = (int64_t)v; } else { int8_t v; std::memcpy(&v, p, 1); out = (int64_t)v; } return true; }
+        case 2: { if (uns) { uint16_t v; std::memcpy(&v, p, 2); out = (int64_t)v; } else { int16_t v; std::memcpy(&v, p, 2); out = (int64_t)v; } return true; }
+        case 4: { if (uns) { uint32_t v; std::memcpy(&v, p, 4); out = (int64_t)v; } else { int32_t v; std::memcpy(&v, p, 4); out = (int64_t)v; } return true; }
+        case 8: { if (uns) { uint64_t v; std::memcpy(&v, p, 8); out = (int64_t)v; } else { int64_t v; std::memcpy(&v, p, 8); out = v; } return true; }
+        default: return false;
+    }
+}
+bool store_from_i64(uint8_t* p, mq_type_kind kind, size_t width, int64_t v) {
+    if (kind == MQ_TK_F32) { float f = (float)v; std::memcpy(p, &f, 4); return true; }
+    if (kind == MQ_TK_F64) { double d = (double)v; std::memcpy(p, &d, 8); return true; }
+    if (kind == MQ_TK_BOOL) { *p = v != 0 ? 1 : 0; return true; }
+    const bool uns = (kind == MQ_TK_U8 || kind == MQ_TK_U16 || kind == MQ_TK_U32 || kind == MQ_TK_U64);
+    switch (width) {
+        case 1: { if (uns) { uint8_t x = (uint8_t)v; std::memcpy(p, &x, 1); } else { int8_t x = (int8_t)v; std::memcpy(p, &x, 1); } return true; }
+        case 2: { if (uns) { uint16_t x = (uint16_t)v; std::memcpy(p, &x, 2); } else { int16_t x = (int16_t)v; std::memcpy(p, &x, 2); } return true; }
+        case 4: { if (uns) { uint32_t x = (uint32_t)v; std::memcpy(p, &x, 4); } else { int32_t x = (int32_t)v; std::memcpy(p, &x, 4); } return true; }
+        case 8: { if (uns) { uint64_t x = (uint64_t)v; std::memcpy(p, &x, 8); } else { int64_t x = v; std::memcpy(p, &x, 8); } return true; }
         default: return false;
     }
 }
@@ -172,9 +198,19 @@ int mq_reflect_set_f64(mq_reflect_ctx* ctx, void* obj, const mq_field_desc* fiel
     return store_from_double((uint8_t*)obj + field->offset, field->kind, w, value) ? 0 : 1;
 }
 int mq_reflect_get_i64(mq_reflect_ctx* ctx, const void* obj, const mq_field_desc* field, int64_t* out) {
-    double d; if (mq_reflect_get_f64(ctx, obj, field, &d)) return 1; *out = (int64_t)d; return 0;
+    if (!ctx || !obj || !field || !out) return 1;
+    /* 64 位整数直接走按宽 memcpy，避免经 double 中转截断 >2^53 的低位精度。 */
+    size_t w = field_scalar_size(ctx, field);
+    if (w) return load_as_i64((const uint8_t*)obj + field->offset, field->kind, w, *out) ? 0 : 1;
+    double d = 0.0;
+    if (mq_reflect_get_f64(ctx, obj, field, &d)) return 1;
+    *out = (int64_t)d;
+    return 0;
 }
 int mq_reflect_set_i64(mq_reflect_ctx* ctx, void* obj, const mq_field_desc* field, int64_t value) {
+    if (!ctx || !obj || !field) return 1;
+    size_t w = field_scalar_size(ctx, field);
+    if (w) return store_from_i64((uint8_t*)obj + field->offset, field->kind, w, value) ? 0 : 1;
     return mq_reflect_set_f64(ctx, obj, field, (double)value);
 }
 

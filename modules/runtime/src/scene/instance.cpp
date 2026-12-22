@@ -372,6 +372,8 @@ void Engine::destroy_instance_content(SceneInstanceRuntime& inst, bool fire_dest
     }
     if (fire_destroy && (inst.state == 1 || inst.state == 4)) (void)dispatch_instance_on_destroy(inst.id);
     clear_msg_listeners(inst.id);
+    /* 同步摘除本实例注册在所有实体上的 node_events（包括被迁出子树的节点，防悬空 script_inst UAF）。 */
+    purge_node_handlers(inst.id, -1, nullptr, nullptr, true);
     destroy_module_instances(inst);
     if (inst.bus) {
         if (inst.bus == bus) { bus = nullptr; vm = nullptr; }
@@ -752,7 +754,8 @@ void Engine::encode_instances(SnapshotWriter& w) const {
 }
 
 int Engine::restore_instances(const uint8_t* data, size_t n, size_t& off) {
-    auto need = [&](size_t bytes) { return off + bytes <= n; };
+    if (off > n) return 0;
+    auto need = [&](size_t bytes) { return bytes <= n - off; };
     uint32_t magic = 0, ver = 0;
     if (!need(8)) return 0;
     std::memcpy(&magic, data + off, 4); off += 4;
@@ -785,7 +788,7 @@ int Engine::restore_instances(const uint8_t* data, size_t n, size_t& off) {
             uint32_t len = 0;
             if (!need(4)) return false;
             std::memcpy(&len, data + off, 4); off += 4;
-            if (!need(len)) return false;
+            if (len > (1u << 24) || !need((size_t)len)) return false;
             out.assign((const char*)data + off, len); off += len;
             return true;
         };
@@ -875,7 +878,10 @@ int Engine::restore_instances(const uint8_t* data, size_t n, size_t& off) {
     for (auto& [id, up] : instances) {
         (void)id;
         up->children.clear();
-        if (up->parent > 0) {
+    }
+    for (auto& [id, up] : instances) {
+        (void)id;
+        if (up->parent >= 0) {
             SceneInstanceRuntime* p = instance_at(up->parent);
             if (p) p->children.push_back(up->id);
         }

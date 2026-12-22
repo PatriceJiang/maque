@@ -8,6 +8,8 @@ namespace maque::storage {
 int mem_apply(MemStore& store, const Request& req, Response& out) {
     const std::string k = rel_path(req.ns, req.key);
     switch (req.op) {
+        case Op::Exists:
+            return store.items.find(k) != store.items.end() ? MQ_STORAGE_OK : MQ_STORAGE_ERR_NOTFOUND;
         case Op::Get: {
             auto it = store.items.find(k);
             if (it == store.items.end()) return MQ_STORAGE_ERR_NOTFOUND;
@@ -15,6 +17,10 @@ int mem_apply(MemStore& store, const Request& req, Response& out) {
             return MQ_STORAGE_OK;
         }
         case Op::Put: {
+            if (req.size > kMaxValueBytes) return MQ_STORAGE_ERR_ARG;
+            size_t total = req.size;
+            for (const auto& [ek, ev] : store.items) if (ek != k) total += ev.size();
+            if (total > (size_t(64) << 20)) return MQ_STORAGE_ERR_NOMEM;
             store.items[k].assign((const uint8_t*)req.data, (const uint8_t*)req.data + req.size);
             return MQ_STORAGE_OK;
         }

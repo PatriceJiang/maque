@@ -29,6 +29,12 @@ void mq_control_set_tools_handler(mq_control* c, mq_control_handler fn, void* us
 void mq_control_set_tools_json(mq_control* c, mq_control_tools_json_fn fn, void* user);
 /* 该方法是否为变更类（权限判定；由 control_list 的 mutating 标记生成） */
 int mq_control_is_mutating(const char* method);
+/* 切换只读会话门控（由 JSON DOM 解析后统一拦截变更类方法，含 MCP tools/call） */
+void mq_control_set_read_only(mq_control* c, int read_only);
+/* 查询当前是否处于只读会话 */
+int mq_control_read_only(mq_control* c);
+/* 因只读权限被拒绝的累计请求数 */
+uint32_t mq_control_rejected(mq_control* c);
 /* 监听端点：spec = "tcp:7777" / "uds:/tmp/x.sock" / "7777"（仅回环）；read_only=1 时拒绝变更类方法 */
 mq_control_server* mq_control_server_create(mq_control* c, const char* spec, int read_only);
 /* 帧边界轮询：非阻塞收发（单线程、不改确定性）；返回本次处理的消息数 */

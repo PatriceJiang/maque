@@ -20,6 +20,7 @@ namespace maque::storage {
 std::string ws_frame(const Request& req) {
     std::string out = "{\"op\":\"";
     switch (req.op) {
+        case Op::Exists:
         case Op::Get:    out += "get"; break;
         case Op::Put:    out += "put"; break;
         case Op::Remove: out += "del"; break;
@@ -101,7 +102,13 @@ static int ws_cb(struct lws* wsi, enum lws_callback_reasons reason, void* /*user
             }
             return 0;
         case LWS_CALLBACK_CLIENT_RECEIVE:
-            if (op && in && len) op->rx.append((const char*)in, len);
+            if (op && in && len) {
+                if (len > kMaxValueBytes * 2 || op->rx.size() > kMaxValueBytes * 2 - len) {
+                    op->failed = true; op->done = true;
+                    return -1;
+                }
+                op->rx.append((const char*)in, len);
+            }
             if (op && lws_is_final_fragment(wsi)) op->done = true;
             return 0;
         case LWS_CALLBACK_CLIENT_CLOSED:

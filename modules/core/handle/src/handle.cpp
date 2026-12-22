@@ -34,7 +34,11 @@ extern "C" {
 mq_handle_table* mq_handle_table_create(size_t elem_size, size_t elem_align) {
     if (elem_size == 0) elem_size = 1;
     if (elem_align == 0) elem_align = 1;
-    if (elem_align > 16) elem_align = 16;
+    if (elem_align > 64) elem_align = 64;
+    /* C++17 aligned operator new 要求对齐值必须是 2 的幂（否则 UB），向上取整到 2 的幂。 */
+    size_t pow2 = 1;
+    while (pow2 < elem_align && pow2 < 64) pow2 <<= 1;
+    elem_align = pow2;
     auto* t = new Table();
     t->elem_size = elem_size;
     t->elem_align = elem_align;
