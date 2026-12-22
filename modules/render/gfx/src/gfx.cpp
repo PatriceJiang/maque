@@ -7,6 +7,7 @@
 #include "ui_atlas.h"          // UI 动态合图（1024² 预分配；与字体图集分开）
 
 #include <webgpu/webgpu.h>
+#include <webgpu/wgpu.h>   // wgpu-native 扩展：WGPUInstanceExtras（启动期按后端建实例）
 #if defined(__ANDROID__)
 #include <android/log.h>
 #endif
@@ -23,6 +24,35 @@
 #include <cmath>
 
 namespace maque::gfx {
+
+namespace {
+
+/* 渲染器装配耗时诊断（MAQUE_TRACE_STARTUP=1）：与 runtime 侧同一开关，
+ * 把 wgpu 实例/适配器/设备/内建 shader/管线拆开打点，定位"启动慢"在驱动还是编译。 */
+struct GfxInitTrace {
+    bool on = false;
+    std::chrono::steady_clock::time_point t0{};
+    std::chrono::steady_clock::time_point last{};
+
+    void begin() {
+        const char* e = std::getenv("MAQUE_TRACE_STARTUP");
+        on = e && *e && std::strcmp(e, "0") != 0;
+        if (!on) return;
+        t0 = last = std::chrono::steady_clock::now();
+        std::print("[startup][gfx] {:>7.1f} ms  create_device begin\n", 0.0);
+    }
+    void mark(const char* name) {
+        if (!on) return;
+        const auto now = std::chrono::steady_clock::now();
+        const double total = std::chrono::duration<double, std::milli>(now - t0).count();
+        const double step = std::chrono::duration<double, std::milli>(now - last).count();
+        last = now;
+        std::print("[startup][gfx] {:>7.1f} ms (+{:>6.1f})  {}\n", total, step, name);
+    }
+};
+GfxInitTrace g_init_trace;
+
+}  // namespace
 
 #define SV(x) WGPUStringView { (x), WGPU_STRLEN }
 
@@ -445,8 +475,16 @@ static void on_uncaptured(WGPUDevice const*, WGPUErrorType type, WGPUStringView 
 #endif
     std::print(stderr, "[wgpu] error {}: {:.{}}\n", (int)type, msg.data ? msg.data : "", (int)msg.length);
 }
+/* 适配器请求是异步的：`done` 在**任何**状态（成功/失败）都置位。
+ * 只等 adapter 非空会在"后端不可用"时白等到超时（默认 20s），启动直接假死。 */
+struct AdapterWait {
+    WGPUAdapter adapter = nullptr;
+    bool done = false;
+};
 static void req_adapter_cb(WGPURequestAdapterStatus s, WGPUAdapter a, WGPUStringView, void* u1, void*) {
-    if (s == WGPURequestAdapterStatus_Success) *(WGPUAdapter*)u1 = a;
+    auto* w = (AdapterWait*)u1;
+    if (s == WGPURequestAdapterStatus_Success) w->adapter = a;
+    w->done = true;
 }
 static void req_device_cb(WGPURequestDeviceStatus s, WGPUDevice d, WGPUStringView, void* u1, void*) {
     if (s == WGPURequestDeviceStatus_Success) *(WGPUDevice*)u1 = d;
@@ -1386,22 +1424,133 @@ static void create_dummy_morph_buffer(Device* dv) {
     wgpuQueueWriteBuffer(dv->queue, dv->dummyMorphBuf, 0, zero, sizeof zero);
 }
 
-static Device* create_device(std::string* out_backend) {
-    Device* dv = new Device();
-    WGPUInstanceDescriptor idesc = WGPU_INSTANCE_DESCRIPTOR_INIT;
-    dv->instance = wgpuCreateInstance(&idesc);
-    if (!dv->instance) { delete dv; return nullptr; }
+static void destroy_device(Device* dv);   // 定义在下方；create_device 的失败路径复用它释放半初始化资源
 
-    WGPURequestAdapterOptions aopts = WGPU_REQUEST_ADAPTER_OPTIONS_INIT;
-    WGPURequestAdapterCallbackInfo aci = WGPU_REQUEST_ADAPTER_CALLBACK_INFO_INIT;
-    aci.mode = WGPUCallbackMode_AllowProcessEvents; aci.callback = req_adapter_cb; aci.userdata1 = &dv->adapter;
-#if defined(__ANDROID__)
-    aopts.backendType = WGPUBackendType_Vulkan;
+/* ---- wgpu 后端选择（启动耗时关键路径）----
+ * 默认 `wgpuCreateInstance` 启用**全部**后端，`requestAdapter` 又会枚举全部后端的适配器：
+ * Windows 上 Vulkan + D3D12 两套驱动都要初始化（实测 RTX 2060：实例 ~0.49s + 适配器 ~0.75s），
+ * 但最终只用其中一个。这里按平台**逐后端**尝试（顺序与 wgpu 默认排序一致：Vulkan 优先），
+ * 只付一个驱动的初始化成本（同机实测 ~0.32s）。MAQUE_WGPU_BACKEND 可强制指定。 */
+static const char* wgpu_backend_name(WGPUBackendType t) {
+    switch (t) {
+    case WGPUBackendType_Vulkan: return "vulkan";
+    case WGPUBackendType_D3D12: return "d3d12";
+    case WGPUBackendType_OpenGL: return "gl";
+    case WGPUBackendType_Metal: return "metal";
+    case WGPUBackendType_Undefined: return "all";
+    default: return "?";
+    }
+}
+static WGPUInstanceBackend instance_backend_flag(WGPUBackendType t) {
+    switch (t) {
+    case WGPUBackendType_Vulkan: return WGPUInstanceBackend_Vulkan;
+    case WGPUBackendType_D3D12: return WGPUInstanceBackend_DX12;
+    case WGPUBackendType_OpenGL: return WGPUInstanceBackend_GL;
+    case WGPUBackendType_Metal: return WGPUInstanceBackend_Metal;
+    default: return WGPUInstanceBackend_All;
+    }
+}
+/* 返回尝试顺序。`all` 用一个 Undefined 表示"不限制后端"（保持旧行为/可 A/B）。 */static std::vector<WGPUBackendType> backend_candidates() {
+    if (const char* e = std::getenv("MAQUE_WGPU_BACKEND"); e && *e) {
+        if (std::strcmp(e, "vulkan") == 0) return { WGPUBackendType_Vulkan };
+        if (std::strcmp(e, "d3d12") == 0) return { WGPUBackendType_D3D12 };
+        if (std::strcmp(e, "gl") == 0 || std::strcmp(e, "opengl") == 0) return { WGPUBackendType_OpenGL };
+        if (std::strcmp(e, "metal") == 0) return { WGPUBackendType_Metal };
+        if (std::strcmp(e, "all") == 0) return { WGPUBackendType_Undefined };
+        if (std::strcmp(e, "auto") != 0)
+            std::print(stderr, "gfx: MAQUE_WGPU_BACKEND='{}' 未知（vulkan|d3d12|gl|metal|all|auto），按 auto 处理\n", e);
+    }
+#if defined(__APPLE__) && !defined(__ANDROID__)
+    return { WGPUBackendType_Metal };
+#elif defined(__ANDROID__)
+    return { WGPUBackendType_Vulkan };
+#elif defined(_WIN32)
+    /* Vulkan 优先 = wgpu 在 Windows 上的默认选择（Backends::all() 位序）；缺失时回退 D3D12/GL。 */
+    return { WGPUBackendType_Vulkan, WGPUBackendType_D3D12, WGPUBackendType_OpenGL };
 #else
-    aopts.backendType = WGPUBackendType_Undefined;
+    return { WGPUBackendType_Vulkan, WGPUBackendType_OpenGL };
 #endif
-    wgpuInstanceRequestAdapter(dv->instance, &aopts, aci);
-    if (!poll(dv->instance, [&]{ return dv->adapter != nullptr; })) { delete dv; return nullptr; }
+}
+static WGPUInstance create_wgpu_instance(WGPUBackendType t) {
+    WGPUInstanceDescriptor idesc = WGPU_INSTANCE_DESCRIPTOR_INIT;
+    WGPUInstanceExtras extras{};
+    if (t != WGPUBackendType_Undefined) {
+        extras.chain.sType = static_cast<WGPUSType>(WGPUSType_InstanceExtras);
+        extras.backends = instance_backend_flag(t);
+        idesc.nextInChain = &extras.chain;
+    }
+    return wgpuCreateInstance(&idesc);
+}
+/* 等适配器回调（成功/失败都返回；失败返回 nullptr）。超时只用于驱动卡死的兜底。
+ * `w` 由调用方持有（必须活到实例释放之后）：超时后释放实例时 wgpu 可能回调
+ * CallbackCancelled，若状态在栈上已析构就是 UAF。 */
+static WGPUAdapter wait_adapter(WGPUInstance inst, WGPUBackendType type, int timeout_ms, AdapterWait& w) {
+    WGPURequestAdapterOptions aopts = WGPU_REQUEST_ADAPTER_OPTIONS_INIT;
+    aopts.backendType = type;
+    aopts.powerPreference = WGPUPowerPreference_HighPerformance;   // 离散 GPU 优先（游戏/3D 默认）
+    WGPURequestAdapterCallbackInfo aci = WGPU_REQUEST_ADAPTER_CALLBACK_INFO_INIT;
+    aci.mode = WGPUCallbackMode_AllowProcessEvents;
+    aci.callback = req_adapter_cb;
+    aci.userdata1 = &w;
+    wgpuInstanceRequestAdapter(inst, &aopts, aci);
+    const auto t0 = std::chrono::steady_clock::now();
+    while (!w.done) {
+        wgpuInstanceProcessEvents(inst);
+        if (std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - t0).count() > timeout_ms) break;
+        std::this_thread::sleep_for(std::chrono::microseconds(200));
+    }
+    return w.adapter;
+}
+
+static Device* create_device(std::string* out_backend) {
+    g_init_trace.begin();
+    const std::vector<WGPUBackendType> candidates = backend_candidates();
+    const bool auto_select = candidates.size() > 1;
+    const bool info = [] {
+        const char* e = std::getenv("MAQUE_RENDER3D_INFO");
+        return e && *e && *e != '0';
+    }();
+    WGPUInstance instance = nullptr;
+    WGPUAdapter adapter = nullptr;
+    WGPUBackendType chosen = WGPUBackendType_Undefined;
+    double inst_ms = 0.0, adapter_ms = 0.0;
+    std::vector<AdapterWait> waits(candidates.size());
+    for (size_t i = 0; i < candidates.size(); ++i) {
+        const WGPUBackendType t = candidates[i];
+        const bool last = i + 1 == candidates.size();
+        const auto t_inst = std::chrono::steady_clock::now();
+        instance = create_wgpu_instance(t);
+        inst_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t_inst).count();
+        g_init_trace.mark("wgpuCreateInstance");
+        if (!instance) {
+            std::print(stderr, "gfx: wgpu 实例创建失败 backend={}{}\n", wgpu_backend_name(t),
+                       last ? "" : "，尝试下一个");
+            continue;
+        }
+        const auto t_ad = std::chrono::steady_clock::now();
+        adapter = wait_adapter(instance, t, last ? 20000 : 8000, waits[i]);
+        adapter_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t_ad).count();
+        g_init_trace.mark("request adapter");
+        if (adapter) { chosen = t; break; }
+        wgpuInstanceRelease(instance);
+        instance = nullptr;
+        if (!last)
+            std::print(stderr, "gfx: wgpu backend={} 不可用（实例 {:.0f} ms + 适配器 {:.0f} ms），回退 {}\n",
+                       wgpu_backend_name(t), inst_ms, adapter_ms, wgpu_backend_name(candidates[i + 1]));
+    }
+    if (!instance || !adapter) {
+        if (instance) wgpuInstanceRelease(instance);
+        std::print(stderr, "gfx: wgpu 没有可用适配器（可试 MAQUE_WGPU_BACKEND=all 排查后端）\n");
+        return nullptr;
+    }
+    if (auto_select || info || g_init_trace.on)
+        std::print("gfx: wgpu backend={}（实例 {:.0f} ms + 适配器 {:.0f} ms）\n",
+                   wgpu_backend_name(chosen), inst_ms, adapter_ms);
+
+    Device* dv = new Device();
+    dv->instance = instance;
+    dv->adapter = adapter;
 
     {
         WGPUAdapterInfo inf = WGPU_ADAPTER_INFO_INIT;
@@ -1410,6 +1559,7 @@ static Device* create_device(std::string* out_backend) {
         wgpuAdapterInfoFreeMembers(inf);
         if (out_backend) *out_backend = dv->backend;
     }
+    g_init_trace.mark("adapter info");
 
     WGPUDeviceDescriptor ddesc = WGPU_DEVICE_DESCRIPTOR_INIT;
     ddesc.uncapturedErrorCallbackInfo.callback = on_uncaptured;
@@ -1422,7 +1572,8 @@ static Device* create_device(std::string* out_backend) {
     WGPURequestDeviceCallbackInfo dci = WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT;
     dci.mode = WGPUCallbackMode_AllowProcessEvents; dci.callback = req_device_cb; dci.userdata1 = &dv->device;
     wgpuAdapterRequestDevice(dv->adapter, &ddesc, dci);
-    if (!poll(dv->instance, [&]{ return dv->device != nullptr; })) { delete dv; return nullptr; }
+    if (!poll(dv->instance, [&]{ return dv->device != nullptr; })) { destroy_device(dv); return nullptr; }
+    g_init_trace.mark("request device");
 
     dv->queue = wgpuDeviceGetQueue(dv->device);
 
@@ -1515,7 +1666,10 @@ static Device* create_device(std::string* out_backend) {
     create_white_texture(dv);
     create_dummy_skin_buffer(dv);
     create_dummy_morph_buffer(dv);
+    g_init_trace.mark("builtin shaders + layouts");
     create_2d_pipelines(dv, WGPUTextureFormat_RGBA8Unorm);
+    g_init_trace.mark("2d pipelines");
+    g_init_trace.mark("create_device total");
     return dv;
 }
 

@@ -6,6 +6,35 @@
 
 namespace maque::rt {
 
+namespace {
+
+/* 启动耗时诊断（MAQUE_TRACE_STARTUP=1）：从进入 Engine::setup 到首帧的装配成本，
+ * 每个阶段打一行 `[startup] <累计> ms (+<本段>) <阶段名>`。常规运行零输出、零开销。 */
+struct StartupTrace {
+    bool on = false;
+    std::chrono::steady_clock::time_point t0{};
+    std::chrono::steady_clock::time_point last{};
+
+    void begin() {
+        const char* e = std::getenv("MAQUE_TRACE_STARTUP");
+        on = e && *e && std::strcmp(e, "0") != 0;
+        if (!on) return;
+        t0 = last = std::chrono::steady_clock::now();
+        std::print("[startup] {:>7.1f} ms  begin\n", 0.0);
+    }
+    void mark(const char* name) {
+        if (!on) return;
+        const auto now = std::chrono::steady_clock::now();
+        const double total = std::chrono::duration<double, std::milli>(now - t0).count();
+        const double step = std::chrono::duration<double, std::milli>(now - last).count();
+        last = now;
+        std::print("[startup] {:>7.1f} ms (+{:>6.1f})  {}\n", total, step, name);
+    }
+};
+StartupTrace g_startup;
+
+}  // namespace
+
 /* 组件存在性标志：装配（loader）、快照恢复（decode）、动态挂载（attach_component）三处调用。
  * 只置位不清零 —— 多置位只多走一趟遍历（正确性不变），漏置位才会漏更新。 */
 void Engine::note_component(const mq_type_desc* d) {
@@ -117,6 +146,7 @@ void apply_env_mounts(mq_vfs* vfs) {
  * 两条入口（命令行 / 嵌入宿主）共用，保证行为一致。 */
 bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
     MQ_TRACY_ZONE_N(runtime, "engine.setup");   // Tracy：装配阶段（VFS/反射/插件/场景/平台/脚本）
+    g_startup.begin();
     /* 优雅退出：**无条件**安装（宿主 kill / CI 超时清理）——
      * 注意 SDL_HINT_NO_SIGNAL_HANDLERS 已阻止 SDL 接管；这里必须在平台创建之后仍持有处理器。 */
     signal(SIGTERM, on_quit_signal);
@@ -148,8 +178,11 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
         return false;
     }
 
+    g_startup.mark("vfs mount + scene read");
+
     reflect = mq_reflect_create();
     mq_reflect_load_schema(reflect);
+    g_startup.mark("reflect schema");
     scene_type = mq_reflect_type_by_name(reflect, "scn.Scene");
     if (!scene_type) { std::print("runtime: no scn.Scene type\n"); return false; }
 
@@ -188,6 +221,7 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
         return false;
     }
 #endif
+    g_startup.mark("renderer plugin load");
     const char* backend = nullptr;
     rself = rapi->create(&backend);
     if (!rself) {
@@ -195,6 +229,7 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
         return false;
     }
     std::print("runtime: renderer '{}' backend='{}'\n", plugin, backend ? backend : "?");
+    g_startup.mark("renderer create");
 
     /* ---- 渲染器能力自省（**必须早于场景装配**）----
      * plans/28：GPU morph 路径决定"装配期是否上传增量、默认权重是否由每帧权重表达"，
@@ -215,15 +250,18 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
                    morph_gpu ? "on" : "off", caps_morph_max_targets);
 
     audio_setup();                               // 音频实例先于场景：脚本 on_start 可 audio_play
+    g_startup.mark("audio");
     obs = mq_obs_create();                       // 场景装配期即可能产生事件（脚本错误等）
     if (!load_scene_into(scn_path)) {
         return false;
     }
+    g_startup.mark("scene load total");
     /* 窗口标题：MAQUE_TITLE 覆盖场景标题（默认用场景 title） */
     std::string win_title = scene->desc.title;
     if (const char* ts = std::getenv("MAQUE_TITLE"); ts && *ts) win_title = ts;
     platform = mq_platform_create(win_title.c_str(), win_w, win_h);
     window = mq_platform_has_window(platform) != 0;
+    g_startup.mark("platform create");
     /* 默认 800x650 是按 1080p/96dpi 参考屏定的：4K 屏（或 X11 下没有 OS 缩放的 4K）上只占
      * 屏幕 ~20%，看起来"窗口特别小"。首次建窗后（无 MAQUE_WINDOW / 非最大化）按**逻辑屏幕**
      * 尺寸缩放默认值，并用 content_scale 抵消 OS DPI 缩放（Windows 200% 时屏幕逻辑尺寸已是
@@ -256,6 +294,7 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
         mq_platform_drawable_size(platform, &drawable_last_w, &drawable_last_h);
         rebuild_render_target();
     }
+    g_startup.mark("render target");
     /* ---- 3D/PBR：能力自省 + 直接呈现探测（plans/18-pbr-3d.md M0）----
      *   · caps 总是调用（记录适配器能力，MAQUE_RENDER3D_INFO/wgpu 时打印）；
      *   · 呈现模式：`auto`（默认）| `sdl` | `wgpu` | `off`
@@ -301,6 +340,7 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
             }
         }
     }
+    g_startup.mark("present probe");
     input = mq_input_create();
     mq_input_set_hit_test(input, runtime_hit_test, this);
     mq_input_set_parent_fn(input, runtime_parent, this);
@@ -335,6 +375,7 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
     /* MCP 工具表（含类型化 inputSchema）同样是生成物（docs/21 §6.3） */
     mq_control_set_tools_json(control, [](void*) { return mq_control_tools_json(); }, nullptr);
     std::print("runtime: platform window={} input=on\n", window ? 1 : 0);
+    g_startup.mark("setup total");
     return true;
 }
 
@@ -343,6 +384,9 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
  * → 脚本 VM/绑定 → 监视 → 资源预解析 → 物理组件建体。切场景同样走此处（docs/12/20）。 */
 bool Engine::load_scene_into(const std::string& scn_path) {
     MQ_TRACY_ZONE_N(runtime, "scene.load");   // Tracy：场景加载（资源/实体/脚本装配）
+    /* 启动耗时只统计**首次**场景装配；director.loadScene 的切场景不混进 `[startup]`。 */
+    const bool first_load = scn_full_path.empty();
+    auto smark = [first_load](const char* name) { if (first_load) g_startup.mark(name); };
     /* 切到不同场景时复位轨道相机（同路径 reload 保留用户当前视角/平移）。 */
     if (scn_path != scn_full_path) {
         orbit_enabled = false;
@@ -366,6 +410,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
           text.assign((char*)d, n); mq_vfs_free(d); } }
     apply_khronos_env_mount(vfs, scn_dir, text);   // 场景引用 /khronos_env 时才自动挂载
     if (text.empty()) return false;
+    smark("scene: mount + read");
 
     /* docs/34 P0：包清单决定是否走"每语言一个 VM + 模块/实例"路径（在旧实例销毁前判定）。 */
     detect_package();
@@ -412,6 +457,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     if (!scene->deserialize(*this, text)) {
         return false;
     }
+    smark("scene: deserialize");
     scene->instantiate(*this);
     scene_chain.pop_back();
     scene->update_world(*this);
@@ -500,6 +546,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
         mq_physics_set_bounds(physics, 0.0F, 0.0F, (float)W, (float)H);
     }
     if (nav) { mq_nav_destroy(nav); nav = nullptr; }
+    smark("scene: instantiate + world");
     std::print("runtime: scene '{}' title='{}' script='{}' scripts={} {}x{} views={}\n",
                scn_path, scene->desc.title, scene->desc.script, scene->desc.scripts.size(), W, H, nviews);
 
@@ -513,6 +560,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     if (!load_instance_scripts(*root_inst, load_list, true)) {
         return false;
     }
+    smark("scene: scripts load");
 
     if (watcher) { mq_watcher_destroy(watcher); watcher = nullptr; }
     const bool remote_scene = scn_path.rfind("http://", 0) == 0 || scn_path.rfind("https://", 0) == 0;
@@ -539,14 +587,18 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     }
     setup_render_textures();                       /* 相机离屏目标先分配：消费者预载时 URI 已可解析 */
     preload_scene_assets();
+    smark("scene: preload assets");
     setup_3d();                                 /* 扫描 render.* 3D 组件 + 上传内建 cube（2D↔3D 切场景需重算） */
     setup_shader_passes();                      /* 场景资源全屏 shader（.wgsl，相对场景目录；docs/13） */
     setup_shader_graphs();                      /* 多通道 shader 图（program JSON，相对场景目录；docs/13） */
+    smark("scene: setup 3d/shaders");
     spine_setup();                              // Spine：骨架/图集/页纹理装配（装配期做 IO，不在模拟帧内）
     dragonbones_setup();                        // DragonBones：骨架/图集/页纹理装配（docs/36）
     text_setup();                               // 字体（MAQUE_FONT → 系统字体 → 内置 5x7）
+    smark("scene: spine/db/font");
     sim_setup();                                // 输入模拟器（MAQUE_SIM / MAQUE_SIM_CLICK）
     storage_setup();                            // 键值存储（docs/25：默认 <场景目录>/.maque）
+    smark("scene: sim/storage");
     if (const char* sa = std::getenv("MAQUE_SAFE_AREA")) {   // "l,t,r,b"（设备像素；测试/刘海屏）
         float l = 0, t = 0, r = 0, b = 0;
         if (std::sscanf(sa, "%f,%f,%f,%f", &l, &t, &r, &b) == 4) {
@@ -579,6 +631,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
             write_crash_context(ebuf);
         }
     }
+    smark("scene: physics + on_start");
     return true;
 }
 

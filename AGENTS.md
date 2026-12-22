@@ -87,7 +87,14 @@ ctest --test-dir build-win --timeout 120 --output-on-failure
   `Detecting CXX compiler ABI info` **永久挂起**（已实测）。CMake 会自行定位 MSVC/Windows SDK。
 - **wgpu-native**：Windows 用官方 `wgpu-windows-x86_64-msvc-release.zip` 里的
   `wgpu_native.dll` + `wgpu_native.lib`（放到 `third_party/wgpu-native/lib/`，二者不入库）。
-  仓库现有 `webgpu.h` 与 v29.0.1.1 发行包逐字节等价（仅行尾不同），故无需替换头文件。
+  仓库现有 `webgpu.h` 与 v29.0.1.1 发行包逐字节等价（仅行尾不同），故无需替换头文件；
+  `include/webgpu/wgpu.h`（`WGPUInstanceExtras` 等扩展）已入库，**必须与 dll 同版本**。
+- **wgpu 后端选择 / 启动耗时**：`maque_gfx` 默认按平台**逐后端**建实例（Windows：Vulkan→D3D12→GL，
+  Linux：Vulkan→GL，macOS：Metal，Android：Vulkan），只初始化一个驱动；`MAQUE_WGPU_BACKEND=
+  vulkan|d3d12|gl|metal|all|auto` 可强制（`all` = 旧的"全部后端"行为，A/B 用）。
+  别再无条件用默认 `WGPUInstanceDescriptor`：那会同时初始化 Vulkan+DX12，`requestAdapter`
+  再枚举全部后端（实测多付 ~0.6 s）。`MAQUE_TRACE_STARTUP=1` 打印 `[startup]` 各阶段耗时
+  （VFS/反射/插件/实例/适配器/设备/场景/字体/窗口），排启动慢先看它。详见 docs/bugs/016。
 - **换行策略写死在 `.gitattributes`**：`core.autocrlf=true` 的检出只按"前 8000 字节有无 NUL"猜文本，
   两类坑都只在 Windows 复现：① 平滑渐变的 `.hdr`（RGBE）恰好没有 NUL → 头部 `\n` 被改成 `\r\n`
   （65585→65589），env 解析失败并**静默回退 analytic**（实测 `scenes/pbr/env/studio_cube/` 的

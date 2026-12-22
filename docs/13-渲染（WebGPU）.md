@@ -283,6 +283,11 @@ F4 面板「RenderTexture MSAA」/ `MAQUE_ENGINE_OPTIONS="rt_msaa=4"` 一次性�
 | WASM | 浏览器原生 WebGPU | 与宿主同一 API |
 
 - **渲染不得影响模拟确定性**（ADR-0005）：渲染是模拟的**只读消费方**，绝不回写模拟状态。
+- **后端选择与启动（docs/bugs/016）**：原生 `maque_gfx` 装配期按平台**逐后端**建 wgpu 实例
+  （Windows：Vulkan→D3D12→GL；Linux：Vulkan→GL；macOS：Metal；Android：Vulkan），
+  避免默认 `Backends::all` 同时初始化 Vulkan+DX12（Windows 实测多付 ~0.6 s 适配器枚举）。
+  `MAQUE_WGPU_BACKEND=auto|vulkan|d3d12|gl|metal|all` 可强制；`MAQUE_TRACE_STARTUP=1`
+  打印 `[startup]` 各阶段耗时（VFS/反射/插件/实例/适配器/设备/场景/字体/窗口）。
 - **纹理装配并行（装配期，docs/bugs/015）**：PBR 文件贴图在
   `preload_scene_assets()` 里按 `(ref, srgb)` 去重，CPU `decode + mip 链` 用
   `MAQUE_TEX_THREADS`（默认 `min(8, hw)`，Android 最多 4；1=串行，`MAQUE_TEX_PRELOAD=0` 关闭）

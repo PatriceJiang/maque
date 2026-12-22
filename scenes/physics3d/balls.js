@@ -27,6 +27,13 @@ function length3(v) {
 function update() {
     if (done) return;
     frame_count++;
+    /* stub 构建（MAQUE_PHYSICS3D_BACKEND=none）：physics3d_* 返回 -1。
+     * 与 shapes.js 一致地打印 SKIP，而不是把"未启用物理"当成一串断言失败。 */
+    if (frame_count === 1 && physics3d_body_count() < 0) {
+        log("physics3d: SKIP (build with -DMAQUE_PHYSICS3D_BACKEND=rapier)");
+        done = true;
+        return;
+    }
     let ok = true;
 
     if (!impulse_checked && frame_count === 30) {

@@ -36,6 +36,7 @@
 | [013](013-sprite-z-index-ignored.md) | `scn.Sprite` 的 `node_set_z_index` 被静默忽略（按创建序绘制） | 正确性 | fixed | `tank_zorder`、`tank_smoke`/`tank_rules` 截图 |
 | [014](014-reflection-component-hotpath.md) | 反射/组件访问热路径：每帧遍历的查表与分配开销（checksum/视觉哈希/逐帧系统） | 性能 | fixed | 19–20 场景回归 + `world_trail` 确定性；端到端 profile 待复测 |
 | [015](015-texture-load-parallel.md) | 纹理/网格装配期单线程：decode / mip / mesh JSON（ABeautifulGame 11.0s → 3.9s） | 性能 | fixed | `texture_preload_e2e`（串行/并行像素逐字节一致）+ PBR/glTF e2e |
+| [016](016-wgpu-startup-backend.md) | wgpu 启动期枚举全部后端：Vulkan+DX12 驱动都初始化（setup 1.04s → 0.39s） | 性能 | fixed | `MAQUE_TRACE_STARTUP` A/B + 像素一致 + `gfx`/`render3d_*`/`shot_e2e` |
 
 ## 模板
 

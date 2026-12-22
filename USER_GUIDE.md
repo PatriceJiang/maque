@@ -180,6 +180,8 @@ MAQUE_WINDOW=0x0 MAQUE_PRESENT=off \
 |------|------|
 | `MAQUE_WINDOW=WxH` | 窗口尺寸；`0x0` = 不建窗口（CI/无显示环境）。默认 800×650，首次建窗按逻辑屏自动放大。 |
 | `MAQUE_PRESENT=auto\|sdl\|wgpu\|off` | 呈现路径。`auto` 在无像素消费者时优先 wgpu 直呈；`off` 不呈现（离屏/截图）。 |
+| `MAQUE_WGPU_BACKEND=auto\|vulkan\|d3d12\|gl\|metal\|all` | wgpu 后端。默认逐后端尝试（Windows：Vulkan→D3D12→GL），只初始化一个驱动；`all` = 旧的"全部后端"行为。 |
+| `MAQUE_TRACE_STARTUP=1` | 打印 `[startup]` 启动各阶段耗时（VFS/反射/插件/wgpu 实例/适配器/设备/场景/字体/窗口/呈现）。 |
 | `MAQUE_RENDER_SCALE=N` | 相对窗口 drawable 的渲染倍率；`0.5` = 两轴各半、约 1/4 像素。 |
 | `MAQUE_PACE=0\|1` | 墙钟限速。无窗口/截图/录制默认不限速；真窗口默认 1x 游戏时间。 |
 | `MAQUE_MAX_FRAMES=N` | 最多跑 N 帧；到上限是正常结束（退出码 0）。 |
