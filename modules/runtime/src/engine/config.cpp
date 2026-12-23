@@ -115,6 +115,12 @@ EngineConfig EngineConfig::from_env() {
     c.font = str_env("MAQUE_FONT");
     c.text_dump = str_env("MAQUE_TEXT_DUMP");
     c.pick_info = set_env_flag("MAQUE_PICK_INFO");
+    c.lod_bias = float_env("MAQUE_LOD_BIAS", 0.0F);
+    c.lod_force = int_env("MAQUE_LOD_FORCE", -1);
+    c.lod_info = truthy_nz("MAQUE_LOD_INFO");
+    c.weather_enabled = default_on_zero_off("MAQUE_WEATHER");
+    c.grass_enabled = default_on_zero_off("MAQUE_GRASS");
+    c.csm_debug = truthy_nz("MAQUE_CSM_DEBUG");
 
     /* 资产挂载、并发预加载与预算 */
     c.mount = str_env("MAQUE_MOUNT");

@@ -12,6 +12,7 @@
  *  - UV 的 v 轴按引擎既有约定（Cube/Plane v=0 在底边；球/柱/胶囊取 1-纬度）。
  *  - geometry_segments.x = 径向/宽分段，y = 高/管向分段；Cube 固定 1×1/面。 */
 #include "../runtime_engine.h"
+#include "terrain_math.h"
 
 namespace maque::rt {
 
@@ -116,6 +117,38 @@ void build_plane(Builder& b, float w, float h, int su, int sv) {
     const float dv[3] = { 0.0F, h, 0.0F };
     const float n[3] = { 0.0F, 0.0F, 1.0F };
     add_grid(b, o, du, dv, n, su, sv);
+}
+
+/* 程序化起伏地形网格（XZ 平面，+Y 向上，绕序 CCW）：
+ * 与 render.GrassField 使用完全一致的 terrain_height_at_xz，保证草根严丝合缝。
+ * size = {width_x, amplitude, depth_z}, seg = {seg_x, seg_z, freq * 100}。 */
+void build_heightfield(Builder& b, float wx, float amp, float wz, int sx, int sz, float freq) {
+    sx = std::max(1, sx);
+    sz = std::max(1, sz);
+    const uint32_t base = (uint32_t)(b.verts.size() / 12);
+    for (int j = 0; j <= sz; ++j) {
+        const float v = (float)j / (float)sz;
+        const float z = (v - 0.5F) * wz;
+        for (int i = 0; i <= sx; ++i) {
+            const float u = (float)i / (float)sx;
+            const float x = (u - 0.5F) * wx;
+            const float y = terrain_height_at_xz(x, z, amp, freq);
+            float n[3];
+            terrain_normal_at_xz(x, z, amp, freq, n);
+            b.add(x, y, z, n[0], n[1], n[2], u, v);
+        }
+    }
+    const uint32_t row = (uint32_t)(sx + 1);
+    for (int j = 0; j < sz; ++j) {
+        for (int i = 0; i < sx; ++i) {
+            const uint32_t p0 = base + (uint32_t)j * row + (uint32_t)i;
+            const uint32_t p1 = p0 + 1;
+            const uint32_t p2 = p0 + row;
+            const uint32_t p3 = p2 + 1;
+            /* XZ 平面（+X 右，+Z 前）：CCW 上表面 = (p0, p2, p3) & (p0, p3, p1) */
+            b.quad(p0, p2, p3, p1);
+        }
+    }
 }
 
 void build_cylinder(Builder& b, float r, float h, int slices) {
@@ -274,6 +307,7 @@ void build_geometry(int32_t kind, const float size[3], const float seg[3],
     const float sz = span(size ? size[2] : 1.0F);
     const float seg_x = seg ? seg[0] : 32.0F;
     const float seg_y = seg ? seg[1] : 16.0F;
+    const float seg_z = seg ? seg[2] : 8.0F;
     switch ((render::MeshGeometry)kind) {
         case render::MeshGeometry::Cube:
             build_box(b, sx * 0.5F, sy * 0.5F, sz * 0.5F);
@@ -299,6 +333,12 @@ void build_geometry(int32_t kind, const float size[3], const float seg[3],
                           0.5F * std::fabs(sane(size ? size[1] : 0.0F, 0.0F)),
                           sane_seg(seg_x, 3, 256), sane_seg(seg_y, 2, 64));
             break;
+        case render::MeshGeometry::HeightField: {
+            const float amp = sane(size ? size[1] : 0.0F, 0.0F);
+            const float freq = (seg_z > 0.0F) ? (seg_z * 0.01F) : 0.08F;
+            build_heightfield(b, sx, amp, sz, sane_seg(seg_x, 2, 256), sane_seg(seg_y, 2, 256), freq);
+            break;
+        }
         default:
             build_box(b, 0.6F, 0.6F, 0.6F);
             break;
@@ -337,6 +377,13 @@ void primitive_bounds(int32_t kind, const float size[3], float out_min[3], float
             const float hl = std::fabs(sane(size ? size[1] : 0.0F, 0.0F)) * 0.5F;
             mn[0] = mn[2] = -sx; mx[0] = mx[2] = sx;
             mn[1] = -hl - sx; mx[1] = hl + sx;
+            break;
+        }
+        case render::MeshGeometry::HeightField: {
+            const float amp = std::fabs(sane(size ? size[1] : 0.0F, 0.0F)) + 0.05F;
+            mn[0] = -sx * 0.5F; mx[0] = sx * 0.5F;
+            mn[1] = -amp;       mx[1] = amp;
+            mn[2] = -sz * 0.5F; mx[2] = sz * 0.5F;
             break;
         }
         default:

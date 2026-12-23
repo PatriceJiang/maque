@@ -56,6 +56,13 @@ struct EngineConfig {
     std::string font;                        /* MAQUE_FONT */
     std::string text_dump;                   /* MAQUE_TEXT_DUMP */
     bool        pick_info = false;           /* MAQUE_PICK_INFO */
+    /* ---- plans/39：LOD / 天气 / 3D 草地 / CSM 调试 ---- */
+    float       lod_bias = 0.0F;             /* MAQUE_LOD_BIAS */
+    int         lod_force = -1;              /* MAQUE_LOD_FORCE (-1 = 自动) */
+    bool        lod_info = false;            /* MAQUE_LOD_INFO */
+    bool        weather_enabled = true;      /* MAQUE_WEATHER (0/off 关闭) */
+    bool        grass_enabled = true;        /* MAQUE_GRASS (0/off 关闭) */
+    bool        csm_debug = false;           /* MAQUE_CSM_DEBUG */
 
     /* ---- 资产挂载、并发预加载与预算 ---- */
     std::string mount;                       /* MAQUE_MOUNT */

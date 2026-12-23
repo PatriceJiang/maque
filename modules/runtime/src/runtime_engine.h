@@ -377,6 +377,13 @@ struct Engine {
     int   msaa_env_value = 0;
     int   opt_render_mode = 0;
     bool  opt_3d_enabled = true;
+    bool  opt_csm_debug = false;
+    /* ---- plans/39：动态天气 / GPU 3D 草地交互 / LOD 历史 / 3D 剔除统计 ---- */
+    WeatherState                                   weather_rt{};
+    std::array<mq_renderer_grass_interactor, 8>    grass_interactors{};
+    std::unordered_map<int, int>                   lod_prev_level;
+    mq_renderer_cull_stats                         last_3d_stats{};
+    bool                                           has_grass_fields = false;
     bool  opt_2d_enabled = true;
     bool  opt_sun_enabled = true;
     float opt_sun_intensity = 1.1F;
@@ -543,6 +550,20 @@ struct Engine {
     void audio_capture_finish();
     void particles_step(float dt);
     void particles3d_step(float dt);
+    void weather_reset();
+    void weather_sync_from_scene(bool first_init);
+    void weather_set_preset(int32_t preset, float transition_sec);
+    void weather_step(float dt);
+    void fill_weather(mq_renderer_frame3d& fr);
+    void weather_emit_precipitation(const float eye[3],
+                                    std::vector<mq_renderer_particle>& out_particles,
+                                    std::vector<mq_renderer_particle_system>& out_systems);
+    int32_t resolve_lod_level_mesh(const render::LodLevel& lv);
+    bool resolve_entity_lod(int entity_id, render::LodGroup* lg, const float wm[16],
+                            const float cam_eye[3], float fov_y_deg,
+                            int32_t* out_primary_mesh, float* out_primary_fade,
+                            int32_t* out_secondary_mesh, float* out_secondary_fade,
+                            int32_t* out_shadow_mesh);
 
     /* Spine / DragonBones / ImGui / 文本 */
     void spine_setup();
@@ -643,10 +664,15 @@ struct Engine {
                     std::vector<mq_renderer_light>& out_lights,
                     std::vector<mq_renderer_pbr_material>& out_mats,
                     std::vector<mq_renderer_draw3d>& out_draws,
+                    std::vector<mq_renderer_draw3d_ext>& out_draw_exts,
                     std::vector<mq_renderer_skin>& out_skins,
                     std::vector<float>& out_morph_weights,
                     std::vector<mq_renderer_particle>& out_particles,
                     std::vector<mq_renderer_particle_system>& out_systems,
+                    std::vector<mq_renderer_grass_field>& out_grass,
+                    mq_renderer_csm& out_csm,
+                    float* out_small_cull_px,
+                    int32_t* out_occ_cull,
                     int camera_entity = -1, bool allow_orbit = true);
     void orbit_pan_by(float dx, float dy);
     void orbit_zoom_by(float factor);

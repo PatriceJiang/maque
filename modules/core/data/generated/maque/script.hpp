@@ -1499,6 +1499,52 @@ public:
         float particles3d_count(float id) const {
             return c.api_ptr()->host_particles3d_count(c.host_ctx(), id);
         }
+        float weather_set_preset(float preset, float transition) const {
+            return c.api_ptr()->host_weather_set_preset(c.host_ctx(), preset, transition);
+        }
+        float weather_set_time(float hour) const {
+            return c.api_ptr()->host_weather_set_time(c.host_ctx(), hour);
+        }
+        float weather_get_time() const {
+            return c.api_ptr()->host_weather_get_time(c.host_ctx());
+        }
+        float weather_set_wind(float dir_x, float dir_z, float speed, float gust) const {
+            return c.api_ptr()->host_weather_set_wind(c.host_ctx(), dir_x, dir_z, speed, gust);
+        }
+        float weather_set_rain(float intensity) const {
+            return c.api_ptr()->host_weather_set_rain(c.host_ctx(), intensity);
+        }
+        float weather_set_snow(float intensity) const {
+            return c.api_ptr()->host_weather_set_snow(c.host_ctx(), intensity);
+        }
+        float weather_trigger_lightning() const {
+            return c.api_ptr()->host_weather_trigger_lightning(c.host_ctx());
+        }
+        float weather_get_wetness() const {
+            return c.api_ptr()->host_weather_get_wetness(c.host_ctx());
+        }
+        float weather_get_snow() const {
+            return c.api_ptr()->host_weather_get_snow(c.host_ctx());
+        }
+        float grass_set_interactor(float slot, float x, float y, float z, float radius) const {
+            return c.api_ptr()->host_grass_set_interactor(c.host_ctx(), slot, x, y, z, radius);
+        }
+        void grass_clear_interactors() const {
+            c.api_ptr()->host_grass_clear_interactors(c.host_ctx());
+        }
+        float terrain_height_at(float x, float z, float amplitude, float frequency) const {
+            return c.api_ptr()->host_terrain_height_at(c.host_ctx(), x, z, amplitude, frequency);
+        }
+        float render3d_stat(std::string_view kind) const {
+            const std::string _s0(kind);
+            return c.api_ptr()->host_render3d_stat(c.host_ctx(), _s0.c_str());
+        }
+        float lod_get_active(float id) const {
+            return c.api_ptr()->host_lod_get_active(c.host_ctx(), id);
+        }
+        float lod_set_force(float id, float level) const {
+            return c.api_ptr()->host_lod_set_force(c.host_ctx(), id, level);
+        }
     } host{*this};
 
 };

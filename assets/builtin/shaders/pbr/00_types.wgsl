@@ -33,9 +33,25 @@ struct Camera {
   env4: vec4f,          // x=has_env_cube（1 = cubemap IBL 生效；第 26 轮）
   atmos0: vec4f,        // x=fog_mode(0 none/1 linear/2 exp2) y=fog_near z=fog_far w=fog_density
   atmos1: vec4f,        // rgb=雾颜色（线性） w=tone_mapping(0 none/1 linear/2 reinhard/3 cineon/4 ACES)
+  // ---- plans/39：4 级 CSM 阴影 + 动态天气/程序化天空（尾部追加；总计 332 floats = 1328B）----
+  csm_vp1: mat4x4f,     // 级联 1 view*proj（级联 0 复用 light_vp）
+  csm_vp2: mat4x4f,     // 级联 2 view*proj
+  csm_vp3: mat4x4f,     // 级联 3 view*proj
+  csm_splits: vec4f,    // 4 级联 view-space 远分割深度
+  csm_bias: vec4f,      // 4 级联各自深度 bias
+  csm_texel: vec4f,     // 4 级联世界空间纹素大小（法线偏置用）
+  csm_params: vec4f,    // x=cascade_count(1..4) y=blend_ratio z=normal_bias w=debug_vis(0/1)
+  csm_fade: vec4f,      // x=max_distance y=fade_ratio z=1/shadow_res w=0
+  weather0: vec4f,      // x=enabled y=time z=time_of_day w=sun_elevation
+  weather1: vec4f,      // xyz=sun_dir(指向太阳) w=procedural_sky(0/1)
+  weather2: vec4f,      // x=cloud_coverage y=cloud_density z=cloud_speed w=cloud_altitude
+  weather3: vec4f,      // xy=wind_dir z=wind_speed w=wind_gust
+  weather4: vec4f,      // x=wetness y=snow_coverage z=lightning_flash w=fog_inscatter
+  weather5: vec4f,      // x=fog_height y=fog_height_falloff z=0 w=0
+  weather6: vec4f,      // xyz=sky_tint w=0
 };
 @group(0) @binding(0) var<uniform> cam: Camera;
-@group(0) @binding(1) var shadow_map: texture_depth_2d;
+@group(0) @binding(1) var shadow_map: texture_depth_2d_array;
 @group(0) @binding(2) var shadow_smp: sampler_comparison;
 @group(0) @binding(3) var env_tex: texture_2d<f32>;
 @group(0) @binding(4) var env_smp: sampler;

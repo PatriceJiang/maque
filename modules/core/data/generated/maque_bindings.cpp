@@ -1319,6 +1319,51 @@ int b_host_particles3d_upload(void* user, int na, const double* a, int nb, const
 int b_host_particles3d_count(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::particles3d_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
 }
+int b_host_weather_set_preset(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::weather_set_preset(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
+}
+int b_host_weather_set_time(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::weather_set_time(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_host_weather_get_time(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::weather_get_time(user); return 0;
+}
+int b_host_weather_set_wind(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::weather_set_wind(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
+}
+int b_host_weather_set_rain(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::weather_set_rain(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_host_weather_set_snow(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::weather_set_snow(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_host_weather_trigger_lightning(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::weather_trigger_lightning(user); return 0;
+}
+int b_host_weather_get_wetness(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::weather_get_wetness(user); return 0;
+}
+int b_host_weather_get_snow(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::weather_get_snow(user); return 0;
+}
+int b_host_grass_set_interactor(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::grass_set_interactor(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0)); return 0;
+}
+int b_host_grass_clear_interactors(void* user, int argc, const double* a, double* ret) {
+  host::grass_clear_interactors(user); return 0;
+}
+int b_host_terrain_height_at(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::terrain_height_at(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
+}
+int b_host_render3d_stat(void* user, const char* s, double* ret) {
+  *ret = (double)host::render3d_stat(user, (s ? s : "")); return 0;
+}
+int b_host_lod_get_active(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::lod_get_active(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_host_lod_set_force(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::lod_set_force(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
+}
 } // namespace
 
 extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
@@ -1740,4 +1785,19 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "imgui_last_cmd_count", b_host_imgui_last_cmd_count, ctx);
   mq_script_register_bytes(vm, "particles3d_upload", "nb", b_host_particles3d_upload, ctx);
   mq_script_register_num(vm, "particles3d_count", b_host_particles3d_count, ctx);
+  mq_script_register_num(vm, "weather_set_preset", b_host_weather_set_preset, ctx);
+  mq_script_register_num(vm, "weather_set_time", b_host_weather_set_time, ctx);
+  mq_script_register_num(vm, "weather_get_time", b_host_weather_get_time, ctx);
+  mq_script_register_num(vm, "weather_set_wind", b_host_weather_set_wind, ctx);
+  mq_script_register_num(vm, "weather_set_rain", b_host_weather_set_rain, ctx);
+  mq_script_register_num(vm, "weather_set_snow", b_host_weather_set_snow, ctx);
+  mq_script_register_num(vm, "weather_trigger_lightning", b_host_weather_trigger_lightning, ctx);
+  mq_script_register_num(vm, "weather_get_wetness", b_host_weather_get_wetness, ctx);
+  mq_script_register_num(vm, "weather_get_snow", b_host_weather_get_snow, ctx);
+  mq_script_register_num(vm, "grass_set_interactor", b_host_grass_set_interactor, ctx);
+  mq_script_register_num(vm, "grass_clear_interactors", b_host_grass_clear_interactors, ctx);
+  mq_script_register_num(vm, "terrain_height_at", b_host_terrain_height_at, ctx);
+  mq_script_register_str(vm, "render3d_stat", b_host_render3d_stat, ctx);
+  mq_script_register_num(vm, "lod_get_active", b_host_lod_get_active, ctx);
+  mq_script_register_num(vm, "lod_set_force", b_host_lod_set_force, ctx);
 }

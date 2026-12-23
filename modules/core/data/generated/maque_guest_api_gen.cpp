@@ -530,7 +530,22 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_imgui_frame
         && a.host_imgui_last_cmd_count
         && a.host_particles3d_upload
-        && a.host_particles3d_count;
+        && a.host_particles3d_count
+        && a.host_weather_set_preset
+        && a.host_weather_set_time
+        && a.host_weather_get_time
+        && a.host_weather_set_wind
+        && a.host_weather_set_rain
+        && a.host_weather_set_snow
+        && a.host_weather_trigger_lightning
+        && a.host_weather_get_wetness
+        && a.host_weather_get_snow
+        && a.host_grass_set_interactor
+        && a.host_grass_clear_interactors
+        && a.host_terrain_height_at
+        && a.host_render3d_stat
+        && a.host_lod_get_active
+        && a.host_lod_set_force;
 }
 
 constexpr mq_script_api_v1 kApi = {
@@ -956,6 +971,21 @@ constexpr mq_script_api_v1 kApi = {
     &host::imgui_last_cmd_count,
     &host::particles3d_upload,
     &host::particles3d_count,
+    &host::weather_set_preset,
+    &host::weather_set_time,
+    &host::weather_get_time,
+    &host::weather_set_wind,
+    &host::weather_set_rain,
+    &host::weather_set_snow,
+    &host::weather_trigger_lightning,
+    &host::weather_get_wetness,
+    &host::weather_get_snow,
+    &host::grass_set_interactor,
+    &host::grass_clear_interactors,
+    &host::terrain_height_at,
+    &host::render3d_stat,
+    &host::lod_get_active,
+    &host::lod_set_force,
 };
 
 static_assert(api_all_set(kApi), "maque: API table has a null entry (schema/parser drift)");

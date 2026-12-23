@@ -249,6 +249,11 @@
         # 主相机内建 OrbitControls 开关（右键环绕/中键平移/滚轮推拉/触摸手势）。
         # false = 指针输入不再改写相机变换（跟车相机由脚本 node_look_at 计算）；RenderTexture 相机恒不 Orbit。
         - { name: orbit_controls, type: bool, default: true }
+        # ---- 多维剔除（plans/39；尾部追加，默认值保证老场景零行为变化）----
+        # 屏幕投影小物体剔除阈值（像素直径；0 = 关闭，老场景零误剔）。
+        - { name: small_feature_cull_px, type: float, default: 0.0F, attrs: { unit: px } }
+        # 是否允许本相机参与遮挡剔除（CPU 遮挡体 + GPU Hi-Z）。
+        - { name: occlusion_culling, type: bool, default: true }
     # 挂在任意相机节点（scn.Camera / render.Camera2D / render.Camera3D）上，把该相机输出变成
     # 可采样纹理。对外引用统一为 `rendertexture://<name>`；name 为空时使用节点名。
     # width/height=0 跟随场景设计分辨率。截图复用此目标，不另走一套相机/渲染语义。
@@ -281,6 +286,7 @@
         - { name: Cone,     value: 4 }
         - { name: Torus,    value: 5 }
         - { name: Capsule,  value: 6 }
+        - { name: HeightField, value: 7 } # plans/39：与 GrassField 共享同一确定性起伏高度函数的地形网格
     # 3D 粒子发射器（plans/27 3D 粒子 / plans/28）：CPU 确定性模拟（引擎 RNG、固定步长），
     # GPU **实例化** billboard 批渲染（每粒子 48B 实例数据；不再建动态网格）。
     - enum: ParticleBlend
@@ -361,6 +367,13 @@
         # （阴影 pass 仍保留，避免视外投影消失）。false 对应 three.js Object3D.frustumCulled=false。
         # `MAQUE_CULL=0` 全局关闭（A/B 像素参考）。
         - { name: frustum_culled, type: bool, default: true }
+        # ---- 多维剔除与 LOD（plans/39；尾部追加，默认兼容旧行为）----
+        # 最大渲染距离（m；0 = 不限）。包围球完全超出时直接跳过主 3D pass。
+        - { name: max_draw_distance, type: float, default: 0.0F, attrs: { unit: m } }
+        # true = 标记为大不透明遮挡体（参与 CPU 粗深度遮挡光栅化）。
+        - { name: occluder, type: bool, default: false }
+        # true = 允许被遮挡体剔除（默认 true；只有场景存在遮挡体时生效）。
+        - { name: occlusion_culled, type: bool, default: true }
     # 场景资源全屏 shader pass（docs/13）：shader 是**场景目录相对**的 .wgsl 路径，
     # 只要 @fragment fs_main + 32B uniform（group0 binding0）。引擎供全屏三角形 VS。
     # 绘制顺序：先于 3D/2D（背景层）；没有 3D 组件的纯 shader 场景同样可用。
@@ -415,6 +428,13 @@
         - { name: culling_mask, type: uint32_t, default: 4294967295, attrs: { bitmask: true } }
         - { name: priority, type: int32_t, default: 0 }
         - { name: layer, type: entity_ref, attrs: { ref: RenderLayer, weak: true } }
+        # ---- CSM 级联阴影（plans/39；尾部追加，默认 shadow_cascades=1 兼容旧单级阴影）----
+        - { name: shadow_cascades, type: int32_t, default: 1, attrs: { range: [1, 4] } }
+        - { name: shadow_resolution, type: int32_t, default: 1024, attrs: { range: [256, 2048] } }
+        - { name: shadow_split_lambda, type: float, default: 0.65F, attrs: { range: [0, 1] } }
+        - { name: shadow_cascade_blend, type: float, default: 0.15F, attrs: { range: [0, 0.5] } }
+        - { name: shadow_normal_bias, type: float, default: 0.02F }
+        - { name: shadow_fade_distance, type: float, default: 0.15F, attrs: { range: [0, 0.5] } }
     - struct: RenderLayer
       fields:
         - { name: kind, type: LayerKind, default: "LayerKind::World3D" }
@@ -545,3 +565,112 @@
         - { name: culling_mask, type: uint32_t, default: 4294967295, attrs: { bitmask: true } }
         - { name: layer, type: entity_ref, attrs: { ref: RenderLayer, weak: true } }
         - { name: lod_chunks, type: "uint16_t[]", attrs: { transient: true } }
+    # ---- 通用 3D LOD（plans/39）----
+    - enum: LodMode
+      values:
+        - { name: Distance,   value: 0 }   # 按相机到包围盒中心距离切换（m）
+        - { name: ScreenSize, value: 1 }   # 按包围球投影屏幕高度占比切换（0..1）
+    - struct: LodLevel
+      fields:
+        - { name: mesh_path, type: string, default: "" }
+        - { name: geometry, type: MeshGeometry, default: "MeshGeometry::Cube" }
+        - { name: geometry_size, type: math.Vec3, default: "{1.2F, 1.2F, 1.2F}", attrs: { unit: m } }
+        - { name: geometry_segments, type: math.Vec3, default: "{32.0F, 16.0F, 8.0F}" }
+        - { name: max_distance, type: float, default: 20.0F, attrs: { unit: m } }
+        - { name: min_screen_height, type: float, default: 0.15F, attrs: { range: [0, 1] } }
+    # 挂在带 render.MeshRenderer 的节点上：按 Distance / ScreenSize 自动切换网格并支持迟滞与 Dither 过渡。
+    - struct: LodGroup
+      fields:
+        - { name: enabled, type: bool, default: true }
+        - { name: mode, type: LodMode, default: "LodMode::Distance" }
+        - { name: levels, type: "LodLevel[]" }
+        - { name: cull_distance, type: float, default: 0.0F, attrs: { unit: m } }
+        - { name: cull_screen_height, type: float, default: 0.0F, attrs: { range: [0, 1] } }
+        - { name: hysteresis, type: float, default: 0.05F, attrs: { range: [0, 0.5] } }
+        - { name: bias, type: float, default: 0.0F }
+        - { name: forced_lod, type: int32_t, default: -1 }
+        - { name: crossfade_width, type: float, default: 0.0F }
+        - { name: shadow_lod_bias, type: int32_t, default: 1 }
+        - { name: active_lod, type: int32_t, default: 0, attrs: { transient: true, readonly: true } }
+    # ---- 动态天气系统（plans/39）----
+    - enum: WeatherPreset
+      values:
+        - { name: Clear,    value: 0 }
+        - { name: Cloudy,   value: 1 }
+        - { name: Overcast, value: 2 }
+        - { name: Rain,     value: 3 }
+        - { name: Storm,    value: 4 }
+        - { name: Snow,     value: 5 }
+        - { name: Foggy,    value: 6 }
+        - { name: Custom,   value: 7 }
+    - enum: PrecipitationType
+      values:
+        - { name: None, value: 0 }
+        - { name: Rain, value: 1 }
+        - { name: Snow, value: 2 }
+    - struct: Weather
+      fields:
+        - { name: enabled, type: bool, default: true }
+        - { name: preset, type: WeatherPreset, default: "WeatherPreset::Clear" }
+        - { name: priority, type: int32_t, default: 0 }
+        # 昼夜循环（0..24 小时；time_speed=0 静态，>0 按小时/秒自动推进）
+        - { name: time_of_day, type: float, default: 10.5F, attrs: { range: [0, 24] } }
+        - { name: time_speed, type: float, default: 0.0F }
+        - { name: sun_azimuth, type: float, default: 35.0F, attrs: { unit: deg } }
+        - { name: auto_sun_light, type: bool, default: true }
+        - { name: procedural_sky, type: bool, default: true }
+        # 云层
+        - { name: cloud_coverage, type: float, default: 0.32F, attrs: { range: [0, 1] } }
+        - { name: cloud_density, type: float, default: 1.0F, attrs: { range: [0, 2] } }
+        - { name: cloud_speed, type: float, default: 0.8F }
+        - { name: cloud_altitude, type: float, default: 120.0F, attrs: { unit: m } }
+        # 统一风场（同时驱动 3D 草地、雨雪粒子、云层漂移）
+        - { name: wind_direction, type: math.Vec2, default: "{1.0F, 0.35F}" }
+        - { name: wind_speed, type: float, default: 2.8F, attrs: { unit: "m/s" } }
+        - { name: wind_gust_strength, type: float, default: 0.65F }
+        - { name: wind_gust_frequency, type: float, default: 0.45F }
+        - { name: wind_turbulence, type: float, default: 0.5F }
+        # 降水（GPU 环绕相机无限雨雪盒）
+        - { name: precipitation_type, type: PrecipitationType, default: "PrecipitationType::None" }
+        - { name: precipitation_intensity, type: float, default: 0.0F, attrs: { range: [0, 1] } }
+        - { name: precipitation_area, type: float, default: 24.0F, attrs: { unit: m } }
+        - { name: precipitation_height, type: float, default: 16.0F, attrs: { unit: m } }
+        # 雷暴闪电
+        - { name: lightning_enabled, type: bool, default: false }
+        - { name: lightning_frequency, type: float, default: 0.22F }
+        # 表面天气响应（PBR 材质 + 草地联动）
+        - { name: wetness, type: float, default: 0.0F, attrs: { range: [0, 1] } }
+        - { name: snow_coverage, type: float, default: 0.0F, attrs: { range: [0, 1] } }
+        # 高度雾与太阳 Mie 前向散射
+        - { name: fog_height, type: float, default: 0.0F, attrs: { unit: m } }
+        - { name: fog_height_falloff, type: float, default: 0.0F }
+        - { name: fog_inscatter, type: float, default: 0.45F, attrs: { range: [0, 2] } }
+        - { name: transition_time, type: float, default: 2.0F, attrs: { unit: s } }
+    # ---- GPU-Driven 3D 草地系统（plans/39）----
+    - struct: GrassField
+      fields:
+        - { name: enabled, type: bool, default: true }
+        - { name: area_size, type: math.Vec2, default: "{40.0F, 40.0F}", attrs: { unit: m } }
+        - { name: chunk_size, type: float, default: 8.0F, attrs: { unit: m } }
+        - { name: density, type: float, default: 36.0F }
+        - { name: max_blades, type: uint32_t, default: 65536, attrs: { range: [64, 262144] } }
+        - { name: blade_width, type: float, default: 0.075F, attrs: { unit: m } }
+        - { name: blade_height, type: float, default: 0.55F, attrs: { unit: m } }
+        - { name: blade_height_var, type: float, default: 0.35F, attrs: { range: [0, 1] } }
+        - { name: blade_curvature, type: float, default: 0.38F, attrs: { range: [0, 1.5] } }
+        - { name: base_color, type: math.Color, default: "{0.07F, 0.20F, 0.04F, 1.0F}" }
+        - { name: tip_color, type: math.Color, default: "{0.34F, 0.58F, 0.12F, 1.0F}" }
+        - { name: dry_color, type: math.Color, default: "{0.46F, 0.42F, 0.14F, 1.0F}" }
+        - { name: subsurface_color, type: math.Color, default: "{0.55F, 0.78F, 0.16F, 1.0F}" }
+        - { name: subsurface_strength, type: float, default: 0.48F, attrs: { range: [0, 2] } }
+        - { name: lod0_distance, type: float, default: 16.0F, attrs: { unit: m } }
+        - { name: lod1_distance, type: float, default: 36.0F, attrs: { unit: m } }
+        - { name: max_distance, type: float, default: 78.0F, attrs: { unit: m } }
+        - { name: wind_strength, type: float, default: 1.0F, attrs: { range: [0, 4] } }
+        - { name: cast_shadow, type: bool, default: true }
+        - { name: receive_shadow, type: bool, default: true }
+        # 与 MeshGeometry::HeightField 共享同一确定性起伏高度函数
+        - { name: terrain_amplitude, type: float, default: 0.0F, attrs: { unit: m } }
+        - { name: terrain_frequency, type: float, default: 0.08F }
+        - { name: seed, type: uint32_t, default: 1337 }
+        - { name: culling_mask, type: uint32_t, default: 4294967295, attrs: { bitmask: true } }

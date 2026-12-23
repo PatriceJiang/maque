@@ -21,6 +21,7 @@ struct Surface {
   atten: vec3f,             /* KHR_materials_volume：attenuationColor（Beer-Lambert 吸收色） */
   atten_dist: f32,          /* attenuationDistance（0 = 无限/无吸收） */
   multiscatter: vec3f,      /* KHR_materials_volume_scatter：多次散射色（0 = 无散射） */
+  frag_xy: vec2f,           /* 屏幕像素坐标（LOD 4×4 Bayer Dither Crossfade 用） */
 };
 
 fn flags2_bits() -> i32 {
@@ -85,6 +86,7 @@ fn surface_common(in: VOut, front_facing: bool) -> Surface {
   var s: Surface;
   s.uv = in.uv;
   s.w = in.w;
+  s.frag_xy = in.p.xy;
   /* KHR_texture_transform：基础贴图一组 UV、法线贴图单独一组（glTF 允许各贴图不同）。
    * 每张贴图再按 uv1_mask 决定用 TEXCOORD_0 还是 TEXCOORD_1（布局 v1 才有有效 uv1）。 */
   let uv0 = uv_base(in.uv);
@@ -180,6 +182,27 @@ fn surface_common(in: VOut, front_facing: bool) -> Surface {
     let tf = clamp(dr.phys2.w, 0.0, 1.0);
     s.alpha = clamp(s.alpha + (1.0 - s.alpha) * fres * tf * 0.75, 0.0, 1.0);
   }
+  /* plans/39：天气表面材质联动（雨天湿润反光 + 雪天朝上表面积雪覆盖） */
+  if (cam.weather0.x > 0.5) {
+    let wet = clamp(cam.weather4.x, 0.0, 1.0);
+    if (wet > 0.001) {
+      let up_wet = 0.45 + 0.55 * clamp(s.n.y, 0.0, 1.0);
+      let darken = mix(1.0, 0.52, wet * up_wet * (1.0 - s.metallic));
+      s.base = s.base * darken;
+      s.rough = mix(s.rough, min(s.rough, 0.13), wet * up_wet);
+    }
+    let snow = clamp(cam.weather4.y, 0.0, 1.0);
+    if (snow > 0.001) {
+      /* 连续平滑世界空间噪声打破积雪边界，避免阶跃锯齿 */
+      let sn_noise = (0.5 + 0.28 * sin(s.w.x * 2.7 + cos(s.w.z * 2.3)) +
+                      0.22 * cos(s.w.z * 3.4 - sin(s.w.x * 2.1))) * 0.14;
+      let up_snow = smoothstep(0.32 - sn_noise, 0.78 - sn_noise, s.n.y) * snow;
+      let snow_col = vec3f(0.84, 0.89, 0.96);
+      s.base = mix(s.base, snow_col, up_snow);
+      s.metallic = mix(s.metallic, 0.0, up_snow);
+      s.rough = mix(s.rough, 0.46, up_snow);
+    }
+  }
   return s;
 }
 
@@ -255,6 +278,13 @@ fn surface_ext_params(uv: vec2f) -> ExtParams {
 
 /* MASK：alpha 低于 cutoff 直接丢弃（不透明/混合管线里统一做 alpha test）。 */
 fn surface_alpha_test(s: Surface) {
+  /* plans/39：LOD 4×4 Bayer Dither Crossfade（dr.morph2.w != 0 时激活） */
+  let lf = dr.morph2.w;
+  if (abs(lf) > 0.001) {
+    let thr = bayer4x4(s.frag_xy);
+    if (lf > 0.0 && thr >= lf) { discard; }
+    if (lf < 0.0 && thr < -lf) { discard; }
+  }
   if (i32(dr.alpha.y + 0.5) == 1 && s.alpha < dr.alpha.x) {
     discard;
   }

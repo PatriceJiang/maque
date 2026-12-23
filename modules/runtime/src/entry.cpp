@@ -142,17 +142,23 @@ extern "C" int mq_host_tick(mq_host_scene* s, uint8_t* out, size_t out_size) {
         std::vector<mq_renderer_light> lights3d;
         std::vector<mq_renderer_pbr_material> mats3d;
         std::vector<mq_renderer_draw3d> draws3d;
+        std::vector<mq_renderer_draw3d_ext> draw_exts3d;
         std::vector<mq_renderer_skin> skins3d;
         std::vector<float> morph_weights3d;
         std::vector<mq_renderer_particle> particles3d;
         std::vector<mq_renderer_particle_system> particle_sys3d;
+        std::vector<mq_renderer_grass_field> grass_fields3d;
+        mq_renderer_csm csm3d{};
+        float small_cull_px3d = 0.0F;
+        int32_t occ_cull3d = 0;
         std::vector<mq_renderer_shader_pass> spasses;
         std::vector<mq_renderer_shader_sprite> ssprites;
         std::vector<mq_renderer_shader_graph_pass> sgpasses;
         std::vector<mq_renderer_shader_graph_sprite> sgsprites;
         if (e.has_3d) {
-            e.extract_3d(e.TW, SHpx, views3d, lights3d, mats3d, draws3d, skins3d,
-                         morph_weights3d, particles3d, particle_sys3d);
+            e.extract_3d(e.TW, SHpx, views3d, lights3d, mats3d, draws3d, draw_exts3d, skins3d,
+                         morph_weights3d, particles3d, particle_sys3d, grass_fields3d, csm3d,
+                         &small_cull_px3d, &occ_cull3d);
         }
         if (e.has_shader_pass) {
             e.extract_shader_passes(spasses);
@@ -169,6 +175,13 @@ extern "C" int mq_host_tick(mq_host_scene* s, uint8_t* out, size_t out_size) {
         fr.lights = lights3d.data(); fr.light_count = (uint32_t)lights3d.size();
         fr.materials = mats3d.data(); fr.material_count = (uint32_t)mats3d.size();
         fr.draws = draws3d.data(); fr.draw_count = (uint32_t)draws3d.size();
+        fr.draw_exts = draw_exts3d.empty() ? nullptr : draw_exts3d.data();
+        fr.draw_ext_count = (uint32_t)draw_exts3d.size();
+        fr.csm = csm3d;
+        fr.small_feature_cull_px = small_cull_px3d;
+        fr.occlusion_culling = occ_cull3d;
+        fr.grass_fields = grass_fields3d.empty() ? nullptr : grass_fields3d.data();
+        fr.grass_field_count = (uint32_t)grass_fields3d.size();
         fr.skins = skins3d.data(); fr.skin_count = (uint32_t)skins3d.size();
         fr.morph_weights = morph_weights3d.empty() ? nullptr : morph_weights3d.data();
         fr.morph_weight_count = (uint32_t)(morph_weights3d.size() / 8u);
@@ -187,6 +200,7 @@ extern "C" int mq_host_tick(mq_host_scene* s, uint8_t* out, size_t out_size) {
         fr.msaa_samples = e.resolve_msaa(0, false);
         e.fill_frame_environment(fr);
         e.fill_atmosphere(fr);
+        e.fill_weather(fr);
         e.engine_options_fill_post(fr.post);
         fr.out = out;
         fr.out_size = (uint32_t)out_size;

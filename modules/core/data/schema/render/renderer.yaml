@@ -410,6 +410,105 @@
         - { name: count,   type: uint32_t }  # 本系统粒子数（0 = 跳过）
         - { name: layer,   type: int32_t }   # culling mask（bit30 语义同 draw3d）
         - { name: pad,     type: int32_t }
+    # ---- plans/39：CSM 级联阴影 / 多维剔除 / LOD / 天气 / GPU 3D 草地（全部独立新 record，旧偏移零改动）----
+    # 方向光 CSM 配置（cascade_count <= 1 退回既有单级阴影拟合，保证老场景逐像素兼容）。
+    - record: csm
+      fields:
+        - { name: cascade_count, type: int32_t }  # 0/1 = 旧单级阴影；2..4 = 多级 CSM
+        - { name: resolution,    type: int32_t }  # 单级联深度贴图边长（0 = 默认 1024）
+        - { name: split_lambda,  type: float }    # Practical Split Scheme λ（0..1，默认 0.65）
+        - { name: max_distance,  type: float }    # 阴影覆盖最远距离（m；<=0 = 默认 80）
+        - { name: cascade_blend, type: float }    # 级联交界混合宽度比例（0..0.5）
+        - { name: normal_bias,   type: float }    # 世界法线偏移系数
+        - { name: fade_ratio,    type: float }    # 尾部淡出比例（0..0.5）
+        - { name: bias,          type: float }    # 基础深度 bias（<=0 = 自动按纹素派生）
+        - { name: debug_vis,     type: int32_t }  # 1 = 级联染色调试（0红/1绿/2蓝/3黄）
+        - { name: pad,           type: int32_t }
+    # 逐 draw 扩展（与 frame3d.draws[] 等长；可选，NULL = 缺省不启用扩展剔除/LOD 过渡）。
+    - record: draw3d_ext
+      fields:
+        - { name: max_distance, type: float }     # 距离剔除上限（<=0 = 不限）
+        - { name: lod_fade,     type: float }     # 0 = 不裁剪；(0..1] = 渐入；[-1..0) = 渐出（4×4 Bayer Dither）
+        - { name: shadow_mesh,  type: int32_t }   # 阴影 pass 专用降级 LOD mesh（<0 = 同 draw.mesh）
+        - { name: cull_flags,   type: int32_t }   # bit0=occluder, bit1=occlusion_culled, bit2=cast_shadow_off
+    # 每帧动态天气与程序化大气参数（enabled=0 时旧行为逐字节不变）。
+    - record: weather
+      fields:
+        - { name: enabled,            type: int32_t }
+        - { name: procedural_sky,     type: int32_t }   # 1 = 启用物理感 Rayleigh/Mie + 程序化云天空
+        - { name: time,               type: float }     # 连续模拟时间（秒，驱动风浪/云漂移）
+        - { name: time_of_day,        type: float }     # 0..24 小时
+        - { name: sun_dir,            type: "float[3]" } # 指向太阳的单位向量（y>0 白天，y<0 夜晚）
+        - { name: sun_elevation,      type: float }     # sin(太阳高度角) ∈ [-1, 1]
+        - { name: cloud_coverage,     type: float }     # 0..1
+        - { name: cloud_density,      type: float }     # 0..2
+        - { name: cloud_speed,        type: float }
+        - { name: cloud_altitude,     type: float }
+        - { name: wind_dir,           type: "float[2]" } # 归一化 XZ 水平风向
+        - { name: wind_speed,         type: float }
+        - { name: wind_gust,          type: float }     # 阵风强度
+        - { name: wind_gust_freq,     type: float }     # 阵风频率
+        - { name: wind_turbulence,    type: float }
+        - { name: wetness,            type: float }     # 0..1 表面湿润度
+        - { name: snow_coverage,      type: float }     # 0..1 朝上表面积雪覆盖度
+        - { name: lightning_flash,    type: float }     # 0..1 瞬时闪电强度
+        - { name: fog_height,         type: float }     # 高度雾基准 Y
+        - { name: fog_height_falloff, type: float }     # 高度雾指数衰减（0 = 纯距离雾）
+        - { name: fog_inscatter,      type: float }     # 太阳 Mie 雾前向散射强度
+        - { name: sky_tint,           type: "float[3]" } # 额外天空色调乘子（全 0 → 1,1,1）
+        - { name: pad0,               type: float }
+    # 草地交互压弯球体：xyz = 世界坐标，w = 压弯半径（<=0 未启用）。
+    - record: grass_interactor
+      fields:
+        - { name: pos_radius, type: "float[4]" }
+    # 一个 GPU-Driven 3D 草地场（gfx 经 Compute Shader 做视锥/距离/密度/Hi-Z 剔除 + LOD0/1/2 Indirect Draw）。
+    - record: grass_field
+      fields:
+        - { name: center,             type: "float[3]" }  # 世界中心位置
+        - { name: area_x,             type: float }       # 覆盖宽 X（m）
+        - { name: area_z,             type: float }       # 覆盖深 Z（m）
+        - { name: chunk_size,         type: float }       # 分块边长（m）
+        - { name: density,            type: float }       # 草叶密度（株/m²）
+        - { name: max_blades,         type: uint32_t }    # 单场总草叶上限
+        - { name: blade_width,        type: float }
+        - { name: blade_height,       type: float }
+        - { name: blade_height_var,   type: float }
+        - { name: blade_curvature,    type: float }
+        - { name: base_color,         type: "float[4]" }  # 线性 RGBA
+        - { name: tip_color,          type: "float[4]" }
+        - { name: dry_color,          type: "float[4]" }
+        - { name: subsurface_color,   type: "float[4]" }
+        - { name: subsurface_strength,type: float }
+        - { name: lod0_distance,      type: float }
+        - { name: lod1_distance,      type: float }
+        - { name: max_distance,       type: float }
+        - { name: wind_strength,      type: float }
+        - { name: terrain_amplitude,  type: float }
+        - { name: terrain_frequency,  type: float }
+        - { name: seed,               type: uint32_t }
+        - { name: flags,              type: int32_t }     # bit0=cast_shadow, bit1=receive_shadow
+        - { name: layer,              type: int32_t }     # culling mask
+        - { name: interactor_count,   type: uint32_t }
+        - { name: interactors,        type: "mq_renderer_grass_interactor[8]" }
+    # 3D 渲染与多维剔除统计快照（append-only，首字段 struct_size）。
+    - record: cull_stats
+      fields:
+        - { name: struct_size,          type: uint32_t }
+        - { name: total_draws,          type: uint32_t }
+        - { name: rendered_draws,       type: uint32_t }
+        - { name: layer_culled,         type: uint32_t }
+        - { name: distance_culled,      type: uint32_t }
+        - { name: frustum_culled,       type: uint32_t }
+        - { name: small_culled,         type: uint32_t }
+        - { name: occlusion_culled,     type: uint32_t }
+        - { name: shadow_draws,         type: uint32_t }
+        - { name: shadow_culled,        type: uint32_t }
+        - { name: csm_cascades,         type: uint32_t }
+        - { name: hiz_active,           type: uint32_t }
+        - { name: grass_chunks_total,   type: uint32_t }
+        - { name: grass_chunks_visible, type: uint32_t }
+        - { name: grass_blades_total,   type: uint32_t }
+        - { name: occluder_count,       type: uint32_t }
     # 一帧 3D + 2D 覆盖层：非空 out = 离屏渲染并回读；空 out = 直接呈现到窗口。
     - record: frame3d
       fields:
@@ -486,6 +585,15 @@
         - { name: particle_count,       type: uint32_t }
         - { name: particle_systems,     type: "const mq_renderer_particle_system*" }
         - { name: particle_system_count, type: uint32_t }
+        # ---- plans/39：CSM / 多维剔除 / LOD / 天气 / GPU 3D 草地（尾部追加；旧调用方零初始化 = 全部关闭）----
+        - { name: csm,                  type: mq_renderer_csm }
+        - { name: draw_exts,            type: "const mq_renderer_draw3d_ext*" }
+        - { name: draw_ext_count,       type: uint32_t }
+        - { name: small_feature_cull_px, type: float }
+        - { name: occlusion_culling,    type: int32_t }   # 0=按全局/关闭，1=启用，-1=强制关闭
+        - { name: weather,              type: mq_renderer_weather }
+        - { name: grass_fields,         type: "const mq_renderer_grass_field*" }
+        - { name: grass_field_count,    type: uint32_t }
     # 持久可采样离屏目标描述；独立 struct_size 允许将来在记录尾部安全扩展。
     # 首版仅支持 2D、单 mip；usage 固定包含 sampled/color-attachment/copy-src。
     # 没有 samples 字段是刻意的：多采样纹理不能被普通采样/回读 → 物理目标恒单采样，
@@ -628,3 +736,8 @@
       returns: uint32_t
       args: [ { name: self, type: self } ]
       doc: "上次 2D 提交的批次总数（0 = 未渲染过）"
+    # 最近一次 3D 提交的多维剔除 / CSM / Hi-Z / 草地统计快照（plans/39；表尾追加）。
+    - fn: last_3d_stats
+      returns: int32_t
+      args: [ { name: self, type: self }, { name: out, type: "mq_renderer_cull_stats*" } ]
+      doc: "上次 3D 提交的剔除/CSM/Hi-Z/草地统计快照（0=成功）"

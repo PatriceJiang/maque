@@ -1,0 +1,485 @@
+{
+  "title": "Maque Nature Showcase — 3D Grass + Weather + CSM + LOD + Culling",
+  "width": 1280,
+  "height": 720,
+  "views": 1,
+  "seed": 2026,
+  "script": "meadow.js",
+  "tone_mapping": 4,
+  "entities": [
+    {
+      "name": "camera",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 0.0, "y": 3.5, "z": 17.2 },
+            "rotation": { "x": -0.10, "y": 0.0, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.Camera3D",
+          "fov_y": 52.0,
+          "near": 0.15,
+          "far": 220.0,
+          "clear_mode": 0,
+          "clear_color": { "r": 0.40, "g": 0.56, "b": 0.78, "a": 1.0 },
+          "exposure": 1.05,
+          "orbit_controls": true,
+          "small_feature_cull_px": 2.5,
+          "occlusion_culling": true
+        }
+      ]
+    },
+    {
+      "name": "weather",
+      "components": [
+        {
+          "type": "render.Weather",
+          "enabled": true,
+          "preset": 0,
+          "time_of_day": 10.2,
+          "time_speed": 0.0,
+          "sun_azimuth": 42.0,
+          "auto_sun_light": true,
+          "procedural_sky": true,
+          "cloud_coverage": 0.34,
+          "cloud_density": 1.0,
+          "cloud_speed": 1.0,
+          "cloud_altitude": 120.0,
+          "wind_direction": { "x": 0.92, "y": 0.38 },
+          "wind_speed": 3.2,
+          "wind_gust_strength": 0.75,
+          "wind_gust_frequency": 0.5,
+          "wind_turbulence": 0.55,
+          "fog_height": 0.2,
+          "fog_height_falloff": 0.10,
+          "fog_inscatter": 0.65
+        }
+      ]
+    },
+    {
+      "name": "sun",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "rotation": { "x": -0.75, "y": 0.65, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.Light",
+          "intensity": 2.6,
+          "color": { "r": 1.0, "g": 0.96, "b": 0.90, "a": 1.0 },
+          "shadow_mode": 2,
+          "shadow_distance": 75.0,
+          "shadow_cascades": 4,
+          "shadow_resolution": 1024,
+          "shadow_split_lambda": 0.65,
+          "shadow_cascade_blend": 0.15,
+          "shadow_normal_bias": 0.025,
+          "shadow_fade_distance": 0.16
+        }
+      ]
+    },
+    {
+      "name": "terrain",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 0.0, "y": 0.0, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 7,
+          "geometry_size": { "x": 96.0, "y": 1.6, "z": 96.0 },
+          "geometry_segments": { "x": 96.0, "y": 96.0, "z": 7.5 },
+          "frustum_culled": false,
+          "occlusion_culled": false
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.11, "g": 0.19, "b": 0.06, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.92,
+          "side": 0
+        }
+      ]
+    },
+    {
+      "name": "grass_meadow",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 0.0, "y": 0.0, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.GrassField",
+          "enabled": true,
+          "area_size": { "x": 64.0, "y": 64.0 },
+          "chunk_size": 8.0,
+          "density": 32.0,
+          "max_blades": 98304,
+          "blade_width": 0.085,
+          "blade_height": 0.62,
+          "blade_height_var": 0.42,
+          "blade_curvature": 0.42,
+          "base_color": { "r": 0.035, "g": 0.12, "b": 0.022, "a": 1.0 },
+          "tip_color": { "r": 0.22, "g": 0.42, "b": 0.08, "a": 1.0 },
+          "dry_color": { "r": 0.38, "g": 0.34, "b": 0.11, "a": 1.0 },
+          "subsurface_color": { "r": 0.65, "g": 0.85, "b": 0.18, "a": 1.0 },
+          "subsurface_strength": 0.65,
+          "lod0_distance": 16.0,
+          "lod1_distance": 34.0,
+          "max_distance": 66.0,
+          "wind_strength": 1.05,
+          "cast_shadow": true,
+          "receive_shadow": true,
+          "terrain_amplitude": 1.6,
+          "terrain_frequency": 0.075,
+          "seed": 2026
+        }
+      ]
+    },
+    {
+      "name": "roller_ball",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 0.0, "y": 1.0, "z": 6.0 }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 1,
+          "geometry_size": { "x": 0.72, "y": 0.72, "z": 0.72 },
+          "geometry_segments": { "x": 36.0, "y": 20.0, "z": 8.0 }
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.90, "g": 0.58, "b": 0.28, "a": 1.0 },
+          "metallic": 0.85,
+          "roughness": 0.22,
+          "clearcoat": 0.5,
+          "clearcoat_roughness": 0.1
+        }
+      ]
+    },
+    {
+      "name": "monolith_center",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": -3.2, "y": 2.4, "z": 2.0 },
+            "rotation": { "x": 0.0, "y": 0.25, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 0,
+          "geometry_size": { "x": 1.5, "y": 5.2, "z": 1.5 }
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.66, "g": 0.64, "b": 0.60, "a": 1.0 },
+          "metallic": 0.05,
+          "roughness": 0.75
+        }
+      ]
+    },
+    {
+      "name": "arch_left",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 3.8, "y": 2.1, "z": -1.5 }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 3,
+          "geometry_size": { "x": 0.55, "y": 4.8, "z": 0.55 },
+          "geometry_segments": { "x": 24.0, "y": 1.0, "z": 1.0 }
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.74, "g": 0.70, "b": 0.64, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.72
+        }
+      ]
+    },
+    {
+      "name": "arch_right",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 7.6, "y": 2.1, "z": -1.5 }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 3,
+          "geometry_size": { "x": 0.55, "y": 4.8, "z": 0.55 },
+          "geometry_segments": { "x": 24.0, "y": 1.0, "z": 1.0 }
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.74, "g": 0.70, "b": 0.64, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.72
+        }
+      ]
+    },
+    {
+      "name": "arch_lintel",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 5.7, "y": 4.6, "z": -1.5 }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 0,
+          "geometry_size": { "x": 5.2, "y": 0.75, "z": 1.35 }
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.70, "g": 0.66, "b": 0.60, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.76
+        }
+      ]
+    },
+    {
+      "name": "occluder_wall",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": -9.5, "y": 2.5, "z": 5.0 },
+            "rotation": { "x": 0.0, "y": 0.35, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 0,
+          "geometry_size": { "x": 7.5, "y": 5.5, "z": 1.1 },
+          "occluder": true,
+          "occlusion_culled": false
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.48, "g": 0.46, "b": 0.43, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.85
+        }
+      ]
+    },
+    {
+      "name": "lod_tree_near",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 2.2, "y": 2.6, "z": 6.8 }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 1,
+          "geometry_size": { "x": 1.2, "y": 1.2, "z": 1.2 }
+        },
+        {
+          "type": "render.LodGroup",
+          "enabled": true,
+          "mode": 0,
+          "hysteresis": 0.06,
+          "crossfade_width": 2.0,
+          "shadow_lod_bias": 1,
+          "levels": [
+            { "geometry": 1, "geometry_size": { "x": 1.35, "y": 1.35, "z": 1.35 }, "geometry_segments": { "x": 36.0, "y": 18.0, "z": 8.0 }, "max_distance": 16.0 },
+            { "geometry": 1, "geometry_size": { "x": 1.35, "y": 1.35, "z": 1.35 }, "geometry_segments": { "x": 14.0, "y": 8.0, "z": 4.0 },  "max_distance": 34.0 },
+            { "geometry": 1, "geometry_size": { "x": 1.35, "y": 1.35, "z": 1.35 }, "geometry_segments": { "x": 6.0,  "y": 4.0, "z": 2.0 },  "max_distance": 90.0 }
+          ]
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.16, "g": 0.42, "b": 0.12, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.78
+        }
+      ]
+    },
+    {
+      "name": "lod_tree_near_trunk",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "position": { "x": 2.2, "y": 1.0, "z": 6.8 } }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 3,
+          "geometry_size": { "x": 0.28, "y": 2.4, "z": 0.28 },
+          "geometry_segments": { "x": 14.0, "y": 1.0, "z": 1.0 }
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.30, "g": 0.20, "b": 0.12, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.90
+        }
+      ]
+    },
+    {
+      "name": "lod_tree_mid",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "position": { "x": -1.5, "y": 3.4, "z": -10.5 } }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 1,
+          "geometry_size": { "x": 1.7, "y": 1.7, "z": 1.7 }
+        },
+        {
+          "type": "render.LodGroup",
+          "enabled": true,
+          "mode": 0,
+          "hysteresis": 0.06,
+          "crossfade_width": 2.5,
+          "shadow_lod_bias": 1,
+          "levels": [
+            { "geometry": 1, "geometry_size": { "x": 1.75, "y": 1.75, "z": 1.75 }, "geometry_segments": { "x": 36.0, "y": 18.0, "z": 8.0 }, "max_distance": 16.0 },
+            { "geometry": 1, "geometry_size": { "x": 1.75, "y": 1.75, "z": 1.75 }, "geometry_segments": { "x": 14.0, "y": 8.0, "z": 4.0 },  "max_distance": 34.0 },
+            { "geometry": 1, "geometry_size": { "x": 1.75, "y": 1.75, "z": 1.75 }, "geometry_segments": { "x": 6.0,  "y": 4.0, "z": 2.0 },  "max_distance": 90.0 }
+          ]
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.14, "g": 0.38, "b": 0.10, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.80
+        }
+      ]
+    },
+    {
+      "name": "lod_tree_mid_trunk",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "position": { "x": -1.5, "y": 1.3, "z": -10.5 } }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 3,
+          "geometry_size": { "x": 0.36, "y": 3.0, "z": 0.36 },
+          "geometry_segments": { "x": 12.0, "y": 1.0, "z": 1.0 }
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.28, "g": 0.19, "b": 0.11, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.90
+        }
+      ]
+    },
+    {
+      "name": "lod_tree_far",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "position": { "x": 4.5, "y": 4.0, "z": -28.0 } }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 1,
+          "geometry_size": { "x": 2.1, "y": 2.1, "z": 2.1 }
+        },
+        {
+          "type": "render.LodGroup",
+          "enabled": true,
+          "mode": 0,
+          "hysteresis": 0.06,
+          "shadow_lod_bias": 1,
+          "levels": [
+            { "geometry": 1, "geometry_size": { "x": 2.1, "y": 2.1, "z": 2.1 }, "geometry_segments": { "x": 36.0, "y": 18.0, "z": 8.0 }, "max_distance": 16.0 },
+            { "geometry": 1, "geometry_size": { "x": 2.1, "y": 2.1, "z": 2.1 }, "geometry_segments": { "x": 14.0, "y": 8.0, "z": 4.0 },  "max_distance": 34.0 },
+            { "geometry": 1, "geometry_size": { "x": 2.1, "y": 2.1, "z": 2.1 }, "geometry_segments": { "x": 6.0,  "y": 4.0, "z": 2.0 },  "max_distance": 95.0 }
+          ]
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.13, "g": 0.35, "b": 0.10, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.82
+        }
+      ]
+    },
+    {
+      "name": "lod_tree_far_trunk",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "position": { "x": 4.5, "y": 1.5, "z": -28.0 } }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "geometry": 3,
+          "geometry_size": { "x": 0.45, "y": 3.4, "z": 0.45 },
+          "geometry_segments": { "x": 10.0, "y": 1.0, "z": 1.0 }
+        },
+        {
+          "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.28, "g": 0.19, "b": 0.11, "a": 1.0 },
+          "metallic": 0.0,
+          "roughness": 0.90
+        }
+      ]
+    },
+    {
+      "name": "hud_info",
+      "components": [
+        {
+          "type": "scn.Label",
+          "x": 16.0,
+          "y": 700.0,
+          "z": 120,
+          "text": "Maque 3D Nature Showcase",
+          "font_size": 16.0,
+          "r": 0.96, "g": 0.98, "b": 1.0, "a": 0.95,
+          "outline_size": 1.5,
+          "outline_r": 0.0, "outline_g": 0.0, "outline_b": 0.0, "outline_a": 0.85
+        }
+      ]
+    },
+    {
+      "name": "hud_stats",
+      "components": [
+        {
+          "type": "scn.Label",
+          "x": 16.0,
+          "y": 674.0,
+          "z": 120,
+          "text": "Loading stats...",
+          "font_size": 14.0,
+          "r": 0.85, "g": 0.96, "b": 0.82, "a": 0.92,
+          "outline_size": 1.2,
+          "outline_r": 0.0, "outline_g": 0.0, "outline_b": 0.0, "outline_a": 0.82
+        }
+      ]
+    }
+  ]
+}

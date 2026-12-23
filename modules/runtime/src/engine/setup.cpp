@@ -415,6 +415,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     spine_release();                     // Spine 实例随世界一起释放（派生数据，重建即可）
     dragonbones_release();               // DragonBones 同理（docs/36）
     clear_asset_caches();                // ⚠️ 纹理/网格缓存键是相对路径，换场景挂载点后必须清空
+    weather_reset();
     systems.agent_paths.clear();
     node_events.clear();
     physics_role_bodies.clear();

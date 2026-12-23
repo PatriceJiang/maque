@@ -190,8 +190,9 @@ function main() {
   const packed = []
   for (const name of names) {
     const { text, source } = readShader(args.assets, name)
-    if (!text.includes('@vertex')) console.warn(`shader_pack: 警告：shader "${name}" 里没有 @vertex`)
-    if (!text.includes('@fragment')) console.warn(`shader_pack: 警告：shader "${name}" 里没有 @fragment`)
+    const isCompute = text.includes('@compute')
+    if (!isCompute && !text.includes('@vertex')) console.warn(`shader_pack: 警告：shader "${name}" 里没有 @vertex`)
+    if (!isCompute && !text.includes('@fragment')) console.warn(`shader_pack: 警告：shader "${name}" 里没有 @fragment`)
     let blob = Buffer.from(text, 'utf8')
     let compressed = 0
     if (args.compress) {

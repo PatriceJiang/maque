@@ -61,8 +61,28 @@ GfxConfig GfxConfig::from_env() {
         const float r = (float)std::atof(e);
         if (r >= 0.0F) c.shadow_range = r;
     }
+    if (const char* e = std::getenv("MAQUE_SHADOW_CASCADES"); e && *e) {
+        const int n = std::atoi(e);
+        if (n >= 1 && n <= 4) c.shadow_cascades = n;
+    }
+    if (const char* e = std::getenv("MAQUE_SHADOW_RES"); e && *e) {
+        const int n = std::atoi(e);
+        if (n >= 256 && n <= 2048) c.shadow_res = n;
+    }
+    c.csm_debug = nz("MAQUE_CSM_DEBUG");
     c.cull = default_on("MAQUE_CULL");
+    c.cull_frustum = default_on("MAQUE_CULL_FRUSTUM");
+    c.cull_distance = default_on("MAQUE_CULL_DISTANCE");
+    c.cull_small = default_on("MAQUE_CULL_SMALL");
+    c.cull_occlusion = default_on("MAQUE_CULL_OCCLUSION");
+    c.cull_shadow = default_on("MAQUE_CULL_SHADOW");
+    c.cull_hiz = default_on("MAQUE_CULL_HIZ");
+    if (const char* e = std::getenv("MAQUE_SMALL_CULL_PX"); e && *e) {
+        const float p = (float)std::atof(e);
+        if (p >= 0.0F) c.small_cull_px = p;
+    }
     c.cull_info = std::getenv("MAQUE_CULL_INFO") != nullptr;
+    c.grass = default_on("MAQUE_GRASS");
     return c;
 }
 
@@ -558,6 +578,11 @@ void destroy_device(Device* dv) {
     for (auto& vc : dv->camViews) Device::releaseViewCam(vc);
     dv->camViews.clear();
     if (dv->shadowCamBg) wgpuBindGroupRelease(dv->shadowCamBg);
+    for (int ci = 0; ci < 4; ++ci) {
+        if (dv->shadowCascadeCamBg[ci]) wgpuBindGroupRelease(dv->shadowCascadeCamBg[ci]);
+        if (dv->shadowCascadeCamBuf[ci]) wgpuBufferRelease(dv->shadowCascadeCamBuf[ci]);
+    }
+    release_hiz_grass_resources(dv);
     if (dv->viewClearBg) wgpuBindGroupRelease(dv->viewClearBg);
     if (dv->viewClearBuf) wgpuBufferRelease(dv->viewClearBuf);
     /* M2 3D 资源：depth/MSAA 附件缓存（每项拥有自己的纹理/view）。 */
@@ -583,6 +608,8 @@ void destroy_device(Device* dv) {
     if (dv->shadowSampler) wgpuSamplerRelease(dv->shadowSampler);
     if (dv->dummyDepthView) wgpuTextureViewRelease(dv->dummyDepthView);
     if (dv->dummyDepth) wgpuTextureRelease(dv->dummyDepth);
+    for (int ci = 0; ci < 4; ++ci)
+        if (dv->shadowLayerView[ci]) wgpuTextureViewRelease(dv->shadowLayerView[ci]);
     if (dv->shadowView) wgpuTextureViewRelease(dv->shadowView);
     if (dv->shadowTex) wgpuTextureRelease(dv->shadowTex);
     release_sky_pipelines(dv);

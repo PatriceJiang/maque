@@ -279,6 +279,15 @@ int32_t null_read_texture(void* self, int32_t id, uint8_t* out, uint32_t out_siz
     return 0;
 }
 
+int32_t null_last_3d_stats(void* self, mq_renderer_cull_stats* out) {
+    (void)self;
+    if (!out) return 1;
+    const uint32_t sz = out->struct_size ? out->struct_size : (uint32_t)sizeof(*out);
+    std::memset(out, 0, std::min<size_t>(sz, sizeof(*out)));
+    out->struct_size = (uint32_t)sizeof(*out);
+    return 0;
+}
+
 const mq_renderer_v4 kApi = {
     { static_cast<uint32_t>(sizeof(mq_renderer_v4)), MQ_RENDERER_API_VERSION },
     null_create,
@@ -312,6 +321,7 @@ const mq_renderer_v4 kApi = {
     null_destroy_shader_graph_pass,
     null_create_shader_graph_target,
     null_last_2d_batches,
+    null_last_3d_stats,
 };
 
 } // namespace

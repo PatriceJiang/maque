@@ -439,4 +439,19 @@ namespace host {
   float imgui_last_cmd_count(void* ctx);
   mq_script_bytes_result particles3d_upload(void* ctx, float id, mq_script_bytes_view data);
   float particles3d_count(void* ctx, float id);
+  float weather_set_preset(void* ctx, float preset, float transition);
+  float weather_set_time(void* ctx, float hour);
+  float weather_get_time(void* ctx);
+  float weather_set_wind(void* ctx, float dir_x, float dir_z, float speed, float gust);
+  float weather_set_rain(void* ctx, float intensity);
+  float weather_set_snow(void* ctx, float intensity);
+  float weather_trigger_lightning(void* ctx);
+  float weather_get_wetness(void* ctx);
+  float weather_get_snow(void* ctx);
+  float grass_set_interactor(void* ctx, float slot, float x, float y, float z, float radius);
+  void grass_clear_interactors(void* ctx);
+  float terrain_height_at(void* ctx, float x, float z, float amplitude, float frequency);
+  float render3d_stat(void* ctx, const char* kind);
+  float lod_get_active(void* ctx, float id);
+  float lod_set_force(void* ctx, float id, float level);
 }

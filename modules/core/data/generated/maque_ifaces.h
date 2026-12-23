@@ -342,6 +342,104 @@ typedef struct mq_renderer_particle_system {
     int32_t pad;
 } mq_renderer_particle_system;
 
+typedef struct mq_renderer_csm {
+    int32_t cascade_count;
+    int32_t resolution;
+    float split_lambda;
+    float max_distance;
+    float cascade_blend;
+    float normal_bias;
+    float fade_ratio;
+    float bias;
+    int32_t debug_vis;
+    int32_t pad;
+} mq_renderer_csm;
+
+typedef struct mq_renderer_draw3d_ext {
+    float max_distance;
+    float lod_fade;
+    int32_t shadow_mesh;
+    int32_t cull_flags;
+} mq_renderer_draw3d_ext;
+
+typedef struct mq_renderer_weather {
+    int32_t enabled;
+    int32_t procedural_sky;
+    float time;
+    float time_of_day;
+    float sun_dir[3];
+    float sun_elevation;
+    float cloud_coverage;
+    float cloud_density;
+    float cloud_speed;
+    float cloud_altitude;
+    float wind_dir[2];
+    float wind_speed;
+    float wind_gust;
+    float wind_gust_freq;
+    float wind_turbulence;
+    float wetness;
+    float snow_coverage;
+    float lightning_flash;
+    float fog_height;
+    float fog_height_falloff;
+    float fog_inscatter;
+    float sky_tint[3];
+    float pad0;
+} mq_renderer_weather;
+
+typedef struct mq_renderer_grass_interactor {
+    float pos_radius[4];
+} mq_renderer_grass_interactor;
+
+typedef struct mq_renderer_grass_field {
+    float center[3];
+    float area_x;
+    float area_z;
+    float chunk_size;
+    float density;
+    uint32_t max_blades;
+    float blade_width;
+    float blade_height;
+    float blade_height_var;
+    float blade_curvature;
+    float base_color[4];
+    float tip_color[4];
+    float dry_color[4];
+    float subsurface_color[4];
+    float subsurface_strength;
+    float lod0_distance;
+    float lod1_distance;
+    float max_distance;
+    float wind_strength;
+    float terrain_amplitude;
+    float terrain_frequency;
+    uint32_t seed;
+    int32_t flags;
+    int32_t layer;
+    uint32_t interactor_count;
+    mq_renderer_grass_interactor interactors[8];
+} mq_renderer_grass_field;
+
+typedef struct mq_renderer_cull_stats {
+    uint32_t struct_size;
+    uint32_t total_draws;
+    uint32_t rendered_draws;
+    uint32_t layer_culled;
+    uint32_t distance_culled;
+    uint32_t frustum_culled;
+    uint32_t small_culled;
+    uint32_t occlusion_culled;
+    uint32_t shadow_draws;
+    uint32_t shadow_culled;
+    uint32_t csm_cascades;
+    uint32_t hiz_active;
+    uint32_t grass_chunks_total;
+    uint32_t grass_chunks_visible;
+    uint32_t grass_blades_total;
+    uint32_t occluder_count;
+} mq_renderer_cull_stats;
+
 typedef struct mq_renderer_frame3d {
     int32_t width;
     int32_t height;
@@ -390,6 +488,14 @@ typedef struct mq_renderer_frame3d {
     uint32_t particle_count;
     const mq_renderer_particle_system* particle_systems;
     uint32_t particle_system_count;
+    mq_renderer_csm csm;
+    const mq_renderer_draw3d_ext* draw_exts;
+    uint32_t draw_ext_count;
+    float small_feature_cull_px;
+    int32_t occlusion_culling;
+    mq_renderer_weather weather;
+    const mq_renderer_grass_field* grass_fields;
+    uint32_t grass_field_count;
 } mq_renderer_frame3d;
 
 typedef struct mq_renderer_render_texture_desc {
@@ -443,4 +549,5 @@ typedef struct mq_renderer_v4 {
     void (*destroy_shader_graph_pass)(void* self, int32_t id);
     int32_t (*create_shader_graph_target)(void* self, int32_t w, int32_t h, int32_t* out_id);
     uint32_t (*last_2d_batches)(void* self);
+    int32_t (*last_3d_stats)(void* self, mq_renderer_cull_stats* out);
 } mq_renderer_v4;

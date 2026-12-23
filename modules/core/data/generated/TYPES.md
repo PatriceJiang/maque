@@ -3,7 +3,7 @@
 > ⚠️ 由 `modules/core/data/parser.js` 从 `schema/` 生成，**请勿手工编辑**。
 > 这些类型同时生成 C++ 头（`maque_types.h`）与 C ABI 描述符（`maque_desc.*`）；`role` 表示引擎会通用处理该组件的语义。
 
-共 **268** 个类型。字段格式：`名称: 类型 = 默认值 (attrs)`。
+共 **275** 个类型。字段格式：`名称: 类型 = 默认值 (attrs)`。
 
 ## anim（31） · `world/anim.yaml`
 
@@ -1378,7 +1378,7 @@ role: `physics_body3d`
 | `Combine` | 1 |
 | `Replace` | 2 |
 
-## render（56） · `render/render.yaml`
+## render（63） · `render/render.yaml`
 
 ### render.Billboard — struct (变长（含动态成员）)
 
@@ -1427,7 +1427,7 @@ role: `physics_body3d`
 | `layer_mask` | uint32_t | 4294967295 | bitmask |
 | `clear_color` | math.Color | — |  |
 
-### render.Camera3D — struct (76B)
+### render.Camera3D — struct (84B)
 
 | 字段 | 类型 | 默认值 | attrs |
 |------|------|--------|-------|
@@ -1444,6 +1444,8 @@ role: `physics_body3d`
 | `clear_color` | math.Color | — |  |
 | `exposure` | float | 1.0F |  |
 | `orbit_controls` | bool | true |  |
+| `small_feature_cull_px` | float | 0.0F | unit: px |
+| `occlusion_culling` | bool | true |  |
 
 ### render.CameraProjection — enum
 
@@ -1544,6 +1546,35 @@ role: `physics_body3d`
 | `CubicBezier` | 8 |
 | `ConvexPoly` | 9 |
 
+### render.GrassField — struct (144B)
+
+| 字段 | 类型 | 默认值 | attrs |
+|------|------|--------|-------|
+| `enabled` | bool | true |  |
+| `area_size` | math.Vec2 | {40.0F, 40.0F} | unit: m |
+| `chunk_size` | float | 8.0F | unit: m |
+| `density` | float | 36.0F |  |
+| `max_blades` | uint32_t | 65536 | range: 64,262144 |
+| `blade_width` | float | 0.075F | unit: m |
+| `blade_height` | float | 0.55F | unit: m |
+| `blade_height_var` | float | 0.35F | range: 0,1 |
+| `blade_curvature` | float | 0.38F | range: 0,1.5 |
+| `base_color` | math.Color | {0.07F, 0.20F, 0.04F, 1.0F} |  |
+| `tip_color` | math.Color | {0.34F, 0.58F, 0.12F, 1.0F} |  |
+| `dry_color` | math.Color | {0.46F, 0.42F, 0.14F, 1.0F} |  |
+| `subsurface_color` | math.Color | {0.55F, 0.78F, 0.16F, 1.0F} |  |
+| `subsurface_strength` | float | 0.48F | range: 0,2 |
+| `lod0_distance` | float | 16.0F | unit: m |
+| `lod1_distance` | float | 36.0F | unit: m |
+| `max_distance` | float | 78.0F | unit: m |
+| `wind_strength` | float | 1.0F | range: 0,4 |
+| `cast_shadow` | bool | true |  |
+| `receive_shadow` | bool | true |  |
+| `terrain_amplitude` | float | 0.0F | unit: m |
+| `terrain_frequency` | float | 0.08F |  |
+| `seed` | uint32_t | 1337 |  |
+| `culling_mask` | uint32_t | 4294967295 | bitmask |
+
 ### render.ImageAlign — enum
 
 | 值 | 数值 |
@@ -1577,6 +1608,12 @@ role: `physics_body3d`
 | `culling_mask` | uint32_t | 4294967295 | bitmask |
 | `priority` | int32_t | 0 |  |
 | `layer` | entity_ref | — | ref: RenderLayer, weak |
+| `shadow_cascades` | int32_t | 1 | range: 1,4 |
+| `shadow_resolution` | int32_t | 1024 | range: 256,2048 |
+| `shadow_split_lambda` | float | 0.65F | range: 0,1 |
+| `shadow_cascade_blend` | float | 0.15F | range: 0,0.5 |
+| `shadow_normal_bias` | float | 0.02F |  |
+| `shadow_fade_distance` | float | 0.15F | range: 0,0.5 |
 
 ### render.LightType — enum
 
@@ -1603,6 +1640,40 @@ role: `physics_body3d`
 | `Bevel` | 1 |
 | `Round` | 2 |
 
+### render.LodGroup — struct (变长（含动态成员）)
+
+| 字段 | 类型 | 默认值 | attrs |
+|------|------|--------|-------|
+| `enabled` | bool | true |  |
+| `mode` | LodMode | LodMode::Distance |  |
+| `levels` | LodLevel[] | — |  |
+| `cull_distance` | float | 0.0F | unit: m |
+| `cull_screen_height` | float | 0.0F | range: 0,1 |
+| `hysteresis` | float | 0.05F | range: 0,0.5 |
+| `bias` | float | 0.0F |  |
+| `forced_lod` | int32_t | -1 |  |
+| `crossfade_width` | float | 0.0F |  |
+| `shadow_lod_bias` | int32_t | 1 |  |
+| `active_lod` | int32_t | 0 | transient, readonly |
+
+### render.LodLevel — struct (变长（含动态成员）)
+
+| 字段 | 类型 | 默认值 | attrs |
+|------|------|--------|-------|
+| `mesh_path` | string |  |  |
+| `geometry` | MeshGeometry | MeshGeometry::Cube |  |
+| `geometry_size` | math.Vec3 | {1.2F, 1.2F, 1.2F} | unit: m |
+| `geometry_segments` | math.Vec3 | {32.0F, 16.0F, 8.0F} |  |
+| `max_distance` | float | 20.0F | unit: m |
+| `min_screen_height` | float | 0.15F | range: 0,1 |
+
+### render.LodMode — enum
+
+| 值 | 数值 |
+|----|------|
+| `Distance` | 0 |
+| `ScreenSize` | 1 |
+
 ### render.MeshGeometry — enum
 
 | 值 | 数值 |
@@ -1614,6 +1685,7 @@ role: `physics_body3d`
 | `Cone` | 4 |
 | `Torus` | 5 |
 | `Capsule` | 6 |
+| `HeightField` | 7 |
 
 ### render.MeshRenderer — struct (变长（含动态成员）)
 
@@ -1640,6 +1712,9 @@ role: `physics_body3d`
 | `geometry_size` | math.Vec3 | {1.2F, 1.2F, 1.2F} | unit: m |
 | `geometry_segments` | math.Vec3 | {32.0F, 16.0F, 8.0F} |  |
 | `frustum_culled` | bool | true |  |
+| `max_draw_distance` | float | 0.0F | unit: m |
+| `occluder` | bool | false |  |
+| `occlusion_culled` | bool | true |  |
 
 ### render.MotionStreak — struct (变长（含动态成员）)
 
@@ -1720,6 +1795,14 @@ role: `physics_body3d`
 | `Center` | 1 |
 | `BottomCenter` | 2 |
 | `Custom` | 3 |
+
+### render.PrecipitationType — enum
+
+| 值 | 数值 |
+|----|------|
+| `None` | 0 |
+| `Rain` | 1 |
+| `Snow` | 2 |
 
 ### render.ProbeShape — enum
 
@@ -2032,6 +2115,53 @@ role: `ui_text`
 | `modulate` | math.Color | — |  |
 | `z_index` | int32_t | 0 |  |
 | `collision_source` | asset_ref<TileSet> | — | ref: TileSet, deprecated |
+
+### render.Weather — struct (116B)
+
+| 字段 | 类型 | 默认值 | attrs |
+|------|------|--------|-------|
+| `enabled` | bool | true |  |
+| `preset` | WeatherPreset | WeatherPreset::Clear |  |
+| `priority` | int32_t | 0 |  |
+| `time_of_day` | float | 10.5F | range: 0,24 |
+| `time_speed` | float | 0.0F |  |
+| `sun_azimuth` | float | 35.0F | unit: deg |
+| `auto_sun_light` | bool | true |  |
+| `procedural_sky` | bool | true |  |
+| `cloud_coverage` | float | 0.32F | range: 0,1 |
+| `cloud_density` | float | 1.0F | range: 0,2 |
+| `cloud_speed` | float | 0.8F |  |
+| `cloud_altitude` | float | 120.0F | unit: m |
+| `wind_direction` | math.Vec2 | {1.0F, 0.35F} |  |
+| `wind_speed` | float | 2.8F | unit: m/s |
+| `wind_gust_strength` | float | 0.65F |  |
+| `wind_gust_frequency` | float | 0.45F |  |
+| `wind_turbulence` | float | 0.5F |  |
+| `precipitation_type` | PrecipitationType | PrecipitationType::None |  |
+| `precipitation_intensity` | float | 0.0F | range: 0,1 |
+| `precipitation_area` | float | 24.0F | unit: m |
+| `precipitation_height` | float | 16.0F | unit: m |
+| `lightning_enabled` | bool | false |  |
+| `lightning_frequency` | float | 0.22F |  |
+| `wetness` | float | 0.0F | range: 0,1 |
+| `snow_coverage` | float | 0.0F | range: 0,1 |
+| `fog_height` | float | 0.0F | unit: m |
+| `fog_height_falloff` | float | 0.0F |  |
+| `fog_inscatter` | float | 0.45F | range: 0,2 |
+| `transition_time` | float | 2.0F | unit: s |
+
+### render.WeatherPreset — enum
+
+| 值 | 数值 |
+|----|------|
+| `Clear` | 0 |
+| `Cloudy` | 1 |
+| `Overcast` | 2 |
+| `Rain` | 3 |
+| `Storm` | 4 |
+| `Snow` | 5 |
+| `Foggy` | 6 |
+| `Custom` | 7 |
 
 ## scene（9） · `world/scene.yaml`
 

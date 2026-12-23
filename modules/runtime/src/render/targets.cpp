@@ -242,17 +242,22 @@ void Engine::sync_render_textures() {
 
 void Engine::setup_3d() {
     has_3d = false;
+    has_grass_fields = false;
     pick_cam_valid = false;      /* 新场景：等第一帧 extract_3d 写入相机后再允许拾取 */
     if (!scene) return;
-    int n_cam = 0, n_mesh = 0, n_light = 0;
+    int n_cam = 0, n_mesh = 0, n_light = 0, n_grass = 0, n_weather = 0;
     for (auto& kv : scene->nodes) {
         SceneNode& node = kv.second;
         if (component<render::Camera3D>(node)) ++n_cam;
         if (component<render::MeshRenderer>(node)) ++n_mesh;
         if (component<render::Light>(node)) ++n_light;
+        if (component<render::GrassField>(node)) ++n_grass;
+        if (component<render::Weather>(node)) ++n_weather;
     }
-    if (!n_cam && !n_mesh) return;
+    if (!n_cam && !n_mesh && !n_grass && !n_weather) return;
     has_3d = true;
+    has_grass_fields = n_grass > 0;
+    weather_sync_from_scene(true);
     if (cube_mesh < 0 && rapi && rself && rapi->create_mesh) {
         std::vector<float> verts;
         std::vector<uint32_t> indices;
@@ -633,11 +638,17 @@ void Engine::render_camera_textures(const std::vector<mq_renderer_item>& draws,
             std::vector<mq_renderer_light> l3;
             std::vector<mq_renderer_pbr_material> m3;
             std::vector<mq_renderer_draw3d> d3;
+            std::vector<mq_renderer_draw3d_ext> de3;
             std::vector<mq_renderer_skin> s3;
             std::vector<float> mw3;
             std::vector<mq_renderer_particle> p3;
             std::vector<mq_renderer_particle_system> ps3;
-            extract_3d(rt.width, rt.height, v3, l3, m3, d3, s3, mw3, p3, ps3, rt.entity, false);
+            std::vector<mq_renderer_grass_field> gf3;
+            mq_renderer_csm csm3{};
+            float small_px3 = 0.0F;
+            int32_t occ3 = 0;
+            extract_3d(rt.width, rt.height, v3, l3, m3, d3, de3, s3, mw3, p3, ps3, gf3, csm3,
+                       &small_px3, &occ3, rt.entity, false);
             if (v3.empty()) continue;
             if (rt.include_ui) {
                 for (const auto& item : draws) if (item.layer == 1) target_items.push_back(item);
@@ -649,6 +660,13 @@ void Engine::render_camera_textures(const std::vector<mq_renderer_item>& draws,
             fr.lights = l3.data(); fr.light_count = (uint32_t)l3.size();
             fr.materials = m3.data(); fr.material_count = (uint32_t)m3.size();
             fr.draws = d3.data(); fr.draw_count = (uint32_t)d3.size();
+            fr.draw_exts = de3.empty() ? nullptr : de3.data();
+            fr.draw_ext_count = (uint32_t)de3.size();
+            fr.csm = csm3;
+            fr.small_feature_cull_px = small_px3;
+            fr.occlusion_culling = occ3;
+            fr.grass_fields = gf3.empty() ? nullptr : gf3.data();
+            fr.grass_field_count = (uint32_t)gf3.size();
             fr.skins = s3.data(); fr.skin_count = (uint32_t)s3.size();
             fr.morph_weights = mw3.empty() ? nullptr : mw3.data();
             fr.morph_weight_count = (uint32_t)(mw3.size() / 8u);
@@ -662,6 +680,7 @@ void Engine::render_camera_textures(const std::vector<mq_renderer_item>& draws,
             fr.views2d = nullptr; fr.view2d_count = 0;
             fr.passes = passes.data(); fr.pass_count = (uint32_t)passes.size();
             fill_frame_environment(fr);
+            fill_weather(fr);
             const int32_t rc = rapi->render_to_texture(rself, rt.handle, &fr);
             if (rc != 0) { std::print(stderr, "runtime: RenderTexture '{}' 3D render rc={}\n", rt.uri, rc); continue; }
         }

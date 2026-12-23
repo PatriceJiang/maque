@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "generated_by": "parser.js",
-  "type_count": 268,
-  "api_count": 418,
+  "type_count": 275,
+  "api_count": 433,
   "control_count": 64,
   "callback_count": 12,
   "module_count": 29,
@@ -8013,7 +8013,7 @@
       "namespace": "render",
       "kind": "struct",
       "type_id": 3639452981,
-      "size": 76,
+      "size": 84,
       "align": 4,
       "pod": true,
       "has_dynamic": false,
@@ -8140,6 +8140,26 @@
           "type_id": 0,
           "count": 0,
           "offset": 72,
+          "attrs": {}
+        },
+        {
+          "name": "small_feature_cull_px",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 76,
+          "attrs": {
+            "unit": "px"
+          }
+        },
+        {
+          "name": "occlusion_culling",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 80,
           "attrs": {}
         }
       ]
@@ -8634,6 +8654,278 @@
       "fields": []
     },
     {
+      "name": "render.GrassField",
+      "namespace": "render",
+      "kind": "struct",
+      "type_id": 627106075,
+      "size": 144,
+      "align": 4,
+      "pod": true,
+      "has_dynamic": false,
+      "source": "render/render.yaml",
+      "fields": [
+        {
+          "name": "enabled",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 0,
+          "attrs": {}
+        },
+        {
+          "name": "area_size",
+          "type": "math.Vec2",
+          "kind": "struct",
+          "type_id": 1876288095,
+          "count": 0,
+          "offset": 4,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "chunk_size",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 12,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "density",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 16,
+          "attrs": {}
+        },
+        {
+          "name": "max_blades",
+          "type": "uint32_t",
+          "kind": "u32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 20,
+          "attrs": {
+            "range": [
+              64,
+              262144
+            ]
+          }
+        },
+        {
+          "name": "blade_width",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 24,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "blade_height",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 28,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "blade_height_var",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 32,
+          "attrs": {
+            "range": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "name": "blade_curvature",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 36,
+          "attrs": {
+            "range": [
+              0,
+              1.5
+            ]
+          }
+        },
+        {
+          "name": "base_color",
+          "type": "math.Color",
+          "kind": "struct",
+          "type_id": 2997158578,
+          "count": 0,
+          "offset": 40,
+          "attrs": {}
+        },
+        {
+          "name": "tip_color",
+          "type": "math.Color",
+          "kind": "struct",
+          "type_id": 2997158578,
+          "count": 0,
+          "offset": 56,
+          "attrs": {}
+        },
+        {
+          "name": "dry_color",
+          "type": "math.Color",
+          "kind": "struct",
+          "type_id": 2997158578,
+          "count": 0,
+          "offset": 72,
+          "attrs": {}
+        },
+        {
+          "name": "subsurface_color",
+          "type": "math.Color",
+          "kind": "struct",
+          "type_id": 2997158578,
+          "count": 0,
+          "offset": 88,
+          "attrs": {}
+        },
+        {
+          "name": "subsurface_strength",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 104,
+          "attrs": {
+            "range": [
+              0,
+              2
+            ]
+          }
+        },
+        {
+          "name": "lod0_distance",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 108,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "lod1_distance",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 112,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "max_distance",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 116,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "wind_strength",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 120,
+          "attrs": {
+            "range": [
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "name": "cast_shadow",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 124,
+          "attrs": {}
+        },
+        {
+          "name": "receive_shadow",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 125,
+          "attrs": {}
+        },
+        {
+          "name": "terrain_amplitude",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 128,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "terrain_frequency",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 132,
+          "attrs": {}
+        },
+        {
+          "name": "seed",
+          "type": "uint32_t",
+          "kind": "u32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 136,
+          "attrs": {}
+        },
+        {
+          "name": "culling_mask",
+          "type": "uint32_t",
+          "kind": "u32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 140,
+          "attrs": {
+            "bitmask": true
+          }
+        }
+      ]
+    },
+    {
       "name": "render.ImageAlign",
       "namespace": "render",
       "kind": "enum",
@@ -8822,6 +9114,85 @@
             "ref": "RenderLayer",
             "weak": true
           }
+        },
+        {
+          "name": "shadow_cascades",
+          "type": "int32_t",
+          "kind": "i32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "range": [
+              1,
+              4
+            ]
+          }
+        },
+        {
+          "name": "shadow_resolution",
+          "type": "int32_t",
+          "kind": "i32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "range": [
+              256,
+              2048
+            ]
+          }
+        },
+        {
+          "name": "shadow_split_lambda",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "range": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "name": "shadow_cascade_blend",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "range": [
+              0,
+              0.5
+            ]
+          }
+        },
+        {
+          "name": "shadow_normal_bias",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "shadow_fade_distance",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "range": [
+              0,
+              0.5
+            ]
+          }
         }
       ]
     },
@@ -8911,6 +9282,232 @@
       "fields": []
     },
     {
+      "name": "render.LodGroup",
+      "namespace": "render",
+      "kind": "struct",
+      "type_id": 2529827711,
+      "size": null,
+      "align": null,
+      "pod": false,
+      "has_dynamic": true,
+      "source": "render/render.yaml",
+      "fields": [
+        {
+          "name": "enabled",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "mode",
+          "type": "LodMode",
+          "kind": "enum",
+          "type_id": 164108687,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "levels",
+          "type": "LodLevel[]",
+          "kind": "array_dyn",
+          "type_id": 525188690,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "cull_distance",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "cull_screen_height",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "range": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "name": "hysteresis",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "range": [
+              0,
+              0.5
+            ]
+          }
+        },
+        {
+          "name": "bias",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "forced_lod",
+          "type": "int32_t",
+          "kind": "i32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "crossfade_width",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "shadow_lod_bias",
+          "type": "int32_t",
+          "kind": "i32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "active_lod",
+          "type": "int32_t",
+          "kind": "i32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "readonly": true,
+            "transient": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "render.LodLevel",
+      "namespace": "render",
+      "kind": "struct",
+      "type_id": 525188690,
+      "size": null,
+      "align": null,
+      "pod": false,
+      "has_dynamic": true,
+      "source": "render/render.yaml",
+      "fields": [
+        {
+          "name": "mesh_path",
+          "type": "string",
+          "kind": "string",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "geometry",
+          "type": "MeshGeometry",
+          "kind": "enum",
+          "type_id": 488514272,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "geometry_size",
+          "type": "math.Vec3",
+          "kind": "struct",
+          "type_id": 1859510476,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "geometry_segments",
+          "type": "math.Vec3",
+          "kind": "struct",
+          "type_id": 1859510476,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "max_distance",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "min_screen_height",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "range": [
+              0,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "render.LodMode",
+      "namespace": "render",
+      "kind": "enum",
+      "type_id": 164108687,
+      "size": 4,
+      "align": 4,
+      "pod": true,
+      "has_dynamic": false,
+      "source": "render/render.yaml",
+      "underlying": "int32_t",
+      "values": [
+        {
+          "name": "Distance",
+          "value": 0
+        },
+        {
+          "name": "ScreenSize",
+          "value": 1
+        }
+      ],
+      "fields": []
+    },
+    {
       "name": "render.MeshGeometry",
       "namespace": "render",
       "kind": "enum",
@@ -8949,6 +9546,10 @@
         {
           "name": "Capsule",
           "value": 6
+        },
+        {
+          "name": "HeightField",
+          "value": 7
         }
       ],
       "fields": []
@@ -9159,6 +9760,35 @@
         },
         {
           "name": "frustum_culled",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "max_draw_distance",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "occluder",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "occlusion_culled",
           "type": "bool",
           "kind": "bool",
           "type_id": 0,
@@ -9715,6 +10345,33 @@
         {
           "name": "Custom",
           "value": 3
+        }
+      ],
+      "fields": []
+    },
+    {
+      "name": "render.PrecipitationType",
+      "namespace": "render",
+      "kind": "enum",
+      "type_id": 1881030556,
+      "size": 4,
+      "align": 4,
+      "pod": true,
+      "has_dynamic": false,
+      "source": "render/render.yaml",
+      "underlying": "int32_t",
+      "values": [
+        {
+          "name": "None",
+          "value": 0
+        },
+        {
+          "name": "Rain",
+          "value": 1
+        },
+        {
+          "name": "Snow",
+          "value": 2
         }
       ],
       "fields": []
@@ -11597,6 +12254,376 @@
           }
         }
       ]
+    },
+    {
+      "name": "render.Weather",
+      "namespace": "render",
+      "kind": "struct",
+      "type_id": 3773047855,
+      "size": 116,
+      "align": 4,
+      "pod": true,
+      "has_dynamic": false,
+      "source": "render/render.yaml",
+      "fields": [
+        {
+          "name": "enabled",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 0,
+          "attrs": {}
+        },
+        {
+          "name": "preset",
+          "type": "WeatherPreset",
+          "kind": "enum",
+          "type_id": 2540275448,
+          "count": 0,
+          "offset": 4,
+          "attrs": {}
+        },
+        {
+          "name": "priority",
+          "type": "int32_t",
+          "kind": "i32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 8,
+          "attrs": {}
+        },
+        {
+          "name": "time_of_day",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 12,
+          "attrs": {
+            "range": [
+              0,
+              24
+            ]
+          }
+        },
+        {
+          "name": "time_speed",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 16,
+          "attrs": {}
+        },
+        {
+          "name": "sun_azimuth",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 20,
+          "attrs": {
+            "unit": "deg"
+          }
+        },
+        {
+          "name": "auto_sun_light",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 24,
+          "attrs": {}
+        },
+        {
+          "name": "procedural_sky",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 25,
+          "attrs": {}
+        },
+        {
+          "name": "cloud_coverage",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 28,
+          "attrs": {
+            "range": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "name": "cloud_density",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 32,
+          "attrs": {
+            "range": [
+              0,
+              2
+            ]
+          }
+        },
+        {
+          "name": "cloud_speed",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 36,
+          "attrs": {}
+        },
+        {
+          "name": "cloud_altitude",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 40,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "wind_direction",
+          "type": "math.Vec2",
+          "kind": "struct",
+          "type_id": 1876288095,
+          "count": 0,
+          "offset": 44,
+          "attrs": {}
+        },
+        {
+          "name": "wind_speed",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 52,
+          "attrs": {
+            "unit": "m/s"
+          }
+        },
+        {
+          "name": "wind_gust_strength",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 56,
+          "attrs": {}
+        },
+        {
+          "name": "wind_gust_frequency",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 60,
+          "attrs": {}
+        },
+        {
+          "name": "wind_turbulence",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 64,
+          "attrs": {}
+        },
+        {
+          "name": "precipitation_type",
+          "type": "PrecipitationType",
+          "kind": "enum",
+          "type_id": 1881030556,
+          "count": 0,
+          "offset": 68,
+          "attrs": {}
+        },
+        {
+          "name": "precipitation_intensity",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 72,
+          "attrs": {
+            "range": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "name": "precipitation_area",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 76,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "precipitation_height",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 80,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "lightning_enabled",
+          "type": "bool",
+          "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": 84,
+          "attrs": {}
+        },
+        {
+          "name": "lightning_frequency",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 88,
+          "attrs": {}
+        },
+        {
+          "name": "wetness",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 92,
+          "attrs": {
+            "range": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "name": "snow_coverage",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 96,
+          "attrs": {
+            "range": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "name": "fog_height",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 100,
+          "attrs": {
+            "unit": "m"
+          }
+        },
+        {
+          "name": "fog_height_falloff",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 104,
+          "attrs": {}
+        },
+        {
+          "name": "fog_inscatter",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 108,
+          "attrs": {
+            "range": [
+              0,
+              2
+            ]
+          }
+        },
+        {
+          "name": "transition_time",
+          "type": "float",
+          "kind": "f32",
+          "type_id": 0,
+          "count": 0,
+          "offset": 112,
+          "attrs": {
+            "unit": "s"
+          }
+        }
+      ]
+    },
+    {
+      "name": "render.WeatherPreset",
+      "namespace": "render",
+      "kind": "enum",
+      "type_id": 2540275448,
+      "size": 4,
+      "align": 4,
+      "pod": true,
+      "has_dynamic": false,
+      "source": "render/render.yaml",
+      "underlying": "int32_t",
+      "values": [
+        {
+          "name": "Clear",
+          "value": 0
+        },
+        {
+          "name": "Cloudy",
+          "value": 1
+        },
+        {
+          "name": "Overcast",
+          "value": 2
+        },
+        {
+          "name": "Rain",
+          "value": 3
+        },
+        {
+          "name": "Storm",
+          "value": 4
+        },
+        {
+          "name": "Snow",
+          "value": 5
+        },
+        {
+          "name": "Foggy",
+          "value": 6
+        },
+        {
+          "name": "Custom",
+          "value": 7
+        }
+      ],
+      "fields": []
     },
     {
       "name": "scene.Active",
@@ -25940,6 +26967,269 @@
       "returns": "float",
       "ctx": true,
       "doc": "当前粒子数（-1=无 ParticleField3D）",
+      "manual": null
+    },
+    {
+      "name": "host.weather_set_preset",
+      "namespace": "host",
+      "fn": "weather_set_preset",
+      "global": true,
+      "args": [
+        {
+          "name": "preset",
+          "type": "float"
+        },
+        {
+          "name": "transition",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数）",
+      "manual": null
+    },
+    {
+      "name": "host.weather_set_time",
+      "namespace": "host",
+      "fn": "weather_set_time",
+      "global": true,
+      "args": [
+        {
+          "name": "hour",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "设置昼夜时刻（0..24 小时）",
+      "manual": null
+    },
+    {
+      "name": "host.weather_get_time",
+      "namespace": "host",
+      "fn": "weather_get_time",
+      "global": true,
+      "args": [],
+      "returns": "float",
+      "ctx": true,
+      "doc": "获取当前昼夜时刻（0..24 小时）",
+      "manual": null
+    },
+    {
+      "name": "host.weather_set_wind",
+      "namespace": "host",
+      "fn": "weather_set_wind",
+      "global": true,
+      "args": [
+        {
+          "name": "dir_x",
+          "type": "float"
+        },
+        {
+          "name": "dir_z",
+          "type": "float"
+        },
+        {
+          "name": "speed",
+          "type": "float"
+        },
+        {
+          "name": "gust",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "设置全局风场（水平方向 XZ、风速 m/s、阵风强度）",
+      "manual": null
+    },
+    {
+      "name": "host.weather_set_rain",
+      "namespace": "host",
+      "fn": "weather_set_rain",
+      "global": true,
+      "args": [
+        {
+          "name": "intensity",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "设置降雨强度（0..1）",
+      "manual": null
+    },
+    {
+      "name": "host.weather_set_snow",
+      "namespace": "host",
+      "fn": "weather_set_snow",
+      "global": true,
+      "args": [
+        {
+          "name": "intensity",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "设置降雪强度（0..1）",
+      "manual": null
+    },
+    {
+      "name": "host.weather_trigger_lightning",
+      "namespace": "host",
+      "fn": "weather_trigger_lightning",
+      "global": true,
+      "args": [],
+      "returns": "float",
+      "ctx": true,
+      "doc": "触发一次即时雷暴闪电脉冲",
+      "manual": null
+    },
+    {
+      "name": "host.weather_get_wetness",
+      "namespace": "host",
+      "fn": "weather_get_wetness",
+      "global": true,
+      "args": [],
+      "returns": "float",
+      "ctx": true,
+      "doc": "获取当前表面湿润度（0..1）",
+      "manual": null
+    },
+    {
+      "name": "host.weather_get_snow",
+      "namespace": "host",
+      "fn": "weather_get_snow",
+      "global": true,
+      "args": [],
+      "returns": "float",
+      "ctx": true,
+      "doc": "获取当前积雪覆盖度（0..1）",
+      "manual": null
+    },
+    {
+      "name": "host.grass_set_interactor",
+      "namespace": "host",
+      "fn": "grass_set_interactor",
+      "global": true,
+      "args": [
+        {
+          "name": "slot",
+          "type": "float"
+        },
+        {
+          "name": "x",
+          "type": "float"
+        },
+        {
+          "name": "y",
+          "type": "float"
+        },
+        {
+          "name": "z",
+          "type": "float"
+        },
+        {
+          "name": "radius",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "设置草地交互压弯球（slot 0..7；radius<=0 清除该槽）",
+      "manual": null
+    },
+    {
+      "name": "host.grass_clear_interactors",
+      "namespace": "host",
+      "fn": "grass_clear_interactors",
+      "global": true,
+      "args": [],
+      "returns": "void",
+      "ctx": true,
+      "doc": "清空全部草地交互压弯球",
+      "manual": null
+    },
+    {
+      "name": "host.terrain_height_at",
+      "namespace": "host",
+      "fn": "terrain_height_at",
+      "global": true,
+      "args": [
+        {
+          "name": "x",
+          "type": "float"
+        },
+        {
+          "name": "z",
+          "type": "float"
+        },
+        {
+          "name": "amplitude",
+          "type": "float"
+        },
+        {
+          "name": "frequency",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "查询与 HeightField/GrassField 共享的确定性程序化地形高度 Y",
+      "manual": null
+    },
+    {
+      "name": "host.render3d_stat",
+      "namespace": "host",
+      "fn": "render3d_stat",
+      "global": true,
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "查询上一帧 3D 剔除/CSM/Hi-Z/草地统计（total/rendered/layer/distance/frustum/small/occlusion/shadow_draws/shadow_culled/csm_cascades/hiz/grass_chunks_total/grass_chunks_vis/grass_blades/occluders）",
+      "manual": null
+    },
+    {
+      "name": "host.lod_get_active",
+      "namespace": "host",
+      "fn": "lod_get_active",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "查询节点 render.LodGroup 当前激活的 LOD 级（-1=被距离/尺寸剔除或无组件）",
+      "manual": null
+    },
+    {
+      "name": "host.lod_set_force",
+      "namespace": "host",
+      "fn": "lod_set_force",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "level",
+          "type": "float"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动）",
       "manual": null
     }
   ],

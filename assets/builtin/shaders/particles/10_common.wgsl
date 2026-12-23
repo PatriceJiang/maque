@@ -55,7 +55,10 @@ fn particle_emit(vi: u32, pos_size: vec4f, color: vec4f, misc: vec4f, y_locked: 
   // 面内旋转（misc.x，弧度）：只转 quad 的两个局部轴，不影响世界位置。
   let cr = cos(misc.x);
   let sr = sin(misc.x);
-  let local = vec2f(corner.x * cr - corner.y * sr, corner.x * sr + corner.y * cr);
+  // plans/39：misc.z = 纵向拉伸倍率（>0 时用于雨丝沿下落/风向拉伸为细长雨线；0 = 等比 1:1 保持旧行为）。
+  let sy = select(1.0, misc.z, misc.z > 0.01);
+  let scaled = vec2f(corner.x, corner.y * sy);
+  let local = vec2f(scaled.x * cr - scaled.y * sr, scaled.x * sr + scaled.y * cr);
   // pos_size.w = 世界直径 → 半边长 × 0.5。
   let world = pos_size.xyz + (right * local.x + up * local.y) * (pos_size.w * 0.5);
   var e: PEmit;

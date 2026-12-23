@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **418** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
+统计：脚本 API **433** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -461,6 +461,21 @@
 | `imgui_last_cmd_count` | — | float | ctx · 上一帧导出的绘制命令数（0 = 面板没画东西） |
 | `particles3d_upload` | id: float, data: bytes | bytes | ctx · 上传粒子数据（返回空 bytes；用 particles3d_count 查数量） |
 | `particles3d_count` | id: float | float | ctx · 当前粒子数（-1=无 ParticleField3D） |
+| `weather_set_preset` | preset: float, transition: float | float | ctx · 切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数） |
+| `weather_set_time` | hour: float | float | ctx · 设置昼夜时刻（0..24 小时） |
+| `weather_get_time` | — | float | ctx · 获取当前昼夜时刻（0..24 小时） |
+| `weather_set_wind` | dir_x: float, dir_z: float, speed: float, gust: float | float | ctx · 设置全局风场（水平方向 XZ、风速 m/s、阵风强度） |
+| `weather_set_rain` | intensity: float | float | ctx · 设置降雨强度（0..1） |
+| `weather_set_snow` | intensity: float | float | ctx · 设置降雪强度（0..1） |
+| `weather_trigger_lightning` | — | float | ctx · 触发一次即时雷暴闪电脉冲 |
+| `weather_get_wetness` | — | float | ctx · 获取当前表面湿润度（0..1） |
+| `weather_get_snow` | — | float | ctx · 获取当前积雪覆盖度（0..1） |
+| `grass_set_interactor` | slot: float, x: float, y: float, z: float, radius: float | float | ctx · 设置草地交互压弯球（slot 0..7；radius<=0 清除该槽） |
+| `grass_clear_interactors` | — | void | ctx · 清空全部草地交互压弯球 |
+| `terrain_height_at` | x: float, z: float, amplitude: float, frequency: float | float | ctx · 查询与 HeightField/GrassField 共享的确定性程序化地形高度 Y |
+| `render3d_stat` | kind: string | float | ctx · 查询上一帧 3D 剔除/CSM/Hi-Z/草地统计（total/rendered/layer/distance/frustum/small/occlusion/shadow_draws/shadow_culled/csm_cascades/hiz/grass_chunks_total/grass_chunks_vis/grass_blades/occluders） |
+| `lod_get_active` | id: float | float | ctx · 查询节点 render.LodGroup 当前激活的 LOD 级（-1=被距离/尺寸剔除或无组件） |
+| `lod_set_force` | id: float, level: float | float | ctx · 强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动） |
 
 ## 2. 控制面方法（control_list，AI/MCP）
 
@@ -584,7 +599,13 @@ JSON-RPC（`{"jsonrpc":"2.0","id":N,"method":"<方法>","params":{…}}`）；
 - `shader_graph_sprite`：passes: const mq_renderer_shader_graph_pass*, pass_count: uint32_t, z: int32_t, x: float, y: float, half_w: float, half_h: float, rotation: float, a: float
 - `particle`：pos_size: float[4], color: float[4], misc: float[4]
 - `particle_system`：texture: int32_t, blend: int32_t, facing: int32_t, flags: int32_t, first: uint32_t, count: uint32_t, layer: int32_t, pad: int32_t
-- `frame3d`：width: int32_t, height: int32_t, views: const mq_renderer_view3d*, view_count: uint32_t, lights: const mq_renderer_light*, light_count: uint32_t, materials: const mq_renderer_pbr_material*, material_count: uint32_t, draws: const mq_renderer_draw3d*, draw_count: uint32_t, env: mq_renderer_environment, post: mq_renderer_post, items: const mq_renderer_item*, item_count: uint32_t, meshes: const mq_renderer_mesh*, mesh_count: uint32_t, views2d: const mq_renderer_view*, view2d_count: uint32_t, bg: float[4], msaa_samples: int32_t, out: uint8_t*, out_size: uint32_t, passes: const mq_renderer_shader_pass*, pass_count: uint32_t, skins: const mq_renderer_skin*, skin_count: uint32_t, present_x: int32_t, present_y: int32_t, present_w: int32_t, present_h: int32_t, render_mode: int32_t, present_after_readback: int32_t, shader_sprites: const mq_renderer_shader_sprite*, shader_sprite_count: uint32_t, graph_passes: const mq_renderer_shader_graph_pass*, graph_pass_count: uint32_t, graph_sprites: const mq_renderer_shader_graph_sprite*, graph_sprite_count: uint32_t, masks: const mq_renderer_mask*, mask_count: uint32_t, atmosphere: mq_renderer_atmosphere, morph_weights: const float*, morph_weight_count: uint32_t, particles: const mq_renderer_particle*, particle_count: uint32_t, particle_systems: const mq_renderer_particle_system*, particle_system_count: uint32_t
+- `csm`：cascade_count: int32_t, resolution: int32_t, split_lambda: float, max_distance: float, cascade_blend: float, normal_bias: float, fade_ratio: float, bias: float, debug_vis: int32_t, pad: int32_t
+- `draw3d_ext`：max_distance: float, lod_fade: float, shadow_mesh: int32_t, cull_flags: int32_t
+- `weather`：enabled: int32_t, procedural_sky: int32_t, time: float, time_of_day: float, sun_dir: float[3], sun_elevation: float, cloud_coverage: float, cloud_density: float, cloud_speed: float, cloud_altitude: float, wind_dir: float[2], wind_speed: float, wind_gust: float, wind_gust_freq: float, wind_turbulence: float, wetness: float, snow_coverage: float, lightning_flash: float, fog_height: float, fog_height_falloff: float, fog_inscatter: float, sky_tint: float[3], pad0: float
+- `grass_interactor`：pos_radius: float[4]
+- `grass_field`：center: float[3], area_x: float, area_z: float, chunk_size: float, density: float, max_blades: uint32_t, blade_width: float, blade_height: float, blade_height_var: float, blade_curvature: float, base_color: float[4], tip_color: float[4], dry_color: float[4], subsurface_color: float[4], subsurface_strength: float, lod0_distance: float, lod1_distance: float, max_distance: float, wind_strength: float, terrain_amplitude: float, terrain_frequency: float, seed: uint32_t, flags: int32_t, layer: int32_t, interactor_count: uint32_t, interactors: mq_renderer_grass_interactor[8]
+- `cull_stats`：struct_size: uint32_t, total_draws: uint32_t, rendered_draws: uint32_t, layer_culled: uint32_t, distance_culled: uint32_t, frustum_culled: uint32_t, small_culled: uint32_t, occlusion_culled: uint32_t, shadow_draws: uint32_t, shadow_culled: uint32_t, csm_cascades: uint32_t, hiz_active: uint32_t, grass_chunks_total: uint32_t, grass_chunks_visible: uint32_t, grass_blades_total: uint32_t, occluder_count: uint32_t
+- `frame3d`：width: int32_t, height: int32_t, views: const mq_renderer_view3d*, view_count: uint32_t, lights: const mq_renderer_light*, light_count: uint32_t, materials: const mq_renderer_pbr_material*, material_count: uint32_t, draws: const mq_renderer_draw3d*, draw_count: uint32_t, env: mq_renderer_environment, post: mq_renderer_post, items: const mq_renderer_item*, item_count: uint32_t, meshes: const mq_renderer_mesh*, mesh_count: uint32_t, views2d: const mq_renderer_view*, view2d_count: uint32_t, bg: float[4], msaa_samples: int32_t, out: uint8_t*, out_size: uint32_t, passes: const mq_renderer_shader_pass*, pass_count: uint32_t, skins: const mq_renderer_skin*, skin_count: uint32_t, present_x: int32_t, present_y: int32_t, present_w: int32_t, present_h: int32_t, render_mode: int32_t, present_after_readback: int32_t, shader_sprites: const mq_renderer_shader_sprite*, shader_sprite_count: uint32_t, graph_passes: const mq_renderer_shader_graph_pass*, graph_pass_count: uint32_t, graph_sprites: const mq_renderer_shader_graph_sprite*, graph_sprite_count: uint32_t, masks: const mq_renderer_mask*, mask_count: uint32_t, atmosphere: mq_renderer_atmosphere, morph_weights: const float*, morph_weight_count: uint32_t, particles: const mq_renderer_particle*, particle_count: uint32_t, particle_systems: const mq_renderer_particle_system*, particle_system_count: uint32_t, csm: mq_renderer_csm, draw_exts: const mq_renderer_draw3d_ext*, draw_ext_count: uint32_t, small_feature_cull_px: float, occlusion_culling: int32_t, weather: mq_renderer_weather, grass_fields: const mq_renderer_grass_field*, grass_field_count: uint32_t
 - `render_texture_desc`：struct_size: uint32_t, width: int32_t, height: int32_t, pixel_format: int32_t, filter: int32_t, wrap_u: int32_t, wrap_v: int32_t, clear_color: float[4]
 - `resource_usage`：struct_size: uint32_t, texture_bytes: uint64_t, buffer_bytes: uint64_t, other_bytes: uint64_t
 
@@ -619,6 +640,7 @@ JSON-RPC（`{"jsonrpc":"2.0","id":N,"method":"<方法>","params":{…}}`）；
 | `destroy_shader_graph_pass` | self: self, id: int32_t | void |
 | `create_shader_graph_target` | self: self, w: int32_t, h: int32_t, out_id: int32_t* | int32_t |
 | `last_2d_batches` | self: self | uint32_t |
+| `last_3d_stats` | self: self, out: mq_renderer_cull_stats* | int32_t |
 
 ## 5. 模块 C ABI（module_abi）
 

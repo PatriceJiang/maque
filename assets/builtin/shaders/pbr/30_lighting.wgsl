@@ -70,7 +70,7 @@ fn light_standard(s: Surface, f0: vec3f, n_cc: vec3f, cc_factor: f32, cc_roughne
     }
     var shade = 1.0;
     if (li == 0) {
-      shade = shadow_factor(s.w, ndl);
+      shade = shadow_factor(s.w, s.n, ndl);
     }
     let hv = normalize(v + dir);
     let ndh = max(dot(s.n, hv), 0.0);
@@ -174,7 +174,7 @@ fn light_lambert(s: Surface, env_intensity: f32) -> vec3f {
     }
     var shade = 1.0;
     if (li == 0) {
-      shade = shadow_factor(s.w, ndl);
+      shade = shadow_factor(s.w, s.n, ndl);
     }
     color = color + (s.base / PI) * L.color.rgb * ndl * atten * shade;
   }
@@ -217,7 +217,7 @@ fn light_phong(s: Surface, spec_color: vec3f, shininess: f32, env_intensity: f32
     }
     var shade = 1.0;
     if (li == 0) {
-      shade = shadow_factor(s.w, ndl);
+      shade = shadow_factor(s.w, s.n, ndl);
     }
     let hv = normalize(v + dir);
     let spec = spec_color * pow(max(dot(s.n, hv), 0.0), sh) * (sh + 8.0) / (8.0 * PI);
@@ -268,7 +268,7 @@ fn light_toon(s: Surface, steps: i32, has_gradient: bool, env_intensity: f32) ->
     }
     var shade = 1.0;
     if (li == 0) {
-      shade = shadow_factor(s.w, ndl);
+      shade = shadow_factor(s.w, s.n, ndl);
     }
     color = color + (s.base / PI) * L.color.rgb * lit * atten * shade;
   }

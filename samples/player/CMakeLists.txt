@@ -316,6 +316,13 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
              "${CMAKE_SOURCE_DIR}/scenes/cull/cull.scn"
              "${CMAKE_CURRENT_BINARY_DIR}/cull_e2e")
     set_tests_properties(cull_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+
+    # 3D 草地 + 天气系统 + 4 级 CSM + LOD + 多维 Culling 综合端到端回归（plans/39）
+    add_test(NAME nature_e2e COMMAND "${MAQUE_BASH}" "${CMAKE_SOURCE_DIR}/tests/nature_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/nature/meadow.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/nature_e2e")
+    set_tests_properties(nature_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
 endif()
 
 # 静态网格合并（plans/36 内容管线）：TRS 烘焙 → 1 个 MeshRenderer/1 draw。

@@ -21,9 +21,12 @@ if(WGPU_NATIVE_LIB)
         src/gfx_resources.cpp
         src/gfx_shader_passes.cpp
         src/gfx_render_3d.cpp
+        src/gfx_hiz_grass.cpp
+        src/csm_culling.cpp
         src/gfx_render_2d.cpp
         src/gfx_api.cpp
         src/gfx_internal.h
+        src/csm_culling.h
         src/ui_batch.cpp
         src/ui_atlas.cpp)
     if(MAQUE_ANDROID)
@@ -134,4 +137,12 @@ if(MAQUE_BUILD_TESTS)
         CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
     maque_deploy_asan(maque_ui_batch_test)
     add_test(NAME ui_batch COMMAND maque_ui_batch_test)
+
+    # CSM 级联阴影 + 多维 CPU Culling（视锥/距离/小物体/保守遮挡）纯数学单测（plans/39）
+    add_executable(maque_csm_culling_test tests/csm_culling_test.cpp src/csm_culling.cpp)
+    target_include_directories(maque_csm_culling_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    set_target_properties(maque_csm_culling_test PROPERTIES
+        CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
+    maque_deploy_asan(maque_csm_culling_test)
+    add_test(NAME csm_culling COMMAND maque_csm_culling_test)
 endif()

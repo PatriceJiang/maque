@@ -10,18 +10,33 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                         std::vector<mq_renderer_light>& out_lights,
                         std::vector<mq_renderer_pbr_material>& out_mats,
                         std::vector<mq_renderer_draw3d>& out_draws,
+                        std::vector<mq_renderer_draw3d_ext>& out_draw_exts,
                         std::vector<mq_renderer_skin>& out_skins,
                         std::vector<float>& out_morph_weights,
                         std::vector<mq_renderer_particle>& out_particles,
                         std::vector<mq_renderer_particle_system>& out_systems,
+                        std::vector<mq_renderer_grass_field>& out_grass,
+                        mq_renderer_csm& out_csm,
+                        float* out_small_cull_px,
+                        int32_t* out_occ_cull,
                         int camera_entity, bool allow_orbit) {
     out_views.clear(); out_lights.clear(); out_mats.clear(); out_draws.clear();
-    out_skins.clear(); out_morph_weights.clear(); out_particles.clear(); out_systems.clear();
+    out_draw_exts.clear(); out_skins.clear(); out_morph_weights.clear();
+    out_particles.clear(); out_systems.clear(); out_grass.clear();
+    out_csm = mq_renderer_csm{};
+    if (out_small_cull_px) *out_small_cull_px = 0.0F;
+    if (out_occ_cull) *out_occ_cull = 0;
     skin_palettes.clear();                       /* 上一帧调色板已随上一帧渲染用完 */
     /* plans/28 §3.2：morph 权重按 **draw 下标** 连续 8 float；与 out_draws 严格同长，
      * 渲染器只在 morph_weight_count == draw_count 时启用 GPU morph。 */
-    auto push_draw = [&](const mq_renderer_draw3d& dr, const float* weights8) {
+    auto push_draw = [&](const mq_renderer_draw3d& dr, const float* weights8,
+                         const mq_renderer_draw3d_ext* ext = nullptr) {
         out_draws.push_back(dr);
+        mq_renderer_draw3d_ext ex{};
+        ex.shadow_mesh = -1;
+        ex.cull_flags = 2;  /* 默认允许遮挡剔除、非遮挡体、允许投阴影 */
+        if (ext) ex = *ext;
+        out_draw_exts.push_back(ex);
         const size_t base = out_morph_weights.size();
         out_morph_weights.resize(base + 8, 0.0F);
         if (weights8) std::memcpy(out_morph_weights.data() + base, weights8, 8 * sizeof(float));
@@ -55,11 +70,60 @@ void Engine::extract_3d(int32_t tw, int32_t th,
     }
     float cam_priority = -1.0e9F;
     float fov_y = 60.0F, ortho_height = 2.0F, near_z = 0.1F, far_z = 100.0F, exposure = 1.0F;
+    float cam_small_cull_px = 0.0F;
+    bool cam_occ_cull = true;
     int32_t projection = 0;
     int32_t clear_mode = 1;
     int32_t camera_mask = -1;
     math::Rect camera_viewport{ 0.0F, 0.0F, 1.0F, 1.0F };
     math::Color clear{ 0.06F, 0.06F, 0.09F, 1.0F };
+    bool csm_captured = false;
+    /* plans/39：预扫描确定本帧主相机位置与 FOV（含 OrbitControls），使 LodGroup 与实体声明顺序无关。 */
+    float lod_cam_eye[3] = { cam_trs.position.x, cam_trs.position.y, cam_trs.position.z };
+    float lod_cam_fov = fov_y;
+    {
+        float best_p = -1.0e9F;
+        bool found_c = false;
+        bool orb_ok = allow_orbit;
+        math::Transform3D pre_trs = cam_trs;
+        for (int idx : ids) {
+            auto it = scene->nodes.find(idx);
+            if (it == scene->nodes.end()) continue;
+            const mq_type_desc* dcam = nullptr;
+            auto* cb = comp_by_name(*this, idx, "render.Camera3D", &dcam);
+            const bool rt_c = comp_by_name(*this, idx, "render.RenderTexture", nullptr) != nullptr;
+            if (auto* cam = (cb && dcam) ? as_component<render::Camera3D>(dcam, cb->data()) : nullptr;
+                cam && (camera_entity < 0 || idx == camera_entity) && !(camera_entity < 0 && rt_c)) {
+                if (cam->active && node_active_effective(*this, idx) && (!found_c || cam->priority > best_p)) {
+                    found_c = true; best_p = cam->priority;
+                    lod_cam_eye[0] = it->second.world_m[12];
+                    lod_cam_eye[1] = it->second.world_m[13];
+                    lod_cam_eye[2] = it->second.world_m[14];
+                    lod_cam_fov = cam->fov_y;
+                    orb_ok = allow_orbit && cam->orbit_controls;
+                    const mq_type_desc* dt0 = nullptr;
+                    if (auto* tb0 = comp_by_name(*this, idx, "scene.Transform3D", &dt0))
+                        if (auto* t30 = as_component<scene::Transform3D>(dt0, tb0->data())) pre_trs = t30->local;
+                }
+            }
+        }
+        if (orb_ok && !cfg.orbit.empty()) {
+            float oy = 0.0F, op = 0.3F, od = 1.0F;
+            if (std::sscanf(cfg.orbit.c_str(), "%f,%f,%f", &oy, &op, &od) >= 1) {
+                const float d = od > 0.0F ? od : 1.0F;
+                lod_cam_eye[0] = std::sin(oy) * std::cos(op) * d;
+                lod_cam_eye[1] = std::sin(op) * d;
+                lod_cam_eye[2] = std::cos(oy) * std::cos(op) * d;
+            }
+        } else if (orb_ok && orbit_enabled && orbit_inited) {
+            const float cp = std::cos(orbit_pitch), sp = std::sin(orbit_pitch);
+            const float sy = std::sin(orbit_yaw), cy = std::cos(orbit_yaw);
+            lod_cam_eye[0] = orbit_target[0] + sy * cp * orbit_dist;
+            lod_cam_eye[1] = orbit_target[1] + sp * orbit_dist;
+            lod_cam_eye[2] = orbit_target[2] + cy * cp * orbit_dist;
+        }
+        (void)pre_trs;
+    }
 
     for (int idx : ids) {
         auto it = scene->nodes.find(idx);
@@ -99,6 +163,8 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                 /* plans/36：主相机可关闭内建 Orbit（跟车相机）；同时缓存给输入分发用。 */
                 allow_orbit = allow_orbit && cam->orbit_controls;
                 orbit_controls = cam->orbit_controls;
+                cam_small_cull_px = cam->small_feature_cull_px;
+                cam_occ_cull = cam->occlusion_culling;
             }
         }
         /* 非活跃 3D 节点（含父链隐藏）不再提交灯光或网格（与 Camera3D / 粒子 / 2D 语义一致）。 */
@@ -120,7 +186,75 @@ void Engine::extract_3d(int32_t tw, int32_t th,
             m4_axis(wm, 2, az);
             L.pos[0] = wm[12]; L.pos[1] = wm[13]; L.pos[2] = wm[14];
             L.dir[0] = -az[0]; L.dir[1] = -az[1]; L.dir[2] = -az[2];
+            /* plans/39：首盏阴影方向光的 CSM 配置写入 out_csm */
+            if (!csm_captured && light->type == render::LightType::Directional) {
+                csm_captured = true;
+                out_csm.cascade_count = std::clamp(light->shadow_cascades, 1, 4);
+                out_csm.resolution = std::clamp(light->shadow_resolution, 256, 2048);
+                out_csm.split_lambda = light->shadow_split_lambda;
+                out_csm.max_distance = light->shadow_distance;
+                out_csm.cascade_blend = light->shadow_cascade_blend;
+                out_csm.normal_bias = light->shadow_normal_bias;
+                out_csm.fade_ratio = light->shadow_fade_distance;
+                out_csm.bias = 0.0F;   /* 自动按级联纹素派生，必要时可由组件调整 */
+                /* 天气系统开启 auto_sun_light 时，同步太阳方向、色温与强度到主方向光 */
+                if (weather_rt.active && weather_rt.auto_sun_light) {
+                    L.dir[0] = weather_rt.light_dir[0];
+                    L.dir[1] = weather_rt.light_dir[1];
+                    L.dir[2] = weather_rt.light_dir[2];
+                    L.color[0] = weather_rt.sun_color[0];
+                    L.color[1] = weather_rt.sun_color[1];
+                    L.color[2] = weather_rt.sun_color[2];
+                    L.intensity = weather_rt.sun_intensity;
+                }
+            }
             out_lights.push_back(L);
+        }
+        /* plans/39：GPU-Driven 3D 草地场提取（render.GrassField） */
+        if (cfg.grass_enabled) {
+            const mq_type_desc* dgrass = nullptr;
+            auto* gb = comp_by_name(*this, idx, "render.GrassField", &dgrass);
+            if (const auto* gf = (gb && dgrass) ? as_component<render::GrassField>(dgrass, gb->data()) : nullptr;
+                gf && gf->enabled) {
+                mq_renderer_grass_field rg{};
+                rg.center[0] = wm[12]; rg.center[1] = wm[13]; rg.center[2] = wm[14];
+                rg.area_x = gf->area_size.x; rg.area_z = gf->area_size.y;
+                rg.chunk_size = gf->chunk_size;
+                rg.density = gf->density;
+                rg.max_blades = gf->max_blades;
+                rg.blade_width = gf->blade_width;
+                rg.blade_height = gf->blade_height;
+                rg.blade_height_var = gf->blade_height_var;
+                rg.blade_curvature = gf->blade_curvature;
+                rg.base_color[0] = gf->base_color.r; rg.base_color[1] = gf->base_color.g;
+                rg.base_color[2] = gf->base_color.b; rg.base_color[3] = gf->base_color.a;
+                rg.tip_color[0] = gf->tip_color.r; rg.tip_color[1] = gf->tip_color.g;
+                rg.tip_color[2] = gf->tip_color.b; rg.tip_color[3] = gf->tip_color.a;
+                rg.dry_color[0] = gf->dry_color.r; rg.dry_color[1] = gf->dry_color.g;
+                rg.dry_color[2] = gf->dry_color.b; rg.dry_color[3] = gf->dry_color.a;
+                rg.subsurface_color[0] = gf->subsurface_color.r;
+                rg.subsurface_color[1] = gf->subsurface_color.g;
+                rg.subsurface_color[2] = gf->subsurface_color.b;
+                rg.subsurface_color[3] = gf->subsurface_color.a;
+                rg.subsurface_strength = gf->subsurface_strength;
+                rg.lod0_distance = gf->lod0_distance;
+                rg.lod1_distance = gf->lod1_distance;
+                rg.max_distance = gf->max_distance;
+                rg.wind_strength = gf->wind_strength;
+                rg.terrain_amplitude = gf->terrain_amplitude;
+                rg.terrain_frequency = gf->terrain_frequency;
+                rg.seed = gf->seed;
+                rg.flags = (gf->cast_shadow ? 1 : 0) | (gf->receive_shadow ? 2 : 0);
+                rg.layer = (int32_t)gf->culling_mask;
+                uint32_t ic = 0;
+                for (const auto& gi : grass_interactors) {
+                    if (gi.pos_radius[3] > 0.01F && ic < 8u) {
+                        rg.interactors[ic++] = gi;
+                    }
+                }
+                rg.interactor_count = ic;
+                out_grass.push_back(rg);
+            }
         }
         auto* mb = comp_by_name(*this, idx, "render.MeshRenderer", &dmesh);
         const auto* mesh = (mb && dmesh) ? as_component<render::MeshRenderer>(dmesh, mb->data()) : nullptr;
@@ -231,6 +365,12 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (const auto* m = as_component<render::MeshRenderer>(dmesh, mb->data()))
                         dr.layer = (int32_t)m->culling_mask;
                     dr.sort_key = (uint64_t)idx;
+                    mq_renderer_draw3d_ext gext{};
+                    gext.max_distance = mesh->max_draw_distance;
+                    gext.shadow_mesh = -1;
+                    gext.cull_flags = (mesh->occluder ? 1 : 0) |
+                                      (mesh->occlusion_culled ? 2 : 0) |
+                                      (mesh->cast_shadow == render::ShadowCastMode::Off ? 4 : 0);
                     /* GPU morph 权重（plans/28 §3.6）：动画覆盖 > 默认权重，按 draw 传递 →
                      * 同一 glTF 多实例各自 time 时两处形变不同（修 G2 的"首实体驱动"）。 */
                     float w8[8] = {};
@@ -240,7 +380,7 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                             sw.size() == gp.morph_targets.size() ? sw : gp.default_weights;
                         for (size_t k = 0; k < src.size() && k < 8; ++k) w8[k] = src[k];
                     }
-                    push_draw(dr, w8);
+                    push_draw(dr, w8, &gext);
                 }
             }
             continue;
@@ -546,14 +686,28 @@ void Engine::extract_3d(int32_t tw, int32_t th,
              * plans/27 M1-1：为空时用程序化图元（geometry/geometry_size/geometry_segments），
              * 缺省 Cube(1.2) 仍走内建 cube_mesh（旧场景逐字节不变）。 */
             int32_t mesh_id = cube_mesh;
+            int32_t secondary_mesh_id = -1;
+            int32_t shadow_mesh_id = -1;
+            float primary_lod_fade = 0.0F;
+            float secondary_lod_fade = 0.0F;
             std::string mesh_path_str;
-            if (const std::string* mp = mesh ? &mesh->mesh_path : nullptr; mp && !mp->empty()) {
+            /* plans/39：若节点挂载了启用的 render.LodGroup，则由 LOD 系统选择网格与 Dither 过渡。 */
+            bool lod_handled = false;
+            if (auto* lg = component<render::LodGroup>(it->second)) {
+                lod_handled = resolve_entity_lod(idx, lg, wm, lod_cam_eye, lod_cam_fov,
+                                                 &mesh_id, &primary_lod_fade,
+                                                 &secondary_mesh_id, &secondary_lod_fade,
+                                                 &shadow_mesh_id);
+                if (lod_handled && mesh_id < 0) continue;   /* 超出 LOD cull_distance/screen_height 被剔除 */
+            }
+            if (!lod_handled && mesh && !mesh->mesh_path.empty()) {
+                const std::string* mp = &mesh->mesh_path;
                 mesh_path_str = *mp;
                 const int32_t loaded = load_mesh(*mp);
                 if (loaded >= 0) mesh_id = loaded;
                 if (render3d_info)
                     std::print("runtime: mesh renderer node={} path='{}' → mesh={}\n", idx, *mp, loaded);
-            } else if (mesh) {
+            } else if (!lod_handled && mesh) {
                 const bool default_cube = mesh->geometry == render::MeshGeometry::Cube &&
                                           mesh->geometry_size.x == 1.2F &&
                                           mesh->geometry_size.y == 1.2F &&
@@ -661,7 +815,23 @@ void Engine::extract_3d(int32_t tw, int32_t th,
             if (const auto* m = as_component<render::MeshRenderer>(dmesh, mb->data()))
                 dr.layer = (int32_t)m->culling_mask;
             dr.sort_key = (uint64_t)idx;
-            push_draw(dr, w8);
+            mq_renderer_draw3d_ext dext{};
+            dext.max_distance = mesh ? mesh->max_draw_distance : 0.0F;
+            dext.lod_fade = primary_lod_fade;
+            dext.shadow_mesh = shadow_mesh_id;
+            dext.cull_flags = (mesh && mesh->occluder ? 1 : 0) |
+                              (!mesh || mesh->occlusion_culled ? 2 : 0) |
+                              (mesh && mesh->cast_shadow == render::ShadowCastMode::Off ? 4 : 0);
+            push_draw(dr, w8, &dext);
+            /* LOD Dither Crossfade：过渡带内同时提交下一级渐入 draw（阴影仅用主级联避免重影） */
+            if (secondary_mesh_id >= 0 && secondary_lod_fade > 0.001F) {
+                mq_renderer_draw3d dr2 = dr;
+                dr2.mesh = secondary_mesh_id;
+                mq_renderer_draw3d_ext dext2 = dext;
+                dext2.lod_fade = secondary_lod_fade;
+                dext2.cull_flags |= 4;  /* 次级交叉淡入体不重复投阴影 */
+                push_draw(dr2, w8, &dext2);
+            }
         }
     }
 
@@ -825,6 +995,11 @@ void Engine::extract_3d(int32_t tw, int32_t th,
         has_cam_wm = true;
         (void)has_cam;
     }
+    /* plans/39：天气环绕相机雨雪降水粒子（在 OrbitControls 最终确定 cam_wm 后发射） */
+    if (weather_rt.active && weather_rt.precip_type != 0 && weather_rt.precip_intensity > 0.01F) {
+        if (!has_cam_wm) m4_from_trs(cam_trs, cam_wm);
+        weather_emit_precipitation(&cam_wm[12], out_particles, out_systems);
+    }
     if (gltf_lights_added) {
         std::stable_partition(out_lights.begin(), out_lights.end(),
                               [](const mq_renderer_light& L) { return L.type == 0; });
@@ -832,8 +1007,28 @@ void Engine::extract_3d(int32_t tw, int32_t th,
     }
     opt_last_sun = false;
     if (out_lights.empty()) {                              /* 无方向光：给一盏默认主光，避免全黑 */
-        /* F4 引擎选项：默认太阳光可关 / 调强度 / 调方向（仅"场景没有任何光源"这条回退路径）。 */
-        if (opt_sun_enabled) {
+        if (weather_rt.active && weather_rt.auto_sun_light) {
+            mq_renderer_light L{};
+            L.type = 0;
+            L.dir[0] = weather_rt.light_dir[0];
+            L.dir[1] = weather_rt.light_dir[1];
+            L.dir[2] = weather_rt.light_dir[2];
+            L.color[0] = weather_rt.sun_color[0];
+            L.color[1] = weather_rt.sun_color[1];
+            L.color[2] = weather_rt.sun_color[2];
+            L.intensity = weather_rt.sun_intensity;
+            L.flags = 1;
+            out_lights.push_back(L);
+            if (!csm_captured) {
+                out_csm.cascade_count = 4;
+                out_csm.resolution = 1024;
+                out_csm.split_lambda = 0.65F;
+                out_csm.max_distance = 80.0F;
+                out_csm.cascade_blend = 0.15F;
+                out_csm.normal_bias = 0.02F;
+                out_csm.fade_ratio = 0.15F;
+            }
+        } else if (opt_sun_enabled) {
             mq_renderer_light L{};
             L.type = 0;
             /* 方向全 0 会让 shader 的 normalize 退化 → 给一个合法方向（面板已夹，环境变量入口也兜住） */
@@ -847,6 +1042,9 @@ void Engine::extract_3d(int32_t tw, int32_t th,
             opt_last_sun = true;
         }
     }
+    out_csm.debug_vis = (opt_csm_debug || cfg.csm_debug) ? 1 : 0;
+    if (out_small_cull_px) *out_small_cull_px = cam_small_cull_px;
+    if (out_occ_cull) *out_occ_cull = cam_occ_cull ? 1 : -1;
 
     /* F4 引擎选项：主相机 near/far 覆盖（不写场景组件）。
      * 覆盖关闭时把**场景实际值**回填进选项字段 —— 面板里一勾选"覆盖"就等同当前画面，不跳变。 */

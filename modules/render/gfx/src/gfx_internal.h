@@ -14,6 +14,7 @@
 #include "builtin_shaders.h"
 #include "ui_batch.h"
 #include "ui_atlas.h"
+#include "csm_culling.h"
 
 #include <webgpu/webgpu.h>
 #include <webgpu/wgpu.h>
@@ -77,8 +78,19 @@ struct GfxConfig {
     int         capture_frames = 3;         /* MAQUE_CAPTURE_FRAMES */
     bool        shadow = true;              /* MAQUE_SHADOW (0/off 关闭) */
     float       shadow_range = 120.0F;      /* MAQUE_SHADOW_RANGE (0 = 全场景) */
+    int32_t     shadow_cascades = 0;        /* MAQUE_SHADOW_CASCADES (0 = 跟随灯光组件; 1..4 覆盖) */
+    int32_t     shadow_res = 0;             /* MAQUE_SHADOW_RES (0 = 跟随灯光组件; 256..2048 覆盖) */
+    bool        csm_debug = false;          /* MAQUE_CSM_DEBUG (1 = 级联色彩调试) */
     bool        cull = true;                /* MAQUE_CULL (0/off 关闭) */
+    bool        cull_frustum = true;        /* MAQUE_CULL_FRUSTUM */
+    bool        cull_distance = true;       /* MAQUE_CULL_DISTANCE */
+    bool        cull_small = true;          /* MAQUE_CULL_SMALL */
+    bool        cull_occlusion = true;      /* MAQUE_CULL_OCCLUSION */
+    bool        cull_shadow = true;         /* MAQUE_CULL_SHADOW */
+    bool        cull_hiz = true;            /* MAQUE_CULL_HIZ */
+    float       small_cull_px = 0.0F;       /* MAQUE_SMALL_CULL_PX (>0 全局覆盖) */
     bool        cull_info = false;          /* MAQUE_CULL_INFO */
+    bool        grass = true;               /* MAQUE_GRASS (0/off 关闭草地渲染) */
 
     static GfxConfig from_env();
 };
@@ -314,7 +326,9 @@ struct Device {
 
     /* ---- 阴影与缺省占位资源 ---- */
     WGPUTexture shadowTex = nullptr;
-    WGPUTextureView shadowView = nullptr;
+    WGPUTextureView shadowView = nullptr;           /* 2DArray view (4 layers) 供主 pass/草地采样 */
+    WGPUTextureView shadowLayerView[4] = {};        /* 每级联独立 2D view 供深度附件写入 */
+    int32_t shadowRes = 0;                          /* 当前 shadowTex 边长 */
     WGPUTexture dummyDepth = nullptr;
     WGPUTextureView dummyDepthView = nullptr;
     WGPUSampler shadowSampler = nullptr;
@@ -322,6 +336,8 @@ struct Device {
     WGPURenderPipeline shadowOpaquePipeline[4] = {};
     WGPUBuffer shadowCamBuf = nullptr;
     WGPUBindGroup shadowCamBg = nullptr;
+    WGPUBuffer shadowCascadeCamBuf[4] = {};
+    WGPUBindGroup shadowCascadeCamBg[4] = {};
     WGPUTexture whiteTex = nullptr;
     WGPUTextureView whiteTexView = nullptr;
     WGPUTexture dummyCubeTex = nullptr;
@@ -375,6 +391,61 @@ struct Device {
     WGPUBindGroup postBg = nullptr;
     WGPUTextureView postBgView = nullptr;
     int32_t postWarned = 0;
+
+    /* ---- GPU Hi-Z 深度金字塔（plans/39：Temporal Hi-Z Occlusion Culling）---- */
+    WGPUShaderModule hizShader = nullptr;
+    WGPUBindGroupLayout hizDepthBgl = nullptr;
+    WGPUBindGroupLayout hizMsaaBgl = nullptr;
+    WGPUBindGroupLayout hizDownBgl = nullptr;
+    WGPUPipelineLayout hizDepthPl = nullptr;
+    WGPUPipelineLayout hizMsaaPl = nullptr;
+    WGPUPipelineLayout hizDownPl = nullptr;
+    WGPUComputePipeline hizDepthPipe = nullptr;
+    WGPUComputePipeline hizMsaaPipe = nullptr;
+    WGPUComputePipeline hizDownPipe = nullptr;
+    WGPUTexture hizTex = nullptr;
+    WGPUTextureView hizFullView = nullptr;
+    std::vector<WGPUTextureView> hizMipViews;
+    std::vector<WGPUBuffer> hizParamBufs;
+    int32_t hizW = 0, hizH = 0, hizMips = 0;
+    WGPUTexture hizDummyTex = nullptr;
+    WGPUTextureView hizDummyView = nullptr;
+    bool hizValid = false;
+    float prevMainVp[16] = {};
+    float prevMainEye[3] = {};
+
+    /* ---- GPU-Driven 3D 草地（plans/39：Compute Culling + LOD0/1/2 + Indirect Draw）---- */
+    WGPUShaderModule grassCullShader = nullptr;
+    WGPUBindGroupLayout grassCullBgl = nullptr;
+    WGPUPipelineLayout grassCullPl = nullptr;
+    WGPUComputePipeline grassCullPipe = nullptr;
+    WGPUShaderModule grassRenderShader = nullptr;
+    WGPUBindGroupLayout grassRenderBgl = nullptr;
+    WGPUPipelineLayout grassRenderPl = nullptr;
+    WGPURenderPipeline grassMainPipe[2][2] = {};    /* [formatSlot][msaa4] */
+    WGPURenderPipeline grassShadowPipe = nullptr;
+    WGPUBuffer grassVbo[3] = {};                    /* LOD0/1/2 静态草叶网格 */
+    WGPUBuffer grassIbo[3] = {};
+    uint32_t grassIndexCount[3] = {};
+    struct GrassFieldSlot {
+        WGPUBuffer paramsBuf = nullptr;
+        WGPUBuffer chunkBuf = nullptr;
+        uint64_t chunkCap = 0;
+        WGPUBuffer lodBuf[3] = {};
+        uint32_t bladeCap = 0;
+        WGPUBuffer indirectBuf = nullptr;
+        WGPUBindGroup cullBg = nullptr;
+        WGPUTextureView cullBgHiz = nullptr;
+        WGPUBindGroup renderBg[3] = {};
+        uint32_t visibleChunks = 0;
+        uint32_t totalChunks = 0;
+        uint32_t candidateBlades = 0;
+        bool ready = false;
+    };
+    std::vector<GrassFieldSlot> grassSlots;
+
+    /* ---- 上一帧 3D 剔除/CSM/Hi-Z/草地统计 ---- */
+    mq_renderer_cull_stats last3dStats{};
 };
 
 template <class P>
@@ -423,6 +494,7 @@ void release_msaa_attachment(Device::MsaaAttachment& a);
 bool ensure_msaa(Device* dv, int32_t w, int32_t h, WGPUTextureFormat fmt, int32_t samples);
 void release_material_pipelines(Device* dv);
 void release_sky_pipelines(Device* dv);
+bool ensure_shadow_resources(Device* dv, int32_t resolution);
 void ensure_3d_pipelines(Device* dv, WGPUTextureFormat format, bool msaa4);
 WGPURenderPipeline get_material_pipeline(Device* dv, int model, bool blend, int side, bool mirrored,
                                          int layout, bool msaa4, bool wireframe = false);
@@ -474,6 +546,22 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
 int32_t r_render_frame3d(void* self, const mq_renderer_frame3d* f);
 int32_t r_render_to_texture(void* self, int32_t id, const mq_renderer_frame3d* f);
 int32_t r_read_texture(void* self, int32_t id, uint8_t* out, uint32_t out_size);
+int32_t r_last_3d_stats(void* self, mq_renderer_cull_stats* out);
+
+/* gfx_hiz_grass.cpp */
+void release_hiz_grass_resources(Device* dv);
+void release_grass_render_pipelines(Device* dv);
+void prepare_grass_for_view(Device* dv, WGPUCommandEncoder enc, const mq_renderer_frame3d* f,
+                            const mq_renderer_view3d& v, const float vp[16],
+                            const CullPlane planes[6], bool allow_hiz,
+                            uint32_t* out_chunks_total, uint32_t* out_chunks_vis,
+                            uint32_t* out_blades_total);
+void draw_grass_main(Device* dv, WGPURenderPassEncoder pass, const mq_renderer_frame3d* f,
+                     const mq_renderer_view3d& v, int fi, bool msaa4);
+void draw_grass_shadow(Device* dv, WGPURenderPassEncoder spass, const mq_renderer_frame3d* f,
+                       const mq_renderer_view3d& v);
+bool build_hiz_pyramid(Device* dv, WGPUCommandEncoder enc, int32_t depth_w, int32_t depth_h,
+                       WGPUTextureView depth_view, bool msaa4);
 
 /* gfx_render_2d.cpp */
 int32_t render_impl(void* self, int32_t TW, int32_t TH,

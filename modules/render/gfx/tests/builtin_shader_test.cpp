@@ -59,8 +59,9 @@ int main() {
         CHECK(text != nullptr);
         if (!text) continue;
         CHECK(std::strlen(text) == s.raw_size);                // '\0' 结尾且长度等于原始字节数
-        CHECK(std::strstr(text, "@vertex") != nullptr);
-        CHECK(std::strstr(text, "@fragment") != nullptr);
+        const bool is_compute = std::strstr(text, "@compute") != nullptr;
+        CHECK(is_compute || std::strstr(text, "@vertex") != nullptr);
+        CHECK(is_compute || std::strstr(text, "@fragment") != nullptr);
         CHECK(s.text() == text);                               // 缓存：同一指针
         CHECK(mq_builtin_shader_text(s.name) == text);         // 按名字查表 → 同一条目
     }

@@ -2083,6 +2083,33 @@ enum class GraphicsOp : int32_t {
     ConvexPoly      = 9,
 };
 
+struct GrassField {
+    bool enabled = true;
+    math::Vec2 area_size = {40.0F, 40.0F};
+    float chunk_size = 8.0F;
+    float density = 36.0F;
+    uint32_t max_blades = 65536;
+    float blade_width = 0.075F;
+    float blade_height = 0.55F;
+    float blade_height_var = 0.35F;
+    float blade_curvature = 0.38F;
+    math::Color base_color = {0.07F, 0.20F, 0.04F, 1.0F};
+    math::Color tip_color = {0.34F, 0.58F, 0.12F, 1.0F};
+    math::Color dry_color = {0.46F, 0.42F, 0.14F, 1.0F};
+    math::Color subsurface_color = {0.55F, 0.78F, 0.16F, 1.0F};
+    float subsurface_strength = 0.48F;
+    float lod0_distance = 16.0F;
+    float lod1_distance = 36.0F;
+    float max_distance = 78.0F;
+    float wind_strength = 1.0F;
+    bool cast_shadow = true;
+    bool receive_shadow = true;
+    float terrain_amplitude = 0.0F;
+    float terrain_frequency = 0.08F;
+    uint32_t seed = 1337;
+    uint32_t culling_mask = 4294967295;
+};
+
 enum class ImageAlign : int32_t {
     Baseline = 0,
     Center   = 1,
@@ -2115,14 +2142,20 @@ enum class LineJoin : int32_t {
     Round = 2,
 };
 
+enum class LodMode : int32_t {
+    Distance   = 0,
+    ScreenSize = 1,
+};
+
 enum class MeshGeometry : int32_t {
-    Cube     = 0,
-    Sphere   = 1,
-    Plane    = 2,
-    Cylinder = 3,
-    Cone     = 4,
-    Torus    = 5,
-    Capsule  = 6,
+    Cube        = 0,
+    Sphere      = 1,
+    Plane       = 2,
+    Cylinder    = 3,
+    Cone        = 4,
+    Torus       = 5,
+    Capsule     = 6,
+    HeightField = 7,
 };
 
 enum class ParticleBlend : int32_t {
@@ -2148,6 +2181,12 @@ enum class PivotAnchor : int32_t {
     Center       = 1,
     BottomCenter = 2,
     Custom       = 3,
+};
+
+enum class PrecipitationType : int32_t {
+    None = 0,
+    Rain = 1,
+    Snow = 2,
 };
 
 enum class ProbeShape : int32_t {
@@ -2273,6 +2312,17 @@ struct TileCoord {
 };
 static_assert(sizeof(TileCoord) == 8, "TileCoord must be 8 bytes");
 
+enum class WeatherPreset : int32_t {
+    Clear    = 0,
+    Cloudy   = 1,
+    Overcast = 2,
+    Rain     = 3,
+    Storm    = 4,
+    Snow     = 5,
+    Foggy    = 6,
+    Custom   = 7,
+};
+
 struct Billboard {
     render::BillboardFacing facing = BillboardFacing::YAxisLocked;
     render::BillboardPivot pivot = BillboardPivot::Center;
@@ -2296,6 +2346,8 @@ struct Camera3D {
     math::Color clear_color;
     float exposure = 1.0F;
     bool orbit_controls = true;
+    float small_feature_cull_px = 0.0F;
+    bool occlusion_culling = true;
 };
 
 struct DrawCommand {
@@ -2322,6 +2374,21 @@ struct Light {
     uint32_t culling_mask = 4294967295;
     int32_t priority = 0;
     maque::EntityRef layer;
+    int32_t shadow_cascades = 1;
+    int32_t shadow_resolution = 1024;
+    float shadow_split_lambda = 0.65F;
+    float shadow_cascade_blend = 0.15F;
+    float shadow_normal_bias = 0.02F;
+    float shadow_fade_distance = 0.15F;
+};
+
+struct LodLevel {
+    std::string mesh_path = "";
+    render::MeshGeometry geometry = MeshGeometry::Cube;
+    math::Vec3 geometry_size = {1.2F, 1.2F, 1.2F};
+    math::Vec3 geometry_segments = {32.0F, 16.0F, 8.0F};
+    float max_distance = 20.0F;
+    float min_screen_height = 0.15F;
 };
 
 struct MeshRenderer {
@@ -2346,6 +2413,9 @@ struct MeshRenderer {
     math::Vec3 geometry_size = {1.2F, 1.2F, 1.2F};
     math::Vec3 geometry_segments = {32.0F, 16.0F, 8.0F};
     bool frustum_culled = true;
+    float max_draw_distance = 0.0F;
+    bool occluder = false;
+    bool occlusion_culled = true;
 };
 
 struct MotionStreak {
@@ -2507,6 +2577,38 @@ struct TileMap {
     maque::AssetRef collision_source;
 };
 
+struct Weather {
+    bool enabled = true;
+    render::WeatherPreset preset = WeatherPreset::Clear;
+    int32_t priority = 0;
+    float time_of_day = 10.5F;
+    float time_speed = 0.0F;
+    float sun_azimuth = 35.0F;
+    bool auto_sun_light = true;
+    bool procedural_sky = true;
+    float cloud_coverage = 0.32F;
+    float cloud_density = 1.0F;
+    float cloud_speed = 0.8F;
+    float cloud_altitude = 120.0F;
+    math::Vec2 wind_direction = {1.0F, 0.35F};
+    float wind_speed = 2.8F;
+    float wind_gust_strength = 0.65F;
+    float wind_gust_frequency = 0.45F;
+    float wind_turbulence = 0.5F;
+    render::PrecipitationType precipitation_type = PrecipitationType::None;
+    float precipitation_intensity = 0.0F;
+    float precipitation_area = 24.0F;
+    float precipitation_height = 16.0F;
+    bool lightning_enabled = false;
+    float lightning_frequency = 0.22F;
+    float wetness = 0.0F;
+    float snow_coverage = 0.0F;
+    float fog_height = 0.0F;
+    float fog_height_falloff = 0.0F;
+    float fog_inscatter = 0.45F;
+    float transition_time = 2.0F;
+};
+
 struct Graphics {
     std::vector<render::DrawCommand> commands;
     std::vector<math::Vec2> points;
@@ -2526,6 +2628,20 @@ struct Graphics {
     std::vector<math::Vec2> geometry;
     std::vector<uint32_t> indices;
     bool dirty = true;
+};
+
+struct LodGroup {
+    bool enabled = true;
+    render::LodMode mode = LodMode::Distance;
+    std::vector<render::LodLevel> levels;
+    float cull_distance = 0.0F;
+    float cull_screen_height = 0.0F;
+    float hysteresis = 0.05F;
+    float bias = 0.0F;
+    int32_t forced_lod = -1;
+    float crossfade_width = 0.0F;
+    int32_t shadow_lod_bias = 1;
+    int32_t active_lod = 0;
 };
 
 struct RichText {
@@ -3002,6 +3118,13 @@ template <> inline constexpr uint32_t type_id_v<render::Billboard> = 3395236688u
 template <> inline constexpr uint32_t type_id_v<render::ReflectionProbe> = 1580779802u;
 template <> inline constexpr uint32_t type_id_v<render::Skybox> = 441950719u;
 template <> inline constexpr uint32_t type_id_v<render::Terrain> = 3156343330u;
+template <> inline constexpr uint32_t type_id_v<render::LodMode> = 164108687u;
+template <> inline constexpr uint32_t type_id_v<render::LodLevel> = 525188690u;
+template <> inline constexpr uint32_t type_id_v<render::LodGroup> = 2529827711u;
+template <> inline constexpr uint32_t type_id_v<render::WeatherPreset> = 2540275448u;
+template <> inline constexpr uint32_t type_id_v<render::PrecipitationType> = 1881030556u;
+template <> inline constexpr uint32_t type_id_v<render::Weather> = 3773047855u;
+template <> inline constexpr uint32_t type_id_v<render::GrassField> = 627106075u;
 template <> inline constexpr uint32_t type_id_v<input::PointerType> = 127221300u;
 template <> inline constexpr uint32_t type_id_v<input::CursorShape> = 1094833230u;
 template <> inline constexpr uint32_t type_id_v<input::InputTarget> = 1988119488u;
@@ -3272,6 +3395,13 @@ template <> struct type_of<3395236688u> { using type = render::Billboard; };
 template <> struct type_of<1580779802u> { using type = render::ReflectionProbe; };
 template <> struct type_of<441950719u> { using type = render::Skybox; };
 template <> struct type_of<3156343330u> { using type = render::Terrain; };
+template <> struct type_of<164108687u> { using type = render::LodMode; };
+template <> struct type_of<525188690u> { using type = render::LodLevel; };
+template <> struct type_of<2529827711u> { using type = render::LodGroup; };
+template <> struct type_of<2540275448u> { using type = render::WeatherPreset; };
+template <> struct type_of<1881030556u> { using type = render::PrecipitationType; };
+template <> struct type_of<3773047855u> { using type = render::Weather; };
+template <> struct type_of<627106075u> { using type = render::GrassField; };
 template <> struct type_of<127221300u> { using type = input::PointerType; };
 template <> struct type_of<1094833230u> { using type = input::CursorShape; };
 template <> struct type_of<1988119488u> { using type = input::InputTarget; };

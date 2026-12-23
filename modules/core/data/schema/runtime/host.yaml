@@ -639,3 +639,26 @@
     # （pos3,size1,color4,rotation1,pad3 共 12×f32），JS 传 Uint8Array/Float32Array 的 buffer。
     - { fn: particles3d_upload, ctx: true, args: [ { name: id, type: float }, { name: data, type: bytes } ], returns: bytes, doc: "上传粒子数据（返回空 bytes；用 particles3d_count 查数量）" }
     - { fn: particles3d_count,  ctx: true, args: [ { name: id, type: float } ], returns: float, doc: "当前粒子数（-1=无 ParticleField3D）" }
+    # ---- 动态天气 / GPU 3D 草地 / LOD / 多维剔除统计（plans/39）----
+    - { fn: weather_set_preset, ctx: true, args: [ { name: preset, type: float }, { name: transition, type: float } ], returns: float,
+        doc: "切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数）" }
+    - { fn: weather_set_time, ctx: true, args: [ { name: hour, type: float } ], returns: float, doc: "设置昼夜时刻（0..24 小时）" }
+    - { fn: weather_get_time, ctx: true, returns: float, doc: "获取当前昼夜时刻（0..24 小时）" }
+    - { fn: weather_set_wind, ctx: true, args: [ { name: dir_x, type: float }, { name: dir_z, type: float }, { name: speed, type: float }, { name: gust, type: float } ], returns: float,
+        doc: "设置全局风场（水平方向 XZ、风速 m/s、阵风强度）" }
+    - { fn: weather_set_rain, ctx: true, args: [ { name: intensity, type: float } ], returns: float, doc: "设置降雨强度（0..1）" }
+    - { fn: weather_set_snow, ctx: true, args: [ { name: intensity, type: float } ], returns: float, doc: "设置降雪强度（0..1）" }
+    - { fn: weather_trigger_lightning, ctx: true, returns: float, doc: "触发一次即时雷暴闪电脉冲" }
+    - { fn: weather_get_wetness, ctx: true, returns: float, doc: "获取当前表面湿润度（0..1）" }
+    - { fn: weather_get_snow, ctx: true, returns: float, doc: "获取当前积雪覆盖度（0..1）" }
+    - { fn: grass_set_interactor, ctx: true, args: [ { name: slot, type: float }, { name: x, type: float }, { name: y, type: float }, { name: z, type: float }, { name: radius, type: float } ], returns: float,
+        doc: "设置草地交互压弯球（slot 0..7；radius<=0 清除该槽）" }
+    - { fn: grass_clear_interactors, ctx: true, doc: "清空全部草地交互压弯球" }
+    - { fn: terrain_height_at, ctx: true, args: [ { name: x, type: float }, { name: z, type: float }, { name: amplitude, type: float }, { name: frequency, type: float } ], returns: float,
+        doc: "查询与 HeightField/GrassField 共享的确定性程序化地形高度 Y" }
+    - { fn: render3d_stat, ctx: true, args: [ { name: kind, type: string } ], returns: float,
+        doc: "查询上一帧 3D 剔除/CSM/Hi-Z/草地统计（total/rendered/layer/distance/frustum/small/occlusion/shadow_draws/shadow_culled/csm_cascades/hiz/grass_chunks_total/grass_chunks_vis/grass_blades/occluders）" }
+    - { fn: lod_get_active, ctx: true, args: [ { name: id, type: float } ], returns: float,
+        doc: "查询节点 render.LodGroup 当前激活的 LOD 级（-1=被距离/尺寸剔除或无组件）" }
+    - { fn: lod_set_force, ctx: true, args: [ { name: id, type: float }, { name: level, type: float } ], returns: float,
+        doc: "强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动）" }

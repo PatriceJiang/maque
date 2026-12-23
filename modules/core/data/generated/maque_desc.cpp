@@ -2803,6 +2803,10 @@ static double mq_acc_render_Camera3D_exposure_getf(const void* p) { const auto& 
 static void mq_acc_render_Camera3D_exposure_setf(void* p, double v) { auto& s = *static_cast<render::Camera3D*>(p); s.exposure = static_cast<decltype(s.exposure)>(v); }
 static double mq_acc_render_Camera3D_orbit_controls_getf(const void* p) { const auto& s = *static_cast<const render::Camera3D*>(p); return s.orbit_controls ? 1.0 : 0.0; }
 static void mq_acc_render_Camera3D_orbit_controls_setf(void* p, double v) { auto& s = *static_cast<render::Camera3D*>(p); s.orbit_controls = v != 0.0; }
+static double mq_acc_render_Camera3D_small_feature_cull_px_getf(const void* p) { const auto& s = *static_cast<const render::Camera3D*>(p); return static_cast<double>(s.small_feature_cull_px); }
+static void mq_acc_render_Camera3D_small_feature_cull_px_setf(void* p, double v) { auto& s = *static_cast<render::Camera3D*>(p); s.small_feature_cull_px = static_cast<decltype(s.small_feature_cull_px)>(v); }
+static double mq_acc_render_Camera3D_occlusion_culling_getf(const void* p) { const auto& s = *static_cast<const render::Camera3D*>(p); return s.occlusion_culling ? 1.0 : 0.0; }
+static void mq_acc_render_Camera3D_occlusion_culling_setf(void* p, double v) { auto& s = *static_cast<render::Camera3D*>(p); s.occlusion_culling = v != 0.0; }
 static const mq_field_accessor mq_acc_render_Camera3D[] = {
     { mq_acc_render_Camera3D_active_getf, mq_acc_render_Camera3D_active_setf, 0, 0, 0, 0 },
     { mq_acc_render_Camera3D_priority_getf, mq_acc_render_Camera3D_priority_setf, 0, 0, 0, 0 },
@@ -2817,6 +2821,8 @@ static const mq_field_accessor mq_acc_render_Camera3D[] = {
     { 0, 0, 0, 0, mq_acc_render_Camera3D_clear_color_getp, mq_acc_render_Camera3D_clear_color_getmp },
     { mq_acc_render_Camera3D_exposure_getf, mq_acc_render_Camera3D_exposure_setf, 0, 0, 0, 0 },
     { mq_acc_render_Camera3D_orbit_controls_getf, mq_acc_render_Camera3D_orbit_controls_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Camera3D_small_feature_cull_px_getf, mq_acc_render_Camera3D_small_feature_cull_px_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Camera3D_occlusion_culling_getf, mq_acc_render_Camera3D_occlusion_culling_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_Camera3D[] = {
     { "active", (uint32_t)offsetof(render::Camera3D, active), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[0], MQ_TK_BOOL },
@@ -2832,6 +2838,8 @@ static const mq_field_desc mq_fields_render_Camera3D[] = {
     { "clear_color", (uint32_t)offsetof(render::Camera3D, clear_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[10], MQ_TK_BOOL },
     { "exposure", (uint32_t)offsetof(render::Camera3D, exposure), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[11], MQ_TK_BOOL },
     { "orbit_controls", (uint32_t)offsetof(render::Camera3D, orbit_controls), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[12], MQ_TK_BOOL },
+    { "small_feature_cull_px", (uint32_t)offsetof(render::Camera3D, small_feature_cull_px), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[13], MQ_TK_BOOL },
+    { "occlusion_culling", (uint32_t)offsetof(render::Camera3D, occlusion_culling), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Camera3D[14], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_DrawCommand_op_getf(const void* p) { const auto& s = *static_cast<const render::DrawCommand*>(p); return static_cast<double>(static_cast<int64_t>(s.op)); }
@@ -2954,6 +2962,107 @@ static const mq_field_desc mq_fields_render_Graphics[] = {
     { "dirty", (uint32_t)offsetof(render::Graphics, dirty), MQ_TK_BOOL, 0u, 0u, 1u, 0u, 0, 0, 0, 0, &mq_acc_render_Graphics[17], MQ_TK_BOOL },
 };
 
+static double mq_acc_render_GrassField_enabled_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return s.enabled ? 1.0 : 0.0; }
+static void mq_acc_render_GrassField_enabled_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.enabled = v != 0.0; }
+static const void* mq_acc_render_GrassField_area_size_getp(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return &s.area_size; }
+static void* mq_acc_render_GrassField_area_size_getmp(void* p) { auto& s = *static_cast<render::GrassField*>(p); return &s.area_size; }
+static double mq_acc_render_GrassField_chunk_size_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.chunk_size); }
+static void mq_acc_render_GrassField_chunk_size_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.chunk_size = static_cast<decltype(s.chunk_size)>(v); }
+static double mq_acc_render_GrassField_density_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.density); }
+static void mq_acc_render_GrassField_density_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.density = static_cast<decltype(s.density)>(v); }
+static double mq_acc_render_GrassField_max_blades_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.max_blades); }
+static void mq_acc_render_GrassField_max_blades_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.max_blades = static_cast<decltype(s.max_blades)>(v); }
+static double mq_acc_render_GrassField_blade_width_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.blade_width); }
+static void mq_acc_render_GrassField_blade_width_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.blade_width = static_cast<decltype(s.blade_width)>(v); }
+static double mq_acc_render_GrassField_blade_height_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.blade_height); }
+static void mq_acc_render_GrassField_blade_height_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.blade_height = static_cast<decltype(s.blade_height)>(v); }
+static double mq_acc_render_GrassField_blade_height_var_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.blade_height_var); }
+static void mq_acc_render_GrassField_blade_height_var_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.blade_height_var = static_cast<decltype(s.blade_height_var)>(v); }
+static double mq_acc_render_GrassField_blade_curvature_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.blade_curvature); }
+static void mq_acc_render_GrassField_blade_curvature_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.blade_curvature = static_cast<decltype(s.blade_curvature)>(v); }
+static const void* mq_acc_render_GrassField_base_color_getp(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return &s.base_color; }
+static void* mq_acc_render_GrassField_base_color_getmp(void* p) { auto& s = *static_cast<render::GrassField*>(p); return &s.base_color; }
+static const void* mq_acc_render_GrassField_tip_color_getp(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return &s.tip_color; }
+static void* mq_acc_render_GrassField_tip_color_getmp(void* p) { auto& s = *static_cast<render::GrassField*>(p); return &s.tip_color; }
+static const void* mq_acc_render_GrassField_dry_color_getp(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return &s.dry_color; }
+static void* mq_acc_render_GrassField_dry_color_getmp(void* p) { auto& s = *static_cast<render::GrassField*>(p); return &s.dry_color; }
+static const void* mq_acc_render_GrassField_subsurface_color_getp(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return &s.subsurface_color; }
+static void* mq_acc_render_GrassField_subsurface_color_getmp(void* p) { auto& s = *static_cast<render::GrassField*>(p); return &s.subsurface_color; }
+static double mq_acc_render_GrassField_subsurface_strength_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.subsurface_strength); }
+static void mq_acc_render_GrassField_subsurface_strength_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.subsurface_strength = static_cast<decltype(s.subsurface_strength)>(v); }
+static double mq_acc_render_GrassField_lod0_distance_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.lod0_distance); }
+static void mq_acc_render_GrassField_lod0_distance_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.lod0_distance = static_cast<decltype(s.lod0_distance)>(v); }
+static double mq_acc_render_GrassField_lod1_distance_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.lod1_distance); }
+static void mq_acc_render_GrassField_lod1_distance_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.lod1_distance = static_cast<decltype(s.lod1_distance)>(v); }
+static double mq_acc_render_GrassField_max_distance_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.max_distance); }
+static void mq_acc_render_GrassField_max_distance_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.max_distance = static_cast<decltype(s.max_distance)>(v); }
+static double mq_acc_render_GrassField_wind_strength_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.wind_strength); }
+static void mq_acc_render_GrassField_wind_strength_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.wind_strength = static_cast<decltype(s.wind_strength)>(v); }
+static double mq_acc_render_GrassField_cast_shadow_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return s.cast_shadow ? 1.0 : 0.0; }
+static void mq_acc_render_GrassField_cast_shadow_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.cast_shadow = v != 0.0; }
+static double mq_acc_render_GrassField_receive_shadow_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return s.receive_shadow ? 1.0 : 0.0; }
+static void mq_acc_render_GrassField_receive_shadow_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.receive_shadow = v != 0.0; }
+static double mq_acc_render_GrassField_terrain_amplitude_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.terrain_amplitude); }
+static void mq_acc_render_GrassField_terrain_amplitude_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.terrain_amplitude = static_cast<decltype(s.terrain_amplitude)>(v); }
+static double mq_acc_render_GrassField_terrain_frequency_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.terrain_frequency); }
+static void mq_acc_render_GrassField_terrain_frequency_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.terrain_frequency = static_cast<decltype(s.terrain_frequency)>(v); }
+static double mq_acc_render_GrassField_seed_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.seed); }
+static void mq_acc_render_GrassField_seed_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.seed = static_cast<decltype(s.seed)>(v); }
+static double mq_acc_render_GrassField_culling_mask_getf(const void* p) { const auto& s = *static_cast<const render::GrassField*>(p); return static_cast<double>(s.culling_mask); }
+static void mq_acc_render_GrassField_culling_mask_setf(void* p, double v) { auto& s = *static_cast<render::GrassField*>(p); s.culling_mask = static_cast<decltype(s.culling_mask)>(v); }
+static const mq_field_accessor mq_acc_render_GrassField[] = {
+    { mq_acc_render_GrassField_enabled_getf, mq_acc_render_GrassField_enabled_setf, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, mq_acc_render_GrassField_area_size_getp, mq_acc_render_GrassField_area_size_getmp },
+    { mq_acc_render_GrassField_chunk_size_getf, mq_acc_render_GrassField_chunk_size_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_density_getf, mq_acc_render_GrassField_density_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_max_blades_getf, mq_acc_render_GrassField_max_blades_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_blade_width_getf, mq_acc_render_GrassField_blade_width_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_blade_height_getf, mq_acc_render_GrassField_blade_height_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_blade_height_var_getf, mq_acc_render_GrassField_blade_height_var_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_blade_curvature_getf, mq_acc_render_GrassField_blade_curvature_setf, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, mq_acc_render_GrassField_base_color_getp, mq_acc_render_GrassField_base_color_getmp },
+    { 0, 0, 0, 0, mq_acc_render_GrassField_tip_color_getp, mq_acc_render_GrassField_tip_color_getmp },
+    { 0, 0, 0, 0, mq_acc_render_GrassField_dry_color_getp, mq_acc_render_GrassField_dry_color_getmp },
+    { 0, 0, 0, 0, mq_acc_render_GrassField_subsurface_color_getp, mq_acc_render_GrassField_subsurface_color_getmp },
+    { mq_acc_render_GrassField_subsurface_strength_getf, mq_acc_render_GrassField_subsurface_strength_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_lod0_distance_getf, mq_acc_render_GrassField_lod0_distance_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_lod1_distance_getf, mq_acc_render_GrassField_lod1_distance_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_max_distance_getf, mq_acc_render_GrassField_max_distance_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_wind_strength_getf, mq_acc_render_GrassField_wind_strength_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_cast_shadow_getf, mq_acc_render_GrassField_cast_shadow_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_receive_shadow_getf, mq_acc_render_GrassField_receive_shadow_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_terrain_amplitude_getf, mq_acc_render_GrassField_terrain_amplitude_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_terrain_frequency_getf, mq_acc_render_GrassField_terrain_frequency_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_seed_getf, mq_acc_render_GrassField_seed_setf, 0, 0, 0, 0 },
+    { mq_acc_render_GrassField_culling_mask_getf, mq_acc_render_GrassField_culling_mask_setf, 0, 0, 0, 0 },
+};
+static const mq_field_desc mq_fields_render_GrassField[] = {
+    { "enabled", (uint32_t)offsetof(render::GrassField, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[0], MQ_TK_BOOL },
+    { "area_size", (uint32_t)offsetof(render::GrassField, area_size), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[1], MQ_TK_BOOL },
+    { "chunk_size", (uint32_t)offsetof(render::GrassField, chunk_size), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[2], MQ_TK_BOOL },
+    { "density", (uint32_t)offsetof(render::GrassField, density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[3], MQ_TK_BOOL },
+    { "max_blades", (uint32_t)offsetof(render::GrassField, max_blades), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[4], MQ_TK_BOOL },
+    { "blade_width", (uint32_t)offsetof(render::GrassField, blade_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[5], MQ_TK_BOOL },
+    { "blade_height", (uint32_t)offsetof(render::GrassField, blade_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[6], MQ_TK_BOOL },
+    { "blade_height_var", (uint32_t)offsetof(render::GrassField, blade_height_var), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[7], MQ_TK_BOOL },
+    { "blade_curvature", (uint32_t)offsetof(render::GrassField, blade_curvature), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[8], MQ_TK_BOOL },
+    { "base_color", (uint32_t)offsetof(render::GrassField, base_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[9], MQ_TK_BOOL },
+    { "tip_color", (uint32_t)offsetof(render::GrassField, tip_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[10], MQ_TK_BOOL },
+    { "dry_color", (uint32_t)offsetof(render::GrassField, dry_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[11], MQ_TK_BOOL },
+    { "subsurface_color", (uint32_t)offsetof(render::GrassField, subsurface_color), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[12], MQ_TK_BOOL },
+    { "subsurface_strength", (uint32_t)offsetof(render::GrassField, subsurface_strength), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[13], MQ_TK_BOOL },
+    { "lod0_distance", (uint32_t)offsetof(render::GrassField, lod0_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[14], MQ_TK_BOOL },
+    { "lod1_distance", (uint32_t)offsetof(render::GrassField, lod1_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[15], MQ_TK_BOOL },
+    { "max_distance", (uint32_t)offsetof(render::GrassField, max_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[16], MQ_TK_BOOL },
+    { "wind_strength", (uint32_t)offsetof(render::GrassField, wind_strength), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[17], MQ_TK_BOOL },
+    { "cast_shadow", (uint32_t)offsetof(render::GrassField, cast_shadow), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[18], MQ_TK_BOOL },
+    { "receive_shadow", (uint32_t)offsetof(render::GrassField, receive_shadow), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[19], MQ_TK_BOOL },
+    { "terrain_amplitude", (uint32_t)offsetof(render::GrassField, terrain_amplitude), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[20], MQ_TK_BOOL },
+    { "terrain_frequency", (uint32_t)offsetof(render::GrassField, terrain_frequency), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[21], MQ_TK_BOOL },
+    { "seed", (uint32_t)offsetof(render::GrassField, seed), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[22], MQ_TK_BOOL },
+    { "culling_mask", (uint32_t)offsetof(render::GrassField, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_GrassField[23], MQ_TK_BOOL },
+};
+
 static double mq_acc_render_Light_type_getf(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return static_cast<double>(static_cast<int64_t>(s.type)); }
 static void mq_acc_render_Light_type_setf(void* p, double v) { auto& s = *static_cast<render::Light*>(p); s.type = static_cast<decltype(s.type)>(v); }
 static const void* mq_acc_render_Light_color_getp(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return &s.color; }
@@ -2978,6 +3087,18 @@ static double mq_acc_render_Light_priority_getf(const void* p) { const auto& s =
 static void mq_acc_render_Light_priority_setf(void* p, double v) { auto& s = *static_cast<render::Light*>(p); s.priority = static_cast<decltype(s.priority)>(v); }
 static const void* mq_acc_render_Light_layer_getp(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return &s.layer; }
 static void* mq_acc_render_Light_layer_getmp(void* p) { auto& s = *static_cast<render::Light*>(p); return &s.layer; }
+static double mq_acc_render_Light_shadow_cascades_getf(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return static_cast<double>(s.shadow_cascades); }
+static void mq_acc_render_Light_shadow_cascades_setf(void* p, double v) { auto& s = *static_cast<render::Light*>(p); s.shadow_cascades = static_cast<decltype(s.shadow_cascades)>(v); }
+static double mq_acc_render_Light_shadow_resolution_getf(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return static_cast<double>(s.shadow_resolution); }
+static void mq_acc_render_Light_shadow_resolution_setf(void* p, double v) { auto& s = *static_cast<render::Light*>(p); s.shadow_resolution = static_cast<decltype(s.shadow_resolution)>(v); }
+static double mq_acc_render_Light_shadow_split_lambda_getf(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return static_cast<double>(s.shadow_split_lambda); }
+static void mq_acc_render_Light_shadow_split_lambda_setf(void* p, double v) { auto& s = *static_cast<render::Light*>(p); s.shadow_split_lambda = static_cast<decltype(s.shadow_split_lambda)>(v); }
+static double mq_acc_render_Light_shadow_cascade_blend_getf(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return static_cast<double>(s.shadow_cascade_blend); }
+static void mq_acc_render_Light_shadow_cascade_blend_setf(void* p, double v) { auto& s = *static_cast<render::Light*>(p); s.shadow_cascade_blend = static_cast<decltype(s.shadow_cascade_blend)>(v); }
+static double mq_acc_render_Light_shadow_normal_bias_getf(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return static_cast<double>(s.shadow_normal_bias); }
+static void mq_acc_render_Light_shadow_normal_bias_setf(void* p, double v) { auto& s = *static_cast<render::Light*>(p); s.shadow_normal_bias = static_cast<decltype(s.shadow_normal_bias)>(v); }
+static double mq_acc_render_Light_shadow_fade_distance_getf(const void* p) { const auto& s = *static_cast<const render::Light*>(p); return static_cast<double>(s.shadow_fade_distance); }
+static void mq_acc_render_Light_shadow_fade_distance_setf(void* p, double v) { auto& s = *static_cast<render::Light*>(p); s.shadow_fade_distance = static_cast<decltype(s.shadow_fade_distance)>(v); }
 static const mq_field_accessor mq_acc_render_Light[] = {
     { mq_acc_render_Light_type_getf, mq_acc_render_Light_type_setf, 0, 0, 0, 0 },
     { 0, 0, 0, 0, mq_acc_render_Light_color_getp, mq_acc_render_Light_color_getmp },
@@ -2991,6 +3112,12 @@ static const mq_field_accessor mq_acc_render_Light[] = {
     { mq_acc_render_Light_culling_mask_getf, mq_acc_render_Light_culling_mask_setf, 0, 0, 0, 0 },
     { mq_acc_render_Light_priority_getf, mq_acc_render_Light_priority_setf, 0, 0, 0, 0 },
     { 0, 0, 0, 0, mq_acc_render_Light_layer_getp, mq_acc_render_Light_layer_getmp },
+    { mq_acc_render_Light_shadow_cascades_getf, mq_acc_render_Light_shadow_cascades_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Light_shadow_resolution_getf, mq_acc_render_Light_shadow_resolution_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Light_shadow_split_lambda_getf, mq_acc_render_Light_shadow_split_lambda_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Light_shadow_cascade_blend_getf, mq_acc_render_Light_shadow_cascade_blend_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Light_shadow_normal_bias_getf, mq_acc_render_Light_shadow_normal_bias_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Light_shadow_fade_distance_getf, mq_acc_render_Light_shadow_fade_distance_setf, 0, 0, 0, 0 },
 };
 static const mq_field_desc mq_fields_render_Light[] = {
     { "type", (uint32_t)offsetof(render::Light, type), MQ_TK_ENUM, 1240370171u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[0], MQ_TK_BOOL },
@@ -3005,6 +3132,94 @@ static const mq_field_desc mq_fields_render_Light[] = {
     { "culling_mask", (uint32_t)offsetof(render::Light, culling_mask), MQ_TK_U32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[9], MQ_TK_BOOL },
     { "priority", (uint32_t)offsetof(render::Light, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[10], MQ_TK_BOOL },
     { "layer", (uint32_t)offsetof(render::Light, layer), MQ_TK_ENTITY_REF, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[11], MQ_TK_BOOL },
+    { "shadow_cascades", (uint32_t)offsetof(render::Light, shadow_cascades), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[12], MQ_TK_BOOL },
+    { "shadow_resolution", (uint32_t)offsetof(render::Light, shadow_resolution), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[13], MQ_TK_BOOL },
+    { "shadow_split_lambda", (uint32_t)offsetof(render::Light, shadow_split_lambda), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[14], MQ_TK_BOOL },
+    { "shadow_cascade_blend", (uint32_t)offsetof(render::Light, shadow_cascade_blend), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[15], MQ_TK_BOOL },
+    { "shadow_normal_bias", (uint32_t)offsetof(render::Light, shadow_normal_bias), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[16], MQ_TK_BOOL },
+    { "shadow_fade_distance", (uint32_t)offsetof(render::Light, shadow_fade_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Light[17], MQ_TK_BOOL },
+};
+
+static double mq_acc_render_LodGroup_enabled_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return s.enabled ? 1.0 : 0.0; }
+static void mq_acc_render_LodGroup_enabled_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.enabled = v != 0.0; }
+static double mq_acc_render_LodGroup_mode_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return static_cast<double>(static_cast<int64_t>(s.mode)); }
+static void mq_acc_render_LodGroup_mode_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.mode = static_cast<decltype(s.mode)>(v); }
+static double mq_acc_render_LodGroup_cull_distance_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return static_cast<double>(s.cull_distance); }
+static void mq_acc_render_LodGroup_cull_distance_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.cull_distance = static_cast<decltype(s.cull_distance)>(v); }
+static double mq_acc_render_LodGroup_cull_screen_height_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return static_cast<double>(s.cull_screen_height); }
+static void mq_acc_render_LodGroup_cull_screen_height_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.cull_screen_height = static_cast<decltype(s.cull_screen_height)>(v); }
+static double mq_acc_render_LodGroup_hysteresis_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return static_cast<double>(s.hysteresis); }
+static void mq_acc_render_LodGroup_hysteresis_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.hysteresis = static_cast<decltype(s.hysteresis)>(v); }
+static double mq_acc_render_LodGroup_bias_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return static_cast<double>(s.bias); }
+static void mq_acc_render_LodGroup_bias_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.bias = static_cast<decltype(s.bias)>(v); }
+static double mq_acc_render_LodGroup_forced_lod_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return static_cast<double>(s.forced_lod); }
+static void mq_acc_render_LodGroup_forced_lod_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.forced_lod = static_cast<decltype(s.forced_lod)>(v); }
+static double mq_acc_render_LodGroup_crossfade_width_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return static_cast<double>(s.crossfade_width); }
+static void mq_acc_render_LodGroup_crossfade_width_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.crossfade_width = static_cast<decltype(s.crossfade_width)>(v); }
+static double mq_acc_render_LodGroup_shadow_lod_bias_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return static_cast<double>(s.shadow_lod_bias); }
+static void mq_acc_render_LodGroup_shadow_lod_bias_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.shadow_lod_bias = static_cast<decltype(s.shadow_lod_bias)>(v); }
+static double mq_acc_render_LodGroup_active_lod_getf(const void* p) { const auto& s = *static_cast<const render::LodGroup*>(p); return static_cast<double>(s.active_lod); }
+static void mq_acc_render_LodGroup_active_lod_setf(void* p, double v) { auto& s = *static_cast<render::LodGroup*>(p); s.active_lod = static_cast<decltype(s.active_lod)>(v); }
+static const mq_field_accessor mq_acc_render_LodGroup[] = {
+    { mq_acc_render_LodGroup_enabled_getf, mq_acc_render_LodGroup_enabled_setf, 0, 0, 0, 0 },
+    { mq_acc_render_LodGroup_mode_getf, mq_acc_render_LodGroup_mode_setf, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0 },
+    { mq_acc_render_LodGroup_cull_distance_getf, mq_acc_render_LodGroup_cull_distance_setf, 0, 0, 0, 0 },
+    { mq_acc_render_LodGroup_cull_screen_height_getf, mq_acc_render_LodGroup_cull_screen_height_setf, 0, 0, 0, 0 },
+    { mq_acc_render_LodGroup_hysteresis_getf, mq_acc_render_LodGroup_hysteresis_setf, 0, 0, 0, 0 },
+    { mq_acc_render_LodGroup_bias_getf, mq_acc_render_LodGroup_bias_setf, 0, 0, 0, 0 },
+    { mq_acc_render_LodGroup_forced_lod_getf, mq_acc_render_LodGroup_forced_lod_setf, 0, 0, 0, 0 },
+    { mq_acc_render_LodGroup_crossfade_width_getf, mq_acc_render_LodGroup_crossfade_width_setf, 0, 0, 0, 0 },
+    { mq_acc_render_LodGroup_shadow_lod_bias_getf, mq_acc_render_LodGroup_shadow_lod_bias_setf, 0, 0, 0, 0 },
+    { mq_acc_render_LodGroup_active_lod_getf, mq_acc_render_LodGroup_active_lod_setf, 0, 0, 0, 0 },
+};
+static void mq_dyn_render_LodGroup_levels_clear(void* f) { static_cast<std::vector<render::LodLevel>*>(f)->clear(); }
+static uint32_t mq_dyn_render_LodGroup_levels_size(const void* f) { return (uint32_t)static_cast<const std::vector<render::LodLevel>*>(f)->size(); }
+static void mq_dyn_render_LodGroup_levels_resize(void* f, uint32_t n) { static_cast<std::vector<render::LodLevel>*>(f)->resize(n); }
+static void* mq_dyn_render_LodGroup_levels_elem(void* f, uint32_t i) { return &static_cast<std::vector<render::LodLevel>*>(f)->at(i); }
+static const mq_field_desc mq_fields_render_LodGroup[] = {
+    { "enabled", (uint32_t)offsetof(render::LodGroup, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[0], MQ_TK_BOOL },
+    { "mode", (uint32_t)offsetof(render::LodGroup, mode), MQ_TK_ENUM, 164108687u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[1], MQ_TK_BOOL },
+    { "levels", (uint32_t)offsetof(render::LodGroup, levels), MQ_TK_ARRAY_DYN, 525188690u, 0u, 0u, 525188690u, mq_dyn_render_LodGroup_levels_clear, mq_dyn_render_LodGroup_levels_size, mq_dyn_render_LodGroup_levels_resize, mq_dyn_render_LodGroup_levels_elem, &mq_acc_render_LodGroup[2], MQ_TK_STRUCT },
+    { "cull_distance", (uint32_t)offsetof(render::LodGroup, cull_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[3], MQ_TK_BOOL },
+    { "cull_screen_height", (uint32_t)offsetof(render::LodGroup, cull_screen_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[4], MQ_TK_BOOL },
+    { "hysteresis", (uint32_t)offsetof(render::LodGroup, hysteresis), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[5], MQ_TK_BOOL },
+    { "bias", (uint32_t)offsetof(render::LodGroup, bias), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[6], MQ_TK_BOOL },
+    { "forced_lod", (uint32_t)offsetof(render::LodGroup, forced_lod), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[7], MQ_TK_BOOL },
+    { "crossfade_width", (uint32_t)offsetof(render::LodGroup, crossfade_width), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[8], MQ_TK_BOOL },
+    { "shadow_lod_bias", (uint32_t)offsetof(render::LodGroup, shadow_lod_bias), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[9], MQ_TK_BOOL },
+    { "active_lod", (uint32_t)offsetof(render::LodGroup, active_lod), MQ_TK_I32, 0u, 0u, 3u, 0u, 0, 0, 0, 0, &mq_acc_render_LodGroup[10], MQ_TK_BOOL },
+};
+
+static const char* mq_acc_render_LodLevel_mesh_path_gets(const void* p) { const auto& s = *static_cast<const render::LodLevel*>(p); return s.mesh_path.c_str(); }
+static void mq_acc_render_LodLevel_mesh_path_sets(void* p, const char* v) { auto& s = *static_cast<render::LodLevel*>(p); s.mesh_path = v ? v : ""; }
+static const void* mq_acc_render_LodLevel_mesh_path_getp(const void* p) { const auto& s = *static_cast<const render::LodLevel*>(p); return &s.mesh_path; }
+static void* mq_acc_render_LodLevel_mesh_path_getmp(void* p) { auto& s = *static_cast<render::LodLevel*>(p); return &s.mesh_path; }
+static double mq_acc_render_LodLevel_geometry_getf(const void* p) { const auto& s = *static_cast<const render::LodLevel*>(p); return static_cast<double>(static_cast<int64_t>(s.geometry)); }
+static void mq_acc_render_LodLevel_geometry_setf(void* p, double v) { auto& s = *static_cast<render::LodLevel*>(p); s.geometry = static_cast<decltype(s.geometry)>(v); }
+static const void* mq_acc_render_LodLevel_geometry_size_getp(const void* p) { const auto& s = *static_cast<const render::LodLevel*>(p); return &s.geometry_size; }
+static void* mq_acc_render_LodLevel_geometry_size_getmp(void* p) { auto& s = *static_cast<render::LodLevel*>(p); return &s.geometry_size; }
+static const void* mq_acc_render_LodLevel_geometry_segments_getp(const void* p) { const auto& s = *static_cast<const render::LodLevel*>(p); return &s.geometry_segments; }
+static void* mq_acc_render_LodLevel_geometry_segments_getmp(void* p) { auto& s = *static_cast<render::LodLevel*>(p); return &s.geometry_segments; }
+static double mq_acc_render_LodLevel_max_distance_getf(const void* p) { const auto& s = *static_cast<const render::LodLevel*>(p); return static_cast<double>(s.max_distance); }
+static void mq_acc_render_LodLevel_max_distance_setf(void* p, double v) { auto& s = *static_cast<render::LodLevel*>(p); s.max_distance = static_cast<decltype(s.max_distance)>(v); }
+static double mq_acc_render_LodLevel_min_screen_height_getf(const void* p) { const auto& s = *static_cast<const render::LodLevel*>(p); return static_cast<double>(s.min_screen_height); }
+static void mq_acc_render_LodLevel_min_screen_height_setf(void* p, double v) { auto& s = *static_cast<render::LodLevel*>(p); s.min_screen_height = static_cast<decltype(s.min_screen_height)>(v); }
+static const mq_field_accessor mq_acc_render_LodLevel[] = {
+    { 0, 0, mq_acc_render_LodLevel_mesh_path_gets, mq_acc_render_LodLevel_mesh_path_sets, mq_acc_render_LodLevel_mesh_path_getp, mq_acc_render_LodLevel_mesh_path_getmp },
+    { mq_acc_render_LodLevel_geometry_getf, mq_acc_render_LodLevel_geometry_setf, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, mq_acc_render_LodLevel_geometry_size_getp, mq_acc_render_LodLevel_geometry_size_getmp },
+    { 0, 0, 0, 0, mq_acc_render_LodLevel_geometry_segments_getp, mq_acc_render_LodLevel_geometry_segments_getmp },
+    { mq_acc_render_LodLevel_max_distance_getf, mq_acc_render_LodLevel_max_distance_setf, 0, 0, 0, 0 },
+    { mq_acc_render_LodLevel_min_screen_height_getf, mq_acc_render_LodLevel_min_screen_height_setf, 0, 0, 0, 0 },
+};
+static const mq_field_desc mq_fields_render_LodLevel[] = {
+    { "mesh_path", (uint32_t)offsetof(render::LodLevel, mesh_path), MQ_TK_STRING, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodLevel[0], MQ_TK_BOOL },
+    { "geometry", (uint32_t)offsetof(render::LodLevel, geometry), MQ_TK_ENUM, 488514272u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodLevel[1], MQ_TK_BOOL },
+    { "geometry_size", (uint32_t)offsetof(render::LodLevel, geometry_size), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodLevel[2], MQ_TK_BOOL },
+    { "geometry_segments", (uint32_t)offsetof(render::LodLevel, geometry_segments), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodLevel[3], MQ_TK_BOOL },
+    { "max_distance", (uint32_t)offsetof(render::LodLevel, max_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodLevel[4], MQ_TK_BOOL },
+    { "min_screen_height", (uint32_t)offsetof(render::LodLevel, min_screen_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_LodLevel[5], MQ_TK_BOOL },
 };
 
 static const void* mq_acc_render_MeshRenderer_mesh_getp(const void* p) { const auto& s = *static_cast<const render::MeshRenderer*>(p); return &s.mesh; }
@@ -3055,6 +3270,12 @@ static const void* mq_acc_render_MeshRenderer_geometry_segments_getp(const void*
 static void* mq_acc_render_MeshRenderer_geometry_segments_getmp(void* p) { auto& s = *static_cast<render::MeshRenderer*>(p); return &s.geometry_segments; }
 static double mq_acc_render_MeshRenderer_frustum_culled_getf(const void* p) { const auto& s = *static_cast<const render::MeshRenderer*>(p); return s.frustum_culled ? 1.0 : 0.0; }
 static void mq_acc_render_MeshRenderer_frustum_culled_setf(void* p, double v) { auto& s = *static_cast<render::MeshRenderer*>(p); s.frustum_culled = v != 0.0; }
+static double mq_acc_render_MeshRenderer_max_draw_distance_getf(const void* p) { const auto& s = *static_cast<const render::MeshRenderer*>(p); return static_cast<double>(s.max_draw_distance); }
+static void mq_acc_render_MeshRenderer_max_draw_distance_setf(void* p, double v) { auto& s = *static_cast<render::MeshRenderer*>(p); s.max_draw_distance = static_cast<decltype(s.max_draw_distance)>(v); }
+static double mq_acc_render_MeshRenderer_occluder_getf(const void* p) { const auto& s = *static_cast<const render::MeshRenderer*>(p); return s.occluder ? 1.0 : 0.0; }
+static void mq_acc_render_MeshRenderer_occluder_setf(void* p, double v) { auto& s = *static_cast<render::MeshRenderer*>(p); s.occluder = v != 0.0; }
+static double mq_acc_render_MeshRenderer_occlusion_culled_getf(const void* p) { const auto& s = *static_cast<const render::MeshRenderer*>(p); return s.occlusion_culled ? 1.0 : 0.0; }
+static void mq_acc_render_MeshRenderer_occlusion_culled_setf(void* p, double v) { auto& s = *static_cast<render::MeshRenderer*>(p); s.occlusion_culled = v != 0.0; }
 static const mq_field_accessor mq_acc_render_MeshRenderer[] = {
     { 0, 0, 0, 0, mq_acc_render_MeshRenderer_mesh_getp, mq_acc_render_MeshRenderer_mesh_getmp },
     { 0, 0, mq_acc_render_MeshRenderer_mesh_path_gets, mq_acc_render_MeshRenderer_mesh_path_sets, mq_acc_render_MeshRenderer_mesh_path_getp, mq_acc_render_MeshRenderer_mesh_path_getmp },
@@ -3077,6 +3298,9 @@ static const mq_field_accessor mq_acc_render_MeshRenderer[] = {
     { 0, 0, 0, 0, mq_acc_render_MeshRenderer_geometry_size_getp, mq_acc_render_MeshRenderer_geometry_size_getmp },
     { 0, 0, 0, 0, mq_acc_render_MeshRenderer_geometry_segments_getp, mq_acc_render_MeshRenderer_geometry_segments_getmp },
     { mq_acc_render_MeshRenderer_frustum_culled_getf, mq_acc_render_MeshRenderer_frustum_culled_setf, 0, 0, 0, 0 },
+    { mq_acc_render_MeshRenderer_max_draw_distance_getf, mq_acc_render_MeshRenderer_max_draw_distance_setf, 0, 0, 0, 0 },
+    { mq_acc_render_MeshRenderer_occluder_getf, mq_acc_render_MeshRenderer_occluder_setf, 0, 0, 0, 0 },
+    { mq_acc_render_MeshRenderer_occlusion_culled_getf, mq_acc_render_MeshRenderer_occlusion_culled_setf, 0, 0, 0, 0 },
 };
 static void mq_dyn_render_MeshRenderer_material_overrides_clear(void* f) { static_cast<std::vector<maque::AssetRef>*>(f)->clear(); }
 static uint32_t mq_dyn_render_MeshRenderer_material_overrides_size(const void* f) { return (uint32_t)static_cast<const std::vector<maque::AssetRef>*>(f)->size(); }
@@ -3104,6 +3328,9 @@ static const mq_field_desc mq_fields_render_MeshRenderer[] = {
     { "geometry_size", (uint32_t)offsetof(render::MeshRenderer, geometry_size), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[18], MQ_TK_BOOL },
     { "geometry_segments", (uint32_t)offsetof(render::MeshRenderer, geometry_segments), MQ_TK_STRUCT, 1859510476u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[19], MQ_TK_BOOL },
     { "frustum_culled", (uint32_t)offsetof(render::MeshRenderer, frustum_culled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[20], MQ_TK_BOOL },
+    { "max_draw_distance", (uint32_t)offsetof(render::MeshRenderer, max_draw_distance), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[21], MQ_TK_BOOL },
+    { "occluder", (uint32_t)offsetof(render::MeshRenderer, occluder), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[22], MQ_TK_BOOL },
+    { "occlusion_culled", (uint32_t)offsetof(render::MeshRenderer, occlusion_culled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_MeshRenderer[23], MQ_TK_BOOL },
 };
 
 static double mq_acc_render_MotionStreak_mode_getf(const void* p) { const auto& s = *static_cast<const render::MotionStreak*>(p); return static_cast<double>(static_cast<int64_t>(s.mode)); }
@@ -3926,6 +4153,127 @@ static const mq_field_desc mq_fields_render_TileMap[] = {
     { "modulate", (uint32_t)offsetof(render::TileMap, modulate), MQ_TK_STRUCT, 2997158578u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[6], MQ_TK_BOOL },
     { "z_index", (uint32_t)offsetof(render::TileMap, z_index), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[7], MQ_TK_BOOL },
     { "collision_source", (uint32_t)offsetof(render::TileMap, collision_source), MQ_TK_ASSET_REF, 0u, 0u, 4u, 0u, 0, 0, 0, 0, &mq_acc_render_TileMap[8], MQ_TK_BOOL },
+};
+
+static double mq_acc_render_Weather_enabled_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return s.enabled ? 1.0 : 0.0; }
+static void mq_acc_render_Weather_enabled_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.enabled = v != 0.0; }
+static double mq_acc_render_Weather_preset_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(static_cast<int64_t>(s.preset)); }
+static void mq_acc_render_Weather_preset_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.preset = static_cast<decltype(s.preset)>(v); }
+static double mq_acc_render_Weather_priority_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.priority); }
+static void mq_acc_render_Weather_priority_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.priority = static_cast<decltype(s.priority)>(v); }
+static double mq_acc_render_Weather_time_of_day_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.time_of_day); }
+static void mq_acc_render_Weather_time_of_day_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.time_of_day = static_cast<decltype(s.time_of_day)>(v); }
+static double mq_acc_render_Weather_time_speed_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.time_speed); }
+static void mq_acc_render_Weather_time_speed_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.time_speed = static_cast<decltype(s.time_speed)>(v); }
+static double mq_acc_render_Weather_sun_azimuth_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.sun_azimuth); }
+static void mq_acc_render_Weather_sun_azimuth_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.sun_azimuth = static_cast<decltype(s.sun_azimuth)>(v); }
+static double mq_acc_render_Weather_auto_sun_light_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return s.auto_sun_light ? 1.0 : 0.0; }
+static void mq_acc_render_Weather_auto_sun_light_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.auto_sun_light = v != 0.0; }
+static double mq_acc_render_Weather_procedural_sky_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return s.procedural_sky ? 1.0 : 0.0; }
+static void mq_acc_render_Weather_procedural_sky_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.procedural_sky = v != 0.0; }
+static double mq_acc_render_Weather_cloud_coverage_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.cloud_coverage); }
+static void mq_acc_render_Weather_cloud_coverage_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.cloud_coverage = static_cast<decltype(s.cloud_coverage)>(v); }
+static double mq_acc_render_Weather_cloud_density_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.cloud_density); }
+static void mq_acc_render_Weather_cloud_density_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.cloud_density = static_cast<decltype(s.cloud_density)>(v); }
+static double mq_acc_render_Weather_cloud_speed_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.cloud_speed); }
+static void mq_acc_render_Weather_cloud_speed_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.cloud_speed = static_cast<decltype(s.cloud_speed)>(v); }
+static double mq_acc_render_Weather_cloud_altitude_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.cloud_altitude); }
+static void mq_acc_render_Weather_cloud_altitude_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.cloud_altitude = static_cast<decltype(s.cloud_altitude)>(v); }
+static const void* mq_acc_render_Weather_wind_direction_getp(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return &s.wind_direction; }
+static void* mq_acc_render_Weather_wind_direction_getmp(void* p) { auto& s = *static_cast<render::Weather*>(p); return &s.wind_direction; }
+static double mq_acc_render_Weather_wind_speed_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.wind_speed); }
+static void mq_acc_render_Weather_wind_speed_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.wind_speed = static_cast<decltype(s.wind_speed)>(v); }
+static double mq_acc_render_Weather_wind_gust_strength_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.wind_gust_strength); }
+static void mq_acc_render_Weather_wind_gust_strength_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.wind_gust_strength = static_cast<decltype(s.wind_gust_strength)>(v); }
+static double mq_acc_render_Weather_wind_gust_frequency_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.wind_gust_frequency); }
+static void mq_acc_render_Weather_wind_gust_frequency_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.wind_gust_frequency = static_cast<decltype(s.wind_gust_frequency)>(v); }
+static double mq_acc_render_Weather_wind_turbulence_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.wind_turbulence); }
+static void mq_acc_render_Weather_wind_turbulence_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.wind_turbulence = static_cast<decltype(s.wind_turbulence)>(v); }
+static double mq_acc_render_Weather_precipitation_type_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(static_cast<int64_t>(s.precipitation_type)); }
+static void mq_acc_render_Weather_precipitation_type_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.precipitation_type = static_cast<decltype(s.precipitation_type)>(v); }
+static double mq_acc_render_Weather_precipitation_intensity_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.precipitation_intensity); }
+static void mq_acc_render_Weather_precipitation_intensity_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.precipitation_intensity = static_cast<decltype(s.precipitation_intensity)>(v); }
+static double mq_acc_render_Weather_precipitation_area_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.precipitation_area); }
+static void mq_acc_render_Weather_precipitation_area_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.precipitation_area = static_cast<decltype(s.precipitation_area)>(v); }
+static double mq_acc_render_Weather_precipitation_height_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.precipitation_height); }
+static void mq_acc_render_Weather_precipitation_height_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.precipitation_height = static_cast<decltype(s.precipitation_height)>(v); }
+static double mq_acc_render_Weather_lightning_enabled_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return s.lightning_enabled ? 1.0 : 0.0; }
+static void mq_acc_render_Weather_lightning_enabled_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.lightning_enabled = v != 0.0; }
+static double mq_acc_render_Weather_lightning_frequency_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.lightning_frequency); }
+static void mq_acc_render_Weather_lightning_frequency_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.lightning_frequency = static_cast<decltype(s.lightning_frequency)>(v); }
+static double mq_acc_render_Weather_wetness_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.wetness); }
+static void mq_acc_render_Weather_wetness_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.wetness = static_cast<decltype(s.wetness)>(v); }
+static double mq_acc_render_Weather_snow_coverage_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.snow_coverage); }
+static void mq_acc_render_Weather_snow_coverage_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.snow_coverage = static_cast<decltype(s.snow_coverage)>(v); }
+static double mq_acc_render_Weather_fog_height_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.fog_height); }
+static void mq_acc_render_Weather_fog_height_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.fog_height = static_cast<decltype(s.fog_height)>(v); }
+static double mq_acc_render_Weather_fog_height_falloff_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.fog_height_falloff); }
+static void mq_acc_render_Weather_fog_height_falloff_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.fog_height_falloff = static_cast<decltype(s.fog_height_falloff)>(v); }
+static double mq_acc_render_Weather_fog_inscatter_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.fog_inscatter); }
+static void mq_acc_render_Weather_fog_inscatter_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.fog_inscatter = static_cast<decltype(s.fog_inscatter)>(v); }
+static double mq_acc_render_Weather_transition_time_getf(const void* p) { const auto& s = *static_cast<const render::Weather*>(p); return static_cast<double>(s.transition_time); }
+static void mq_acc_render_Weather_transition_time_setf(void* p, double v) { auto& s = *static_cast<render::Weather*>(p); s.transition_time = static_cast<decltype(s.transition_time)>(v); }
+static const mq_field_accessor mq_acc_render_Weather[] = {
+    { mq_acc_render_Weather_enabled_getf, mq_acc_render_Weather_enabled_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_preset_getf, mq_acc_render_Weather_preset_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_priority_getf, mq_acc_render_Weather_priority_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_time_of_day_getf, mq_acc_render_Weather_time_of_day_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_time_speed_getf, mq_acc_render_Weather_time_speed_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_sun_azimuth_getf, mq_acc_render_Weather_sun_azimuth_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_auto_sun_light_getf, mq_acc_render_Weather_auto_sun_light_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_procedural_sky_getf, mq_acc_render_Weather_procedural_sky_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_cloud_coverage_getf, mq_acc_render_Weather_cloud_coverage_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_cloud_density_getf, mq_acc_render_Weather_cloud_density_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_cloud_speed_getf, mq_acc_render_Weather_cloud_speed_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_cloud_altitude_getf, mq_acc_render_Weather_cloud_altitude_setf, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, mq_acc_render_Weather_wind_direction_getp, mq_acc_render_Weather_wind_direction_getmp },
+    { mq_acc_render_Weather_wind_speed_getf, mq_acc_render_Weather_wind_speed_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_wind_gust_strength_getf, mq_acc_render_Weather_wind_gust_strength_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_wind_gust_frequency_getf, mq_acc_render_Weather_wind_gust_frequency_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_wind_turbulence_getf, mq_acc_render_Weather_wind_turbulence_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_precipitation_type_getf, mq_acc_render_Weather_precipitation_type_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_precipitation_intensity_getf, mq_acc_render_Weather_precipitation_intensity_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_precipitation_area_getf, mq_acc_render_Weather_precipitation_area_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_precipitation_height_getf, mq_acc_render_Weather_precipitation_height_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_lightning_enabled_getf, mq_acc_render_Weather_lightning_enabled_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_lightning_frequency_getf, mq_acc_render_Weather_lightning_frequency_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_wetness_getf, mq_acc_render_Weather_wetness_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_snow_coverage_getf, mq_acc_render_Weather_snow_coverage_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_fog_height_getf, mq_acc_render_Weather_fog_height_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_fog_height_falloff_getf, mq_acc_render_Weather_fog_height_falloff_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_fog_inscatter_getf, mq_acc_render_Weather_fog_inscatter_setf, 0, 0, 0, 0 },
+    { mq_acc_render_Weather_transition_time_getf, mq_acc_render_Weather_transition_time_setf, 0, 0, 0, 0 },
+};
+static const mq_field_desc mq_fields_render_Weather[] = {
+    { "enabled", (uint32_t)offsetof(render::Weather, enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[0], MQ_TK_BOOL },
+    { "preset", (uint32_t)offsetof(render::Weather, preset), MQ_TK_ENUM, 2540275448u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[1], MQ_TK_BOOL },
+    { "priority", (uint32_t)offsetof(render::Weather, priority), MQ_TK_I32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[2], MQ_TK_BOOL },
+    { "time_of_day", (uint32_t)offsetof(render::Weather, time_of_day), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[3], MQ_TK_BOOL },
+    { "time_speed", (uint32_t)offsetof(render::Weather, time_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[4], MQ_TK_BOOL },
+    { "sun_azimuth", (uint32_t)offsetof(render::Weather, sun_azimuth), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[5], MQ_TK_BOOL },
+    { "auto_sun_light", (uint32_t)offsetof(render::Weather, auto_sun_light), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[6], MQ_TK_BOOL },
+    { "procedural_sky", (uint32_t)offsetof(render::Weather, procedural_sky), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[7], MQ_TK_BOOL },
+    { "cloud_coverage", (uint32_t)offsetof(render::Weather, cloud_coverage), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[8], MQ_TK_BOOL },
+    { "cloud_density", (uint32_t)offsetof(render::Weather, cloud_density), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[9], MQ_TK_BOOL },
+    { "cloud_speed", (uint32_t)offsetof(render::Weather, cloud_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[10], MQ_TK_BOOL },
+    { "cloud_altitude", (uint32_t)offsetof(render::Weather, cloud_altitude), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[11], MQ_TK_BOOL },
+    { "wind_direction", (uint32_t)offsetof(render::Weather, wind_direction), MQ_TK_STRUCT, 1876288095u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[12], MQ_TK_BOOL },
+    { "wind_speed", (uint32_t)offsetof(render::Weather, wind_speed), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[13], MQ_TK_BOOL },
+    { "wind_gust_strength", (uint32_t)offsetof(render::Weather, wind_gust_strength), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[14], MQ_TK_BOOL },
+    { "wind_gust_frequency", (uint32_t)offsetof(render::Weather, wind_gust_frequency), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[15], MQ_TK_BOOL },
+    { "wind_turbulence", (uint32_t)offsetof(render::Weather, wind_turbulence), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[16], MQ_TK_BOOL },
+    { "precipitation_type", (uint32_t)offsetof(render::Weather, precipitation_type), MQ_TK_ENUM, 1881030556u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[17], MQ_TK_BOOL },
+    { "precipitation_intensity", (uint32_t)offsetof(render::Weather, precipitation_intensity), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[18], MQ_TK_BOOL },
+    { "precipitation_area", (uint32_t)offsetof(render::Weather, precipitation_area), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[19], MQ_TK_BOOL },
+    { "precipitation_height", (uint32_t)offsetof(render::Weather, precipitation_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[20], MQ_TK_BOOL },
+    { "lightning_enabled", (uint32_t)offsetof(render::Weather, lightning_enabled), MQ_TK_BOOL, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[21], MQ_TK_BOOL },
+    { "lightning_frequency", (uint32_t)offsetof(render::Weather, lightning_frequency), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[22], MQ_TK_BOOL },
+    { "wetness", (uint32_t)offsetof(render::Weather, wetness), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[23], MQ_TK_BOOL },
+    { "snow_coverage", (uint32_t)offsetof(render::Weather, snow_coverage), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[24], MQ_TK_BOOL },
+    { "fog_height", (uint32_t)offsetof(render::Weather, fog_height), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[25], MQ_TK_BOOL },
+    { "fog_height_falloff", (uint32_t)offsetof(render::Weather, fog_height_falloff), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[26], MQ_TK_BOOL },
+    { "fog_inscatter", (uint32_t)offsetof(render::Weather, fog_inscatter), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[27], MQ_TK_BOOL },
+    { "transition_time", (uint32_t)offsetof(render::Weather, transition_time), MQ_TK_F32, 0u, 0u, 0u, 0u, 0, 0, 0, 0, &mq_acc_render_Weather[28], MQ_TK_BOOL },
 };
 
 static double mq_acc_scene_Active_enabled_getf(const void* p) { const auto& s = *static_cast<const scene::Active*>(p); return s.enabled ? 1.0 : 0.0; }
@@ -6477,6 +6825,11 @@ static const mq_enum_value mq_values_render_LineJoin[] = {
     { "Round", (int64_t)2 },
 };
 
+static const mq_enum_value mq_values_render_LodMode[] = {
+    { "Distance", (int64_t)0 },
+    { "ScreenSize", (int64_t)1 },
+};
+
 static const mq_enum_value mq_values_render_MeshGeometry[] = {
     { "Cube", (int64_t)0 },
     { "Sphere", (int64_t)1 },
@@ -6485,6 +6838,7 @@ static const mq_enum_value mq_values_render_MeshGeometry[] = {
     { "Cone", (int64_t)4 },
     { "Torus", (int64_t)5 },
     { "Capsule", (int64_t)6 },
+    { "HeightField", (int64_t)7 },
 };
 
 static const mq_enum_value mq_values_render_ParticleBlend[] = {
@@ -6503,6 +6857,12 @@ static const mq_enum_value mq_values_render_PivotAnchor[] = {
     { "Center", (int64_t)1 },
     { "BottomCenter", (int64_t)2 },
     { "Custom", (int64_t)3 },
+};
+
+static const mq_enum_value mq_values_render_PrecipitationType[] = {
+    { "None", (int64_t)0 },
+    { "Rain", (int64_t)1 },
+    { "Snow", (int64_t)2 },
 };
 
 static const mq_enum_value mq_values_render_ProbeShape[] = {
@@ -6580,6 +6940,17 @@ static const mq_enum_value mq_values_render_StreakMode[] = {
 static const mq_enum_value mq_values_render_TerrainLodMode[] = {
     { "Auto", (int64_t)0 },
     { "Fixed", (int64_t)1 },
+};
+
+static const mq_enum_value mq_values_render_WeatherPreset[] = {
+    { "Clear", (int64_t)0 },
+    { "Cloudy", (int64_t)1 },
+    { "Overcast", (int64_t)2 },
+    { "Rain", (int64_t)3 },
+    { "Storm", (int64_t)4 },
+    { "Snow", (int64_t)5 },
+    { "Foggy", (int64_t)6 },
+    { "Custom", (int64_t)7 },
 };
 
 static const mq_enum_value mq_values_scn_FogMode[] = {
@@ -7176,6 +7547,8 @@ static void mq_defaults_render_GraphicsFlags(void* p) { new (p) render::Graphics
 static void mq_destroy_render_GraphicsFlags(void*) {}
 static void mq_defaults_render_GraphicsOp(void* p) { new (p) render::GraphicsOp{}; }
 static void mq_destroy_render_GraphicsOp(void*) {}
+static void mq_defaults_render_GrassField(void* p) { new (p) render::GrassField{}; }
+static void mq_destroy_render_GrassField(void* p) { using T = render::GrassField; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_ImageAlign(void* p) { new (p) render::ImageAlign{}; }
 static void mq_destroy_render_ImageAlign(void*) {}
 static void mq_defaults_render_LayerKind(void* p) { new (p) render::LayerKind{}; }
@@ -7188,6 +7561,12 @@ static void mq_defaults_render_LineCap(void* p) { new (p) render::LineCap{}; }
 static void mq_destroy_render_LineCap(void*) {}
 static void mq_defaults_render_LineJoin(void* p) { new (p) render::LineJoin{}; }
 static void mq_destroy_render_LineJoin(void*) {}
+static void mq_defaults_render_LodGroup(void* p) { new (p) render::LodGroup{}; }
+static void mq_destroy_render_LodGroup(void* p) { using T = render::LodGroup; static_cast<T*>(p)->~T(); }
+static void mq_defaults_render_LodLevel(void* p) { new (p) render::LodLevel{}; }
+static void mq_destroy_render_LodLevel(void* p) { using T = render::LodLevel; static_cast<T*>(p)->~T(); }
+static void mq_defaults_render_LodMode(void* p) { new (p) render::LodMode{}; }
+static void mq_destroy_render_LodMode(void*) {}
 static void mq_defaults_render_MeshGeometry(void* p) { new (p) render::MeshGeometry{}; }
 static void mq_destroy_render_MeshGeometry(void*) {}
 static void mq_defaults_render_MeshRenderer(void* p) { new (p) render::MeshRenderer{}; }
@@ -7204,6 +7583,8 @@ static void mq_defaults_render_ParticleField3D(void* p) { new (p) render::Partic
 static void mq_destroy_render_ParticleField3D(void* p) { using T = render::ParticleField3D; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_PivotAnchor(void* p) { new (p) render::PivotAnchor{}; }
 static void mq_destroy_render_PivotAnchor(void*) {}
+static void mq_defaults_render_PrecipitationType(void* p) { new (p) render::PrecipitationType{}; }
+static void mq_destroy_render_PrecipitationType(void*) {}
 static void mq_defaults_render_ProbeShape(void* p) { new (p) render::ProbeShape{}; }
 static void mq_destroy_render_ProbeShape(void*) {}
 static void mq_defaults_render_ProbeSource(void* p) { new (p) render::ProbeSource{}; }
@@ -7258,6 +7639,10 @@ static void mq_defaults_render_TileCoord(void* p) { new (p) render::TileCoord{};
 static void mq_destroy_render_TileCoord(void* p) { using T = render::TileCoord; static_cast<T*>(p)->~T(); }
 static void mq_defaults_render_TileMap(void* p) { new (p) render::TileMap{}; }
 static void mq_destroy_render_TileMap(void* p) { using T = render::TileMap; static_cast<T*>(p)->~T(); }
+static void mq_defaults_render_Weather(void* p) { new (p) render::Weather{}; }
+static void mq_destroy_render_Weather(void* p) { using T = render::Weather; static_cast<T*>(p)->~T(); }
+static void mq_defaults_render_WeatherPreset(void* p) { new (p) render::WeatherPreset{}; }
+static void mq_destroy_render_WeatherPreset(void*) {}
 static void mq_defaults_scene_Active(void* p) { new (p) scene::Active{}; }
 static void mq_destroy_scene_Active(void* p) { using T = scene::Active; static_cast<T*>(p)->~T(); }
 static void mq_defaults_scene_Meta(void* p) { new (p) scene::Meta{}; }
@@ -9362,7 +9747,7 @@ extern const mq_type_desc mq_type_render_Camera3D = {
     3639452981u,
     (uint32_t)sizeof(render::Camera3D),
     (uint32_t)alignof(render::Camera3D),
-    13u,
+    15u,
     mq_fields_render_Camera3D,
     2u,
     0u,
@@ -9507,6 +9892,21 @@ extern const mq_type_desc mq_type_render_GraphicsOp = {
     mq_destroy_render_GraphicsOp,
 };
 
+extern const mq_type_desc mq_type_render_GrassField = {
+    "render.GrassField",
+    627106075u,
+    (uint32_t)sizeof(render::GrassField),
+    (uint32_t)alignof(render::GrassField),
+    24u,
+    mq_fields_render_GrassField,
+    2u,
+    0u,
+    0,
+    0u,
+    mq_defaults_render_GrassField,
+    mq_destroy_render_GrassField,
+};
+
 extern const mq_type_desc mq_type_render_ImageAlign = {
     "render.ImageAlign",
     2410795103u,
@@ -9542,7 +9942,7 @@ extern const mq_type_desc mq_type_render_Light = {
     3122260195u,
     (uint32_t)sizeof(render::Light),
     (uint32_t)alignof(render::Light),
-    12u,
+    18u,
     mq_fields_render_Light,
     2u,
     0u,
@@ -9597,6 +9997,51 @@ extern const mq_type_desc mq_type_render_LineJoin = {
     mq_destroy_render_LineJoin,
 };
 
+extern const mq_type_desc mq_type_render_LodGroup = {
+    "render.LodGroup",
+    2529827711u,
+    (uint32_t)sizeof(render::LodGroup),
+    (uint32_t)alignof(render::LodGroup),
+    11u,
+    mq_fields_render_LodGroup,
+    4u,
+    0u,
+    0,
+    0u,
+    mq_defaults_render_LodGroup,
+    mq_destroy_render_LodGroup,
+};
+
+extern const mq_type_desc mq_type_render_LodLevel = {
+    "render.LodLevel",
+    525188690u,
+    (uint32_t)sizeof(render::LodLevel),
+    (uint32_t)alignof(render::LodLevel),
+    6u,
+    mq_fields_render_LodLevel,
+    4u,
+    0u,
+    0,
+    0u,
+    mq_defaults_render_LodLevel,
+    mq_destroy_render_LodLevel,
+};
+
+extern const mq_type_desc mq_type_render_LodMode = {
+    "render.LodMode",
+    164108687u,
+    (uint32_t)sizeof(render::LodMode),
+    (uint32_t)alignof(render::LodMode),
+    0u,
+    0,
+    3u,
+    0u,
+    mq_values_render_LodMode,
+    2u,
+    mq_defaults_render_LodMode,
+    mq_destroy_render_LodMode,
+};
+
 extern const mq_type_desc mq_type_render_MeshGeometry = {
     "render.MeshGeometry",
     488514272u,
@@ -9607,7 +10052,7 @@ extern const mq_type_desc mq_type_render_MeshGeometry = {
     3u,
     0u,
     mq_values_render_MeshGeometry,
-    7u,
+    8u,
     mq_defaults_render_MeshGeometry,
     mq_destroy_render_MeshGeometry,
 };
@@ -9617,7 +10062,7 @@ extern const mq_type_desc mq_type_render_MeshRenderer = {
     956582135u,
     (uint32_t)sizeof(render::MeshRenderer),
     (uint32_t)alignof(render::MeshRenderer),
-    21u,
+    24u,
     mq_fields_render_MeshRenderer,
     4u,
     0u,
@@ -9715,6 +10160,21 @@ extern const mq_type_desc mq_type_render_PivotAnchor = {
     4u,
     mq_defaults_render_PivotAnchor,
     mq_destroy_render_PivotAnchor,
+};
+
+extern const mq_type_desc mq_type_render_PrecipitationType = {
+    "render.PrecipitationType",
+    1881030556u,
+    (uint32_t)sizeof(render::PrecipitationType),
+    (uint32_t)alignof(render::PrecipitationType),
+    0u,
+    0,
+    3u,
+    0u,
+    mq_values_render_PrecipitationType,
+    3u,
+    mq_defaults_render_PrecipitationType,
+    mq_destroy_render_PrecipitationType,
 };
 
 extern const mq_type_desc mq_type_render_ProbeShape = {
@@ -10120,6 +10580,36 @@ extern const mq_type_desc mq_type_render_TileMap = {
     0u,
     mq_defaults_render_TileMap,
     mq_destroy_render_TileMap,
+};
+
+extern const mq_type_desc mq_type_render_Weather = {
+    "render.Weather",
+    3773047855u,
+    (uint32_t)sizeof(render::Weather),
+    (uint32_t)alignof(render::Weather),
+    29u,
+    mq_fields_render_Weather,
+    2u,
+    0u,
+    0,
+    0u,
+    mq_defaults_render_Weather,
+    mq_destroy_render_Weather,
+};
+
+extern const mq_type_desc mq_type_render_WeatherPreset = {
+    "render.WeatherPreset",
+    2540275448u,
+    (uint32_t)sizeof(render::WeatherPreset),
+    (uint32_t)alignof(render::WeatherPreset),
+    0u,
+    0,
+    3u,
+    0u,
+    mq_values_render_WeatherPreset,
+    8u,
+    mq_defaults_render_WeatherPreset,
+    mq_destroy_render_WeatherPreset,
 };
 
 extern const mq_type_desc mq_type_scene_Active = {
@@ -13450,6 +13940,12 @@ extern const mq_field_desc* mq_schema_field(const mq_type_desc* type, const char
         case 2014957426u:
             if (std::strcmp(name, "orbit_controls") == 0) return &type->fields[12];
             break;
+        case 4063531311u:
+            if (std::strcmp(name, "small_feature_cull_px") == 0) return &type->fields[13];
+            break;
+        case 3344123677u:
+            if (std::strcmp(name, "occlusion_culling") == 0) return &type->fields[14];
+            break;
         }
         break;
     case 2472060372u:
@@ -13535,6 +14031,82 @@ extern const mq_field_desc* mq_schema_field(const mq_type_desc* type, const char
             break;
         }
         break;
+    case 627106075u:
+        switch (h) {
+        case 49525662u:
+            if (std::strcmp(name, "enabled") == 0) return &type->fields[0];
+            break;
+        case 1664919248u:
+            if (std::strcmp(name, "area_size") == 0) return &type->fields[1];
+            break;
+        case 909837374u:
+            if (std::strcmp(name, "chunk_size") == 0) return &type->fields[2];
+            break;
+        case 1924728219u:
+            if (std::strcmp(name, "density") == 0) return &type->fields[3];
+            break;
+        case 1338301373u:
+            if (std::strcmp(name, "max_blades") == 0) return &type->fields[4];
+            break;
+        case 1876706102u:
+            if (std::strcmp(name, "blade_width") == 0) return &type->fields[5];
+            break;
+        case 2775051593u:
+            if (std::strcmp(name, "blade_height") == 0) return &type->fields[6];
+            break;
+        case 208106383u:
+            if (std::strcmp(name, "blade_height_var") == 0) return &type->fields[7];
+            break;
+        case 2363731699u:
+            if (std::strcmp(name, "blade_curvature") == 0) return &type->fields[8];
+            break;
+        case 3603003928u:
+            if (std::strcmp(name, "base_color") == 0) return &type->fields[9];
+            break;
+        case 4201501150u:
+            if (std::strcmp(name, "tip_color") == 0) return &type->fields[10];
+            break;
+        case 213302770u:
+            if (std::strcmp(name, "dry_color") == 0) return &type->fields[11];
+            break;
+        case 2203778988u:
+            if (std::strcmp(name, "subsurface_color") == 0) return &type->fields[12];
+            break;
+        case 1185486252u:
+            if (std::strcmp(name, "subsurface_strength") == 0) return &type->fields[13];
+            break;
+        case 3469063170u:
+            if (std::strcmp(name, "lod0_distance") == 0) return &type->fields[14];
+            break;
+        case 1539121959u:
+            if (std::strcmp(name, "lod1_distance") == 0) return &type->fields[15];
+            break;
+        case 4156667865u:
+            if (std::strcmp(name, "max_distance") == 0) return &type->fields[16];
+            break;
+        case 3448612009u:
+            if (std::strcmp(name, "wind_strength") == 0) return &type->fields[17];
+            break;
+        case 4281314643u:
+            if (std::strcmp(name, "cast_shadow") == 0) return &type->fields[18];
+            break;
+        case 4033425839u:
+            if (std::strcmp(name, "receive_shadow") == 0) return &type->fields[19];
+            break;
+        case 3149572884u:
+            if (std::strcmp(name, "terrain_amplitude") == 0) return &type->fields[20];
+            break;
+        case 2339995371u:
+            if (std::strcmp(name, "terrain_frequency") == 0) return &type->fields[21];
+            break;
+        case 1346747564u:
+            if (std::strcmp(name, "seed") == 0) return &type->fields[22];
+            break;
+        case 2671812252u:
+            if (std::strcmp(name, "culling_mask") == 0) return &type->fields[23];
+            break;
+        }
+        break;
     case 3122260195u:
         switch (h) {
         case 1361572173u:
@@ -13572,6 +14144,83 @@ extern const mq_field_desc* mq_schema_field(const mq_type_desc* type, const char
             break;
         case 128336118u:
             if (std::strcmp(name, "layer") == 0) return &type->fields[11];
+            break;
+        case 3084834645u:
+            if (std::strcmp(name, "shadow_cascades") == 0) return &type->fields[12];
+            break;
+        case 1755353376u:
+            if (std::strcmp(name, "shadow_resolution") == 0) return &type->fields[13];
+            break;
+        case 3682176488u:
+            if (std::strcmp(name, "shadow_split_lambda") == 0) return &type->fields[14];
+            break;
+        case 4078125884u:
+            if (std::strcmp(name, "shadow_cascade_blend") == 0) return &type->fields[15];
+            break;
+        case 3341322263u:
+            if (std::strcmp(name, "shadow_normal_bias") == 0) return &type->fields[16];
+            break;
+        case 899652150u:
+            if (std::strcmp(name, "shadow_fade_distance") == 0) return &type->fields[17];
+            break;
+        }
+        break;
+    case 2529827711u:
+        switch (h) {
+        case 49525662u:
+            if (std::strcmp(name, "enabled") == 0) return &type->fields[0];
+            break;
+        case 3966689298u:
+            if (std::strcmp(name, "mode") == 0) return &type->fields[1];
+            break;
+        case 2705831658u:
+            if (std::strcmp(name, "levels") == 0) return &type->fields[2];
+            break;
+        case 934031189u:
+            if (std::strcmp(name, "cull_distance") == 0) return &type->fields[3];
+            break;
+        case 778425528u:
+            if (std::strcmp(name, "cull_screen_height") == 0) return &type->fields[4];
+            break;
+        case 1187854506u:
+            if (std::strcmp(name, "hysteresis") == 0) return &type->fields[5];
+            break;
+        case 3125182148u:
+            if (std::strcmp(name, "bias") == 0) return &type->fields[6];
+            break;
+        case 626362224u:
+            if (std::strcmp(name, "forced_lod") == 0) return &type->fields[7];
+            break;
+        case 2898526090u:
+            if (std::strcmp(name, "crossfade_width") == 0) return &type->fields[8];
+            break;
+        case 4138108503u:
+            if (std::strcmp(name, "shadow_lod_bias") == 0) return &type->fields[9];
+            break;
+        case 66047359u:
+            if (std::strcmp(name, "active_lod") == 0) return &type->fields[10];
+            break;
+        }
+        break;
+    case 525188690u:
+        switch (h) {
+        case 1600634562u:
+            if (std::strcmp(name, "mesh_path") == 0) return &type->fields[0];
+            break;
+        case 711820689u:
+            if (std::strcmp(name, "geometry") == 0) return &type->fields[1];
+            break;
+        case 3297422131u:
+            if (std::strcmp(name, "geometry_size") == 0) return &type->fields[2];
+            break;
+        case 121275080u:
+            if (std::strcmp(name, "geometry_segments") == 0) return &type->fields[3];
+            break;
+        case 4156667865u:
+            if (std::strcmp(name, "max_distance") == 0) return &type->fields[4];
+            break;
+        case 3251177694u:
+            if (std::strcmp(name, "min_screen_height") == 0) return &type->fields[5];
             break;
         }
         break;
@@ -13639,6 +14288,15 @@ extern const mq_field_desc* mq_schema_field(const mq_type_desc* type, const char
             break;
         case 2749141335u:
             if (std::strcmp(name, "frustum_culled") == 0) return &type->fields[20];
+            break;
+        case 3559303510u:
+            if (std::strcmp(name, "max_draw_distance") == 0) return &type->fields[21];
+            break;
+        case 3008215274u:
+            if (std::strcmp(name, "occluder") == 0) return &type->fields[22];
+            break;
+        case 790123706u:
+            if (std::strcmp(name, "occlusion_culled") == 0) return &type->fields[23];
             break;
         }
         break;
@@ -14236,6 +14894,97 @@ extern const mq_field_desc* mq_schema_field(const mq_type_desc* type, const char
             break;
         case 2363880725u:
             if (std::strcmp(name, "collision_source") == 0) return &type->fields[8];
+            break;
+        }
+        break;
+    case 3773047855u:
+        switch (h) {
+        case 49525662u:
+            if (std::strcmp(name, "enabled") == 0) return &type->fields[0];
+            break;
+        case 4111477022u:
+            if (std::strcmp(name, "preset") == 0) return &type->fields[1];
+            break;
+        case 2498028297u:
+            if (std::strcmp(name, "priority") == 0) return &type->fields[2];
+            break;
+        case 2696864057u:
+            if (std::strcmp(name, "time_of_day") == 0) return &type->fields[3];
+            break;
+        case 3790429148u:
+            if (std::strcmp(name, "time_speed") == 0) return &type->fields[4];
+            break;
+        case 870665234u:
+            if (std::strcmp(name, "sun_azimuth") == 0) return &type->fields[5];
+            break;
+        case 2505904736u:
+            if (std::strcmp(name, "auto_sun_light") == 0) return &type->fields[6];
+            break;
+        case 3987314276u:
+            if (std::strcmp(name, "procedural_sky") == 0) return &type->fields[7];
+            break;
+        case 141114421u:
+            if (std::strcmp(name, "cloud_coverage") == 0) return &type->fields[8];
+            break;
+        case 856984381u:
+            if (std::strcmp(name, "cloud_density") == 0) return &type->fields[9];
+            break;
+        case 759540398u:
+            if (std::strcmp(name, "cloud_speed") == 0) return &type->fields[10];
+            break;
+        case 1677813973u:
+            if (std::strcmp(name, "cloud_altitude") == 0) return &type->fields[11];
+            break;
+        case 3719410841u:
+            if (std::strcmp(name, "wind_direction") == 0) return &type->fields[12];
+            break;
+        case 1930764067u:
+            if (std::strcmp(name, "wind_speed") == 0) return &type->fields[13];
+            break;
+        case 957187361u:
+            if (std::strcmp(name, "wind_gust_strength") == 0) return &type->fields[14];
+            break;
+        case 2882966046u:
+            if (std::strcmp(name, "wind_gust_frequency") == 0) return &type->fields[15];
+            break;
+        case 2879857953u:
+            if (std::strcmp(name, "wind_turbulence") == 0) return &type->fields[16];
+            break;
+        case 2770080117u:
+            if (std::strcmp(name, "precipitation_type") == 0) return &type->fields[17];
+            break;
+        case 871087394u:
+            if (std::strcmp(name, "precipitation_intensity") == 0) return &type->fields[18];
+            break;
+        case 3243775228u:
+            if (std::strcmp(name, "precipitation_area") == 0) return &type->fields[19];
+            break;
+        case 3506153578u:
+            if (std::strcmp(name, "precipitation_height") == 0) return &type->fields[20];
+            break;
+        case 2531069771u:
+            if (std::strcmp(name, "lightning_enabled") == 0) return &type->fields[21];
+            break;
+        case 3422199360u:
+            if (std::strcmp(name, "lightning_frequency") == 0) return &type->fields[22];
+            break;
+        case 61705944u:
+            if (std::strcmp(name, "wetness") == 0) return &type->fields[23];
+            break;
+        case 1504159425u:
+            if (std::strcmp(name, "snow_coverage") == 0) return &type->fields[24];
+            break;
+        case 4063330043u:
+            if (std::strcmp(name, "fog_height") == 0) return &type->fields[25];
+            break;
+        case 595078962u:
+            if (std::strcmp(name, "fog_height_falloff") == 0) return &type->fields[26];
+            break;
+        case 2174136579u:
+            if (std::strcmp(name, "fog_inscatter") == 0) return &type->fields[27];
+            break;
+        case 2032613782u:
+            if (std::strcmp(name, "transition_time") == 0) return &type->fields[28];
             break;
         }
         break;
@@ -15931,12 +16680,16 @@ const mq_type_desc* const mq_schema_types[] = {
     &mq_type_render_Graphics,
     &mq_type_render_GraphicsFlags,
     &mq_type_render_GraphicsOp,
+    &mq_type_render_GrassField,
     &mq_type_render_ImageAlign,
     &mq_type_render_LayerKind,
     &mq_type_render_Light,
     &mq_type_render_LightType,
     &mq_type_render_LineCap,
     &mq_type_render_LineJoin,
+    &mq_type_render_LodGroup,
+    &mq_type_render_LodLevel,
+    &mq_type_render_LodMode,
     &mq_type_render_MeshGeometry,
     &mq_type_render_MeshRenderer,
     &mq_type_render_MotionStreak,
@@ -15945,6 +16698,7 @@ const mq_type_desc* const mq_schema_types[] = {
     &mq_type_render_ParticleFacing,
     &mq_type_render_ParticleField3D,
     &mq_type_render_PivotAnchor,
+    &mq_type_render_PrecipitationType,
     &mq_type_render_ProbeShape,
     &mq_type_render_ProbeSource,
     &mq_type_render_ProbeUpdateMode,
@@ -15972,6 +16726,8 @@ const mq_type_desc* const mq_schema_types[] = {
     &mq_type_render_TerrainLodMode,
     &mq_type_render_TileCoord,
     &mq_type_render_TileMap,
+    &mq_type_render_Weather,
+    &mq_type_render_WeatherPreset,
     &mq_type_scene_Active,
     &mq_type_scene_Meta,
     &mq_type_scene_Name,
@@ -16063,7 +16819,7 @@ const mq_type_desc* const mq_schema_types[] = {
     &mq_type_ui_WrapMode,
 };
 
-const uint32_t mq_schema_type_count = 268u;
+const uint32_t mq_schema_type_count = 275u;
 
 #ifdef __cplusplus
 } // extern "C"

@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0x1dff52a5u
+#define MQ_SCRIPT_API_HASH 0x14cfcf29u
 
 #ifdef __cplusplus
 extern "C" {
@@ -438,6 +438,21 @@ typedef struct mq_script_api_v1 {
     float (*host_imgui_last_cmd_count)(void* ctx);  /* 上一帧导出的绘制命令数（0 = 面板没画东西） */
     mq_script_bytes_result (*host_particles3d_upload)(void* ctx, float id, mq_script_bytes_view data);  /* 上传粒子数据（返回空 bytes；用 particles3d_count 查数量） */
     float (*host_particles3d_count)(void* ctx, float id);  /* 当前粒子数（-1=无 ParticleField3D） */
+    float (*host_weather_set_preset)(void* ctx, float preset, float transition);  /* 切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数） */
+    float (*host_weather_set_time)(void* ctx, float hour);  /* 设置昼夜时刻（0..24 小时） */
+    float (*host_weather_get_time)(void* ctx);  /* 获取当前昼夜时刻（0..24 小时） */
+    float (*host_weather_set_wind)(void* ctx, float dir_x, float dir_z, float speed, float gust);  /* 设置全局风场（水平方向 XZ、风速 m/s、阵风强度） */
+    float (*host_weather_set_rain)(void* ctx, float intensity);  /* 设置降雨强度（0..1） */
+    float (*host_weather_set_snow)(void* ctx, float intensity);  /* 设置降雪强度（0..1） */
+    float (*host_weather_trigger_lightning)(void* ctx);  /* 触发一次即时雷暴闪电脉冲 */
+    float (*host_weather_get_wetness)(void* ctx);  /* 获取当前表面湿润度（0..1） */
+    float (*host_weather_get_snow)(void* ctx);  /* 获取当前积雪覆盖度（0..1） */
+    float (*host_grass_set_interactor)(void* ctx, float slot, float x, float y, float z, float radius);  /* 设置草地交互压弯球（slot 0..7；radius<=0 清除该槽） */
+    void (*host_grass_clear_interactors)(void* ctx);  /* 清空全部草地交互压弯球 */
+    float (*host_terrain_height_at)(void* ctx, float x, float z, float amplitude, float frequency);  /* 查询与 HeightField/GrassField 共享的确定性程序化地形高度 Y */
+    float (*host_render3d_stat)(void* ctx, const char* kind);  /* 查询上一帧 3D 剔除/CSM/Hi-Z/草地统计（total/rendered/layer/distance/frustum/small/occlusion/shadow_draws/shadow_culled/csm_cascades/hiz/grass_chunks_total/grass_chunks_vis/grass_blades/occluders） */
+    float (*host_lod_get_active)(void* ctx, float id);  /* 查询节点 render.LodGroup 当前激活的 LOD 级（-1=被距离/尺寸剔除或无组件） */
+    float (*host_lod_set_force)(void* ctx, float id, float level);  /* 强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动） */
 } mq_script_api_v1;
 
 /* 引擎侧聚合初始化（maque_guest_api_gen.cpp）；进程级常量。 */

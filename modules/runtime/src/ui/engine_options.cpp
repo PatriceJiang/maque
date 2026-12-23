@@ -405,6 +405,33 @@ void Engine::engine_options_panel(float show_w, float show_h) {
     else mq_imgui_text_disabled("实际：未使用（场景已有光源或已关闭）");
     mq_imgui_separator();
 
+    /* ③b CSM 级联调试与多维 Culling / 草地 / 天气实时指标（plans/39） */
+    if (mq_imgui_collapsing_header("CSM / 剔除 / 天气 / 3D 草地")) {
+        opt_csm_debug = mq_imgui_checkbox("CSM 级联染色调试", opt_csm_debug ? 1.0F : 0.0F) != 0.0F;
+        const mq_renderer_cull_stats& cs = last_3d_stats;
+        char line[200];
+        std::snprintf(line, sizeof line, "Draw: %u/%u (视锥-%u 距离-%u 小尺寸-%u 遮挡-%u 掩码-%u)",
+                      cs.rendered_draws, cs.total_draws, cs.frustum_culled, cs.distance_culled,
+                      cs.small_culled, cs.occlusion_culled, cs.layer_culled);
+        mq_imgui_text(line);
+        std::snprintf(line, sizeof line, "CSM: %u 级 | 阴影绘制 %u (剔除 %u) | 遮挡体 %u | Hi-Z %s",
+                      cs.csm_cascades, cs.shadow_draws, cs.shadow_culled,
+                      cs.occluder_count, cs.hiz_active ? "ON" : "OFF");
+        mq_imgui_text(line);
+        if (cs.grass_chunks_total > 0) {
+            std::snprintf(line, sizeof line, "3D 草地: 区块 %u/%u | 候选草叶 %u",
+                          cs.grass_chunks_visible, cs.grass_chunks_total, cs.grass_blades_total);
+            mq_imgui_text(line);
+        }
+        if (weather_rt.active) {
+            std::snprintf(line, sizeof line, "天气: %.1fh | 风 %.1fm/s | 湿 %.0f%% | 雪 %.0f%%",
+                          (double)weather_rt.time_of_day, (double)weather_rt.wind_speed,
+                          (double)(weather_rt.wetness * 100.0F), (double)(weather_rt.snow_coverage * 100.0F));
+            mq_imgui_text(line);
+        }
+    }
+    mq_imgui_separator();
+
     /* ④ 主相机 near/far 覆盖（覆盖关闭时字段跟随场景实际值，勾选后不跳变） */
     mq_imgui_text("主相机 near / far");
     opt_cam_override = mq_imgui_checkbox("覆盖场景相机", opt_cam_override ? 1.0F : 0.0F) != 0.0F;

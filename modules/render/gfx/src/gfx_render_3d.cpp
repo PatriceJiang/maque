@@ -3,145 +3,12 @@
 
 namespace maque::gfx {
 
-/* ---- 3D 视锥剔除（plans/36）----
- * draw.flags bit29（0x20000000）= runtime 要求按视锥剔除（render.MeshRenderer.frustum_culled）。
- * 用 **世界 AABB**（OBB 8 角点的包围盒）保守测试：不会误剔，只可能多画。
- * `MAQUE_CULL=0` 全局关闭（A/B 像素参考）；`MAQUE_CULL_INFO=1` 每 60 帧打印剔除计数。 */
-struct CullPlane { float n[3]; float d; };
-
-static void cull_planes_from_vp(const float* m, CullPlane out[6]) {
-    /* 列主序 m：行 r = (m[r], m[4+r], m[8+r], m[12+r])。WebGPU NDC z ∈ [0,1]：
-     * 左 = row3+row0，右 = row3-row0，下 = row3+row1，上 = row3-row1，近 = row2，远 = row3-row2。 */
-    auto make = [&](float a, float b, float c, float d, CullPlane& p) {
-        const float len = std::sqrt(a * a + b * b + c * c);
-        const float inv = len > 1e-12F ? 1.0F / len : 0.0F;
-        p.n[0] = a * inv; p.n[1] = b * inv; p.n[2] = c * inv; p.d = d * inv;
-    };
-    const float r0[4] = { m[0], m[4], m[8], m[12] };
-    const float r1[4] = { m[1], m[5], m[9], m[13] };
-    const float r2[4] = { m[2], m[6], m[10], m[14] };
-    const float r3[4] = { m[3], m[7], m[11], m[15] };
-    make(r3[0] + r0[0], r3[1] + r0[1], r3[2] + r0[2], r3[3] + r0[3], out[0]);
-    make(r3[0] - r0[0], r3[1] - r0[1], r3[2] - r0[2], r3[3] - r0[3], out[1]);
-    make(r3[0] + r1[0], r3[1] + r1[1], r3[2] + r1[2], r3[3] + r1[3], out[2]);
-    make(r3[0] - r1[0], r3[1] - r1[1], r3[2] - r1[2], r3[3] - r1[3], out[3]);
-    make(r2[0], r2[1], r2[2], r2[3], out[4]);
-    make(r3[0] - r2[0], r3[1] - r2[1], r3[2] - r2[2], r3[3] - r2[3], out[5]);
-}
-
-static bool draw_outside_frustum(const MeshGpu& mesh, const float* model, const CullPlane planes[6]) {
-    float wmin[3] = { 1e30F, 1e30F, 1e30F };
-    float wmax[3] = { -1e30F, -1e30F, -1e30F };
-    for (int ci = 0; ci < 8; ++ci) {
-        const float p[3] = { (ci & 1) ? mesh.bounds_max[0] : mesh.bounds_min[0],
-                             (ci & 2) ? mesh.bounds_max[1] : mesh.bounds_min[1],
-                             (ci & 4) ? mesh.bounds_max[2] : mesh.bounds_min[2] };
-        const float x = model[0] * p[0] + model[4] * p[1] + model[8] * p[2] + model[12];
-        const float y = model[1] * p[0] + model[5] * p[1] + model[9] * p[2] + model[13];
-        const float z = model[2] * p[0] + model[6] * p[1] + model[10] * p[2] + model[14];
-        wmin[0] = std::min(wmin[0], x); wmax[0] = std::max(wmax[0], x);
-        wmin[1] = std::min(wmin[1], y); wmax[1] = std::max(wmax[1], y);
-        wmin[2] = std::min(wmin[2], z); wmax[2] = std::max(wmax[2], z);
-    }
-    for (int i = 0; i < 6; ++i) {
-        const CullPlane& pl = planes[i];
-        /* AABB 正向顶点：沿法线方向最远的点。全部在平面负侧 → 完全在视锥外。 */
-        const float px = pl.n[0] >= 0.0F ? wmax[0] : wmin[0];
-        const float py = pl.n[1] >= 0.0F ? wmax[1] : wmin[1];
-        const float pz = pl.n[2] >= 0.0F ? wmax[2] : wmin[2];
-        if (pl.n[0] * px + pl.n[1] * py + pl.n[2] * pz + pl.d < 0.0F) return true;
-    }
-    return false;
-}
-
-/* 列主序 4×4 乘法：o = a * b（与 WGSL/WebGPU 的列主序约定一致）。 */
-static void mat4_mul(const float* a, const float* b, float* o) {
-    for (int c = 0; c < 4; ++c)
-        for (int r = 0; r < 4; ++r)
-            o[c * 4 + r] = a[0 * 4 + r] * b[c * 4 + 0] + a[1 * 4 + r] * b[c * 4 + 1] +
-                           a[2 * 4 + r] * b[c * 4 + 2] + a[3 * 4 + r] * b[c * 4 + 3];
-}
-
-/* 4x4 逆（列主序；天空背景由 NDC 反推世界射线）。 */
-static void mat4_invert(const float* m, float* out) {
-    float inv[16];
-    inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] +
-             m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
-    inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] -
-             m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
-    inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] +
-             m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
-    inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] -
-              m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
-    inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] -
-             m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
-    inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] +
-             m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
-    inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] -
-             m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
-    inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] +
-              m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
-    inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] +
-             m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
-    inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] -
-             m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
-    inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] +
-              m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
-    inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] -
-              m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
-    inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] -
-             m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
-    inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] +
-             m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
-    inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] -
-              m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
-    inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] +
-              m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
-    float det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
-    if (std::fabs(det) < 1e-20F) {
-        std::memset(out, 0, sizeof(float) * 16);
-        out[0] = out[5] = out[10] = out[15] = 1.0F;
-        return;
-    }
-    det = 1.0F / det;
-    for (int i = 0; i < 16; ++i) out[i] = inv[i] * det;
-}
-
-static void mat4_look_at(const float eye[3], const float ctr[3], const float up[3], float* m) {
-    float f[3] = { ctr[0] - eye[0], ctr[1] - eye[1], ctr[2] - eye[2] };
-    float fl = std::sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
-    if (fl < 1e-6F) { f[0] = 0.0F; f[1] = 0.0F; f[2] = -1.0F; fl = 1.0F; }
-    f[0] /= fl; f[1] /= fl; f[2] /= fl;
-    float sx = f[1] * up[2] - f[2] * up[1];
-    float sy = f[2] * up[0] - f[0] * up[2];
-    float sz = f[0] * up[1] - f[1] * up[0];
-    float sl = std::sqrt(sx * sx + sy * sy + sz * sz);
-    if (sl < 1e-6F) { sx = 1.0F; sy = 0.0F; sz = 0.0F; sl = 1.0F; }
-    sx /= sl; sy /= sl; sz /= sl;
-    const float ux = sy * f[2] - sz * f[1], uy = sz * f[0] - sx * f[2], uz = sx * f[1] - sy * f[0];
-    m[0] = sx; m[4] = sy; m[8] = sz; m[12] = -(sx * eye[0] + sy * eye[1] + sz * eye[2]);
-    m[1] = ux; m[5] = uy; m[9] = uz; m[13] = -(ux * eye[0] + uy * eye[1] + uz * eye[2]);
-    m[2] = -f[0]; m[6] = -f[1]; m[10] = -f[2]; m[14] = f[0] * eye[0] + f[1] * eye[1] + f[2] * eye[2];
-    m[3] = 0.0F; m[7] = 0.0F; m[11] = 0.0F; m[15] = 1.0F;
-}
-static void mat4_ortho(float zn, float zf, float half, float* m) {
-    std::memset(m, 0, sizeof(float) * 16);
-    m[0] = 1.0F / half; m[5] = 1.0F / half;
-    m[10] = 1.0F / (zf - zn); m[14] = -zn / (zf - zn); m[15] = 1.0F;
-}
-/* 任意正交盒（视空间 x∈[l,r]、y∈[b,t]、z∈[zn,zf]，zn > zf 且都为负=相机前方）。
- * 与 mat4_ortho 的 WebGPU NDC 约定完全一致（z∈[0,1]：near→0、far→1），只是 x/y 各自缩放+平移。
- * 用于按场景 mesh bounds 拟合方向光阴影视锥（审计 R2：旧实现固定原点+半径启发式、忽略 bounds）。 */
-static void mat4_ortho_box(float l, float r, float b, float t, float zn, float zf, float* m) {
-    std::memset(m, 0, sizeof(float) * 16);
-    m[0] = 2.0F / (r - l);
-    m[5] = 2.0F / (t - b);
-    m[10] = 1.0F / (zf - zn);
-    m[12] = -(r + l) / (r - l);
-    m[13] = -(t + b) / (t - b);
-    m[14] = -zn / (zf - zn);
-    m[15] = 1.0F;
-}
+/* 矩阵与剔除函数已下沉到 csm_culling.{h,cpp}（无 WGPU 依赖、独立单测）。 */
+static void mat4_mul(const float* a, const float* b, float* o) { mat4_mul_f(a, b, o); }
+static void mat4_invert(const float* m, float* out) { mat4_invert_f(m, out); }
+static void mat4_look_at(const float eye[3], const float ctr[3], const float up[3], float* m) { mat4_look_at_f(eye, ctr, up, m); }
+static void mat4_ortho(float zn, float zf, float half, float* m) { mat4_ortho_f(zn, zf, half, m); }
+static void mat4_ortho_box(float l, float r, float b, float t, float zn, float zf, float* m) { mat4_ortho_box_f(l, r, b, t, zn, zf, m); }
 /* model 矩阵左上 3×3 的行列式（列主序）：<0 = 镜像缩放 → 三角形绕序翻转，材质管线需 frontFace=CW。 */
 static float mat3_det(const float m[16]) {
     return m[0] * (m[5] * m[10] - m[6] * m[9]) -
@@ -154,13 +21,14 @@ static float mat3_det(const float m[16]) {
 static constexpr int kMatUniformFloats = 96;
 static void pack_draw_uniform(float* du, const float model[16], const mq_renderer_pbr_material* mat,
                               const float* morph_weights, uint32_t morph_count,
-                              uint32_t morph_vertices, bool morph_normals) {
+                              uint32_t morph_vertices, bool morph_normals,
+                              float lod_fade = 0.0F) {
     std::memset(du, 0, sizeof(float) * (size_t)kMatUniformFloats);
     std::memcpy(du, model, sizeof(float) * 16);                    /* 0..15：模型矩阵 */
     /* morph（plans/28 §3.4；Draw 尾部 3 个 vec4，与材质无关 = 每 draw 的实例数据）：
      *   morph0 = (target_count, w0, w1, w2)
      *   morph1 = (w3, w4, w5, w6)
-     *   morph2 = (w7, vertex_count, has_normals, 0)
+     *   morph2 = (w7, vertex_count, has_normals, lod_fade)
      * 非 morph draw：count=0 → 顶点着色器一次比较后走基础网格（与旧画面逐字节一致）。 */
     du[84] = (float)morph_count;
     for (int i = 0; i < 7; ++i)
@@ -168,6 +36,7 @@ static void pack_draw_uniform(float* du, const float model[16], const mq_rendere
     du[92] = (morph_weights && morph_count > 7) ? morph_weights[7] : 0.0F;
     du[93] = (float)morph_vertices;
     du[94] = morph_normals ? 1.0F : 0.0F;
+    du[95] = lod_fade;
     if (!mat) {
         /* 无材质：沿用历史默认灰（基色白/粗糙度 0.6/无 clearcoat） */
         du[16] = du[17] = du[18] = du[19] = 1.0F;
@@ -624,19 +493,42 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
     if (ll < 1e-6F) { ldir[0] = 0.0F; ldir[1] = -1.0F; ldir[2] = 0.0F; ll = 1.0F; }
     ldir[0] /= ll; ldir[1] /= ll; ldir[2] /= ll;
 
-    /* ---- 方向光阴影视锥拟合（R2）----
-     * 旧实现：中心固定世界原点、半径 = max(4, |model 平移|₁ + 2.5) 封顶 12，mesh bounds 上传后从未使用
-     * → 小尺度资产（如 ToyCar，scale=1e-4）阴影只剩几像素且 bias 大于物体；大/偏移资产阴影被裁掉。
-     * 现在：把每个可绘制 draw 的 mesh 局部 bounds 8 角点 × model 变换到世界，再变换到光源视空间求 AABB，
-     * 用 AABB 的 x/y 当作正交盒、z 当作 near/far。视锥随场景走，与模型尺度无关。
-     * 无任何有效 mesh（bounds 非法/网格缺失）时回退旧启发式，保证老场景仍有合理阴影。 */
+    /* ---- 方向光阴影 / 4 级 CSM 计划（plans/39 + 兼容既有单级阴影拟合）---- */
+    const int32_t req_cascades = std::clamp(
+        dv->cfg.shadow_cascades > 0 ? dv->cfg.shadow_cascades
+                                    : (f->csm.cascade_count > 0 ? f->csm.cascade_count : 1),
+        1, 4);
+    const int32_t req_res = std::clamp(
+        dv->cfg.shadow_res > 0 ? dv->cfg.shadow_res
+                               : (f->csm.resolution > 0 ? f->csm.resolution : 1024),
+        256, 2048);
+    if (render_mode == 0 && shadow_on && has_shadow_light) {
+        (void)ensure_shadow_resources(dv, req_res);
+    }
     const bool shadow_ready = render_mode == 0 && shadow_on && has_shadow_light && dv->shadowView &&
+                              dv->shadowLayerView[0] &&
                               (dv->shadowPipeline[0] || dv->shadowPipeline[1] ||
                                dv->shadowPipeline[2] || dv->shadowPipeline[3]);
     float shadow_vp[16] = {};
     shadow_vp[0] = shadow_vp[5] = shadow_vp[10] = shadow_vp[15] = 1.0F;   /* 未启用：单位矩阵（shader 不会用） */
     float shadow_bias = 0.0012F;
-    if (shadow_ready) {
+    CsmPlan csm_plan{};
+    const bool csm_debug = dv->cfg.csm_debug || (f->csm.debug_vis != 0);
+    if (shadow_ready && req_cascades > 1) {
+        const float lambda = (f->csm.split_lambda > 0.0F || f->csm.cascade_count > 1)
+                                 ? f->csm.split_lambda : 0.65F;
+        const float max_d = f->csm.max_distance > 0.0F ? f->csm.max_distance
+                                                       : (dv->cfg.shadow_range > 0.0F ? dv->cfg.shadow_range : 80.0F);
+        const float blend = f->csm.cascade_blend > 0.0F ? f->csm.cascade_blend : 0.15F;
+        const float nbias = f->csm.normal_bias > 0.0F ? f->csm.normal_bias : 0.02F;
+        const float fade = f->csm.fade_ratio > 0.0F ? f->csm.fade_ratio : 0.15F;
+        csm_plan = compute_csm_plan(f->views[0].view, f->views[0].proj, ldir, req_cascades,
+                                    dv->shadowRes, lambda, max_d, blend, nbias, fade, f->csm.bias);
+        std::memcpy(shadow_vp, csm_plan.cascades[0].vp, sizeof shadow_vp);
+        shadow_bias = csm_plan.cascades[0].bias;
+    } else if (shadow_ready) {
+        csm_plan.count = 1;
+        csm_plan.resolution = dv->shadowRes > 0 ? dv->shadowRes : 1024;
         std::vector<float> corners;                    /* 每个有效 draw 8 个世界点（xyz 紧排） */
         corners.reserve((size_t)f->draw_count * 24u);
         /* plans/36：阴影只拟合**相机附近**的可投影物（长赛道上避免全场景包围盒把车影摊成几像素）。
@@ -646,6 +538,9 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
         const float* cam_eye = f->views[0].eye;
         for (uint32_t di = 0; di < f->draw_count; ++di) {
             const mq_renderer_draw3d& d = f->draws[di];
+            const mq_renderer_draw3d_ext* ext =
+                (f->draw_exts && di < f->draw_ext_count) ? &f->draw_exts[di] : nullptr;
+            if (ext && (ext->cull_flags & 4)) continue;   /* cast_shadow=Off 不参与拟合 */
             if (d.mesh < 0 || d.mesh >= (int)dv->meshes.size()) continue;
             MeshGpu* m = dv->meshes[(size_t)d.mesh];
             if (!m || !m->vbo || !m->ibo || m->index_count == 0) continue;
@@ -713,8 +608,10 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
              * 1024² 贴图覆盖 max(宽,高) → texel_world = max(r-l, t-b)/1024；乘 1.5 texel 安全边际。
              * 旧值 0.0012 是固定 NDC（= 世界 0.0012*(zf-zn)，随场景尺度失真）→ R2/R15。 */
             const float depth_range = zn - zf;
-            const float texel_world = std::max(r - l, t - b) / 1024.0F;
+            const float texel_world = std::max(r - l, t - b) / (float)csm_plan.resolution;
             shadow_bias = std::clamp(texel_world * 1.5F / depth_range, 1e-6F, 0.01F);
+            csm_plan.cascades[0].texel_world = texel_world;
+            csm_plan.cascades[0].depth_range = depth_range;
         } else {
             /* fallback：旧半径启发式（无 mesh bounds 可用时保持历史行为） */
             float radius = 4.0F;
@@ -733,6 +630,11 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             mat4_mul(lproj2, lview2, shadow_vp);
             shadow_bias = 0.0012F;
         }
+        std::memcpy(csm_plan.cascades[0].vp, shadow_vp, sizeof shadow_vp);
+        csm_plan.cascades[0].bias = shadow_bias;
+        csm_plan.cascades[0].split_far = 1e6F;
+        csm_plan.max_distance = 1e6F;
+        cull_planes_from_vp(csm_plan.cascades[0].vp, csm_plan.cascades[0].planes);
     }
 
     /* ---- 3D 粒子实例缓冲（plans/28 §4.5）----
@@ -805,7 +707,46 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
         mat4_mul(v.proj, v.view, vp);                /* vp = proj * view */
         CullPlane cull_planes[6];
         cull_planes_from_vp(vp, cull_planes);
-        uint32_t culled_draws = 0;
+        /* ---- 多维 CPU Culling（plans/39：Layer → Distance → Sphere+AABB Frustum → Small Feature → Coarse Occluder）---- */
+        mq_renderer_cull_stats vstats{};
+        vstats.struct_size = (uint32_t)sizeof(vstats);
+        vstats.total_draws = f->draw_count;
+        vstats.csm_cascades = shadow_ready ? (uint32_t)csm_plan.count : 0u;
+        const bool cull_on = dv->cfg.cull;
+        const bool do_frustum = cull_on && dv->cfg.cull_frustum;
+        const bool do_distance = cull_on && dv->cfg.cull_distance;
+        const float small_px = dv->cfg.small_cull_px > 0.0F ? dv->cfg.small_cull_px : f->small_feature_cull_px;
+        const bool do_small = cull_on && dv->cfg.cull_small && small_px > 0.0F;
+        const bool do_occ = cull_on && dv->cfg.cull_occlusion && (f->occlusion_culling >= 0);
+        const bool has_exts = f->draw_exts != nullptr && f->draw_ext_count == f->draw_count;
+
+        /* 预计算非蒙皮 draw 的世界包围体，先光栅化标记为 occluder 的大遮挡体（由近到远） */
+        std::vector<WorldBounds> draw_bounds(f->draw_count);
+        std::vector<uint8_t> draw_has_bounds(f->draw_count, 0);
+        CoarseOccluderZBuffer occ_zbuf;
+        occ_zbuf.clear();
+        if (do_occ && has_exts) {
+            std::vector<std::pair<float, uint32_t>> occ_list;
+            for (uint32_t di = 0; di < f->draw_count; ++di) {
+                if ((f->draw_exts[di].cull_flags & 1) == 0) continue;
+                const mq_renderer_draw3d& d = f->draws[di];
+                if (d.skin >= 0 || d.mesh < 0 || (size_t)d.mesh >= dv->meshes.size()) continue;
+                MeshGpu* m = dv->meshes[(size_t)d.mesh];
+                if (!m || m->morph_targets > 0) continue;
+                const WorldBounds wb = compute_world_bounds(m->bounds_min, m->bounds_max, d.model);
+                draw_bounds[di] = wb;
+                draw_has_bounds[di] = 1;
+                if (do_frustum && bounds_outside_frustum(wb, cull_planes)) continue;
+                const float dx = wb.center[0] - v.eye[0], dy = wb.center[1] - v.eye[1], dz = wb.center[2] - v.eye[2];
+                occ_list.push_back({ dx * dx + dy * dy + dz * dz, di });
+            }
+            std::sort(occ_list.begin(), occ_list.end(),
+                      [](const auto& a, const auto& b) { return a.first < b.first; });
+            const size_t max_occ = std::min<size_t>(occ_list.size(), 32u);
+            for (size_t oi = 0; oi < max_occ; ++oi)
+                occ_zbuf.rasterize_occluder_box(draw_bounds[occ_list[oi].second], vp);
+            vstats.occluder_count = occ_zbuf.occluder_count();
+        }
         /* ---- 透明/折射拆分准备（plans/19 P1 transmission）----
          * 不透明先画；transmission 近似材质需要采样"位于其背后的不透明场景"做折射近似 →
          * opaque 画完把颜色 copy 成 scene color 纹理，再开第二个 pass 画 blend 列表（screen-space 折射）。
@@ -816,27 +757,52 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
         for (uint32_t di = 0; di < f->draw_count; ++di) {
             const mq_renderer_draw3d& d = f->draws[di];
             const uint32_t draw_mask = (d.flags & 0x40000000) ? (uint32_t)d.layer : 0xFFFFFFFFu;
-            if ((draw_mask & (uint32_t)v.layer_mask) == 0) continue;
-            /* plans/36：视锥剔除（runtime 按 MeshRenderer.frustum_culled 置 bit29）。
-             * 阴影 pass 不剔除（视外物体的投影仍应落进画面）。 */
-            const bool cull_enabled = dv->cfg.cull;
-            if (cull_enabled && (d.flags & 0x20000000) && d.skin < 0 && d.mesh >= 0 &&
-                (size_t)d.mesh < dv->meshes.size() && dv->meshes[(size_t)d.mesh] &&
-                dv->meshes[(size_t)d.mesh]->morph_targets == 0 &&
-                draw_outside_frustum(*dv->meshes[(size_t)d.mesh], d.model, cull_planes)) {
-                ++culled_draws;
+            if ((draw_mask & (uint32_t)v.layer_mask) == 0) {
+                ++vstats.layer_culled;
                 continue;
+            }
+            const mq_renderer_draw3d_ext* ext = has_exts ? &f->draw_exts[di] : nullptr;
+            if (cull_on && d.skin < 0 && d.mesh >= 0 &&
+                (size_t)d.mesh < dv->meshes.size() && dv->meshes[(size_t)d.mesh] &&
+                dv->meshes[(size_t)d.mesh]->morph_targets == 0) {
+                if (!draw_has_bounds[di]) {
+                    const MeshGpu* gm = dv->meshes[(size_t)d.mesh];
+                    draw_bounds[di] = compute_world_bounds(gm->bounds_min, gm->bounds_max, d.model);
+                    draw_has_bounds[di] = 1;
+                }
+                const WorldBounds& wb = draw_bounds[di];
+                /* ① 距离剔除 */
+                if (do_distance && ext && ext->max_distance > 0.0F &&
+                    bounds_beyond_distance(wb, v.eye, ext->max_distance)) {
+                    ++vstats.distance_culled;
+                    continue;
+                }
+                /* ② 两阶段球+AABB 视锥剔除 */
+                if (do_frustum && (d.flags & 0x20000000) && bounds_outside_frustum(wb, cull_planes)) {
+                    ++vstats.frustum_culled;
+                    continue;
+                }
+                /* ③ 屏幕投影小物体剔除 */
+                if (do_small && (d.flags & 0x20000000) &&
+                    projected_sphere_diameter_px(wb, v.view, v.proj, viewport[3]) < small_px) {
+                    ++vstats.small_culled;
+                    continue;
+                }
+                /* ④ 保守 CPU 遮挡剔除（遮挡体自身不被剔除） */
+                const bool is_occ = ext && (ext->cull_flags & 1);
+                const bool allow_occ_cull = !ext || (ext->cull_flags & 2);
+                if (do_occ && !is_occ && allow_occ_cull && occ_zbuf.occluder_count() > 0 &&
+                    occ_zbuf.is_occluded(wb, vp)) {
+                    ++vstats.occlusion_culled;
+                    continue;
+                }
             }
             const mq_renderer_pbr_material* mm =
                 (f->materials && d.material >= 0 && (uint32_t)d.material < f->material_count)
                     ? &f->materials[d.material] : nullptr;
             if (mm && mm->alpha_mode == 2) blend_list.push_back(&d);
             else opaque_list.push_back(&d);
-        }
-        if (culled_draws > 0 && dv->cfg.cull_info) {
-            static uint64_t cull_frame = 0;
-            if ((cull_frame++ % 60) == 0)
-                std::print("gfx: culled draws {}/{} view={}\n", culled_draws, f->draw_count, vi);
+            ++vstats.rendered_draws;
         }
         {
             const float ex = v.eye[0], ey = v.eye[1], ez = v.eye[2];
@@ -875,7 +841,8 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                 refraction = false;
             }
         }
-        float cam[236] = {};
+        static constexpr size_t kCamUniformFloats = 332;
+        float cam[kCamUniformFloats] = {};
         std::memcpy(cam, vp, sizeof vp);
         cam[16] = v.eye[0]; cam[17] = v.eye[1]; cam[18] = v.eye[2]; cam[19] = v.exposure;
         cam[20] = ldir[0]; cam[21] = ldir[1]; cam[22] = ldir[2]; cam[23] = 0.0F;
@@ -889,7 +856,8 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
          * 对每个视图相同（方向光与相机无关）；未启用时为单位阵 + z=0（shader 直接返回 1）。 */
         std::memcpy(cam + 160, shadow_vp, sizeof shadow_vp);
         cam[176] = shadow_bias;
-        cam[177] = 1.0F / 1024.0F;          /* 斜率项用的纹素尺寸（UV 单位；shader 现有公式保留） */
+        const float inv_shadow_res = 1.0F / (float)std::max(dv->shadowRes > 0 ? dv->shadowRes : 1024, 256);
+        cam[177] = inv_shadow_res;          /* 斜率项用的纹素尺寸（UV 单位） */
         cam[178] = shadow_ready ? 1.0F : 0.0F;
         /* shadow_params.w = 1/像素高（折射 uv 用；旧未用）。 */
         cam[179] = (f->height > 0) ? 1.0F / (float)f->height : 1.0F;
@@ -923,6 +891,59 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
         cam[233] = f->atmosphere.fog_color[1];
         cam[234] = f->atmosphere.fog_color[2];
         cam[235] = (float)f->atmosphere.tone_mapping;
+        /* ---- plans/39：4 级 CSM 参数（float 236..303） ---- */
+        if (shadow_ready && csm_plan.count > 1) {
+            std::memcpy(cam + 236, csm_plan.cascades[1].vp, sizeof(float) * 16);
+            if (csm_plan.count > 2) std::memcpy(cam + 252, csm_plan.cascades[2].vp, sizeof(float) * 16);
+            if (csm_plan.count > 3) std::memcpy(cam + 268, csm_plan.cascades[3].vp, sizeof(float) * 16);
+            for (int ci = 0; ci < 4; ++ci) {
+                const int idx = std::min(ci, csm_plan.count - 1);
+                cam[284 + ci] = csm_plan.cascades[idx].split_far;
+                cam[288 + ci] = csm_plan.cascades[idx].bias;
+                cam[292 + ci] = csm_plan.cascades[idx].texel_world;
+            }
+            cam[296] = (float)csm_plan.count;
+            cam[297] = csm_plan.blend_ratio;
+            cam[298] = csm_plan.normal_bias;
+            cam[299] = csm_debug ? 1.0F : 0.0F;
+            cam[300] = csm_plan.max_distance;
+            cam[301] = csm_plan.fade_ratio;
+            cam[302] = inv_shadow_res;
+        } else {
+            cam[284] = cam[285] = cam[286] = cam[287] = 1e6F;
+            cam[296] = 1.0F;
+            cam[299] = csm_debug ? 1.0F : 0.0F;
+            cam[300] = 1e6F;
+            cam[302] = inv_shadow_res;
+        }
+        /* ---- plans/39：动态天气参数（float 304..331） ---- */
+        if (f->weather.enabled) {
+            cam[304] = 1.0F;
+            cam[305] = f->weather.time;
+            cam[306] = f->weather.time_of_day;
+            cam[307] = f->weather.sun_elevation;
+            cam[308] = f->weather.sun_dir[0];
+            cam[309] = f->weather.sun_dir[1];
+            cam[310] = f->weather.sun_dir[2];
+            cam[311] = f->weather.procedural_sky ? 1.0F : 0.0F;
+            cam[312] = f->weather.cloud_coverage;
+            cam[313] = f->weather.cloud_density;
+            cam[314] = f->weather.cloud_speed;
+            cam[315] = f->weather.cloud_altitude;
+            cam[316] = f->weather.wind_dir[0];
+            cam[317] = f->weather.wind_dir[1];
+            cam[318] = f->weather.wind_speed;
+            cam[319] = f->weather.wind_gust;
+            cam[320] = f->weather.wetness;
+            cam[321] = f->weather.snow_coverage;
+            cam[322] = f->weather.lightning_flash;
+            cam[323] = f->weather.fog_inscatter;
+            cam[324] = f->weather.fog_height;
+            cam[325] = f->weather.fog_height_falloff;
+            cam[328] = f->weather.sky_tint[0];
+            cam[329] = f->weather.sky_tint[1];
+            cam[330] = f->weather.sky_tint[2];
+        }
         /* inv_vp（208..223）：天空背景全屏 pass 由 NDC 反推世界射线 */
         float inv_vp[16];
         mat4_invert(vp, inv_vp);
@@ -1008,78 +1029,140 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             return bg;
         };
         WGPUBindGroup camBg = make_cam_bg(dv->whiteTexView);
-        /* 阴影深度 pass（仅首视图）：用同一个相机块（light_vp 在 float 160 起）；group0 绑 dummy depth
-         * 避免与本 pass 写入的 shadowView 同纹理读写。录进同一 CommandEncoder，减少一次 queue submit。 */
+        /* ---- GPU-Driven 3D 草地 Compute Culling（先于阴影和主 pass，两者共用本帧 Indirect Args）---- */
+        const float eye_jump2 =
+            (v.eye[0] - dv->prevMainEye[0]) * (v.eye[0] - dv->prevMainEye[0]) +
+            (v.eye[1] - dv->prevMainEye[1]) * (v.eye[1] - dv->prevMainEye[1]) +
+            (v.eye[2] - dv->prevMainEye[2]) * (v.eye[2] - dv->prevMainEye[2]);
+        const bool allow_hiz_this_frame = (vi == 0) && allow_scene_copy && dv->hizValid && (eye_jump2 < 225.0F);
+        if (render_mode == 0 && f->grass_field_count > 0 && f->grass_fields) {
+            prepare_grass_for_view(dv, enc, f, v, vp, cull_planes, allow_hiz_this_frame,
+                                   &vstats.grass_chunks_total, &vstats.grass_chunks_visible,
+                                   &vstats.grass_blades_total);
+        }
+        vstats.hiz_active = allow_hiz_this_frame ? 1u : 0u;
+
+        /* ---- 阴影深度 pass（1..4 级 CSM；仅首视图，单 CommandEncoder 统一录制）----
+         * 每级联使用独立 shadowCascadeCamBuf[ci]（把本级联 vp 写入 light_vp 槽），
+         * group0 绑 dummyDepthView 避免同纹理读写，每 draw 的 shadowDrawSlots 跨级联只上传一次！ */
         if (shadow_ready && vi == 0) {
-            if (!dv->shadowCamBg) {
-                WGPUBindGroupEntry sbe[9] = {};
-                sbe[0].binding = 0; sbe[0].buffer = cbuf; sbe[0].size = sizeof cam;
-                sbe[1].binding = 1; sbe[1].textureView = dv->dummyDepthView;
-                sbe[2].binding = 2; sbe[2].sampler = dv->shadowSampler;
-                sbe[3].binding = 3; sbe[3].textureView = dv->whiteTexView;
-                sbe[4].binding = 4; sbe[4].sampler = dv->sampler;
-                sbe[5].binding = 5; sbe[5].textureView = dv->whiteTexView;
-                sbe[6].binding = 6; sbe[6].textureView = dv->whiteTexView;
-                sbe[7].binding = 7; sbe[7].textureView = dv->dummyCubeView;
-                sbe[8].binding = 8; sbe[8].textureView = dv->dummyCubeView;
-                WGPUBindGroupDescriptor sbgd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-                sbgd.layout = dv->p3dCamBgl; sbgd.entryCount = 9; sbgd.entries = sbe;
-                dv->shadowCamBg = wgpuDeviceCreateBindGroup(dv->device, &sbgd);
-            }
-            WGPUBindGroup sbg = dv->shadowCamBg;
-            WGPURenderPassDepthStencilAttachment sda = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
-            sda.view = dv->shadowView;
-            sda.depthLoadOp = WGPULoadOp_Clear;
-            sda.depthStoreOp = WGPUStoreOp_Store;
-            sda.depthClearValue = 1.0F;
-            WGPURenderPassDescriptor srpd = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
-            srpd.depthStencilAttachment = &sda;
-            WGPURenderPassEncoder spass = wgpuCommandEncoderBeginRenderPass(enc, &srpd);
-            /* pipeline 按 draw 的顶点布局选择（stride 烘焙在管线里），所以不在这里统一 SetPipeline。 */
-            wgpuRenderPassEncoderSetBindGroup(spass, 0, sbg, 0, nullptr);
-            for (uint32_t di = 0; di < f->draw_count; ++di) {
-                const mq_renderer_draw3d& d = f->draws[di];
-                const uint32_t draw_mask = (d.flags & 0x40000000) ? (uint32_t)d.layer : 0xFFFFFFFFu;
-                if ((draw_mask & (uint32_t)v.layer_mask) == 0) continue;
-                const mq_renderer_pbr_material* smat =
-                    (f->materials && d.material >= 0 && (uint32_t)d.material < f->material_count)
-                        ? &f->materials[d.material] : nullptr;
-                if (smat && smat->shading_model == 9) continue;   /* ShadowMaterial 只接收阴影，不投射 */
-                /* alpha_mode==2（BLEND）不投影：透明玻璃/薄片投实心影在多数资产上明显错误；
-                 * MASK(1) 仍然投影——阴影 fragment 用 albedo alpha 做镂空。 */
-                if (smat && smat->alpha_mode == 2) continue;
-                if (d.mesh < 0 || d.mesh >= (int)dv->meshes.size()) continue;
-                MeshGpu* m = dv->meshes[(size_t)d.mesh];
-                if (!m || !m->vbo || !m->ibo || m->index_count == 0) continue;
-                const int lay = (m->vertex_layout >= 0 && m->vertex_layout <= 3) ? m->vertex_layout : 0;
-                const bool need_alpha_mask = (smat && smat->alpha_mode == 1);
-                WGPURenderPipeline spipe = (!need_alpha_mask && dv->shadowOpaquePipeline[lay])
-                                               ? dv->shadowOpaquePipeline[lay]
-                                               : dv->shadowPipeline[lay];
-                if (!spipe) continue;                    /* 该布局阴影管线不可用（entry 缺失/创建失败） */
-                wgpuRenderPassEncoderSetPipeline(spass, spipe);
-                float du[kMatUniformFloats] = {};
-                /* 传真实材质：阴影 fragment（fs_shadow_alpha）要用 dr.alpha（cutoff/mode）、
-                 * dr.base_color.a、dr.model_params.w(opacity) 与 albedo 贴图做 MASK alpha test（R3）。
-                 * morph 权重同样传给阴影顶点入口 → 影子随形变（plans/28 §3.9 ④）。 */
-                const float* mw = nullptr;
-                uint32_t mc = 0, mv = 0;
-                bool mn = false;
-                (void)frame_morph(f, di, m, &mw, &mc, &mv, &mn);
-                pack_draw_uniform(du, d.model, smat, mw, mc, mv, mn);
-                /* 蒙皮 draw（布局 2/3）在阴影 pass 也要绑调色板；非蒙皮绑 dummy（skin=-1 → 不建 buffer）。 */
-                const mq_renderer_skin* sk = (lay >= 2) ? frame_skin(f, d.skin) : nullptr;
-                Device::DrawSlot& slot = ensure_draw_slot(dv, dv->shadowDrawSlots, di, smat, du, sizeof du, sk,
-                                                          m->morph);
-                if (slot.bg) {
-                    wgpuRenderPassEncoderSetBindGroup(spass, 1, slot.bg, 0, nullptr);
-                    wgpuRenderPassEncoderSetVertexBuffer(spass, 0, m->vbo, 0, WGPU_WHOLE_SIZE);
-                    wgpuRenderPassEncoderSetIndexBuffer(spass, m->ibo, WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
-                    wgpuRenderPassEncoderDrawIndexed(spass, m->index_count, 1, 0, 0, 0);
+            std::vector<uint8_t> shadow_slot_ready(f->draw_count, 0);
+            const bool shadow_cull = dv->cfg.cull && dv->cfg.cull_shadow && csm_plan.count > 1;
+            for (int ci = 0; ci < csm_plan.count; ++ci) {
+                if (!dv->shadowLayerView[ci]) continue;
+                if (!dv->shadowCascadeCamBuf[ci]) {
+                    WGPUBufferDescriptor sbd = WGPU_BUFFER_DESCRIPTOR_INIT;
+                    sbd.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
+                    sbd.size = sizeof cam;
+                    dv->shadowCascadeCamBuf[ci] = wgpuDeviceCreateBuffer(dv->device, &sbd);
                 }
+                if (!dv->shadowCascadeCamBuf[ci]) continue;
+                float scam[kCamUniformFloats];
+                std::memcpy(scam, cam, sizeof cam);
+                std::memcpy(scam + 160, csm_plan.cascades[ci].vp, sizeof(float) * 16);
+                wgpuQueueWriteBuffer(dv->queue, dv->shadowCascadeCamBuf[ci], 0, scam, sizeof scam);
+                if (!dv->shadowCascadeCamBg[ci]) {
+                    WGPUBindGroupEntry sbe[9] = {};
+                    sbe[0].binding = 0; sbe[0].buffer = dv->shadowCascadeCamBuf[ci]; sbe[0].size = sizeof scam;
+                    sbe[1].binding = 1; sbe[1].textureView = dv->dummyDepthView;
+                    sbe[2].binding = 2; sbe[2].sampler = dv->shadowSampler;
+                    sbe[3].binding = 3; sbe[3].textureView = dv->whiteTexView;
+                    sbe[4].binding = 4; sbe[4].sampler = dv->sampler;
+                    sbe[5].binding = 5; sbe[5].textureView = dv->whiteTexView;
+                    sbe[6].binding = 6; sbe[6].textureView = dv->whiteTexView;
+                    sbe[7].binding = 7; sbe[7].textureView = dv->dummyCubeView;
+                    sbe[8].binding = 8; sbe[8].textureView = dv->dummyCubeView;
+                    WGPUBindGroupDescriptor sbgd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+                    sbgd.layout = dv->p3dCamBgl; sbgd.entryCount = 9; sbgd.entries = sbe;
+                    dv->shadowCascadeCamBg[ci] = wgpuDeviceCreateBindGroup(dv->device, &sbgd);
+                }
+                WGPUBindGroup sbg = dv->shadowCascadeCamBg[ci];
+                if (!sbg) continue;
+                WGPURenderPassDepthStencilAttachment sda = WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT;
+                sda.view = dv->shadowLayerView[ci];
+                sda.depthLoadOp = WGPULoadOp_Clear;
+                sda.depthStoreOp = WGPUStoreOp_Store;
+                sda.depthClearValue = 1.0F;
+                WGPURenderPassDescriptor srpd = WGPU_RENDER_PASS_DESCRIPTOR_INIT;
+                srpd.depthStencilAttachment = &sda;
+                WGPURenderPassEncoder spass = wgpuCommandEncoderBeginRenderPass(enc, &srpd);
+                wgpuRenderPassEncoderSetBindGroup(spass, 0, sbg, 0, nullptr);
+                for (uint32_t di = 0; di < f->draw_count; ++di) {
+                    const mq_renderer_draw3d& d = f->draws[di];
+                    const uint32_t draw_mask = (d.flags & 0x40000000) ? (uint32_t)d.layer : 0xFFFFFFFFu;
+                    if ((draw_mask & (uint32_t)v.layer_mask) == 0) continue;
+                    const mq_renderer_draw3d_ext* ext = has_exts ? &f->draw_exts[di] : nullptr;
+                    if (ext && (ext->cull_flags & 4)) continue;   /* cast_shadow == Off */
+                    const mq_renderer_pbr_material* smat =
+                        (f->materials && d.material >= 0 && (uint32_t)d.material < f->material_count)
+                            ? &f->materials[d.material] : nullptr;
+                    if (smat && smat->shading_model == 9) continue;
+                    if (smat && smat->alpha_mode == 2) continue;
+                    /* 阴影降级 LOD：若 runtime 提供了 shadow_mesh，优先用低模投射阴影 */
+                    const int32_t smesh_id = (ext && ext->shadow_mesh >= 0) ? ext->shadow_mesh : d.mesh;
+                    if (smesh_id < 0 || smesh_id >= (int)dv->meshes.size()) continue;
+                    MeshGpu* m = dv->meshes[(size_t)smesh_id];
+                    if (!m || !m->vbo || !m->ibo || m->index_count == 0) continue;
+                    /* 每级联视锥与微尺寸投影体剔除 */
+                    if (shadow_cull && d.skin < 0 && m->morph_targets == 0) {
+                        if (!draw_has_bounds[di]) {
+                            draw_bounds[di] = compute_world_bounds(m->bounds_min, m->bounds_max, d.model);
+                            draw_has_bounds[di] = 1;
+                        }
+                        const WorldBounds& wb = draw_bounds[di];
+                        if (bounds_outside_frustum(wb, csm_plan.cascades[ci].planes) ||
+                            wb.radius * 2.0F < csm_plan.cascades[ci].texel_world * 1.1F) {
+                            ++vstats.shadow_culled;
+                            continue;
+                        }
+                    }
+                    const int lay = (m->vertex_layout >= 0 && m->vertex_layout <= 3) ? m->vertex_layout : 0;
+                    const bool need_alpha_mask = (smat && smat->alpha_mode == 1);
+                    WGPURenderPipeline spipe = (!need_alpha_mask && dv->shadowOpaquePipeline[lay])
+                                                   ? dv->shadowOpaquePipeline[lay]
+                                                   : dv->shadowPipeline[lay];
+                    if (!spipe) continue;
+                    wgpuRenderPassEncoderSetPipeline(spass, spipe);
+                    if (!shadow_slot_ready[di]) {
+                        float du[kMatUniformFloats] = {};
+                        const float* mw = nullptr;
+                        uint32_t mc = 0, mv = 0;
+                        bool mn = false;
+                        (void)frame_morph(f, di, m, &mw, &mc, &mv, &mn);
+                        pack_draw_uniform(du, d.model, smat, mw, mc, mv, mn);
+                        const mq_renderer_skin* sk = (lay >= 2) ? frame_skin(f, d.skin) : nullptr;
+                        (void)ensure_draw_slot(dv, dv->shadowDrawSlots, di, smat, du, sizeof du, sk, m->morph);
+                        shadow_slot_ready[di] = 1;
+                    }
+                    Device::DrawSlot& slot = dv->shadowDrawSlots[di];
+                    if (slot.bg) {
+                        wgpuRenderPassEncoderSetBindGroup(spass, 1, slot.bg, 0, nullptr);
+                        wgpuRenderPassEncoderSetVertexBuffer(spass, 0, m->vbo, 0, WGPU_WHOLE_SIZE);
+                        wgpuRenderPassEncoderSetIndexBuffer(spass, m->ibo, WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
+                        wgpuRenderPassEncoderDrawIndexed(spass, m->index_count, 1, 0, 0, 0);
+                        ++vstats.shadow_draws;
+                    }
+                }
+                /* 级联 0：近景 LOD0 草叶向 CSM 投射真实草叶阴影 */
+                if (ci == 0 && f->grass_field_count > 0) {
+                    draw_grass_shadow(dv, spass, f, v);
+                }
+                wgpuRenderPassEncoderEnd(spass);
+                wgpuRenderPassEncoderRelease(spass);
             }
-            wgpuRenderPassEncoderEnd(spass);
-            wgpuRenderPassEncoderRelease(spass);
+        }
+        /* 诊断输出（与 tests/cull_e2e.sh 的 `gfx: culled draws N/M` 正则保持 100% 兼容） */
+        const uint32_t main_culled = vstats.distance_culled + vstats.frustum_culled +
+                                     vstats.small_culled + vstats.occlusion_culled;
+        if (vi == 0) dv->last3dStats = vstats;
+        if ((main_culled > 0 || vstats.shadow_culled > 0) && dv->cfg.cull_info) {
+            static uint64_t cull_frame = 0;
+            if ((cull_frame++ % 60) == 0)
+                std::print("gfx: culled draws {}/{} view={} (frustum={} dist={} small={} occ={} shadow={} csm={} grass_chunks={}/{})\n",
+                           main_culled, f->draw_count, vi,
+                           vstats.frustum_culled, vstats.distance_culled, vstats.small_culled,
+                           vstats.occlusion_culled, vstats.shadow_culled, vstats.csm_cascades,
+                           vstats.grass_chunks_visible, vstats.grass_chunks_total);
         }
 
         WGPURenderPassColorAttachment ca = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
@@ -1114,8 +1197,10 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             const float* mw = nullptr;
             uint32_t mc = 0, mv = 0;
             bool mn = false;
-            (void)frame_morph(f, (size_t)(dpp - f->draws), m, &mw, &mc, &mv, &mn);
-            pack_draw_uniform(du, d.model, mat, mw, mc, mv, mn);
+            const size_t di_idx = (size_t)(dpp - f->draws);
+            const float lod_fade = (has_exts && di_idx < f->draw_ext_count) ? f->draw_exts[di_idx].lod_fade : 0.0F;
+            (void)frame_morph(f, di_idx, m, &mw, &mc, &mv, &mn);
+            pack_draw_uniform(du, d.model, mat, mw, mc, mv, mn, lod_fade);
             if (render_mode == 1 || render_mode == 2)
                 du[19] = 1.0F;                 /* solid/wireframe 统一按不透明基色显示；textured 保留贴图 alpha */
             /* 顶点布局由网格决定（0=48B / 1=56B / 2=72B 蒙皮 / 3=80B 蒙皮+布局1），stride 烘焙在管线里。 */
@@ -1184,11 +1269,13 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                 wgpuRenderPassEncoderDraw(p, 3, 1, 0, 0);
             }
         };
-        /* envmap 天空背景：在 opaque 之前画全屏三角形（不写深度；opaque 会覆盖它）。 */
+        /* envmap / 动态天气程序化天空背景：在 opaque 之前画全屏三角形（不写深度；opaque 会覆盖它）。 */
         auto draw_sky = [&](WGPURenderPassEncoder p) {
             const int sky_fi = (dv->p3dFormatIndex >= 0 && dv->p3dFormatIndex < 2) ? dv->p3dFormatIndex : 0;
+            const bool proc_sky = f->weather.enabled && f->weather.procedural_sky;
             if (v.clear_mode == 0 && dv->skyPipeline[sky_fi][msaa > 1 ? 1 : 0] &&
-                ((f->env.sky_mode == 3 && f->env.env_texture >= 0) ||
+                (proc_sky ||
+                 (f->env.sky_mode == 3 && f->env.env_texture >= 0) ||
                  (f->env.sky_mode == 2 && f->env.env_cubemap >= 0))) {
                 wgpuRenderPassEncoderSetPipeline(p, dv->skyPipeline[sky_fi][msaa > 1 ? 1 : 0]);
                 wgpuRenderPassEncoderDraw(p, 3, 1, 0, 0);
@@ -1263,6 +1350,10 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             wgpuRenderPassEncoderSetBindGroup(pass, 0, camBg, 0, nullptr);
             draw_sky(pass);
             for (const mq_renderer_draw3d* dpp : opaque_list) draw_one(pass, dpp, /*allow_two_pass=*/true);
+            if (render_mode == 0 && f->grass_field_count > 0) {
+                const int gfi = (dv->p3dFormatIndex >= 0 && dv->p3dFormatIndex < 2) ? dv->p3dFormatIndex : 0;
+                draw_grass_main(dv, pass, f, v, gfi, msaa > 1);
+            }
             for (const mq_renderer_draw3d* dpp : blend_list) draw_one(pass, dpp, /*allow_two_pass=*/true);
             draw_particles(pass);
             wgpuRenderPassEncoderEnd(pass);
@@ -1275,6 +1366,10 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             wgpuRenderPassEncoderSetBindGroup(passA, 0, camBg, 0, nullptr);
             draw_sky(passA);
             for (const mq_renderer_draw3d* dpp : opaque_list) draw_one(passA, dpp, /*allow_two_pass=*/true);
+            if (render_mode == 0 && f->grass_field_count > 0) {
+                const int gfi = (dv->p3dFormatIndex >= 0 && dv->p3dFormatIndex < 2) ? dv->p3dFormatIndex : 0;
+                draw_grass_main(dv, passA, f, v, gfi, msaa > 1);
+            }
             wgpuRenderPassEncoderEnd(passA);
             wgpuRenderPassEncoderRelease(passA);
             WGPUTexelCopyTextureInfo csrc = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
@@ -1300,6 +1395,16 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
 
         if (scene_view) tmp_scene_views.push_back(scene_view);
         if (scene_tex) tmp_scene_texs.push_back(scene_tex);
+
+        /* ---- GPU Hi-Z 深度金字塔构建（主视图结束后，供下一帧 Temporal Hi-Z 遮挡剔除）---- */
+        if (vi == 0 && allow_scene_copy && f->grass_field_count > 0 && render_mode == 0) {
+            WGPUTextureView dview = (msaa > 1) ? dv->msaaDepthView : dv->depthView;
+            if (build_hiz_pyramid(dv, enc, f->width, f->height, dview, msaa > 1)) {
+                std::memcpy(dv->prevMainVp, vp, sizeof vp);
+                std::memcpy(dv->prevMainEye, v.eye, sizeof(float) * 3);
+                dv->hizValid = true;
+            }
+        }
     }
     WGPUCommandBuffer cb = wgpuCommandEncoderFinish(enc, nullptr);
     wgpuQueueSubmit(dv->queue, 1, &cb);
@@ -1546,6 +1651,16 @@ int32_t r_read_texture(void* self, int32_t id, uint8_t* out, uint32_t out_size) 
     const uint64_t needed = (uint64_t)t->width * (uint64_t)t->height * 4u;
     if (needed > out_size) return -3;
     return readback_rgba8(dv, t->tex, t->width, t->height, out, out_size);
+}
+
+int32_t r_last_3d_stats(void* self, mq_renderer_cull_stats* out) {
+    auto* dv = (Device*)self;
+    if (!dv || !out) return -1;
+    const uint32_t req = out->struct_size ? out->struct_size : (uint32_t)sizeof(*out);
+    const size_t n = std::min<size_t>(req, sizeof(dv->last3dStats));
+    std::memcpy(out, &dv->last3dStats, n);
+    out->struct_size = (uint32_t)sizeof(dv->last3dStats);
+    return 0;
 }
 
 }  // namespace maque::gfx

@@ -2,6 +2,8 @@
 #pragma once
 
 #include "../runtime_scene.h"
+#include "../render/weather_math.h"
+#include <array>
 
 namespace maque::rt {
 
@@ -101,6 +103,56 @@ struct PickHit {
     int entity = -1;
     float distance = 0.0F;
     float point[3] = { 0.0F, 0.0F, 0.0F };
+};
+
+/* 动态天气运行态（plans/39）：按固定步长推进，驱动天空/太阳光/风场/雨雪/闪电/湿润与积雪。 */
+struct WeatherState {
+    bool active = false;
+    bool initialized = false;
+    bool script_override = false;
+    int source_entity = -1;
+    int32_t preset = 0;
+    float sim_time = 0.0F;
+    float time_of_day = 10.5F;
+    float time_speed = 0.0F;
+    float sun_azimuth = 35.0F;
+    bool auto_sun_light = true;
+    bool procedural_sky = true;
+    float sun_dir[3] = { 0.45F, 0.72F, 0.52F };
+    float light_dir[3] = { -0.45F, -0.72F, -0.52F };
+    float sun_color[3] = { 1.0F, 0.96F, 0.90F };
+    float sun_intensity = 2.6F;
+    float sun_elevation = 0.72F;
+    float sky_env[3] = { 0.34F, 0.50F, 0.78F };
+    float ground_env[3] = { 0.16F, 0.18F, 0.12F };
+    float cloud_coverage = 0.30F;
+    float cloud_density = 0.95F;
+    float cloud_speed = 0.80F;
+    float cloud_altitude = 120.0F;
+    float wind_dir[2] = { 0.94F, 0.34F };
+    float wind_speed = 2.8F;
+    float wind_gust = 0.65F;
+    float wind_gust_freq = 0.45F;
+    float wind_turbulence = 0.50F;
+    int32_t precip_type = 0;
+    float precip_intensity = 0.0F;
+    float precip_area = 24.0F;
+    float precip_height = 16.0F;
+    bool lightning_enabled = false;
+    float lightning_freq = 0.22F;
+    float lightning_flash = 0.0F;
+    float lightning_cooldown = 1.5F;
+    float wetness = 0.0F;
+    float snow_coverage = 0.0F;
+    float fog_density = 0.0F;
+    float fog_height = 0.0F;
+    float fog_height_falloff = 0.0F;
+    float fog_inscatter = 0.45F;
+    float fog_color[3] = { 0.56F, 0.69F, 0.86F };
+    bool has_target = false;
+    float transition_total = 0.0F;
+    float transition_rem = 0.0F;
+    WeatherTarget target{};
 };
 
 }  // namespace maque::rt

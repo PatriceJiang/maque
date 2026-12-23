@@ -169,7 +169,7 @@ bool ensure_depth(Device* dv, int32_t w, int32_t h) {
         }
     }
     WGPUTextureDescriptor td = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    td.usage = WGPUTextureUsage_RenderAttachment;
+    td.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding;
     td.dimension = WGPUTextureDimension_2D;
     td.size = WGPUExtent3D{ (uint32_t)w, (uint32_t)h, 1 };
     td.format = WGPUTextureFormat_Depth32Float;
@@ -226,7 +226,7 @@ bool ensure_msaa(Device* dv, int32_t w, int32_t h, WGPUTextureFormat fmt, int32_
     if (!color) return false;
     WGPUTextureView colorView = wgpuTextureCreateView(color, nullptr);
     WGPUTextureDescriptor dd = WGPU_TEXTURE_DESCRIPTOR_INIT;
-    dd.usage = WGPUTextureUsage_RenderAttachment;
+    dd.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding;
     dd.dimension = WGPUTextureDimension_2D;
     dd.size = WGPUExtent3D{ (uint32_t)w, (uint32_t)h, 1 };
     dd.format = WGPUTextureFormat_Depth32Float;
@@ -319,6 +319,54 @@ void release_sky_pipelines(Device* dv) {
         }
 }
 
+/* 4 级 CSM 深度纹理数组（Depth32Float, res × res × 4）。
+ * 分辨率变化时重建并清理主相机缓存的 camBg，确保所有绑定指向新 shadowView。 */
+bool ensure_shadow_resources(Device* dv, int32_t resolution) {
+    if (!dv) return false;
+    const int32_t res = std::clamp(resolution > 0 ? resolution : 1024, 256, 2048);
+    if (dv->shadowTex && dv->shadowView && dv->shadowRes == res) return true;
+    for (auto& vc : dv->camViews) {
+        if (vc.camBg) { wgpuBindGroupRelease(vc.camBg); vc.camBg = nullptr; }
+    }
+    for (int ci = 0; ci < 4; ++ci) {
+        if (dv->shadowLayerView[ci]) { wgpuTextureViewRelease(dv->shadowLayerView[ci]); dv->shadowLayerView[ci] = nullptr; }
+    }
+    if (dv->shadowView) { wgpuTextureViewRelease(dv->shadowView); dv->shadowView = nullptr; }
+    if (dv->shadowTex) { wgpuTextureRelease(dv->shadowTex); dv->shadowTex = nullptr; }
+    dv->shadowRes = 0;
+
+    WGPUTextureDescriptor td = WGPU_TEXTURE_DESCRIPTOR_INIT;
+    td.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding;
+    td.dimension = WGPUTextureDimension_2D;
+    td.size = WGPUExtent3D{ (uint32_t)res, (uint32_t)res, 4 };
+    td.format = WGPUTextureFormat_Depth32Float;
+    td.mipLevelCount = 1; td.sampleCount = 1;
+    dv->shadowTex = wgpuDeviceCreateTexture(dv->device, &td);
+    if (!dv->shadowTex) return false;
+
+    WGPUTextureViewDescriptor avd = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
+    avd.format = WGPUTextureFormat_Depth32Float;
+    avd.dimension = WGPUTextureViewDimension_2DArray;
+    avd.baseMipLevel = 0; avd.mipLevelCount = 1;
+    avd.baseArrayLayer = 0; avd.arrayLayerCount = 4;
+    avd.aspect = WGPUTextureAspect_DepthOnly;
+    dv->shadowView = wgpuTextureCreateView(dv->shadowTex, &avd);
+    if (!dv->shadowView) return false;
+
+    for (int ci = 0; ci < 4; ++ci) {
+        WGPUTextureViewDescriptor lvd = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
+        lvd.format = WGPUTextureFormat_Depth32Float;
+        lvd.dimension = WGPUTextureViewDimension_2D;
+        lvd.baseMipLevel = 0; lvd.mipLevelCount = 1;
+        lvd.baseArrayLayer = (uint32_t)ci; lvd.arrayLayerCount = 1;
+        lvd.aspect = WGPUTextureAspect_DepthOnly;
+        dv->shadowLayerView[ci] = wgpuTextureCreateView(dv->shadowTex, &lvd);
+        if (!dv->shadowLayerView[ci]) return false;
+    }
+    dv->shadowRes = res;
+    return true;
+}
+
 void ensure_3d_pipelines(Device* dv, WGPUTextureFormat format, bool msaa4) {
     if (!dv) return;
     /* group1 binding23（蒙皮调色板）在**每条** 3D draw 的 bind group 里都必须有合法 buffer；
@@ -350,6 +398,7 @@ void ensure_3d_pipelines(Device* dv, WGPUTextureFormat format, bool msaa4) {
             /* 第三种目标格式（理论上只有 RT RGBA8 + surface + 极少离屏格式）：整体重建。 */
             release_material_pipelines(dv);
             release_sky_pipelines(dv);
+            release_grass_render_pipelines(dv);
             dv->p3dFormats[0] = format;
             dv->p3dFormatCount = 1;
             fi = 0;
@@ -372,10 +421,10 @@ void ensure_3d_pipelines(Device* dv, WGPUTextureFormat format, bool msaa4) {
         {
             WGPUBindGroupLayoutEntry e[9] = {};
             e[0].binding = 0; e[0].visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment;
-            e[0].buffer.type = WGPUBufferBindingType_Uniform; e[0].buffer.minBindingSize = 944;
+            e[0].buffer.type = WGPUBufferBindingType_Uniform; e[0].buffer.minBindingSize = 1328;
             e[1].binding = 1; e[1].visibility = WGPUShaderStage_Fragment;
             e[1].texture.sampleType = WGPUTextureSampleType_Depth;
-            e[1].texture.viewDimension = WGPUTextureViewDimension_2D;
+            e[1].texture.viewDimension = WGPUTextureViewDimension_2DArray;
             e[2].binding = 2; e[2].visibility = WGPUShaderStage_Fragment;
             e[2].sampler.type = WGPUSamplerBindingType_Comparison;
             e[3].binding = 3; e[3].visibility = WGPUShaderStage_Fragment;      /* equirect env map（GGX 预过滤 mip 链） */
@@ -405,25 +454,24 @@ void ensure_3d_pipelines(Device* dv, WGPUTextureFormat format, bool msaa4) {
          *  · dummyDepth 给"主 pass 采样阴影图"的同时避免同 pass 读写的 1×1 深度占位（既有的正确设计）；
          *  · comparison sampler 是 group0 binding2 的唯一合法类型（Filtering sampler 绑上去会 bind-group 校验失败）。
          * 因此三者分开建；任一下降为 null 时 render_3d_only 会自动关闭 shadow（shadow_params.z=0），而不是绑错类型。 */
-        if (!dv->shadowTex) {
-            WGPUTextureDescriptor td = WGPU_TEXTURE_DESCRIPTOR_INIT;
-            td.usage = WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding;
-            td.dimension = WGPUTextureDimension_2D;
-            td.size = WGPUExtent3D{ 1024, 1024, 1 };
-            td.format = WGPUTextureFormat_Depth32Float;
-            td.mipLevelCount = 1; td.sampleCount = 1;
-            dv->shadowTex = wgpuDeviceCreateTexture(dv->device, &td);
-            if (dv->shadowTex) dv->shadowView = wgpuTextureCreateView(dv->shadowTex, nullptr);
-        }
+        if (!dv->shadowTex) (void)ensure_shadow_resources(dv, dv->cfg.shadow_res > 0 ? dv->cfg.shadow_res : 1024);
         if (!dv->dummyDepth) {
             WGPUTextureDescriptor dtd = WGPU_TEXTURE_DESCRIPTOR_INIT;
             dtd.usage = WGPUTextureUsage_TextureBinding;
             dtd.dimension = WGPUTextureDimension_2D;
-            dtd.size = WGPUExtent3D{ 1, 1, 1 };
+            dtd.size = WGPUExtent3D{ 1, 1, 4 };
             dtd.format = WGPUTextureFormat_Depth32Float;
             dtd.mipLevelCount = 1; dtd.sampleCount = 1;
             dv->dummyDepth = wgpuDeviceCreateTexture(dv->device, &dtd);
-            if (dv->dummyDepth) dv->dummyDepthView = wgpuTextureCreateView(dv->dummyDepth, nullptr);
+            if (dv->dummyDepth) {
+                WGPUTextureViewDescriptor dvd = WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT;
+                dvd.format = WGPUTextureFormat_Depth32Float;
+                dvd.dimension = WGPUTextureViewDimension_2DArray;
+                dvd.baseMipLevel = 0; dvd.mipLevelCount = 1;
+                dvd.baseArrayLayer = 0; dvd.arrayLayerCount = 4;
+                dvd.aspect = WGPUTextureAspect_DepthOnly;
+                dv->dummyDepthView = wgpuTextureCreateView(dv->dummyDepth, &dvd);
+            }
         }
         if (!dv->shadowSampler) {
             WGPUSamplerDescriptor smp = WGPU_SAMPLER_DESCRIPTOR_INIT;

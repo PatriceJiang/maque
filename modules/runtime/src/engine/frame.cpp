@@ -532,6 +532,7 @@ void Engine::step_frame(bool render_frame) {
         { shader_pass_step(dt); }                                        // 场景 shader pass 时间推进（docs/13）
         { MQ_TRACY_ZONE_N(anim, "systems.particles"); particles_step(dt); }      // 粒子推进（docs/15 §4）
         { MQ_TRACY_ZONE_N(anim, "systems.particles3d"); particles3d_step(dt); }  // 3D 粒子（plans/27 3D 粒子）
+        { MQ_TRACY_ZONE_N(anim, "systems.weather"); weather_step(dt); }          // 动态天气（plans/39）
         { MQ_TRACY_ZONE_N(nav, "nav.step"); nav_step(); }                // 导航代理推进（A* + 追踪）
         { MQ_TRACY_ZONE_N(physics, "physics.step"); physics_components_step(dt); }   // 组件驱动物理
         { MQ_TRACY_ZONE_N(physics, "physics3d.step"); physics3d_components_step(dt); } // 3D 刚体（Rapier3D）
@@ -673,11 +674,16 @@ void Engine::step_frame(bool render_frame) {
         std::vector<mq_renderer_light> lights3d;
         std::vector<mq_renderer_pbr_material> mats3d;
         std::vector<mq_renderer_draw3d> draws3d;
+        std::vector<mq_renderer_draw3d_ext> draw_exts3d;
         std::vector<mq_renderer_skin> skins3d;
         /* plans/28：GPU morph 权重（draw_count × 8）+ 粒子实例/系统切片。 */
         std::vector<float> morph_weights3d;
         std::vector<mq_renderer_particle> particles3d;
         std::vector<mq_renderer_particle_system> particle_systems3d;
+        std::vector<mq_renderer_grass_field> grass_fields3d;
+        mq_renderer_csm csm3d{};
+        float small_cull_px3d = 0.0F;
+        int32_t occ_cull3d = 0;
         scene3d_low_active = false;
         /* RenderFactor 只压 3D PBR：主 target/UI/ImGui 仍全分辨率。低分辨率 3D 先画到
          * 引擎自有 RenderTexture，再作为一层全屏纹理合成到主 target（见下方）。 */
@@ -698,11 +704,12 @@ void Engine::step_frame(bool render_frame) {
             canvas.offset_x *= fx; canvas.offset_y *= fy;
             canvas.viewport_w *= fx; canvas.viewport_h *= fy;
         }
-        extract_3d(low_w, low_h, views3d, lights3d, mats3d, draws3d, skins3d,
-                   morph_weights3d, particles3d, particle_systems3d);
+        extract_3d(low_w, low_h, views3d, lights3d, mats3d, draws3d, draw_exts3d, skins3d,
+                   morph_weights3d, particles3d, particle_systems3d, grass_fields3d, csm3d,
+                   &small_cull_px3d, &occ_cull3d);
         if (low3d) canvas = saved_canvas;
         if (opt_3d_enabled) {
-            stat_3d_calls = (int)draws3d.size() + (int)particle_systems3d.size();
+            stat_3d_calls = (int)draws3d.size() + (int)particle_systems3d.size() + (int)grass_fields3d.size() * 3;
             for (const auto& dr : draws3d) {
                 auto it = mesh_stats.find(dr.mesh);
                 if (it == mesh_stats.end()) continue;
@@ -732,6 +739,13 @@ void Engine::step_frame(bool render_frame) {
         fr.lights = lights3d.data(); fr.light_count = (uint32_t)lights3d.size();
         fr.materials = mats3d.data(); fr.material_count = (uint32_t)mats3d.size();
         fr.draws = draws3d.data(); fr.draw_count = opt_3d_enabled ? (uint32_t)draws3d.size() : 0;
+        fr.draw_exts = draw_exts3d.empty() ? nullptr : draw_exts3d.data();
+        fr.draw_ext_count = opt_3d_enabled ? (uint32_t)draw_exts3d.size() : 0;
+        fr.csm = csm3d;
+        fr.small_feature_cull_px = small_cull_px3d;
+        fr.occlusion_culling = occ_cull3d;
+        fr.grass_fields = grass_fields3d.empty() ? nullptr : grass_fields3d.data();
+        fr.grass_field_count = opt_3d_enabled ? (uint32_t)grass_fields3d.size() : 0;
         fr.skins = skins3d.data(); fr.skin_count = (uint32_t)skins3d.size();
         /* GPU morph（plans/28 §3.2）：权重按 draw 下标连续 8 float；count 必须等于 draw_count。
          * MAQUE_MORPH=0 时 extract 不填权重（全 0）→ 基础网格。 */
@@ -782,6 +796,8 @@ void Engine::step_frame(bool render_frame) {
         fill_frame_environment(fr);
     /* plans/27 M1-2/M1-3：雾/色调映射（同一帧的 low3d 复制体一并继承）。 */
     fill_atmosphere(fr);
+    /* plans/39：动态天气状态（天空/风场/湿润/积雪/高度雾覆盖，low3d 一并继承）。 */
+    fill_weather(fr);
         /* 低分辨率 3D 离屏 pass（RenderFactor<100%）。主 target 仍 TW×SHpx：
          *   ① 3D PBR/天空/3D shader 画进 scene3d_tex（low_w×low_h）
          *   ② 主 frame 去掉 3D，只保留全分辨率 2D/UI/ImGui，并把 scene3d_tex 作为
@@ -876,6 +892,7 @@ void Engine::step_frame(bool render_frame) {
                 !imgui_on && !imgui_backend && !has_shader_pass && !has_shader_graph &&
                 !gltf_dynamic && spine_rt.items.empty() && dragonbones_rt.items.empty() && systems.particles.empty() &&
                 systems.particles3d.empty() && particle_fields.empty() &&
+                !weather_rt.active && grass_fields3d.empty() &&
                 morph_meshes.empty() && skins3d.empty() &&
                 (render_textures.empty() || scene_visual_unchanged) && spine_meshes.empty() &&
                 iframe.pointer_count == 0 && iframe.key_count == 0 && !iframe.resized;
@@ -917,6 +934,11 @@ void Engine::step_frame(bool render_frame) {
         fr.present_after_readback = direct_present && need_pixels ? 1 : 0;
         const bool present_frame = direct3d || fr.present_after_readback != 0;
         const int32_t rc = rapi->render_frame3d(rself, &fr);
+        if (rc == 0 && MQ_RENDERER_HAS(rapi, last_3d_stats)) {
+            mq_renderer_cull_stats st{};
+            st.struct_size = (uint32_t)sizeof(st);
+            if (rapi->last_3d_stats(rself, &st) == 0) last_3d_stats = st;
+        }
         if (rc == 0 && present_frame) {
             if (rapi->present) rapi->present(rself);
         } else if (rc != 0 && !(present_frame && rc == -7)) {

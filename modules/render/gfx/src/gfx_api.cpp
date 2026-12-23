@@ -24,7 +24,9 @@ const mq_renderer_v4 g_api = {
     /* ---- 场景资源多通道 shader 图（docs/13）---- */
     r_create_shader_graph_pass, r_destroy_shader_graph_pass, r_create_shader_graph_target,
     /* ---- 2D drawcall 统计 ---- */
-    r_last_2d_batches
+    r_last_2d_batches,
+    /* ---- 3D 多维剔除/CSM/Hi-Z/草地统计（plans/39）---- */
+    r_last_3d_stats
 };
 
 }  // namespace

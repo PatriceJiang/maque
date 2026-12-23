@@ -71,17 +71,37 @@ fn scene_tonemap(x: vec3f) -> vec3f {
 fn apply_fog(color: vec3f, world: vec3f) -> vec3f {
   let mode = i32(cam.atmos0.x + 0.5);
   if (mode == 0) { return color; }
-  let d = length(cam.eye.xyz - world);
+  let diff = world - cam.eye.xyz;
+  let d = length(diff);
   var f = 0.0;
   if (mode == 1) {
     let near = cam.atmos0.y;
     let far = max(cam.atmos0.z, near + 1e-4);
     f = smoothstep(near, far, d);
   } else {
-    let t = max(cam.atmos0.w, 0.0) * d;
+    var dens = max(cam.atmos0.w, 0.0);
+    /* plans/39：高度雾衰减（仅当天气启用且 fog_height_falloff > 0） */
+    if (cam.weather0.x > 0.5 && cam.weather5.y > 1e-4) {
+      let hf = cam.weather5.y;
+      let h0 = max(cam.eye.y - cam.weather5.x, 0.0);
+      let h1 = max(world.y - cam.weather5.x, 0.0);
+      let avg_h = 0.5 * (h0 + h1);
+      dens = dens * (0.28 + 0.72 * exp(-avg_h * hf));
+    }
+    let t = dens * d;
     f = 1.0 - exp(-t * t);
   }
-  return mix(color, cam.atmos1.xyz, clamp(f, 0.0, 1.0));
+  var fog_col = cam.atmos1.xyz;
+  /* 太阳方向 Mie 前向散射（黄昏/逆光薄雾泛金光） */
+  if (cam.weather0.x > 0.5 && cam.weather4.w > 1e-4 && d > 1e-3) {
+    let vdir = diff / d;
+    let sun = normalize(cam.weather1.xyz);
+    let sun_vis = smoothstep(-0.08, 0.25, sun.y);
+    let mie = pow(max(dot(vdir, sun), 0.0), 8.0) * cam.weather4.w * sun_vis;
+    let warm = mix(vec3f(1.0, 0.55, 0.24), vec3f(1.0, 0.94, 0.82), smoothstep(0.02, 0.42, sun.y));
+    fog_col = fog_col + warm * mie * 0.65;
+  }
+  return mix(color, fog_col, clamp(f, 0.0, 1.0));
 }
 
 /* 由屏幕空间导数求切线基（cotangent frame）：不依赖顶点 TANGENT，导入网格可直接用法线贴图。
@@ -106,32 +126,134 @@ fn cotangent_frame(n: vec3f, p: vec3f, uv: vec2f) -> mat3x3f {
   return mat3x3f(t * it, b * ib, n);
 }
 
-/* 3×3 PCF（comparison sampler；关闭时恒 1） */
-fn shadow_factor(world: vec3f, n_dot_l: f32) -> f32 {
-  if (cam.shadow_params.z < 0.5) {
-    return 1.0;
-  }
-  let lc = cam.light_vp * vec4f(world, 1.0);
+/* ---- plans/39：4 级 CSM 级联阴影采样 + 3×3 PCF + 级联平滑混合 + 调试染色 ---- */
+fn csm_vp_at(ci: i32) -> mat4x4f {
+  if (ci == 0) { return cam.light_vp; }
+  if (ci == 1) { return cam.csm_vp1; }
+  if (ci == 2) { return cam.csm_vp2; }
+  return cam.csm_vp3;
+}
+
+fn csm_split_at(ci: i32) -> f32 {
+  if (ci == 0) { return cam.csm_splits.x; }
+  if (ci == 1) { return cam.csm_splits.y; }
+  if (ci == 2) { return cam.csm_splits.z; }
+  return cam.csm_splits.w;
+}
+
+fn csm_bias_at(ci: i32) -> f32 {
+  if (ci == 0) { return cam.csm_bias.x; }
+  if (ci == 1) { return cam.csm_bias.y; }
+  if (ci == 2) { return cam.csm_bias.z; }
+  return cam.csm_bias.w;
+}
+
+fn csm_texel_at(ci: i32) -> f32 {
+  if (ci == 0) { return cam.csm_texel.x; }
+  if (ci == 1) { return cam.csm_texel.y; }
+  if (ci == 2) { return cam.csm_texel.z; }
+  return cam.csm_texel.w;
+}
+
+fn sample_shadow_layer(layer: i32, world: vec3f, n: vec3f, n_dot_l: f32,
+                       base_bias: f32, inv_res: f32, nrm_bias_world: f32) -> f32 {
+  let wpos = world + n * nrm_bias_world;
+  let lc = csm_vp_at(layer) * vec4f(wpos, 1.0);
   if (lc.w <= 0.0) {
     return 1.0;
   }
   let ndc = lc.xyz / lc.w;
-  /* 阴影贴图行序：WebGPU NDC +y = 纹理 v=0（顶部），采样需翻 y（plans/19 修复镜像采样）。 */
   let uv = vec2f(ndc.x, -ndc.y) * 0.5 + vec2f(0.5);
   if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0 || ndc.z < 0.0 || ndc.z > 1.0) {
     return 1.0;
   }
-  let texel = cam.shadow_params.y;
-  let bias = cam.shadow_params.x + cam.shadow_params.y * (1.0 - n_dot_l) * 2.0;
+  let bias = base_bias + inv_res * (1.0 - n_dot_l) * 2.0;
   var sum = 0.0;
   for (var y = -1; y <= 1; y += 1) {
     for (var x = -1; x <= 1; x += 1) {
-      /* `CompareLevel`：显式 LOD0 比较采样，不依赖隐式导数 → 不受上面的非一致控制流 return 影响
-       *（WGSL 对 textureSampleCompare 要求 uniform control flow）。 */
-      sum += textureSampleCompareLevel(shadow_map, shadow_smp, uv + vec2f(f32(x), f32(y)) * texel, ndc.z - bias);
+      sum += textureSampleCompareLevel(shadow_map, shadow_smp, uv + vec2f(f32(x), f32(y)) * inv_res, layer, ndc.z - bias);
     }
   }
   return sum / 9.0;
+}
+
+/* 3×3 PCF（支持旧单级阴影与 2..4 级 CSM；单级时与旧公式逐项一致） */
+fn shadow_factor(world: vec3f, n: vec3f, n_dot_l: f32) -> f32 {
+  if (cam.shadow_params.z < 0.5) {
+    return 1.0;
+  }
+  let count = i32(cam.csm_params.x + 0.5);
+  if (count <= 1) {
+    return sample_shadow_layer(0, world, n, n_dot_l, cam.shadow_params.x, cam.shadow_params.y, 0.0);
+  }
+  let view_depth = -(cam.view * vec4f(world, 1.0)).z;
+  let max_dist = cam.csm_fade.x;
+  if (view_depth <= 0.0 || view_depth >= max_dist) {
+    return 1.0;
+  }
+  var ci = count - 1;
+  for (var i = 0; i < 4; i += 1) {
+    if (i < count && view_depth <= csm_split_at(i)) {
+      ci = i;
+      break;
+    }
+  }
+  let inv_res = cam.csm_fade.z;
+  let nslope = clamp(1.0 - n_dot_l * 0.65, 0.25, 1.0);
+  let nb0 = cam.csm_params.z * csm_texel_at(ci) * nslope;
+  var sh = sample_shadow_layer(ci, world, n, n_dot_l, csm_bias_at(ci), inv_res, nb0);
+
+  /* 级联边界平滑混合：消除分割面清晰度跳变接缝 */
+  let blend_ratio = cam.csm_params.y;
+  if (blend_ratio > 1e-3 && ci + 1 < count) {
+    let s_far = csm_split_at(ci);
+    let s_prev = select(0.0, csm_split_at(ci - 1), ci > 0);
+    let band = max((s_far - s_prev) * blend_ratio, 0.25);
+    let t = clamp((view_depth - (s_far - band)) / band, 0.0, 1.0);
+    if (t > 0.0) {
+      let nb1 = cam.csm_params.z * csm_texel_at(ci + 1) * nslope;
+      let sh1 = sample_shadow_layer(ci + 1, world, n, n_dot_l, csm_bias_at(ci + 1), inv_res, nb1);
+      sh = mix(sh, sh1, t);
+    }
+  }
+  /* 最远级联尾部淡出到 1.0 */
+  let fade_ratio = cam.csm_fade.y;
+  if (fade_ratio > 1e-3 && max_dist > 1e-3) {
+    let fade_start = max_dist * (1.0 - fade_ratio);
+    let ft = clamp((view_depth - fade_start) / max(max_dist - fade_start, 1e-3), 0.0, 1.0);
+    sh = mix(sh, 1.0, ft);
+  }
+  return sh;
+}
+
+fn csm_debug_tint(color: vec3f, world: vec3f) -> vec3f {
+  if (cam.csm_params.w < 0.5 || cam.shadow_params.z < 0.5) { return color; }
+  let count = i32(cam.csm_params.x + 0.5);
+  let vd = -(cam.view * vec4f(world, 1.0)).z;
+  if (vd <= 0.0 || vd >= cam.csm_fade.x) { return color; }
+  var ci = count - 1;
+  for (var i = 0; i < 4; i += 1) {
+    if (i < count && vd <= csm_split_at(i)) { ci = i; break; }
+  }
+  var tint = vec3f(0.95, 0.22, 0.22);
+  if (ci == 1) { tint = vec3f(0.22, 0.90, 0.30); }
+  else if (ci == 2) { tint = vec3f(0.24, 0.45, 0.98); }
+  else if (ci == 3) { tint = vec3f(0.96, 0.86, 0.20); }
+  return mix(color, tint, 0.35);
+}
+
+/* 4×4 Bayer 有序抖动阈值（LOD Crossfade 过渡用） */
+fn bayer4x4(p: vec2f) -> f32 {
+  let x = u32(floor(p.x)) & 3u;
+  let y = u32(floor(p.y)) & 3u;
+  let idx = y * 4u + x;
+  var m = array<f32, 16>(
+     0.0,  8.0,  2.0, 10.0,
+    12.0,  4.0, 14.0,  6.0,
+     3.0, 11.0,  1.0,  9.0,
+    15.0,  7.0, 13.0,  5.0
+  );
+  return (m[idx] + 0.5) / 16.0;
 }
 
 /* 屏幕空间导数求面法线（flatShading）；朝向相机修正符号。 */
@@ -172,7 +294,8 @@ fn tone_output(color: vec3f, alpha: f32) -> vec4f {
 
 /* 最终输出（受光材质）：雾 → tone mapping → sRGB。plans/27 M1-2/M1-3。 */
 fn final_lit(color: vec3f, alpha: f32, world: vec3f) -> vec4f {
-  let c = scene_tonemap(apply_fog(color, world) * cam.eye.w);
+  let lit = csm_debug_tint(color, world);
+  let c = scene_tonemap(apply_fog(lit, world) * cam.eye.w);
   return vec4f(srgb_encode(c), alpha);
 }
 
