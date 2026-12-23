@@ -12,6 +12,11 @@ const TIME_STOPS = [10.2, 17.55, 22.8, 6.4, 13.0];
 let t_sim = 0.0;
 let cur_preset = 0;
 let time_idx = 0;
+let auto_time = false;
+let wind_speed_ui = 3.2;
+let rain_ui = 0.0;
+let snow_ui = 0.0;
+let forced_lod_ui = -1;
 let ball_id = -1;
 let hud_info = -1;
 let hud_stats = -1;
@@ -118,14 +123,23 @@ function on_start() {
   }
 }
 
-function on_key_down(key) {
+function on_key_down(target, key) {
   // 1..7 切换天气预设（ASCII '1'=49 .. '7'=55）
   if (key >= 49 && key <= 55) {
     cur_preset = key - 49;
     weather_set_preset(cur_preset, 1.5);
+    log("meadow: weather preset -> " + PRESET_NAMES[cur_preset]);
   } else if (key === 84) { // 'T' 切换昼夜时刻
     time_idx = (time_idx + 1) % TIME_STOPS.length;
     weather_set_time(TIME_STOPS[time_idx]);
+    log("meadow: time -> " + TIME_STOPS[time_idx] + "h");
+  } else if (key === 91 || key === 45) { // '[' 或 '-' 时间减 0.5 小时
+    weather_set_time(weather_get_time() - 0.5);
+  } else if (key === 93 || key === 61) { // ']' 或 '=' 时间加 0.5 小时
+    weather_set_time(weather_get_time() + 0.5);
+  } else if (key === 80) { // 'P' 开关自动昼夜流逝
+    auto_time = !auto_time;
+    log("meadow: auto_time=" + (auto_time ? "ON" : "OFF"));
   } else if (key === 76) { // 'L' 触发雷暴闪电
     weather_trigger_lightning();
   }
@@ -133,6 +147,9 @@ function on_key_down(key) {
 
 function update(dt) {
   t_sim += dt;
+  if (auto_time) {
+    weather_set_time(weather_get_time() + dt * 1.2);
+  }
 
   // 亮铜滚球在草坡上沿椭圆路径滚动，实时压弯经过处的 3D 草叶！
   if (ball_id >= 0) {
@@ -153,7 +170,8 @@ function update(dt) {
     const pname = PRESET_NAMES[cur_preset] || "Custom";
     ui_set_text(
       hud_info,
-      "Weather: " + pname + " | Time: " + hr.toFixed(1) + "h | Wet: " + wet + "% | Snow: " + snw + "%  [1-7 Weather, T Time, L Lightning, F4 Options]"
+      "Weather: " + pname + " | Time: " + hr.toFixed(1) + "h" + (auto_time ? " [AUTO]" : "") +
+      " | Wet: " + wet + "% | Snow: " + snw + "%  [1-7 Weather, T/[-/+] Time, P Cycle, L Lightning, F2 UI, F4 CSM]"
     );
   }
   if (hud_stats >= 0) {
@@ -180,5 +198,50 @@ function update(dt) {
       " | Grass:" + gcv + "/" + gct + " chunks (" + gbl + " blades)" +
       " | LOD(" + l0 + "," + l1 + "," + l2 + ")"
     );
+  }
+
+  // F2 打开实时调参面板（鼠标滑条/下拉框直接控制天气、昼夜时间、风速与 LOD）
+  if (imgui_enabled()) {
+    if (imgui_begin("Nature Weather & Time")) {
+      const np = Math.round(imgui_combo("Weather", cur_preset, "Clear,Cloudy,Overcast,Rain,Storm,Snow,Foggy"));
+      if (np !== cur_preset) {
+        cur_preset = np;
+        weather_set_preset(cur_preset, 1.2);
+      }
+      const cur_h = weather_get_time();
+      const new_h = imgui_slider_float("Time (0-24h)", cur_h, 0.0, 24.0);
+      if (Math.abs(new_h - cur_h) > 0.005) {
+        weather_set_time(new_h);
+      }
+      auto_time = imgui_checkbox("Auto Day/Night Cycle (P)", auto_time ? 1.0 : 0.0) !== 0.0;
+      if (imgui_button("Trigger Lightning (L)")) {
+        weather_trigger_lightning();
+      }
+      imgui_separator();
+      const nw = imgui_slider_float("Wind Speed", wind_speed_ui, 0.0, 14.0);
+      if (Math.abs(nw - wind_speed_ui) > 0.01) {
+        wind_speed_ui = nw;
+        weather_set_wind(0.92, 0.38, wind_speed_ui, wind_speed_ui * 0.22);
+      }
+      const nr = imgui_slider_float("Rain Override", rain_ui, 0.0, 1.0);
+      if (Math.abs(nr - rain_ui) > 0.005) {
+        rain_ui = nr;
+        weather_set_rain(rain_ui);
+      }
+      const ns = imgui_slider_float("Snow Override", snow_ui, 0.0, 1.0);
+      if (Math.abs(ns - snow_ui) > 0.005) {
+        snow_ui = ns;
+        weather_set_snow(snow_ui);
+      }
+      imgui_separator();
+      const fl = Math.round(imgui_combo("Force Tree LOD", forced_lod_ui + 1, "Auto,LOD0,LOD1,LOD2")) - 1;
+      if (fl !== forced_lod_ui) {
+        forced_lod_ui = fl;
+        if (lod_near >= 0) lod_set_force(lod_near, fl);
+        if (lod_mid >= 0) lod_set_force(lod_mid, fl);
+        if (lod_far >= 0) lod_set_force(lod_far, fl);
+      }
+    }
+    imgui_end();
   }
 }
