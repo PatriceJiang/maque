@@ -17,6 +17,7 @@ let wind_speed_ui = 3.2;
 let rain_ui = 0.0;
 let snow_ui = 0.0;
 let forced_lod_ui = -1;
+let ui_inited = false;
 let ball_id = -1;
 let hud_info = -1;
 let hud_stats = -1;
@@ -202,6 +203,11 @@ function update(dt) {
 
   // F2 打开实时调参面板（鼠标滑条/下拉框直接控制天气、昼夜时间、风速与 LOD）
   if (imgui_enabled()) {
+    if (!ui_inited) {
+      imgui_set_pos(920.0, 64.0);
+      imgui_set_size(340.0, 285.0);
+      ui_inited = true;
+    }
     if (imgui_begin("Nature Weather & Time")) {
       const np = Math.round(imgui_combo("Weather", cur_preset, "Clear,Cloudy,Overcast,Rain,Storm,Snow,Foggy"));
       if (np !== cur_preset) {
