@@ -8,6 +8,7 @@
  *   1. generated/maque_types.h   -- C++ types (enum class / struct / defaults / static_assert)
  *   2. generated/maque_desc.h+c  -- C ABI descriptors + registry (mq_schema_types[])
  *   3. generated/maque_schema.json -- normalized, sorted, machine readable schema
+ *   4. generated/scn.schema.json -- JSON Schema Draft-07 for .scn scene documents
  *   (+ maque_api.h / maque_bindings.cpp / maque_control.* / maque_events.* / abi/*.h / API.md / TYPES.md)
  *
  * CLI: node parser.js [--schema schema/] [--out generated] [--check]
@@ -489,7 +490,8 @@ function parseApiDef(nsName, def) {
     }
   }
   const returns = def.returns === undefined ? 'void' : String(def.returns)
-  if (returns !== 'void' && returns !== 'string' && returns !== 'bytes' && !API_SCALARS.has(returns) &&
+  if (returns !== 'void' && returns !== 'string' && returns !== 'bytes' && returns !== 'component' &&
+      !API_SCALARS.has(returns) &&
       !/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)$/.test(returns)) {
     throw new SchemaError(`unsupported api return type "${returns}" in "${nsName}.${def.fn}"`)
   }
@@ -598,6 +600,7 @@ function parseField(nsName, typeName, f) {
     typeText: String(f.type),
     typeNode,
     default: f.default === undefined ? null : f.default,
+    doc: f.doc === undefined || f.doc === null ? null : String(f.doc),
     attrs: parseAttrs(f.attrs),
   }
 }
@@ -716,7 +719,7 @@ function apiValueDescriptor(fqName, registry) {
 }
 
 function resolveApiValueTypes(namespaces, registry, errors) {
-  const scalarish = (t) => t === 'void' || t === 'string' || t === 'bytes' || API_SCALARS.has(t)
+  const scalarish = (t) => t === 'void' || t === 'string' || t === 'bytes' || t === 'component' || API_SCALARS.has(t)
   for (const ns of namespaces) {
     for (const fn of ns.apis || []) {
       for (const a of fn.args) {
@@ -1811,6 +1814,467 @@ function genJson(namespaces, tree) {
 }
 
 // ---------------------------------------------------------------------------
+// .scn JSON Schema (Draft-07) rendering
+//
+// 与 modules/runtime/src/scene/loader.cpp 及 modules/data/persist/src/persist.cpp
+// 的实际反序列化语义保持 100% 一致：
+//   · 顶层对象 = scn.Scene 非 transient 字段 + "$schema" + "entities[]"
+//   · 实体节点 = name / parent / components[] / children[] / source / name_prefix
+//   · 组件对象 = "$type"（优先，RFC 8259 安全）或 "type" 判别 + 对应反射 struct 字段
+//   · 枚举接受数值、裸值名、Enum::Value、ns::Enum::Value（persist.cpp apply_field）
+// ---------------------------------------------------------------------------
+
+const SCALAR_JSON_BOUNDS = {
+  char:     { type: 'integer', minimum: -128, maximum: 127 },
+  int8_t:   { type: 'integer', minimum: -128, maximum: 127 },
+  uint8_t:  { type: 'integer', minimum: 0, maximum: 255 },
+  int16_t:  { type: 'integer', minimum: -32768, maximum: 32767 },
+  uint16_t: { type: 'integer', minimum: 0, maximum: 65535 },
+  int32_t:  { type: 'integer', minimum: -2147483648, maximum: 2147483647 },
+  uint32_t: { type: 'integer', minimum: 0, maximum: 4294967295 },
+  int64_t:  { type: 'integer' },
+  uint64_t: { type: 'integer', minimum: 0 },
+  float:    { type: 'number' },
+  double:   { type: 'number' },
+  bool:     { type: 'boolean' },
+}
+
+function parseJsonNumberLiteral(raw, isInt, bounds) {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw)) return undefined
+    if (isInt && !Number.isSafeInteger(raw)) return undefined
+    if (bounds) {
+      if (bounds.minimum !== undefined && raw < bounds.minimum) return undefined
+      if (bounds.maximum !== undefined && raw > bounds.maximum) return undefined
+    }
+    return Object.is(raw, -0) ? 0 : raw
+  }
+  if (typeof raw !== 'string') return undefined
+  const s = raw.trim().replace(/[fFlLuU]+$/, '')
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return undefined
+  const n = Number(s)
+  if (!Number.isFinite(n)) return undefined
+  if (isInt && !Number.isSafeInteger(n)) return undefined
+  if (bounds) {
+    if (bounds.minimum !== undefined && n < bounds.minimum) return undefined
+    if (bounds.maximum !== undefined && n > bounds.maximum) return undefined
+  }
+  return Object.is(n, -0) ? 0 : n
+}
+
+function parseJsonDefault(raw, typeNode) {
+  if (raw === null || raw === undefined) return undefined
+  switch (typeNode.cat) {
+    case 'scalar': {
+      if (typeNode.name === 'bool') {
+        if (typeof raw === 'boolean') return raw
+        if (raw === 'true') return true
+        if (raw === 'false') return false
+        return undefined
+      }
+      const bounds = SCALAR_JSON_BOUNDS[typeNode.name]
+      const isInt = bounds && bounds.type === 'integer'
+      return parseJsonNumberLiteral(raw, isInt, bounds)
+    }
+    case 'string':
+      return typeof raw === 'string' ? raw : undefined
+    case 'array_fixed': {
+      if (typeNode.elem.cat === 'scalar' && typeNode.elem.name === 'char' && typeof raw === 'string') {
+        const m = /^"(.*)"$/.exec(raw.trim())
+        return m ? m[1] : raw
+      }
+      return undefined
+    }
+    case 'named': {
+      const target = typeNode.resolved
+      if (!target) return undefined
+      if (target.kind === 'alias') return parseJsonDefault(raw, target.aliasNode)
+      if (target.kind === 'enum') {
+        if (typeof raw === 'number' && Number.isSafeInteger(raw)) {
+          if (target.values.some((v) => v.value === raw)) return raw
+          return undefined
+        }
+        if (typeof raw === 'string') {
+          const trimmed = raw.trim()
+          const sep = trimmed.lastIndexOf('::')
+          const shortName = sep >= 0 ? trimmed.slice(sep + 2) : trimmed
+          if (target.values.some((v) => v.name === shortName)) return shortName
+        }
+        return undefined
+      }
+      if (target.kind === 'struct' && typeof raw === 'string') {
+        const m = /^\{\s*([^{}]+?)\s*\}$/.exec(raw.trim())
+        if (!m) return undefined
+        const parts = m[1].split(',').map((p) => p.trim())
+        const serializable = target.fields.filter((f) => !(f.attrs && f.attrs.transient))
+        if (parts.length !== serializable.length) return undefined
+        const obj = {}
+        for (let i = 0; i < serializable.length; i++) {
+          const sf = serializable[i]
+          const parsed = parseJsonDefault(parts[i], sf.typeNode)
+          if (parsed === undefined) return undefined
+          obj[sf.name] = parsed
+        }
+        return obj
+      }
+      return undefined
+    }
+    default:
+      return undefined
+  }
+}
+
+function formatFieldDescription(f) {
+  const parts = []
+  if (f.doc) parts.push(f.doc)
+  else if (f.attrs && f.attrs.tooltip) parts.push(String(f.attrs.tooltip))
+  const meta = []
+  if (f.attrs) {
+    if (f.attrs.unit) meta.push(`unit: ${f.attrs.unit}`)
+    if (Array.isArray(f.attrs.range) && f.attrs.range.length === 2) {
+      meta.push(`range: [${f.attrs.range[0]}, ${f.attrs.range[1]}]`)
+    }
+    if (f.attrs.ref) meta.push(`ref: ${f.attrs.ref}`)
+    if (f.attrs.readonly) meta.push('readonly')
+    if (f.attrs.deprecated) meta.push('deprecated')
+  }
+  if (f.typeNode.cat === 'array_fixed' && f.typeNode.elem.cat === 'scalar' && f.typeNode.elem.name === 'char') {
+    meta.push(`max ${f.typeNode.count} bytes`)
+  }
+  if (meta.length) parts.push(`(${meta.join(', ')})`)
+  return parts.length ? parts.join(' ') : null
+}
+
+function typeNodeToJsonSchema(node) {
+  switch (node.cat) {
+    case 'scalar':
+      return { ...(SCALAR_JSON_BOUNDS[node.name] || { type: 'number' }) }
+    case 'string':
+      return { type: 'string' }
+    case 'entity_ref':
+    case 'asset_ref':
+      return {
+        oneOf: [
+          { type: 'string', pattern: '^(0[xX])?[0-9a-fA-F]+$' },
+          { type: 'integer', minimum: 0 },
+        ],
+      }
+    case 'named': {
+      const target = node.resolved
+      if (!target) return {}
+      return { $ref: `#/definitions/type.${target.fqName}` }
+    }
+    case 'array_fixed': {
+      if (node.elem.cat === 'scalar' && node.elem.name === 'char') {
+        return {
+          oneOf: [
+            { type: 'string' },
+            {
+              type: 'array',
+              items: { type: 'integer', minimum: -128, maximum: 127 },
+              maxItems: node.count,
+            },
+          ],
+        }
+      }
+      return {
+        type: 'array',
+        items: typeNodeToJsonSchema(node.elem),
+        maxItems: node.count,
+      }
+    }
+    case 'array_dyn':
+      return {
+        type: 'array',
+        items: typeNodeToJsonSchema(node.elem),
+      }
+    case 'map':
+      return {
+        type: 'object',
+        additionalProperties: typeNodeToJsonSchema(node.value),
+      }
+    case 'optional':
+      return {
+        oneOf: [
+          typeNodeToJsonSchema(node.inner),
+          { type: 'null' },
+        ],
+      }
+    default:
+      return {}
+  }
+}
+
+function fieldToJsonSchema(f) {
+  const base = typeNodeToJsonSchema(f.typeNode)
+  const desc = formatFieldDescription(f)
+  const defVal = parseJsonDefault(f.default, f.typeNode)
+  const isReadOnly = !!(f.attrs && f.attrs.readonly)
+  const isDeprecated = !!(f.attrs && f.attrs.deprecated)
+  const hasAnnotations = desc !== null || defVal !== undefined || isReadOnly || isDeprecated
+
+  // Draft-07: $ref 旁的同级关键字会被规范忽略 → 带注解时包一层 allOf
+  const out = (base.$ref && hasAnnotations) ? { allOf: [base] } : { ...base }
+  if (desc !== null) out.description = desc
+  if (defVal !== undefined) out.default = defVal
+  if (isReadOnly) out.readOnly = true
+  if (isDeprecated) out.deprecated = true
+  return out
+}
+
+function structFieldsProperties(t, skipNames) {
+  const props = {}
+  for (const f of t.fields) {
+    if (f.attrs && f.attrs.transient) continue
+    if (skipNames && skipNames.has(f.name)) continue
+    props[f.name] = fieldToJsonSchema(f)
+  }
+  return props
+}
+
+function enumToJsonSchema(t) {
+  if (!t.values || t.values.length === 0) {
+    return { type: 'integer', description: t.fqName }
+  }
+  const intVals = []
+  const shortNames = []
+  const qualifiedNames = []
+  const seenInt = new Set()
+  const seenShort = new Set()
+  const seenQual = new Set()
+  const legend = []
+  for (const v of t.values) {
+    legend.push(`${v.value}=${v.name}`)
+    if (!seenInt.has(v.value)) { seenInt.add(v.value); intVals.push(v.value) }
+    if (!seenShort.has(v.name)) { seenShort.add(v.name); shortNames.push(v.name) }
+    const q1 = `${t.name}::${v.name}`
+    const q2 = `${t.ns}::${t.name}::${v.name}`
+    if (!seenQual.has(q1)) { seenQual.add(q1); qualifiedNames.push(q1) }
+    if (!seenQual.has(q2)) { seenQual.add(q2); qualifiedNames.push(q2) }
+  }
+  return {
+    description: `${t.fqName}: ${legend.join(', ')}`,
+    oneOf: [
+      { type: 'integer', enum: intVals },
+      { type: 'string', enum: shortNames },
+      { type: 'string', enum: qualifiedNames },
+    ],
+  }
+}
+
+function genScnJsonSchema(namespaces) {
+  const types = sortedTypes(namespaces)
+  const sceneType = types.find((t) => t.kind === 'struct' && t.fqName === 'scn.Scene') || null
+  const componentTypes = types.filter((t) => t.kind === 'struct' && t.fqName !== 'scn.Scene')
+  const componentNames = componentTypes.map((t) => t.fqName)
+
+  const definitions = {}
+
+  definitions.Entity = {
+    type: 'object',
+    description: 'Scene node (entity) or inline prefab expansion directive',
+    additionalProperties: false,
+    properties: {
+      name: {
+        type: 'string',
+        description: 'Entity name (used by entity_find and parent lookup)',
+      },
+      parent: {
+        type: 'string',
+        description: 'Optional parent entity name for flat entity lists (resolved after load; nested children take precedence)',
+      },
+      components: {
+        type: 'array',
+        description: 'Heterogeneous components attached to this entity',
+        items: { $ref: '#/definitions/Component' },
+      },
+      children: {
+        type: 'array',
+        description: 'Child entities in the node hierarchy',
+        items: { $ref: '#/definitions/Entity' },
+      },
+      source: {
+        type: 'string',
+        description: 'Inline prefab (.prefab.json) path relative to scene directory (expands flat as siblings when components/children are empty)',
+      },
+      name_prefix: {
+        type: 'string',
+        description: 'Prefix prepended to root entity names expanded from inline prefab source',
+      },
+    },
+  }
+
+  definitions.ComponentTypeName = {
+    type: 'string',
+    description: 'Fully qualified reflected component type name',
+    enum: componentNames,
+  }
+
+  // 按命名空间分桶派发（~12 桶，每桶 ~10 项），避免校验器/IDE 对每个组件线性扫描全部 145 个分支。
+  const componentsByNs = new Map()
+  for (const t of componentTypes) {
+    if (!componentsByNs.has(t.ns)) componentsByNs.set(t.ns, [])
+    componentsByNs.get(t.ns).push(t)
+  }
+  const sortedNsKeys = [...componentsByNs.keys()].sort()
+
+  function buildDispatch(discKey, useLegacyForOwnType) {
+    const nsAllOf = []
+    for (const nsName of sortedNsKeys) {
+      const list = componentsByNs.get(nsName)
+      const makeLeaf = (t) => {
+        const hasOwnType = t.fields.some((f) => !(f.attrs && f.attrs.transient) && f.name === 'type')
+        const suffix = (useLegacyForOwnType && hasOwnType) ? '.legacy' : ''
+        return {
+          if: { properties: { [discKey]: { const: t.fqName } } },
+          then: { $ref: `#/definitions/component.${t.fqName}${suffix}` },
+        }
+      }
+      if (list.length === 1) {
+        nsAllOf.push(makeLeaf(list[0]))
+      } else {
+        const bucketDef = `dispatch.${useLegacyForOwnType ? 'type' : 'dollar'}.${nsName}`
+        definitions[bucketDef] = { allOf: list.map(makeLeaf) }
+        nsAllOf.push({
+          if: { properties: { [discKey]: { enum: list.map((t) => t.fqName) } } },
+          then: { $ref: `#/definitions/${bucketDef}` },
+        })
+      }
+    }
+    return nsAllOf
+  }
+
+  definitions.ComponentByDollarType = {
+    type: 'object',
+    required: ['$type'],
+    properties: {
+      $type: {
+        allOf: [{ $ref: '#/definitions/ComponentTypeName' }],
+        description: 'Fully qualified component type name (preferred when the component itself has a "type" field, e.g. render.Light)',
+      },
+    },
+    if: { required: ['$type'] },
+    then: { allOf: buildDispatch('$type', false) },
+  }
+
+  definitions.ComponentByType = {
+    type: 'object',
+    required: ['type'],
+    properties: {
+      type: {
+        allOf: [{ $ref: '#/definitions/ComponentTypeName' }],
+        description: 'Fully qualified component type name',
+      },
+    },
+    if: { required: ['type'] },
+    then: { allOf: buildDispatch('type', true) },
+  }
+
+  definitions.Component = {
+    type: 'object',
+    description: 'Component record attached to an entity. Discriminated by "$type" (preferred, RFC 8259 safe) or "type".',
+    properties: {
+      $type: {
+        allOf: [{ $ref: '#/definitions/ComponentTypeName' }],
+        description: 'Fully qualified component type name (preferred when the component itself has a "type" field, e.g. render.Light)',
+      },
+    },
+    if: { required: ['$type'] },
+    then: { $ref: '#/definitions/ComponentByDollarType' },
+    else: { $ref: '#/definitions/ComponentByType' },
+  }
+
+  // 全部反射类型的值定义（enum / struct / alias）
+  for (const t of types) {
+    if (t.kind === 'enum') {
+      definitions[`type.${t.fqName}`] = enumToJsonSchema(t)
+    } else if (t.kind === 'alias') {
+      definitions[`type.${t.fqName}`] = typeNodeToJsonSchema(t.aliasNode)
+    } else if (t.kind === 'struct') {
+      const descParts = [t.fqName]
+      if (t.roles && t.roles.length) descParts.push(`roles: ${t.roles.join(', ')}`)
+      if (t.source) descParts.push(`source: ${t.source}`)
+      definitions[`type.${t.fqName}`] = {
+        type: 'object',
+        description: descParts.join(' | '),
+        additionalProperties: false,
+        properties: structFieldsProperties(t),
+      }
+    }
+  }
+
+  // 可挂载组件定义（带判别符 + 自身非 transient 字段）
+  for (const t of componentTypes) {
+    const hasOwnTypeField = t.fields.some((f) => !(f.attrs && f.attrs.transient) && f.name === 'type')
+    const descParts = [t.fqName]
+    if (t.roles && t.roles.length) descParts.push(`roles: ${t.roles.join(', ')}`)
+    if (t.source) descParts.push(`source: ${t.source}`)
+    const desc = descParts.join(' | ')
+
+    if (hasOwnTypeField) {
+      definitions[`component.${t.fqName}`] = {
+        type: 'object',
+        description: desc,
+        additionalProperties: false,
+        properties: {
+          $type: { const: t.fqName, description: 'Component type discriminator' },
+          ...structFieldsProperties(t),
+        },
+      }
+      definitions[`component.${t.fqName}.legacy`] = {
+        type: 'object',
+        description: `${desc} (legacy "type" discriminator; use "$type": "${t.fqName}" to also set the "type" field)`,
+        additionalProperties: false,
+        properties: {
+          type: {
+            const: t.fqName,
+            description: `Component type discriminator (use "$type": "${t.fqName}" to also set the "type" field)`,
+          },
+          ...structFieldsProperties(t, new Set(['type'])),
+        },
+      }
+    } else {
+      definitions[`component.${t.fqName}`] = {
+        type: 'object',
+        description: desc,
+        additionalProperties: false,
+        not: { required: ['$type', 'type'] },
+        properties: {
+          $type: { const: t.fqName, description: 'Component type discriminator' },
+          type: { const: t.fqName, description: 'Component type discriminator' },
+          ...structFieldsProperties(t),
+        },
+      }
+    }
+  }
+
+  const rootProps = {
+    $schema: {
+      type: 'string',
+      description: 'Optional JSON Schema URI for editor validation and completion',
+    },
+    ...(sceneType ? structFieldsProperties(sceneType) : {}),
+    entities: {
+      type: 'array',
+      description: 'Root entities of the scene node tree',
+      items: { $ref: '#/definitions/Entity' },
+    },
+  }
+
+  const schema = {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    $id: 'https://maque.dev/schemas/scn.schema.json',
+    title: 'Maque Scene (.scn)',
+    description: 'Maque engine scene document format (auto-generated by modules/core/data/parser.js from schema/)',
+    type: 'object',
+    additionalProperties: false,
+    properties: rootProps,
+    definitions,
+  }
+  return JSON.stringify(schema, null, 2) + '\n'
+}
+
+// ---------------------------------------------------------------------------
 // schema 目录与 import（SCHEMA.md §1）
 //
 // 入口 = 一个 YAML 文件（`--schema <目录>` → 目录内 schema.yaml；也接受单个文件）。
@@ -2183,6 +2647,7 @@ function apiCppType(t, isReturn = false) {
   if (API_SCALARS.has(t)) return t
   if (t === 'string') return 'const char*'
   if (t === 'bytes') return isReturn ? 'mq_script_bytes_result' : 'mq_script_bytes_view'
+  if (t === 'component' && isReturn) return 'mq_script_comp_ref'
   return null
 }
 /* 值类型（具名扁平 float POD）走原生 struct 值；其余仍按标量映射。 */
@@ -2214,7 +2679,7 @@ function genApiHeader(namespaces) {
   lines.push('#pragma once')
   lines.push('')
   const hasBytes = namespaces.some((ns) => (ns.apis || []).some((fn) =>
-    fn.returns === 'bytes' || (fn.args || []).some((a) => a.type === 'bytes')))
+    fn.returns === 'bytes' || fn.returns === 'component' || (fn.args || []).some((a) => a.type === 'bytes')))
   if (hasBytes) {
     lines.push('#include "core/script/mq_script.h"')
     lines.push('')
@@ -2273,7 +2738,15 @@ function genBindingsSource(namespaces) {
       if (fn.returns === 'bytes' || args.some((a) => a.type === 'bytes')) {
         if (!bytesBinding) throw new SchemaError(`unsupported bytes binding shape: ${ns.name}.${fn.name}`)
         fns.push({ ns: ns.name, global: !!ns.global, fn, bytesBinding: true,
-                   strBinding: false, mixedBinding: false, multiBinding: false, retStr: false })
+                   compBinding: false, strBinding: false, mixedBinding: false, multiBinding: false, retStr: false })
+        continue
+      }
+      /* 组件句柄返回（node_add_component / node_get_component）：返回带 schema 生成 getter/setter 的原生对象。 */
+      if (fn.returns === 'component') {
+        const validCompArgs = args.every((a) => a.type === 'string' || API_SCALARS.has(a.type) || a.value)
+        if (!validCompArgs) throw new SchemaError(`unsupported component binding shape: ${ns.name}.${fn.name}`)
+        fns.push({ ns: ns.name, global: !!ns.global, fn, bytesBinding: false,
+                   compBinding: true, strBinding: false, mixedBinding: false, multiBinding: false, retStr: false })
         continue
       }
       /* 值类型（math.Vec3 等）：参数按 kinds 里的数字（2/3/4 = 分量数）从
@@ -2282,7 +2755,7 @@ function genBindingsSource(namespaces) {
       const valueBinding = !!fn.retValue || args.some((a) => a.value)
       if (valueBinding) {
         fns.push({ ns: ns.name, global: !!ns.global, fn, valueBinding: true,
-                   strBinding: false, mixedBinding: false, multiBinding: false, retStr: false })
+                   compBinding: false, strBinding: false, mixedBinding: false, multiBinding: false, retStr: false })
         continue
       }
       const retStr = fn.returns === 'string'
@@ -2307,7 +2780,7 @@ function genBindingsSource(namespaces) {
       fns.push({ ns: ns.name, global: !!ns.global, fn, strBinding, mixedBinding, multiBinding, retStr })
     }
   }
-  for (const { ns, fn, bytesBinding, strBinding, mixedBinding, multiBinding, valueBinding } of fns) {
+  for (const { ns, fn, bytesBinding, compBinding, strBinding, mixedBinding, multiBinding, valueBinding } of fns) {
     const sym = `b_${ns}_${fn.name}`
     if (bytesBinding) {
       const parts = []
@@ -2323,6 +2796,27 @@ function genBindingsSource(namespaces) {
       lines.push(`  *ret = ${ns}::${fn.name}(${parts.join(', ')});`)
       lines.push('  return ret->size != 0 && !ret->data ? 1 : 0;')
       lines.push(`}  /* kinds=${fn.args.map((a) => (a.type === 'bytes' ? 'b' : 'n')).join('')} */`)
+    } else if (compBinding) {
+      const kinds = apiKinds(fn)
+      const parts = []
+      if (fn.ctx) parts.push('user')
+      let ni = 0, si = 0
+      for (const a of fn.args) {
+        if (a.value) {
+          const comps = []
+          for (let k = 0; k < a.value.count; ++k) comps.push(`(float)(${ni} < na && a ? a[${ni++}] : 0.0)`)
+          parts.push(`${a.value.cpp}{${comps.join(', ')}}`)
+        } else if (a.type === 'string') {
+          parts.push(`(${si} < ns && s && s[${si}] ? s[${si++}] : "")`)
+        } else {
+          parts.push(apiCast(a.type, `(${ni} < na && a ? a[${ni++}] : 0.0)`))
+        }
+      }
+      lines.push(`int ${sym}(void* user, int na, const double* a, int ns, const char** s, mq_script_comp_ref* ret) {`)
+      lines.push('  if (!ret) return 1;')
+      lines.push(`  *ret = ${ns}::${fn.name}(${parts.join(', ')});`)
+      lines.push('  return 0;')
+      lines.push(`}  /* kinds=${kinds} */`)
     } else if (strBinding) {
       lines.push(`int ${sym}(void* user, const char* s, double* ret) {`)
       const args = fn.ctx ? 'user, (s ? s : "")' : '(s ? s : "")'
@@ -2414,12 +2908,13 @@ function genBindingsSource(namespaces) {
   lines.push('} // namespace')
   lines.push('')
   lines.push('extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {')
-  for (const { ns, global, fn, bytesBinding, strBinding, mixedBinding, multiBinding, valueBinding } of fns) {
+  for (const { ns, global, fn, bytesBinding, compBinding, strBinding, mixedBinding, multiBinding, valueBinding } of fns) {
     const sym = `b_${ns}_${fn.name}`
     const user = fn.ctx ? 'ctx' : 'nullptr'
     const kinds = bytesBinding ? fn.args.map((a) => (a.type === 'bytes' ? 'b' : 'n')).join('')
-                : (multiBinding || valueBinding) ? apiKinds(fn) : null
+                : (compBinding || multiBinding || valueBinding) ? apiKinds(fn) : null
     const reg = bytesBinding ? 'mq_script_register_bytes'
+              : compBinding ? 'mq_script_register_comp'
               : strBinding ? 'mq_script_register_str'
               : mixedBinding ? 'mq_script_register_mixed'
               : valueBinding ? (fn.retValue ? 'mq_script_register_value' : 'mq_script_register_multi')
@@ -2437,6 +2932,678 @@ function genBindingsSource(namespaces) {
   lines.push('}')
   lines.push('')
   return lines.join('\n')
+}
+
+/* ---------------------------------------------------------------------------
+ * Schema 驱动的组件 / 结构体脚本属性绑定生成（JS QuickJS + Lua 5.4 共用同一 C 表）
+ *
+ * 每个 schema struct 生成：
+ *   · 每个字段的直访 C++ getter/setter（编译期直访 T::field，无反射查表/strcmp/switch）；
+ *   · mq_script_class_desc（扁平 float POD 附带 set_flat/get_flat/defaults；非扁平支持递归对象赋值）；
+ * 每个 schema enum 生成 mq_script_enum_desc（脚本枚举表 + 字符串名赋值）；
+ * math 命名空间的扁平 float POD 自动生成值构造器（vec2/vec3/vec4/color/rgba/quat/rect）。
+ * VM 侧按需懒建原型/元表，未用到的类零开销。
+ * ------------------------------------------------------------------------- */
+function genComponentBindingsSource(namespaces) {
+  const types = sortedTypes(namespaces)
+  const lines = []
+  lines.push('// Generated by parser.js -- DO NOT EDIT')
+  lines.push('// Schema-driven component & struct getter/setter bindings for JS and Lua.')
+  lines.push('#include "maque_bind.h"')
+  lines.push('#include "maque_types.h"')
+  lines.push('#include <cstddef>')
+  lines.push('#include <cstdint>')
+  lines.push('#include <cstdio>')
+  lines.push('')
+  lines.push('#if defined(__GNUC__) || defined(__clang__)')
+  lines.push('#pragma GCC diagnostic ignored "-Winvalid-offsetof"')
+  lines.push('#endif')
+  lines.push('')
+  lines.push('namespace {')
+  lines.push('')
+
+  /* ① 枚举描述符 */
+  const enums = types.filter((t) => t.kind === 'enum')
+  for (const t of enums) {
+    const m = mangle(t.fqName)
+    if (t.values.length > 0) {
+      lines.push(`const mq_script_enum_entry kEnumVals_${m}[] = {`)
+      for (const v of t.values) {
+        lines.push(`    { "${v.name}", (int64_t)${v.value} },`)
+      }
+      lines.push('};')
+    }
+    const valsPtr = t.values.length > 0 ? `kEnumVals_${m}` : 'nullptr'
+    lines.push(`const mq_script_enum_desc kEnum_${m} = { "${t.fqName}", "${t.ns}", "${t.name}", ${t.typeId}u, ${t.values.length}u, ${valsPtr} };`)
+  }
+  lines.push('')
+  lines.push('const mq_script_enum_desc* const kEnums[] = {')
+  for (const t of enums) lines.push(`    &kEnum_${mangle(t.fqName)},`)
+  lines.push('};')
+  lines.push('')
+
+  /* ② 结构体类描述符与每字段直访 getter/setter */
+  const structs = types.filter((t) => t.kind === 'struct')
+  for (const t of structs) {
+    lines.push(`extern const mq_script_class_desc kClass_${mangle(t.fqName)};`)
+  }
+  lines.push('')
+  const isFlatFloatStruct = (t) =>
+    typePod(t) &&
+    t.fields.length >= 2 &&
+    t.fields.length <= 4 &&
+    t.fields.every((f) => f.typeNode.cat === 'scalar' && f.typeNode.name === 'float')
+
+  for (const t of structs) {
+    const m = mangle(t.fqName)
+    const cpp = t.fqName.replace(/\./g, '::')
+    const flat = isFlatFloatStruct(t)
+    lines.push(`void cdef_${m}(void* p) { *static_cast<${cpp}*>(p) = ${cpp}{}; }`)
+    lines.push(`void ccpy_${m}(void* d, const void* s) { *static_cast<${cpp}*>(d) = *static_cast<const ${cpp}*>(s); }`)
+    if (flat) {
+      const setStmts = t.fields.map((f, i) => `s.${f.name} = static_cast<float>(v[${i}]);`).join(' ')
+      const getStmts = t.fields.map((f, i) => `v[${i}] = static_cast<double>(s.${f.name});`).join(' ')
+      lines.push(`void csetf_${m}(void* p, const double* v) { auto& s = *static_cast<${cpp}*>(p); ${setStmts} }`)
+      lines.push(`void cgetf_${m}(const void* p, double* v) { const auto& s = *static_cast<const ${cpp}*>(p); ${getStmts} }`)
+    }
+
+    const propRows = []
+    for (const f of t.fields) {
+      const node = f.typeNode
+      const readonly = !!(f.attrs && f.attrs.readonly)
+      const flags = attrsFlags(f.attrs)
+      const fb = `p_${m}_${mangle(f.name)}`
+      let kind = null
+      let offsetExpr = '0u'
+      let subTypeId = '0u'
+      let subClassPtr = 'nullptr'
+      let enumDescPtr = 'nullptr'
+      let elemKind = 'MQ_SCRIPT_ELEM_NUM'
+      let count = '0u'
+      let getNum = 'nullptr', setNum = 'nullptr'
+      let getBool = 'nullptr', setBool = 'nullptr'
+      let getStr = 'nullptr', setStr = 'nullptr'
+      let arrLen = 'nullptr', arrResize = 'nullptr'
+      let arrGetNum = 'nullptr', arrSetNum = 'nullptr'
+      let arrGetStr = 'nullptr', arrSetStr = 'nullptr'
+      let arrElem = 'nullptr', arrElemMut = 'nullptr'
+
+      if (node.cat === 'scalar' && node.name === 'bool') {
+        kind = 'MQ_SCRIPT_PROP_BOOL'
+        lines.push(`int ${fb}_gb(const void* p) { return static_cast<const ${cpp}*>(p)->${f.name} ? 1 : 0; }`)
+        getBool = `${fb}_gb`
+        if (!readonly) {
+          lines.push(`void ${fb}_sb(void* p, int v) { static_cast<${cpp}*>(p)->${f.name} = (v != 0); }`)
+          setBool = `${fb}_sb`
+        }
+      } else if (node.cat === 'scalar') {
+        kind = 'MQ_SCRIPT_PROP_NUM'
+        lines.push(`double ${fb}_gn(const void* p) { return static_cast<double>(static_cast<const ${cpp}*>(p)->${f.name}); }`)
+        getNum = `${fb}_gn`
+        if (!readonly) {
+          lines.push(`void ${fb}_sn(void* p, double v) { auto& s = *static_cast<${cpp}*>(p); s.${f.name} = static_cast<decltype(s.${f.name})>(v); }`)
+          setNum = `${fb}_sn`
+        }
+      } else if (node.cat === 'named' && node.resolved && node.resolved.kind === 'enum') {
+        kind = 'MQ_SCRIPT_PROP_ENUM'
+        subTypeId = `${node.resolved.typeId}u`
+        enumDescPtr = `&kEnum_${mangle(node.resolved.fqName)}`
+        lines.push(`double ${fb}_gn(const void* p) { return static_cast<double>(static_cast<int64_t>(static_cast<const ${cpp}*>(p)->${f.name})); }`)
+        getNum = `${fb}_gn`
+        if (!readonly) {
+          lines.push(`void ${fb}_sn(void* p, double v) { auto& s = *static_cast<${cpp}*>(p); s.${f.name} = static_cast<decltype(s.${f.name})>(static_cast<int64_t>(v)); }`)
+          setNum = `${fb}_sn`
+        }
+      } else if (node.cat === 'entity_ref') {
+        kind = 'MQ_SCRIPT_PROP_NUM'
+        lines.push(`double ${fb}_gn(const void* p) { return static_cast<double>(static_cast<const ${cpp}*>(p)->${f.name}.id); }`)
+        getNum = `${fb}_gn`
+        if (!readonly) {
+          lines.push(`void ${fb}_sn(void* p, double v) { static_cast<${cpp}*>(p)->${f.name}.id = static_cast<uint32_t>(v); }`)
+          setNum = `${fb}_sn`
+        }
+      } else if (node.cat === 'asset_ref') {
+        kind = 'MQ_SCRIPT_PROP_NUM'
+        lines.push(`double ${fb}_gn(const void* p) { return static_cast<double>(static_cast<const ${cpp}*>(p)->${f.name}.id); }`)
+        getNum = `${fb}_gn`
+        if (!readonly) {
+          lines.push(`void ${fb}_sn(void* p, double v) { static_cast<${cpp}*>(p)->${f.name}.id = static_cast<uint64_t>(v); }`)
+          setNum = `${fb}_sn`
+        }
+      } else if (node.cat === 'string') {
+        kind = 'MQ_SCRIPT_PROP_STR'
+        lines.push(`const char* ${fb}_gs(const void* p) { return static_cast<const ${cpp}*>(p)->${f.name}.c_str(); }`)
+        getStr = `${fb}_gs`
+        if (!readonly) {
+          lines.push(`void ${fb}_ss(void* p, const char* v) { static_cast<${cpp}*>(p)->${f.name} = v ? v : ""; }`)
+          setStr = `${fb}_ss`
+        }
+      } else if (node.cat === 'array_fixed' && node.elem && node.elem.cat === 'scalar' && node.elem.name === 'char') {
+        kind = 'MQ_SCRIPT_PROP_STR'
+        lines.push(`const char* ${fb}_gs(const void* p) { return static_cast<const ${cpp}*>(p)->${f.name}; }`)
+        getStr = `${fb}_gs`
+        if (!readonly) {
+          lines.push(`void ${fb}_ss(void* p, const char* v) { auto& s = *static_cast<${cpp}*>(p); std::snprintf(s.${f.name}, sizeof(s.${f.name}), "%s", v ? v : ""); }`)
+          setStr = `${fb}_ss`
+        }
+      } else if (node.cat === 'named' && node.resolved && node.resolved.kind === 'struct') {
+        kind = 'MQ_SCRIPT_PROP_STRUCT'
+        offsetExpr = `static_cast<uint32_t>(offsetof(${cpp}, ${f.name}))`
+        subTypeId = `${node.resolved.typeId}u`
+        subClassPtr = `&kClass_${mangle(node.resolved.fqName)}`
+      } else if (node.cat === 'array_fixed' && node.elem) {
+        const n = node.count
+        if (node.elem.cat === 'scalar') {
+          kind = 'MQ_SCRIPT_PROP_ARRAY_FIXED'
+          elemKind = 'MQ_SCRIPT_ELEM_NUM'
+          count = `${n}u`
+          lines.push(`uint32_t ${fb}_al(const void*) { return ${n}u; }`)
+          lines.push(`double ${fb}_ag(const void* p, uint32_t i) { return i < ${n}u ? static_cast<double>(static_cast<const ${cpp}*>(p)->${f.name}[i]) : 0.0; }`)
+          arrLen = `${fb}_al`; arrGetNum = `${fb}_ag`
+          if (!readonly) {
+            lines.push(`void ${fb}_as(void* p, uint32_t i, double v) { if (i < ${n}u) { auto& s = *static_cast<${cpp}*>(p); s.${f.name}[i] = static_cast<${node.elem.name}>(v); } }`)
+            arrSetNum = `${fb}_as`
+          }
+        } else if (node.elem.cat === 'named' && node.elem.resolved && node.elem.resolved.kind === 'struct') {
+          kind = 'MQ_SCRIPT_PROP_ARRAY_FIXED'
+          elemKind = 'MQ_SCRIPT_ELEM_STRUCT'
+          subTypeId = `${node.elem.resolved.typeId}u`
+          subClassPtr = `&kClass_${mangle(node.elem.resolved.fqName)}`
+          count = `${n}u`
+          lines.push(`uint32_t ${fb}_al(const void*) { return ${n}u; }`)
+          lines.push(`const void* ${fb}_ae(const void* p, uint32_t i) { return i < ${n}u ? &static_cast<const ${cpp}*>(p)->${f.name}[i] : nullptr; }`)
+          arrLen = `${fb}_al`; arrElem = `${fb}_ae`
+          if (!readonly) {
+            lines.push(`void* ${fb}_aem(void* p, uint32_t i) { return i < ${n}u ? &static_cast<${cpp}*>(p)->${f.name}[i] : nullptr; }`)
+            arrElemMut = `${fb}_aem`
+          }
+        }
+      } else if (node.cat === 'array_dyn' && node.elem) {
+        const el = node.elem
+        if (el.cat === 'scalar' && el.name !== 'bool') {
+          kind = 'MQ_SCRIPT_PROP_ARRAY_DYN'
+          elemKind = 'MQ_SCRIPT_ELEM_NUM'
+          lines.push(`uint32_t ${fb}_al(const void* p) { return static_cast<uint32_t>(static_cast<const ${cpp}*>(p)->${f.name}.size()); }`)
+          lines.push(`double ${fb}_ag(const void* p, uint32_t i) { const auto& v = static_cast<const ${cpp}*>(p)->${f.name}; return i < v.size() ? static_cast<double>(v[i]) : 0.0; }`)
+          arrLen = `${fb}_al`; arrGetNum = `${fb}_ag`
+          if (!readonly) {
+            lines.push(`void ${fb}_ar(void* p, uint32_t n) { static_cast<${cpp}*>(p)->${f.name}.resize(n); }`)
+            lines.push(`void ${fb}_as(void* p, uint32_t i, double x) { auto& v = static_cast<${cpp}*>(p)->${f.name}; if (i < v.size()) v[i] = static_cast<${el.name}>(x); }`)
+            arrResize = `${fb}_ar`; arrSetNum = `${fb}_as`
+          }
+        } else if (el.cat === 'entity_ref' || el.cat === 'asset_ref') {
+          kind = 'MQ_SCRIPT_PROP_ARRAY_DYN'
+          elemKind = 'MQ_SCRIPT_ELEM_NUM'
+          lines.push(`uint32_t ${fb}_al(const void* p) { return static_cast<uint32_t>(static_cast<const ${cpp}*>(p)->${f.name}.size()); }`)
+          lines.push(`double ${fb}_ag(const void* p, uint32_t i) { const auto& v = static_cast<const ${cpp}*>(p)->${f.name}; return i < v.size() ? static_cast<double>(v[i].id) : 0.0; }`)
+          arrLen = `${fb}_al`; arrGetNum = `${fb}_ag`
+          if (!readonly) {
+            lines.push(`void ${fb}_ar(void* p, uint32_t n) { static_cast<${cpp}*>(p)->${f.name}.resize(n); }`)
+            lines.push(`void ${fb}_as(void* p, uint32_t i, double x) { auto& v = static_cast<${cpp}*>(p)->${f.name}; if (i < v.size()) v[i].id = static_cast<decltype(v[i].id)>(x); }`)
+            arrResize = `${fb}_ar`; arrSetNum = `${fb}_as`
+          }
+        } else if (el.cat === 'string') {
+          kind = 'MQ_SCRIPT_PROP_ARRAY_DYN'
+          elemKind = 'MQ_SCRIPT_ELEM_STR'
+          lines.push(`uint32_t ${fb}_al(const void* p) { return static_cast<uint32_t>(static_cast<const ${cpp}*>(p)->${f.name}.size()); }`)
+          lines.push(`const char* ${fb}_ags(const void* p, uint32_t i) { const auto& v = static_cast<const ${cpp}*>(p)->${f.name}; return i < v.size() ? v[i].c_str() : ""; }`)
+          arrLen = `${fb}_al`; arrGetStr = `${fb}_ags`
+          if (!readonly) {
+            lines.push(`void ${fb}_ar(void* p, uint32_t n) { static_cast<${cpp}*>(p)->${f.name}.resize(n); }`)
+            lines.push(`void ${fb}_ass(void* p, uint32_t i, const char* x) { auto& v = static_cast<${cpp}*>(p)->${f.name}; if (i < v.size()) v[i] = x ? x : ""; }`)
+            arrResize = `${fb}_ar`; arrSetStr = `${fb}_ass`
+          }
+        } else if (el.cat === 'named' && el.resolved && el.resolved.kind === 'struct') {
+          kind = 'MQ_SCRIPT_PROP_ARRAY_DYN'
+          elemKind = 'MQ_SCRIPT_ELEM_STRUCT'
+          subTypeId = `${el.resolved.typeId}u`
+          subClassPtr = `&kClass_${mangle(el.resolved.fqName)}`
+          lines.push(`uint32_t ${fb}_al(const void* p) { return static_cast<uint32_t>(static_cast<const ${cpp}*>(p)->${f.name}.size()); }`)
+          lines.push(`const void* ${fb}_ae(const void* p, uint32_t i) { const auto& v = static_cast<const ${cpp}*>(p)->${f.name}; return i < v.size() ? &v[i] : nullptr; }`)
+          arrLen = `${fb}_al`; arrElem = `${fb}_ae`
+          if (!readonly) {
+            lines.push(`void ${fb}_ar(void* p, uint32_t n) { static_cast<${cpp}*>(p)->${f.name}.resize(n); }`)
+            lines.push(`void* ${fb}_aem(void* p, uint32_t i) { auto& v = static_cast<${cpp}*>(p)->${f.name}; return i < v.size() ? &v[i] : nullptr; }`)
+            arrResize = `${fb}_ar`; arrElemMut = `${fb}_aem`
+          }
+        } else if (el.cat === 'named' && el.resolved && el.resolved.kind === 'enum') {
+          kind = 'MQ_SCRIPT_PROP_ARRAY_DYN'
+          elemKind = 'MQ_SCRIPT_ELEM_NUM'
+          subTypeId = `${el.resolved.typeId}u`
+          enumDescPtr = `&kEnum_${mangle(el.resolved.fqName)}`
+          lines.push(`uint32_t ${fb}_al(const void* p) { return static_cast<uint32_t>(static_cast<const ${cpp}*>(p)->${f.name}.size()); }`)
+          lines.push(`double ${fb}_ag(const void* p, uint32_t i) { const auto& v = static_cast<const ${cpp}*>(p)->${f.name}; return i < v.size() ? static_cast<double>(static_cast<int64_t>(v[i])) : 0.0; }`)
+          arrLen = `${fb}_al`; arrGetNum = `${fb}_ag`
+          if (!readonly) {
+            lines.push(`void ${fb}_ar(void* p, uint32_t n) { static_cast<${cpp}*>(p)->${f.name}.resize(n); }`)
+            lines.push(`void ${fb}_as(void* p, uint32_t i, double x) { auto& v = static_cast<${cpp}*>(p)->${f.name}; if (i < v.size()) v[i] = static_cast<decltype(v[i])>(static_cast<int64_t>(x)); }`)
+            arrResize = `${fb}_ar`; arrSetNum = `${fb}_as`
+          }
+        }
+      }
+      if (!kind) continue
+      propRows.push(
+        `    { "${f.name}", ${kind}, ${flags}u, ${offsetExpr}, ${subTypeId}, ${elemKind}, ${count}, ` +
+        `${getNum}, ${setNum}, ${getBool}, ${setBool}, ${getStr}, ${setStr}, ` +
+        `${arrLen}, ${arrResize}, ${arrGetNum}, ${arrSetNum}, ${arrGetStr}, ${arrSetStr}, ${arrElem}, ${arrElemMut}, ` +
+        `${subClassPtr}, ${enumDescPtr} },`
+      )
+    }
+
+    if (propRows.length > 0) {
+      lines.push(`const mq_script_prop_desc kProps_${m}[] = {`)
+      for (const r of propRows) lines.push(r)
+      lines.push('};')
+    }
+    const flatDefs = flat
+      ? [0, 1, 2, 3].map((i) => i < t.fields.length ? `static_cast<double>(${cpp}{}.${t.fields[i].name})` : '0.0').join(', ')
+      : '0.0, 0.0, 0.0, 0.0'
+    const propsPtr = propRows.length > 0 ? `kProps_${m}` : 'nullptr'
+    lines.push(
+      `const mq_script_class_desc kClass_${m} = { "${t.fqName}", ${t.typeId}u, static_cast<uint32_t>(sizeof(${cpp})), ` +
+      `${propRows.length}u, ${propsPtr}, ${flat ? '1u' : '0u'}, { ${flatDefs} }, ` +
+      `cdef_${m}, ccpy_${m}, ${flat ? `csetf_${m}` : 'nullptr'}, ${flat ? `cgetf_${m}` : 'nullptr'} };`
+    )
+    lines.push('')
+  }
+
+  lines.push('const mq_script_class_desc* const kClasses[] = {')
+  for (const t of structs) lines.push(`    &kClass_${mangle(t.fqName)},`)
+  lines.push('};')
+  lines.push('')
+
+  /* ③ 值构造器（由 math.yaml 的扁平 float POD 自动生成：vec2/vec3/vec4/color/rgba/quat/rect） */
+  const ctors = structs.filter((t) => t.ns === 'math' && isFlatFloatStruct(t))
+  lines.push('const mq_script_value_ctor_desc kCtors[] = {')
+  for (const t of ctors) {
+    const cpp = t.fqName.replace(/\./g, '::')
+    const fieldLits = [0, 1, 2, 3].map((i) => i < t.fields.length ? `"${t.fields[i].name}"` : 'nullptr').join(', ')
+    const defLits = [0, 1, 2, 3].map((i) => i < t.fields.length ? `static_cast<double>(${cpp}{}.${t.fields[i].name})` : '0.0').join(', ')
+    lines.push(`    { "${t.name.toLowerCase()}", ${t.typeId}u, ${t.fields.length}u, { ${fieldLits} }, { ${defLits} } },`)
+  }
+  lines.push('};')
+  lines.push('')
+  lines.push('} // namespace')
+  lines.push('')
+  lines.push('extern "C" void mq_bind_components(mq_script_vm* vm, const mq_script_comp_host* host) {')
+  lines.push('    if (!vm) return;')
+  lines.push('    mq_script_set_classes(vm,')
+  lines.push(`                          kClasses, ${structs.length}u,`)
+  lines.push(`                          kEnums,   ${enums.length}u,`)
+  lines.push(`                          kCtors,   ${ctors.length}u,`)
+  lines.push('                          host);')
+  lines.push('}')
+  lines.push('')
+  return lines.join('\n')
+}
+
+/* ---------------------------------------------------------------------------
+ * TypeScript 全局类型声明生成（generated/maque.d.ts）
+ *
+ * 与 maque_bindings.cpp / maque_component_bindings.cpp 同源（单一真相 = schema/）：
+ *   · 所有 schema enum → declare namespace <ns> { enum <Name> { ... } }
+ *   · 所有 schema struct → <Name>（活组件/子结构代理，含 getter/setter）、<Name>Data（纯快照）、<Name>Like（可赋值输入）
+ *   · math 扁平 float POD → 值构造器 vec2/vec3/vec4/color/rgba/quat/rect（全局 + math.*）
+ *   · MaqueComponentMap → node_add_component / node_get_component 按组件全名精确推导返回类型
+ *   · api_list（全局 host 与命名空间 math / storage / zstd / zlib）
+ *   · callbacks → MaqueScriptCallbacks / MaqueScriptInstance（ESM this 上下文）
+ * ------------------------------------------------------------------------- */
+function genTypeScriptDts(namespaces) {
+  const types = sortedTypes(namespaces)
+  const structs = types.filter((t) => t.kind === 'struct')
+  const enums = types.filter((t) => t.kind === 'enum')
+  const isFlatFloatStruct = (t) =>
+    typePod(t) &&
+    t.fields.length >= 2 &&
+    t.fields.length <= 4 &&
+    t.fields.every((f) => f.typeNode.cat === 'scalar' && f.typeNode.name === 'float')
+  const mathCtors = structs.filter((t) => t.ns === 'math' && isFlatFloatStruct(t))
+  const mathCtorSet = new Set(mathCtors.map((t) => t.fqName))
+
+  const TS_RESERVED = new Set([
+    'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default', 'delete', 'do',
+    'else', 'enum', 'export', 'extends', 'false', 'finally', 'for', 'function', 'if', 'import',
+    'in', 'instanceof', 'new', 'null', 'return', 'super', 'switch', 'this', 'throw', 'true',
+    'try', 'typeof', 'var', 'void', 'while', 'with', 'yield', 'let', 'static', 'implements',
+    'interface', 'package', 'private', 'protected', 'public',
+  ])
+  const safeParam = (name) => (TS_RESERVED.has(name) ? `${name}_` : name)
+  const escDoc = (s) => String(s).replace(/\*\//g, '* /').replace(/\r?\n/g, ' ')
+  const refName = (target, curNs) => (target.ns === curNs ? target.name : target.fqName)
+
+  const fieldJsDoc = (f, indent) => {
+    const tags = []
+    if (f.attrs && f.attrs.tooltip) tags.push(escDoc(f.attrs.tooltip))
+    if (f.attrs && f.attrs.unit) tags.push(`@unit ${escDoc(f.attrs.unit)}`)
+    if (f.attrs && f.attrs.range !== undefined) tags.push(`@range ${escDoc(JSON.stringify(f.attrs.range))}`)
+    if (f.default !== null && f.default !== undefined && String(f.default) !== '') {
+      const dv = Array.isArray(f.default) ? `{${f.default.join(', ')}}` : String(f.default)
+      tags.push(`@default ${escDoc(dv)}`)
+    }
+    if (f.attrs && f.attrs.transient) tags.push('@transient')
+    if (f.attrs && f.attrs.deprecated) tags.push('@deprecated')
+    if (!tags.length) return null
+    return `${indent}/** ${tags.join(' ')} */`
+  }
+
+  /* 与 genComponentBindingsSource 1:1 对齐的字段分类 */
+  const fieldTs = (f, curNs) => {
+    const node = f.typeNode
+    const readonly = !!(f.attrs && f.attrs.readonly)
+    if (node.cat === 'scalar' && node.name === 'bool') {
+      return { readonly, get: 'boolean', set: 'boolean | number', data: 'boolean', like: 'boolean | number' }
+    }
+    if (node.cat === 'scalar' || node.cat === 'entity_ref' || node.cat === 'asset_ref') {
+      return { readonly, get: 'number', set: 'number', data: 'number', like: 'number' }
+    }
+    if (node.cat === 'named' && node.resolved && node.resolved.kind === 'enum') {
+      const er = refName(node.resolved, curNs)
+      const input = `${er} | number | keyof typeof ${er}`
+      return { readonly, get: er, set: input, data: er, like: input }
+    }
+    if (node.cat === 'string' ||
+        (node.cat === 'array_fixed' && node.elem && node.elem.cat === 'scalar' && node.elem.name === 'char')) {
+      return { readonly, get: 'string', set: 'string', data: 'string', like: 'string' }
+    }
+    if (node.cat === 'named' && node.resolved && node.resolved.kind === 'struct') {
+      const sr = refName(node.resolved, curNs)
+      return {
+        readonly,
+        get: readonly ? `MaqueReadonly<${sr}>` : sr,
+        set: `${sr}Like`,
+        data: `${sr}Data`,
+        like: `${sr}Like`,
+      }
+    }
+    if (node.cat === 'array_fixed' && node.elem) {
+      if (node.elem.cat === 'scalar') {
+        return { readonly, get: 'number[]', set: 'readonly number[]', data: 'number[]', like: 'readonly number[]' }
+      }
+      if (node.elem.cat === 'named' && node.elem.resolved && node.elem.resolved.kind === 'struct') {
+        const sr = refName(node.elem.resolved, curNs)
+        return { readonly, get: `${sr}Data[]`, set: `readonly ${sr}Like[]`, data: `${sr}Data[]`, like: `readonly ${sr}Like[]` }
+      }
+    }
+    if (node.cat === 'array_dyn' && node.elem) {
+      const el = node.elem
+      if ((el.cat === 'scalar' && el.name !== 'bool') || el.cat === 'entity_ref' || el.cat === 'asset_ref') {
+        return { readonly, get: 'number[]', set: 'readonly number[]', data: 'number[]', like: 'readonly number[]' }
+      }
+      if (el.cat === 'string') {
+        return { readonly, get: 'string[]', set: 'readonly string[]', data: 'string[]', like: 'readonly string[]' }
+      }
+      if (el.cat === 'named' && el.resolved && el.resolved.kind === 'struct') {
+        const sr = refName(el.resolved, curNs)
+        return { readonly, get: `${sr}Data[]`, set: `readonly ${sr}Like[]`, data: `${sr}Data[]`, like: `readonly ${sr}Like[]` }
+      }
+      if (el.cat === 'named' && el.resolved && el.resolved.kind === 'enum') {
+        const er = refName(el.resolved, curNs)
+        return { readonly, get: `${er}[]`, set: `readonly (${er} | number)[]`, data: `${er}[]`, like: `readonly (${er} | number)[]` }
+      }
+    }
+    return null
+  }
+
+  const tsApiArgType = (a, fn) => {
+    if (a.value) return `${a.value.fqName}Like`
+    if (a.type === 'bool') return 'boolean | number'
+    if (API_SCALARS.has(a.type)) return 'number'
+    if (a.type === 'bytes') return 'Uint8Array | ArrayBuffer | string'
+    if (a.type === 'string') {
+      if (fn && ((fn.name === 'node_has_component' || fn.name === 'node_remove_component' ||
+                  fn.name === 'node_child_with_component') && a.name === 'type') ||
+          (fn && fn.name.startsWith('node_') && a.name === 'comp')) {
+        return 'MaqueComponentTypeName | (string & {})'
+      }
+      return 'string'
+    }
+    return 'unknown'
+  }
+
+  const tsApiRetType = (fn) => {
+    if (fn.retValue) return `${fn.retValue.fqName}Data`
+    if (fn.returns === 'void') return 'void'
+    if (fn.returns === 'bool') return 'boolean'
+    if (API_SCALARS.has(fn.returns)) return 'number'
+    if (fn.returns === 'string') return 'string'
+    if (fn.returns === 'bytes') return 'Uint8Array'
+    if (fn.returns === 'component') return 'MaqueComponent | null'
+    return 'unknown'
+  }
+
+  const emitApiFn = (L, fn, indent, declarePrefix) => {
+    if (fn.doc) L.push(`${indent}/** ${escDoc(fn.doc)} */`)
+    const pfx = declarePrefix ? 'declare ' : ''
+    /* returns: component 且含组件类型名字符串参数 → 生成泛型重载，按组件全名精确推导返回接口 */
+    if (fn.returns === 'component') {
+      const typeIdx = fn.args.findIndex((a) => a.type === 'string' && a.name === 'type')
+      if (typeIdx >= 0) {
+        const genericParams = fn.args
+          .map((a, i) => (i === typeIdx ? `${safeParam(a.name)}: K` : `${safeParam(a.name)}: ${tsApiArgType(a, fn)}`))
+          .join(', ')
+        L.push(`${indent}${pfx}function ${fn.name}<K extends MaqueComponentTypeName>(${genericParams}): MaqueComponentMap[K] | null;`)
+        const fallbackParams = fn.args.map((a) => `${safeParam(a.name)}: ${tsApiArgType(a, fn)}`).join(', ')
+        L.push(`${indent}${pfx}function ${fn.name}(${fallbackParams}): MaqueComponent | null;`)
+        return
+      }
+    }
+    /* 运行时 message shim 支持直接传回调函数与省略尾部载荷（modules/runtime/src/api/message.cpp） */
+    if (fn.name === 'msg_subscribe' && fn.args.length === 4) {
+      L.push(`${indent}${pfx}function msg_subscribe(bus: string, subject: string, event: string, callback: string | ((a: number, b: number, c: number) => void)): number;`)
+      return
+    }
+    if (fn.name === 'msg_publish' && fn.args.length === 6) {
+      L.push(`${indent}${pfx}function msg_publish(bus: string, subject: string, event: string, a?: number, b?: number, c?: number): number;`)
+      return
+    }
+    const params = fn.args.map((a) => `${safeParam(a.name)}: ${tsApiArgType(a, fn)}`).join(', ')
+    const ret = tsApiRetType(fn)
+    L.push(`${indent}${pfx}function ${fn.name}(${params}): ${ret};`)
+    /* 值类型实参（math.Vec3 等）在运行时同时接受平铺的 N 个数字分量（js_backend.cpp marshal_args） */
+    if (fn.args.some((a) => a.value)) {
+      const flatParams = []
+      for (const a of fn.args) {
+        if (a.value) {
+          for (const comp of a.value.flat) flatParams.push(`${safeParam(`${a.name}_${comp}`)}: number`)
+        } else {
+          flatParams.push(`${safeParam(a.name)}: ${tsApiArgType(a, fn)}`)
+        }
+      }
+      L.push(`${indent}${pfx}function ${fn.name}(${flatParams.join(', ')}): ${ret};`)
+    }
+  }
+
+  const L = []
+  L.push('// Generated by parser.js -- DO NOT EDIT')
+  L.push('// Maque Engine TypeScript global ambient declarations (from schema/)')
+  L.push('//')
+  L.push('// 用法：在场景目录放 jsconfig.json（include 本文件），或在脚本顶部写：')
+  L.push('//   /// <reference path="../../modules/core/data/generated/maque.d.ts" />')
+  L.push('')
+  L.push('/** 所有原生组件与嵌套结构体代理句柄的公共基接口 */')
+  L.push('interface MaqueComponent {')
+  L.push('  /** 底层节点与组件是否仍然存活（销毁后为 false，读写安全空操作） */')
+  L.push('  readonly valid: boolean;')
+  L.push('  /** 所属实体节点 id */')
+  L.push('  readonly entity_id: number;')
+  L.push('  /** schema 全限定类型名（如 "render.MeshRenderer"） */')
+  L.push('  readonly type_name: string;')
+  L.push('  toJSON(): unknown;')
+  L.push('  toString(): string;')
+  L.push('  valueOf(): number;')
+  L.push('  [Symbol.toPrimitive](hint: "number"): number;')
+  L.push('  [Symbol.toPrimitive](hint: "string" | "default"): string;')
+  L.push('}')
+  L.push('')
+  L.push('/** 只读嵌套结构体代理：阻止在编译期修改 readonly 嵌套子字段 */')
+  L.push('type MaqueReadonly<T> = {')
+  L.push('  readonly [K in keyof T]: T[K] extends MaqueComponent ? MaqueReadonly<T[K]> : T[K];')
+  L.push('};')
+  L.push('')
+
+  /* 按命名空间聚合 types + 非全局 apis + math 值构造器 */
+  const nsNames = new Set()
+  for (const t of types) if (t.kind === 'struct' || t.kind === 'enum') nsNames.add(t.ns)
+  for (const ns of namespaces) if (!ns.global && (ns.apis || []).length > 0) nsNames.add(ns.name)
+  const sortedNsNames = [...nsNames].sort()
+
+  const typesByNs = new Map()
+  for (const t of types) {
+    if (t.kind !== 'struct' && t.kind !== 'enum') continue
+    if (!typesByNs.has(t.ns)) typesByNs.set(t.ns, [])
+    typesByNs.get(t.ns).push(t)
+  }
+  const apisByNs = new Map()
+  for (const ns of namespaces) {
+    if (ns.global || !(ns.apis || []).length) continue
+    if (!apisByNs.has(ns.name)) apisByNs.set(ns.name, [])
+    apisByNs.get(ns.name).push(...ns.apis)
+  }
+
+  for (const nsName of sortedNsNames) {
+    const nsTypes = typesByNs.get(nsName) || []
+    const nsApis = apisByNs.get(nsName) || []
+    const nsEnums = nsTypes.filter((t) => t.kind === 'enum')
+    const nsStructs = nsTypes.filter((t) => t.kind === 'struct')
+
+    L.push(`declare namespace ${nsName} {`)
+    for (const e of nsEnums) {
+      L.push(`  enum ${e.name} {`)
+      for (const v of e.values) L.push(`    ${v.name} = ${v.value},`)
+      L.push('  }')
+      L.push('')
+    }
+    for (const st of nsStructs) {
+      const flat = isFlatFloatStruct(st)
+      const hasCtor = mathCtorSet.has(st.fqName)
+      const mappedFields = st.fields.map((f) => ({ f, ts: fieldTs(f, nsName) })).filter((x) => x.ts !== null)
+
+      /* 纯数据快照接口（toJSON / 数组元素 / 值类型 API 返回值） */
+      L.push(`  interface ${st.name}Data {`)
+      for (const { f, ts } of mappedFields) {
+        L.push(`    ${f.name}: ${ts.data};`)
+      }
+      L.push('  }')
+
+      /* 值装箱接口（math.vec2/vec3/vec4/color/rgba/quat/rect 返回值） */
+      if (hasCtor) {
+        L.push(`  interface ${st.name}Value extends ${st.name}Data {`)
+        L.push(`    toJSON(): ${st.name}Data;`)
+        L.push('    toString(): string;')
+        L.push('  }')
+      }
+
+      /* 可赋值输入类型（组件 setter 与值类型 API 实参） */
+      if (flat) {
+        const tuple = `readonly [${st.fields.map(() => 'number').join(', ')}]`
+        const parts = [st.name]
+        if (hasCtor) parts.push(`${st.name}Value`)
+        parts.push(`Partial<${st.name}Data>`)
+        const names = st.fields.map((f) => f.name).join(',')
+        if (names === 'x,y' || names === 'x,y,z' || names === 'x,y,z,w') {
+          const rgbaFields = ['r', 'g', 'b', 'a'].slice(0, st.fields.length).map((k) => `${k}?: number`).join('; ')
+          parts.push(`{ ${rgbaFields} }`)
+        } else if (names === 'r,g,b,a') {
+          parts.push('{ x?: number; y?: number; z?: number; w?: number }')
+        }
+        parts.push(tuple)
+        L.push(`  type ${st.name}Like = ${parts.join(' | ')};`)
+      } else {
+        const writable = mappedFields.filter(({ ts }) => !ts.readonly)
+        if (writable.length === 0) {
+          L.push(`  type ${st.name}Like = ${st.name};`)
+        } else {
+          L.push(`  type ${st.name}Like = ${st.name} | {`)
+          for (const { f, ts } of writable) L.push(`    ${f.name}?: ${ts.like};`)
+          L.push('  };')
+        }
+      }
+
+      /* 活组件 / 子结构体代理接口 */
+      L.push(`  interface ${st.name} extends MaqueComponent {`)
+      for (const { f, ts } of mappedFields) {
+        const doc = fieldJsDoc(f, '    ')
+        if (doc) L.push(doc)
+        if (ts.readonly) {
+          L.push(`    readonly ${f.name}: ${ts.get};`)
+        } else if (ts.get === ts.set) {
+          L.push(`    ${f.name}: ${ts.get};`)
+        } else {
+          L.push(`    get ${f.name}(): ${ts.get};`)
+          L.push(`    set ${f.name}(value: ${ts.set});`)
+        }
+      }
+      L.push(`    toJSON(): ${st.name}Data;`)
+      L.push('  }')
+      L.push('')
+    }
+
+    /* math 命名空间值构造器别名（math.vec3 / math.color 等） */
+    if (nsName === 'math') {
+      for (const ct of mathCtors) {
+        const params = ct.fields.map((f) => `${safeParam(f.name)}?: number`).join(', ')
+        L.push(`  function ${ct.name.toLowerCase()}(${params}): ${ct.name}Value;`)
+      }
+      if (mathCtors.length && nsApis.length) L.push('')
+    }
+    for (const fn of nsApis) emitApiFn(L, fn, '  ', false)
+    L.push('}')
+    L.push('')
+  }
+
+  /* 全限定组件名 → 接口映射表（驱动 node_add_component / node_get_component 自动补全与类型推导） */
+  L.push('/** 组件全限定名到原生组件接口的映射（由 schema/ class_list 自动生成） */')
+  L.push('interface MaqueComponentMap {')
+  for (const st of structs) {
+    L.push(`  "${st.fqName}": ${st.fqName};`)
+  }
+  L.push('}')
+  L.push('')
+  L.push('type MaqueComponentTypeName = keyof MaqueComponentMap;')
+  L.push('')
+
+  /* 全局值构造器（vec2/vec3/vec4/color/rgba/quat/rect） */
+  L.push('// ---- 全局值类型构造器（由 math.yaml 自动生成，缺省参数取 schema 默认值） ----')
+  for (const ct of mathCtors) {
+    const defs = ct.fields.map((f) => `${f.name}=${f.default !== null ? f.default : 0}`).join(', ')
+    const params = ct.fields.map((f) => `${safeParam(f.name)}?: number`).join(', ')
+    L.push(`/** 构造 math.${ct.name} 值对象（默认：${escDoc(defs)}） */`)
+    L.push(`declare function ${ct.name.toLowerCase()}(${params}): math.${ct.name}Value;`)
+  }
+  L.push('')
+
+  /* 全局宿主 API（host 命名空间，global: true） */
+  L.push('// ---- 全局宿主 API（schema/runtime/host.yaml） ----')
+  for (const ns of namespaces) {
+    if (!ns.global || !(ns.apis || []).length) continue
+    for (const fn of ns.apis) emitApiFn(L, fn, '', true)
+  }
+  L.push('')
+
+  /* 脚本事件回调与 ESM 实例上下文 */
+  const cbs = []
+  for (const ns of namespaces) for (const cb of ns.callbacks || []) cbs.push(cb)
+  L.push('/** 脚本生命周期与输入事件回调（schema/script.yaml callbacks） */')
+  L.push('interface MaqueScriptCallbacks {')
+  for (const cb of cbs) {
+    const params = cb.args
+      .map((a) => `${safeParam(a.name)}: ${a.type === 'string' ? 'string' : 'number'}`)
+      .join(', ')
+    if (cb.on) L.push(`  /** 响应输入事件: ${escDoc(cb.on)} */`)
+    L.push(`  ${cb.name}?(${params}): void;`)
+  }
+  L.push('}')
+  L.push('')
+  L.push('/** ESM 包脚本挂载实例（docs/34：this 上下文） */')
+  L.push('interface MaqueScriptInstance extends MaqueScriptCallbacks {')
+  L.push('  readonly node: number;')
+  L.push('  readonly scene: number;')
+  L.push('  readonly package: string;')
+  L.push('  readonly params: Record<string, unknown>;')
+  L.push('  readonly props: Record<string, unknown>;')
+  L.push('}')
+  L.push('')
+  return L.join('\n')
 }
 
 /* ---------------------------------------------------------------------------
@@ -2604,6 +3771,7 @@ function sdkReturnType(fn) {
   if (fn.returns === 'void') return 'void'
   if (fn.returns === 'string') return 'std::string'
   if (fn.returns === 'bytes') return 'Bytes'
+  if (fn.returns === 'component') return 'mq_script_comp_ref'
   return fn.returns
 }
 
@@ -2963,7 +4131,7 @@ function jsonTypeFor(t) {
 function genBindHeader() {
   return [
     '// Generated by parser.js -- DO NOT EDIT',
-    '// Script binding entry point (from schema/ api_list)',
+    '// Script binding entry points (from schema/ api_list & class_list)',
     '#pragma once',
     '',
     '#include "core/script/mq_script.h"',
@@ -2974,6 +4142,9 @@ function genBindHeader() {
     '',
     '/* 把 api_list 声明的全部 <ns>.<fn> 注册进脚本 VM；ctx 为宿主实例上下文。 */',
     'void mq_bind_generated(mq_script_vm* vm, void* ctx);',
+    '',
+    '/* 把 schema class_list 生成的全部组件/结构 getter/setter、枚举与值构造器绑定到脚本 VM。 */',
+    'void mq_bind_components(mq_script_vm* vm, const mq_script_comp_host* host);',
     '',
     '#ifdef __cplusplus',
     '}',
@@ -3621,8 +4792,11 @@ function main() {
     ['maque_desc.h', genDescHeader(types)],
     ['maque_desc.cpp', genDescSource(types)],
     ['maque_schema.json', genJson(namespaces, tree)],
+    ['scn.schema.json', genScnJsonSchema(namespaces)],
     ['maque_api.h', genApiHeader(namespaces)],
     ['maque_bindings.cpp', genBindingsSource(namespaces)],
+    ['maque_component_bindings.cpp', genComponentBindingsSource(namespaces)],
+    ['maque.d.ts', genTypeScriptDts(namespaces)],
     ['maque_ifaces.h', genInterfacesHeader(interfaces)],
     ['maque_bind.h', genBindHeader()],
     ['API.md', genApiDoc(namespaces, interfaces)],
@@ -3662,6 +4836,8 @@ module.exports = {
   genDescHeader,
   genDescSource,
   genJson,
+  genScnJsonSchema,
+  genTypeScriptDts,
   // schema 目录 / import（SCHEMA.md §1）
   loadSchema,
   parseSchemaTree,

@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0x14cfcf29u
+#define MQ_SCRIPT_API_HASH 0x04ddb810u
 
 #ifdef __cplusplus
 extern "C" {
@@ -155,7 +155,8 @@ typedef struct mq_script_api_v1 {
     void (*host_node_set_content_size)(void* ctx, float id, float w, float h);
     void (*host_node_set_anchor)(void* ctx, float id, float ax, float ay);
     float (*host_node_has_component)(void* ctx, float id, const char* type);
-    float (*host_node_add_component)(void* ctx, float id, const char* type);
+    mq_script_comp_ref (*host_node_add_component)(void* ctx, float id, const char* type);  /* 挂载组件并返回带 schema 生成 getter/setter 的原生组件对象（失败返回 JS null / Lua nil） */
+    mq_script_comp_ref (*host_node_get_component)(void* ctx, float id, const char* type);  /* 按全名获取节点上的已有组件对象（不存在返回 JS null / Lua nil） */
     float (*host_node_remove_component)(void* ctx, float id, const char* type);
     float (*host_node_component_count)(void* ctx, float id);
     const char* (*host_node_component_at)(void* ctx, float id, float index);

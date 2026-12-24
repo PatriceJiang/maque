@@ -21,7 +21,21 @@ maque_player --shot <out.png> --shot-frame N <scene.scn>      # 引擎侧能力�
 | `maque.shotArgs` | `[]` | 追加给播放器的参数 |
 | `maque.env` | `{}` | 额外环境变量，例如 `{"MAQUE_WINDOW":"640x480","MAQUE_STORAGE":"mem://"}` |
 
-另外本扩展默认把 `*.scn` 关联到 JSON（有语法高亮/校验）：`files.associations`。
+另外本扩展默认把 `*.scn` 关联到 JSON（`files.associations`），并自动挂载自动生成的
+`modules/core/data/generated/scn.schema.json`（Draft-07）提供字段补全与校验（`jsonValidation`）。
+
+不安装本扩展时，也可在工作区 `.vscode/settings.json` 中手动关联：
+
+```json
+{
+  "files.associations": { "*.scn": "json" },
+  "json.schemas": [
+    { "fileMatch": ["*.scn"], "url": "./modules/core/data/generated/scn.schema.json" }
+  ]
+}
+```
+
+或在单个 `.scn` 文件顶层显式写 `"$schema": "../modules/core/data/generated/scn.schema.json"`。
 
 ## 安装（本地，不使用 marketplace）
 

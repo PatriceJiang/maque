@@ -9,9 +9,16 @@
   "main": "./extension.js",
   "activationEvents": [
     "onCommand:maque.previewScn",
-    "onCommand:maque.setPlayerPath"
+    "onCommand:maque.setPlayerPath",
+    "onFileSystem:maque-scn"
   ],
   "contributes": {
+    "jsonValidation": [
+      {
+        "fileMatch": "*.scn",
+        "url": "maque-scn:///scn.schema.json"
+      }
+    ],
     "commands": [
       { "command": "maque.previewScn", "title": "预览场景（渲染为图片）", "category": "Maque" },
       { "command": "maque.setPlayerPath", "title": "指定 maque_player 路径", "category": "Maque" }

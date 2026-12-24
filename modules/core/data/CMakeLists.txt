@@ -4,6 +4,8 @@
 #   generated/maque_types.h   C++ 类型
 #   generated/maque_desc.h/.cpp C ABI 描述符
 #   generated/maque_schema.json
+#   generated/scn.schema.json  .scn 场景文档标准 JSON Schema (Draft-07)
+#   generated/maque.d.ts       JS/TS 脚本全局类型声明（组件 getter/setter、枚举、值构造器、API）
 # 生成的 C++ 类型与描述符编译为静态库 maque::schema，供各模块使用。
 
 find_program(NODE_EXECUTABLE node)
@@ -72,6 +74,14 @@ if(NODE_EXECUTABLE)
     # schema 目录 / import 机制单测（loadSchema / parseSchemaTree / checkSchemaImports）
     add_test(NAME schema_imports
              COMMAND "${NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/schema_import_test.js")
+
+    # .scn JSON Schema 结构与语义单测
+    add_test(NAME scn_schema
+             COMMAND "${NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/scn_schema_test.js")
+
+    # TypeScript 全局类型声明（generated/maque.d.ts）结构与 tsc 校验单测
+    add_test(NAME dts_schema
+             COMMAND "${NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/dts_test.js")
 
     # 漂移校验：重新生成到临时目录并与入库版本逐字节比对
     add_test(NAME codegen_drift

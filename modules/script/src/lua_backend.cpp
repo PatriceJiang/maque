@@ -23,8 +23,11 @@ extern "C" {
 #endif
 
 #include <print>
+#include <cstdio>
 #include <cstring>
+#include <map>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace maque::script::lua {
@@ -58,6 +61,11 @@ int register_multi(mq_script_vm*, const char*, const char*, mq_script_multi_fn, 
 int register_multi_ret_str(mq_script_vm*, const char*, const char*, mq_script_multi_ret_str_fn, void*) { return 1; }
 int register_value(mq_script_vm*, const char*, const char*, int32_t, const char*, mq_script_multi_fn, void*) { return 1; }
 int register_bytes(mq_script_vm*, const char*, const char*, mq_script_bytes_fn, void*) { return 1; }
+int register_comp(mq_script_vm*, const char*, const char*, mq_script_comp_fn, void*) { return 1; }
+int set_classes(mq_script_vm*, const mq_script_class_desc* const*, uint32_t,
+                const mq_script_enum_desc* const*, uint32_t,
+                const mq_script_value_ctor_desc*, uint32_t,
+                const mq_script_comp_host*) { return 1; }
 void frame_boundary(mq_script_vm*) {}
 
 #else  /* MAQUE_HAVE_LUA */
@@ -65,7 +73,7 @@ void frame_boundary(mq_script_vm*) {}
 namespace {
 
 struct HostFn {
-    enum Kind { Num, Str, RetStr, Mixed, Multi, MultiRetStr, Value, Bytes } kind = Num;
+    enum Kind { Num, Str, RetStr, Mixed, Multi, MultiRetStr, Value, Bytes, Comp } kind = Num;
     mq_script_num_fn     num = nullptr;
     mq_script_str_fn     str = nullptr;
     mq_script_ret_str_fn ret_str = nullptr;
@@ -73,6 +81,7 @@ struct HostFn {
     mq_script_multi_fn   multi = nullptr;
     mq_script_multi_ret_str_fn multi_ret_str = nullptr;
     mq_script_bytes_fn bytes = nullptr;
+    mq_script_comp_fn  comp = nullptr;
     std::string kinds;                 /* 逐参数 'n' / 's' / 'b' / '2'|'3'|'4'（值类型分量数） */
     int value_count = 0;               /* Value：返回值分量数 */
     std::string value_names;           /* Value：逗号分隔字段名 */
@@ -91,6 +100,14 @@ struct LuaVm : mq_script_vm {
     size_t mem_limit = size_t(256) << 20;
     uint64_t exec_steps = 0;
     uint64_t exec_limit = 20000000ull;
+    /* Schema 驱动的组件/结构体元表绑定（按 type_id 懒建） */
+    mq_script_comp_host comp_host{};
+    std::unordered_map<uint32_t, const mq_script_class_desc*> class_by_id;
+    std::unordered_map<uint32_t, const mq_script_enum_desc*>  enum_by_id;
+    std::map<std::string, std::map<std::string, const mq_script_enum_desc*>> enums_by_ns;
+    std::unordered_map<uint32_t, int> comp_mt_refs;
+    std::vector<const mq_script_value_ctor_desc*> value_ctors;
+    std::vector<int> value_mt_refs;
 };
 
 struct LuaModule : mq_script_module {
@@ -159,6 +176,606 @@ HostFn* host_of(lua_State* L) {
     return &vm->fns[(size_t)idx];
 }
 
+/* ============================================================================
+ * Schema 驱动的组件 / 结构体原生对象绑定（Lua full userdata + 懒建元表）
+ * ==========================================================================*/
+
+static const int kCompMtTag = 0;   /* 不可伪造的元表标签地址（只读） */
+static const int kValMtTag  = 0;   /* 值类型装箱 userdata 元表标签 */
+
+void push_comp_handle_lua(lua_State* L, LuaVm* vm,
+                          int32_t entity_id, uint32_t root_type_id,
+                          uint32_t byte_offset, uint32_t type_id,
+                          uint64_t epoch, void* ptr, uint32_t read_only = 0);
+bool lua_write_struct_from_val(lua_State* L, LuaVm* vm, void* dst,
+                               const mq_script_class_desc* cls, int idx, int depth);
+void lua_push_struct_snapshot(lua_State* L, LuaVm* vm, const void* src,
+                              const mq_script_class_desc* cls, int depth);
+
+ScriptCompHandle* lua_as_comp_handle(lua_State* L, int idx) {
+    if (!lua_isuserdata(L, idx) || lua_islightuserdata(L, idx)) return nullptr;
+    if (!lua_getmetatable(L, idx)) return nullptr;
+    lua_rawgetp(L, -1, &kCompMtTag);
+    const bool ok = lua_toboolean(L, -1) != 0;
+    lua_pop(L, 2);
+    return ok ? static_cast<ScriptCompHandle*>(lua_touserdata(L, idx)) : nullptr;
+}
+
+ScriptValueBox* lua_as_value_box(lua_State* L, int idx) {
+    if (!lua_isuserdata(L, idx) || lua_islightuserdata(L, idx)) return nullptr;
+    if (!lua_getmetatable(L, idx)) return nullptr;
+    lua_rawgetp(L, -1, &kValMtTag);
+    const bool ok = lua_toboolean(L, -1) != 0;
+    lua_pop(L, 2);
+    return ok ? static_cast<ScriptValueBox*>(lua_touserdata(L, idx)) : nullptr;
+}
+
+int lua_val_field_index(const mq_script_value_ctor_desc* d, const char* k) {
+    if (!d || !k) return -1;
+    for (uint32_t i = 0; i < d->count && i < 4; ++i) {
+        if (d->fields[i] && std::strcmp(d->fields[i], k) == 0) return (int)i;
+    }
+    return -1;
+}
+
+int lua_val_index(lua_State* L) {
+    auto* box = static_cast<ScriptValueBox*>(lua_touserdata(L, 1));
+    if (!box || !box->desc) { lua_pushnil(L); return 1; }
+    if (lua_type(L, 2) == LUA_TNUMBER) {
+        const int i = (int)lua_tointeger(L, 2) - 1;
+        if (i >= 0 && (uint32_t)i < box->desc->count) { lua_pushnumber(L, box->v[i]); return 1; }
+        lua_pushnil(L);
+        return 1;
+    }
+    const int fi = lua_val_field_index(box->desc, lua_tostring(L, 2));
+    if (fi >= 0) lua_pushnumber(L, box->v[fi]);
+    else lua_pushnil(L);
+    return 1;
+}
+
+int lua_val_newindex(lua_State* L) {
+    auto* box = static_cast<ScriptValueBox*>(lua_touserdata(L, 1));
+    if (!box || !box->desc) return 0;
+    if (lua_type(L, 2) == LUA_TNUMBER) {
+        const int i = (int)lua_tointeger(L, 2) - 1;
+        if (i >= 0 && (uint32_t)i < box->desc->count) box->v[i] = lua_tonumber(L, 3);
+        return 0;
+    }
+    const int fi = lua_val_field_index(box->desc, lua_tostring(L, 2));
+    if (fi >= 0) box->v[fi] = lua_tonumber(L, 3);
+    return 0;
+}
+
+int lua_val_tostring(lua_State* L) {
+    auto* box = static_cast<ScriptValueBox*>(lua_touserdata(L, 1));
+    if (!box || !box->desc) { lua_pushstring(L, "[Value]"); return 1; }
+    char buf[128];
+    if (box->desc->count == 2)
+        std::snprintf(buf, sizeof buf, "%s(%.4g, %.4g)", box->desc->name, box->v[0], box->v[1]);
+    else if (box->desc->count == 3)
+        std::snprintf(buf, sizeof buf, "%s(%.4g, %.4g, %.4g)", box->desc->name, box->v[0], box->v[1], box->v[2]);
+    else
+        std::snprintf(buf, sizeof buf, "%s(%.4g, %.4g, %.4g, %.4g)", box->desc->name, box->v[0], box->v[1], box->v[2], box->v[3]);
+    lua_pushstring(L, buf);
+    return 1;
+}
+
+int lua_val_pairs_next(lua_State* L) {
+    auto* box = static_cast<ScriptValueBox*>(lua_touserdata(L, 1));
+    if (!box || !box->desc) { lua_pushnil(L); return 1; }
+    uint32_t next_i = 0;
+    if (!lua_isnil(L, 2)) {
+        const int prev = lua_val_field_index(box->desc, lua_tostring(L, 2));
+        if (prev < 0) { lua_pushnil(L); return 1; }
+        next_i = (uint32_t)prev + 1;
+    }
+    if (next_i >= box->desc->count) { lua_pushnil(L); return 1; }
+    lua_pushstring(L, box->desc->fields[next_i]);
+    lua_pushnumber(L, box->v[next_i]);
+    return 2;
+}
+
+int lua_val_pairs(lua_State* L) {
+    lua_pushcfunction(L, lua_val_pairs_next);
+    lua_pushvalue(L, 1);
+    lua_pushnil(L);
+    return 3;
+}
+
+void push_val_metatable(lua_State* L, LuaVm* vm, int magic) {
+    if (vm->value_mt_refs[(size_t)magic] != LUA_NOREF) {
+        lua_rawgeti(L, LUA_REGISTRYINDEX, vm->value_mt_refs[(size_t)magic]);
+        return;
+    }
+    lua_newtable(L);
+    lua_pushboolean(L, 1);
+    lua_rawsetp(L, -2, &kValMtTag);
+    lua_pushcfunction(L, lua_val_index);
+    lua_setfield(L, -2, "__index");
+    lua_pushcfunction(L, lua_val_newindex);
+    lua_setfield(L, -2, "__newindex");
+    lua_pushcfunction(L, lua_val_tostring);
+    lua_setfield(L, -2, "__tostring");
+    lua_pushcfunction(L, lua_val_pairs);
+    lua_setfield(L, -2, "__pairs");
+    lua_pushvalue(L, -1);
+    vm->value_mt_refs[(size_t)magic] = luaL_ref(L, LUA_REGISTRYINDEX);
+}
+
+void lua_push_prop_snapshot(lua_State* L, LuaVm* vm, const void* obj,
+                            const mq_script_prop_desc& prop, int depth) {
+    switch (prop.kind) {
+        case MQ_SCRIPT_PROP_NUM:
+        case MQ_SCRIPT_PROP_ENUM:
+            if (prop.get_num) lua_pushnumber(L, prop.get_num(obj));
+            else lua_pushnil(L);
+            return;
+        case MQ_SCRIPT_PROP_BOOL:
+            if (prop.get_bool) lua_pushboolean(L, prop.get_bool(obj) != 0);
+            else lua_pushnil(L);
+            return;
+        case MQ_SCRIPT_PROP_STR: {
+            const char* s = prop.get_str ? prop.get_str(obj) : "";
+            lua_pushstring(L, s ? s : "");
+            return;
+        }
+        case MQ_SCRIPT_PROP_STRUCT: {
+            const mq_script_class_desc* sub = prop.sub_class;
+            if (!sub) {
+                auto it = vm->class_by_id.find(prop.sub_type_id);
+                if (it != vm->class_by_id.end()) sub = it->second;
+            }
+            if (!sub) { lua_pushnil(L); return; }
+            lua_push_struct_snapshot(L, vm, static_cast<const uint8_t*>(obj) + prop.offset,
+                                     sub, depth + 1);
+            return;
+        }
+        case MQ_SCRIPT_PROP_ARRAY_FIXED:
+        case MQ_SCRIPT_PROP_ARRAY_DYN: {
+            const uint32_t len = prop.arr_len ? prop.arr_len(obj) : 0u;
+            lua_createtable(L, (int)len, 0);
+            if (prop.elem_kind == MQ_SCRIPT_ELEM_NUM && prop.arr_get_num) {
+                for (uint32_t i = 0; i < len; ++i) {
+                    lua_pushnumber(L, prop.arr_get_num(obj, i));
+                    lua_rawseti(L, -2, (lua_Integer)i + 1);
+                }
+            } else if (prop.elem_kind == MQ_SCRIPT_ELEM_STR && prop.arr_get_str) {
+                for (uint32_t i = 0; i < len; ++i) {
+                    const char* s = prop.arr_get_str(obj, i);
+                    lua_pushstring(L, s ? s : "");
+                    lua_rawseti(L, -2, (lua_Integer)i + 1);
+                }
+            } else if (prop.elem_kind == MQ_SCRIPT_ELEM_STRUCT && prop.arr_elem) {
+                const mq_script_class_desc* sub = prop.sub_class;
+                if (!sub) {
+                    auto it = vm->class_by_id.find(prop.sub_type_id);
+                    if (it != vm->class_by_id.end()) sub = it->second;
+                }
+                if (sub) {
+                    for (uint32_t i = 0; i < len; ++i) {
+                        const void* ep = prop.arr_elem(obj, i);
+                        if (ep) lua_push_struct_snapshot(L, vm, ep, sub, depth + 1);
+                        else lua_pushnil(L);
+                        lua_rawseti(L, -2, (lua_Integer)i + 1);
+                    }
+                }
+            }
+            return;
+        }
+        default:
+            lua_pushnil(L);
+            return;
+    }
+}
+
+void lua_push_struct_snapshot(lua_State* L, LuaVm* vm, const void* src,
+                              const mq_script_class_desc* cls, int depth) {
+    if (!src || !cls || depth > 6) { lua_pushnil(L); return; }
+    lua_createtable(L, 0, (int)cls->prop_count);
+    for (uint32_t i = 0; i < cls->prop_count; ++i) {
+        lua_push_prop_snapshot(L, vm, src, cls->props[i], depth);
+        lua_setfield(L, -2, cls->props[i].name);
+    }
+}
+
+bool lua_write_prop_val(lua_State* L, LuaVm* vm, void* obj,
+                        const mq_script_prop_desc& prop, int val_idx,
+                        ScriptCompHandle* root_h, int depth) {
+    const int abs_idx = lua_absindex(L, val_idx);
+    if (prop.flags & 2u) return false;
+    switch (prop.kind) {
+        case MQ_SCRIPT_PROP_NUM:
+            if (!prop.set_num) return false;
+            prop.set_num(obj, lua_tonumber(L, abs_idx));
+            return true;
+        case MQ_SCRIPT_PROP_BOOL: {
+            if (!prop.set_bool) return false;
+            /* Lua 里 0 为真值；为兼容 bool 与 0/1 数值两种写法，数值显式按 != 0 判定。 */
+            int b = 0;
+            if (lua_type(L, abs_idx) == LUA_TNUMBER) b = (lua_tonumber(L, abs_idx) != 0.0) ? 1 : 0;
+            else b = lua_toboolean(L, abs_idx) ? 1 : 0;
+            prop.set_bool(obj, b);
+            return true;
+        }
+        case MQ_SCRIPT_PROP_ENUM: {
+            if (!prop.set_num) return false;
+            if (lua_type(L, abs_idx) == LUA_TSTRING) {
+                const char* s = lua_tostring(L, abs_idx);
+                double ev = 0.0;
+                const mq_script_enum_desc* ed = prop.enum_desc;
+                if (!ed) {
+                    auto it = vm->enum_by_id.find(prop.sub_type_id);
+                    if (it != vm->enum_by_id.end()) ed = it->second;
+                }
+                if (ed && lookup_enum_by_name(ed, s, &ev)) {
+                    prop.set_num(obj, ev);
+                    return true;
+                }
+                return false;
+            }
+            prop.set_num(obj, lua_tonumber(L, abs_idx));
+            return true;
+        }
+        case MQ_SCRIPT_PROP_STR: {
+            if (!prop.set_str) return false;
+            const char* s = lua_isnil(L, abs_idx) ? "" : lua_tostring(L, abs_idx);
+            const char* text = s ? s : "";
+            prop.set_str(obj, text);
+            if (root_h && root_h->byte_offset == 0 && vm->comp_host.on_str_set) {
+                vm->comp_host.on_str_set(vm->comp_host.user, root_h->entity_id,
+                                         root_h->root_type_id, prop.name, text);
+            }
+            return true;
+        }
+        case MQ_SCRIPT_PROP_STRUCT: {
+            const mq_script_class_desc* sub = prop.sub_class;
+            if (!sub) {
+                auto it = vm->class_by_id.find(prop.sub_type_id);
+                if (it != vm->class_by_id.end()) sub = it->second;
+            }
+            if (!sub) return false;
+            return lua_write_struct_from_val(L, vm, static_cast<uint8_t*>(obj) + prop.offset,
+                                             sub, abs_idx, depth + 1);
+        }
+        case MQ_SCRIPT_PROP_ARRAY_FIXED:
+        case MQ_SCRIPT_PROP_ARRAY_DYN: {
+            if (!lua_istable(L, abs_idx)) return false;
+            uint32_t n = static_cast<uint32_t>(lua_rawlen(L, abs_idx));
+            if (prop.kind == MQ_SCRIPT_PROP_ARRAY_DYN) {
+                if (!prop.arr_resize) return false;
+                prop.arr_resize(obj, n);
+            } else {
+                if (n > prop.count) n = prop.count;
+            }
+            if (prop.elem_kind == MQ_SCRIPT_ELEM_NUM && prop.arr_set_num) {
+                for (uint32_t i = 0; i < n; ++i) {
+                    lua_rawgeti(L, abs_idx, (lua_Integer)i + 1);
+                    prop.arr_set_num(obj, i, lua_tonumber(L, -1));
+                    lua_pop(L, 1);
+                }
+                return true;
+            }
+            if (prop.elem_kind == MQ_SCRIPT_ELEM_STR && prop.arr_set_str) {
+                for (uint32_t i = 0; i < n; ++i) {
+                    lua_rawgeti(L, abs_idx, (lua_Integer)i + 1);
+                    const char* s = lua_tostring(L, -1);
+                    prop.arr_set_str(obj, i, s ? s : "");
+                    lua_pop(L, 1);
+                }
+                return true;
+            }
+            if (prop.elem_kind == MQ_SCRIPT_ELEM_STRUCT && prop.arr_elem_mut) {
+                const mq_script_class_desc* sub = prop.sub_class;
+                if (!sub) {
+                    auto it = vm->class_by_id.find(prop.sub_type_id);
+                    if (it != vm->class_by_id.end()) sub = it->second;
+                }
+                if (!sub) return false;
+                for (uint32_t i = 0; i < n; ++i) {
+                    void* ep = prop.arr_elem_mut(obj, i);
+                    if (!ep) continue;
+                    lua_rawgeti(L, abs_idx, (lua_Integer)i + 1);
+                    lua_write_struct_from_val(L, vm, ep, sub, -1, depth + 1);
+                    lua_pop(L, 1);
+                }
+                return true;
+            }
+            return false;
+        }
+        default:
+            return false;
+    }
+}
+
+bool lua_write_struct_from_val(lua_State* L, LuaVm* vm, void* dst,
+                               const mq_script_class_desc* cls, int idx, int depth) {
+    if (!dst || !cls || depth > 8) return false;
+    const int abs_idx = lua_absindex(L, idx);
+    /* 极速路径 0：RHS 是 vec2/vec3/vec4/color/rgba/quat/rect 原生值箱（零表查询） */
+    if (cls->is_flat_float && cls->set_flat) {
+        if (ScriptValueBox* box = lua_as_value_box(L, abs_idx)) {
+            if (box->desc && box->desc->type_id == cls->type_id) {
+                cls->set_flat(dst, box->v);
+                return true;
+            }
+            double vals[4] = { cls->flat_defaults[0], cls->flat_defaults[1],
+                               cls->flat_defaults[2], cls->flat_defaults[3] };
+            const uint32_t sn = box->desc ? box->desc->count : 0u;
+            const uint32_t n = sn < cls->prop_count ? sn : cls->prop_count;
+            for (uint32_t i = 0; i < n && i < 4; ++i) vals[i] = box->v[i];
+            cls->set_flat(dst, vals);
+            return true;
+        }
+    }
+    /* 快路径 1：RHS 是原生组件/子结构 userdata */
+    if (ScriptCompHandle* sh = lua_as_comp_handle(L, abs_idx)) {
+        if (sh->cls == cls) {
+            void* sp = resolve_comp_handle(sh, vm->comp_host);
+            if (sp && cls->copy_assign) { cls->copy_assign(dst, sp); return true; }
+            return false;
+        }
+        if (cls->is_flat_float && sh->cls && sh->cls->is_flat_float &&
+            cls->set_flat && sh->cls->get_flat) {
+            void* sp = resolve_comp_handle(sh, vm->comp_host);
+            if (!sp) return false;
+            double vals[4] = { cls->flat_defaults[0], cls->flat_defaults[1],
+                               cls->flat_defaults[2], cls->flat_defaults[3] };
+            double sv[4] = { 0, 0, 0, 0 };
+            sh->cls->get_flat(sp, sv);
+            const uint32_t n = sh->cls->prop_count < cls->prop_count ? sh->cls->prop_count : cls->prop_count;
+            for (uint32_t i = 0; i < n && i < 4; ++i) vals[i] = sv[i];
+            cls->set_flat(dst, vals);
+            return true;
+        }
+    }
+    if (!lua_istable(L, abs_idx)) return false;
+    /* 快路径 2：扁平 float POD（Vec2/3/4, Color, Rgba, Quat, Rect） */
+    if (cls->is_flat_float && cls->set_flat) {
+        static const char* const kXyzw[4] = { "x", "y", "z", "w" };
+        static const char* const kRgba[4] = { "r", "g", "b", "a" };
+        double vals[4] = { cls->flat_defaults[0], cls->flat_defaults[1],
+                           cls->flat_defaults[2], cls->flat_defaults[3] };
+        const uint32_t n = cls->prop_count <= 4 ? cls->prop_count : 4;
+        for (uint32_t i = 0; i < n; ++i) {
+            bool found = false;
+            lua_getfield(L, abs_idx, cls->props[i].name);
+            if (lua_isnumber(L, -1)) { vals[i] = lua_tonumber(L, -1); found = true; }
+            lua_pop(L, 1);
+            if (!found) {
+                lua_rawgeti(L, abs_idx, (lua_Integer)i + 1);
+                if (lua_isnumber(L, -1)) { vals[i] = lua_tonumber(L, -1); found = true; }
+                lua_pop(L, 1);
+            }
+            if (!found) {
+                const char* alt = (std::strcmp(cls->props[i].name, kRgba[i]) == 0) ? kXyzw[i] : kRgba[i];
+                lua_getfield(L, abs_idx, alt);
+                if (lua_isnumber(L, -1)) { vals[i] = lua_tonumber(L, -1); }
+                lua_pop(L, 1);
+            }
+        }
+        cls->set_flat(dst, vals);
+        return true;
+    }
+    /* 通用嵌套结构体：先重置 schema 默认值，再逐字段递归写入 */
+    if (cls->assign_default) cls->assign_default(dst);
+    for (uint32_t i = 0; i < cls->prop_count; ++i) {
+        const mq_script_prop_desc& prop = cls->props[i];
+        if (prop.flags & 2u) continue;
+        lua_getfield(L, abs_idx, prop.name);
+        if (!lua_isnil(L, -1)) {
+            lua_write_prop_val(L, vm, dst, prop, -1, nullptr, depth + 1);
+        }
+        lua_pop(L, 1);
+    }
+    return true;
+}
+
+int lua_comp_index(lua_State* L) {
+    LuaVm* vm = S(vm_of(L));
+    auto* h = static_cast<ScriptCompHandle*>(lua_touserdata(L, 1));
+    if (!vm || !h) { lua_pushnil(L); return 1; }
+    lua_pushvalue(L, 2);
+    lua_rawget(L, lua_upvalueindex(1));
+    if (lua_isinteger(L, -1)) {
+        const int idx = (int)lua_tointeger(L, -1);
+        lua_pop(L, 1);
+        if (!h->cls || idx < 0 || (uint32_t)idx >= h->cls->prop_count) { lua_pushnil(L); return 1; }
+        void* obj = resolve_comp_handle(h, vm->comp_host);
+        if (!obj) { lua_pushnil(L); return 1; }
+        const mq_script_prop_desc& prop = h->cls->props[(uint32_t)idx];
+        if (prop.kind == MQ_SCRIPT_PROP_STRUCT) {
+            push_comp_handle_lua(L, vm, h->entity_id, h->root_type_id,
+                                 h->byte_offset + prop.offset, prop.sub_type_id,
+                                 h->cached_epoch, static_cast<uint8_t*>(obj) + prop.offset,
+                                 (h->read_only || (prop.flags & 2u)) ? 1u : 0u);
+            return 1;
+        }
+        lua_push_prop_snapshot(L, vm, obj, prop, 0);
+        return 1;
+    }
+    lua_pop(L, 1);
+    if (lua_type(L, 2) == LUA_TSTRING) {
+        const char* k = lua_tostring(L, 2);
+        if (k && std::strcmp(k, "valid") == 0) {
+            lua_pushboolean(L, resolve_comp_handle(h, vm->comp_host) != nullptr);
+            return 1;
+        }
+        if (k && std::strcmp(k, "entity_id") == 0) {
+            lua_pushinteger(L, h->entity_id);
+            return 1;
+        }
+        if (k && std::strcmp(k, "type_name") == 0) {
+            lua_pushstring(L, (h->cls && h->cls->name) ? h->cls->name : "");
+            return 1;
+        }
+    }
+    lua_pushnil(L);
+    return 1;
+}
+
+int lua_comp_newindex(lua_State* L) {
+    LuaVm* vm = S(vm_of(L));
+    auto* h = static_cast<ScriptCompHandle*>(lua_touserdata(L, 1));
+    if (!vm || !h || !h->cls) return 0;
+    lua_pushvalue(L, 2);
+    lua_rawget(L, lua_upvalueindex(1));
+    if (!lua_isinteger(L, -1)) {
+        lua_pop(L, 1);
+        const char* k = lua_tostring(L, 2);
+        return luaL_error(L, "unknown field '%s' on component '%s'", k ? k : "?",
+                          h->cls->name ? h->cls->name : "?");
+    }
+    const int idx = (int)lua_tointeger(L, -1);
+    lua_pop(L, 1);
+    if (idx < 0 || (uint32_t)idx >= h->cls->prop_count) return 0;
+    const mq_script_prop_desc& prop = h->cls->props[(uint32_t)idx];
+    if (h->read_only || (prop.flags & 2u)) {
+        return luaL_error(L, "field '%s.%s' is read-only",
+                          h->cls->name ? h->cls->name : "?", prop.name);
+    }
+    void* obj = resolve_comp_handle(h, vm->comp_host);
+    if (!obj) return 0;
+    (void)lua_write_prop_val(L, vm, obj, prop, 3, h, 0);
+    return 0;
+}
+
+int lua_comp_tostring(lua_State* L) {
+    auto* h = static_cast<ScriptCompHandle*>(lua_touserdata(L, 1));
+    char buf[160];
+    if (h && h->cls && h->cls->name) {
+        std::snprintf(buf, sizeof buf, "[Component %s #%d]", h->cls->name, (int)h->entity_id);
+    } else if (h) {
+        std::snprintf(buf, sizeof buf, "[Component #%d]", (int)h->entity_id);
+    } else {
+        std::snprintf(buf, sizeof buf, "[Component]");
+    }
+    lua_pushstring(L, buf);
+    return 1;
+}
+
+int lua_comp_pairs_next(lua_State* L) {
+    LuaVm* vm = S(vm_of(L));
+    auto* h = static_cast<ScriptCompHandle*>(lua_touserdata(L, 1));
+    if (!vm || !h || !h->cls) { lua_pushnil(L); return 1; }
+    void* obj = resolve_comp_handle(h, vm->comp_host);
+    if (!obj) { lua_pushnil(L); return 1; }
+    uint32_t next_i = 0;
+    if (!lua_isnil(L, 2)) {
+        const char* prev = lua_tostring(L, 2);
+        bool matched = false;
+        for (uint32_t i = 0; i < h->cls->prop_count; ++i) {
+            if (prev && std::strcmp(h->cls->props[i].name, prev) == 0) {
+                next_i = i + 1;
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) { lua_pushnil(L); return 1; }
+    }
+    if (next_i >= h->cls->prop_count) { lua_pushnil(L); return 1; }
+    const mq_script_prop_desc& prop = h->cls->props[next_i];
+    lua_pushstring(L, prop.name);
+    lua_push_prop_snapshot(L, vm, obj, prop, 0);
+    return 2;
+}
+
+int lua_comp_pairs(lua_State* L) {
+    lua_pushcfunction(L, lua_comp_pairs_next);
+    lua_pushvalue(L, 1);
+    lua_pushnil(L);
+    return 3;
+}
+
+void push_comp_metatable(lua_State* L, LuaVm* vm, uint32_t type_id) {
+    auto mit = vm->comp_mt_refs.find(type_id);
+    if (mit != vm->comp_mt_refs.end()) {
+        lua_rawgeti(L, LUA_REGISTRYINDEX, mit->second);
+        return;
+    }
+    lua_newtable(L);                                       /* mt */
+    lua_pushboolean(L, 1);
+    lua_rawsetp(L, -2, &kCompMtTag);
+    auto cit = vm->class_by_id.find(type_id);
+    const mq_script_class_desc* cls = (cit != vm->class_by_id.end()) ? cit->second : nullptr;
+    lua_createtable(L, 0, cls ? (int)cls->prop_count : 0); /* mt, fields_map */
+    if (cls) {
+        for (uint32_t i = 0; i < cls->prop_count; ++i) {
+            lua_pushinteger(L, (lua_Integer)i);
+            lua_setfield(L, -2, cls->props[i].name);
+        }
+    }
+    lua_pushvalue(L, -1);                                  /* mt, fields_map, fields_map */
+    lua_pushcclosure(L, lua_comp_index, 1);                /* mt, fields_map, __index */
+    lua_setfield(L, -3, "__index");                        /* mt, fields_map */
+    lua_pushcclosure(L, lua_comp_newindex, 1);             /* mt, __newindex */
+    lua_setfield(L, -2, "__newindex");                     /* mt */
+    lua_pushcfunction(L, lua_comp_tostring);
+    lua_setfield(L, -2, "__tostring");
+    lua_pushcfunction(L, lua_comp_pairs);
+    lua_setfield(L, -2, "__pairs");
+    lua_pushvalue(L, -1);                                  /* mt, mt */
+    const int ref = luaL_ref(L, LUA_REGISTRYINDEX);        /* mt */
+    vm->comp_mt_refs[type_id] = ref;
+}
+
+void push_comp_handle_lua(lua_State* L, LuaVm* vm,
+                          int32_t entity_id, uint32_t root_type_id,
+                          uint32_t byte_offset, uint32_t type_id,
+                          uint64_t epoch, void* ptr, uint32_t read_only) {
+    auto* h = static_cast<ScriptCompHandle*>(lua_newuserdatauv(L, sizeof(ScriptCompHandle), 0));
+    h->entity_id = entity_id;
+    h->root_type_id = root_type_id;
+    h->byte_offset = byte_offset;
+    h->read_only = read_only;
+    auto it = vm->class_by_id.find(type_id);
+    h->cls = (it != vm->class_by_id.end()) ? it->second : nullptr;
+    h->cached_epoch = epoch;
+    h->cached_ptr = ptr;
+    push_comp_metatable(L, vm, type_id);
+    lua_setmetatable(L, -2);
+}
+
+int lua_value_ctor(lua_State* L) {
+    LuaVm* vm = S(vm_of(L));
+    const int magic = (int)lua_tointeger(L, lua_upvalueindex(1));
+    if (!vm || magic < 0 || magic >= (int)vm->value_ctors.size()) { lua_pushnil(L); return 1; }
+    const mq_script_value_ctor_desc* d = vm->value_ctors[(size_t)magic];
+    if (!d) { lua_pushnil(L); return 1; }
+    const int argc = lua_gettop(L);
+    auto* box = static_cast<ScriptValueBox*>(lua_newuserdatauv(L, sizeof(ScriptValueBox), 0));
+    box->desc = d;
+    for (uint32_t i = 0; i < d->count && i < 4; ++i) {
+        double val = d->defaults[i];
+        if ((int)i + 1 <= argc && !lua_isnil(L, (int)i + 1)) val = lua_tonumber(L, (int)i + 1);
+        box->v[i] = val;
+    }
+    push_val_metatable(L, vm, magic);
+    lua_setmetatable(L, -2);
+    return 1;
+}
+
+int lua_enum_ns_index(lua_State* L) {
+    LuaVm* vm = S(vm_of(L));
+    const char* ns = static_cast<const char*>(lua_touserdata(L, lua_upvalueindex(1)));
+    const char* key = lua_tostring(L, 2);
+    if (!vm || !ns || !key) { lua_pushnil(L); return 1; }
+    auto nit = vm->enums_by_ns.find(ns);
+    if (nit == vm->enums_by_ns.end()) { lua_pushnil(L); return 1; }
+    auto eit = nit->second.find(key);
+    if (eit == nit->second.end() || !eit->second) { lua_pushnil(L); return 1; }
+    const mq_script_enum_desc* ed = eit->second;
+    lua_createtable(L, 0, (int)ed->value_count);
+    for (uint32_t i = 0; i < ed->value_count; ++i) {
+        lua_pushinteger(L, (lua_Integer)ed->values[i].value);
+        lua_setfield(L, -2, ed->values[i].name);
+    }
+    /* 缓存到命名空间表上：后续访问直走表查找，不再进 __index。 */
+    lua_pushvalue(L, 2);
+    lua_pushvalue(L, -2);
+    lua_rawset(L, 1);
+    return 1;
+}
+
 /* 简单编组：数值参数与字符串参数按 kinds 拆分（最多 16 个，与 js 后端一致） */
 int trampoline(lua_State* L) {
     HostFn* h = host_of(L);
@@ -220,7 +837,20 @@ int trampoline(lua_State* L) {
         if (kind >= '2' && kind <= '4') {
             const int count = kind - '0';
             if (nnum + count > 16 || ai > argc) break;
-            if (lua_istable(L, ai)) {
+            if (ScriptValueBox* box = lua_as_value_box(L, ai)) {
+                const int sn = box->desc ? (int)box->desc->count : 0;
+                for (int c = 0; c < count && c < 4; ++c) nums[nnum++] = (c < sn) ? box->v[c] : 0.0;
+                ++ai;
+            } else if (ScriptCompHandle* sh = lua_as_comp_handle(L, ai)) {
+                LuaVm* vm = S(vm_of(L));
+                double tmp[4] = { 0, 0, 0, 0 };
+                if (vm && sh->cls && sh->cls->is_flat_float && sh->cls->get_flat) {
+                    void* sp = resolve_comp_handle(sh, vm->comp_host);
+                    if (sp) sh->cls->get_flat(sp, tmp);
+                }
+                for (int c = 0; c < count && c < 4; ++c) nums[nnum++] = tmp[c];
+                ++ai;
+            } else if (lua_istable(L, ai)) {
                 static const char* const kNames[4] = { "x", "y", "z", "w" };
                 static const char* const kColors[4] = { "r", "g", "b", "a" };
                 for (int c = 0; c < count; ++c) {
@@ -251,6 +881,14 @@ int trampoline(lua_State* L) {
     double ret[16] = { 0 };
     std::vector<char> sbuf;
     int rc = 0;
+    if (h->kind == HostFn::Comp) {
+        mq_script_comp_ref ref{ -1, 0u, 0ull, nullptr };
+        rc = h->comp ? h->comp(h->user, nnum, nums, nstr, strs, &ref) : 1;
+        if (rc != 0) { lua_pushnil(L); lua_pushstring(L, "host function failed"); return 2; }
+        if (ref.entity_id < 0 || ref.type_id == 0) { lua_pushnil(L); return 1; }
+        push_comp_handle_lua(L, S(vm_of(L)), ref.entity_id, ref.type_id, 0u, ref.type_id, ref.epoch, ref.ptr);
+        return 1;
+    }
     switch (h->kind) {
         case HostFn::RetStr:
             sbuf.assign(65536, '\0');
@@ -266,6 +904,7 @@ int trampoline(lua_State* L) {
             break;
         case HostFn::Num:       rc = h->num ? h->num(h->user, nnum, nums, ret) : 0; break;
         case HostFn::Bytes:     rc = 1; break;
+        case HostFn::Comp:      rc = 1; break;
     }
     if (rc != 0) { lua_pushnil(L); lua_pushstring(L, "host function failed"); return 2; }
     if (h->kind == HostFn::RetStr || h->kind == HostFn::MultiRetStr) { lua_pushstring(L, sbuf.data()); return 1; }
@@ -630,6 +1269,84 @@ int register_bytes(mq_script_vm* vm, const char* name, const char* kinds,
     HostFn h; h.kind = HostFn::Bytes; h.bytes = fn; h.user = user; h.kinds = kinds ? kinds : "";
     v->fns.push_back(h);
     return register_common(v, name, (int)v->fns.size() - 1, true);
+}
+
+int register_comp(mq_script_vm* vm, const char* name, const char* kinds,
+                  mq_script_comp_fn fn, void* user) {
+    if (!vm || !name || !fn) return 1;
+    LuaVm* v = S(vm);
+    HostFn h; h.kind = HostFn::Comp; h.comp = fn; h.user = user; h.kinds = kinds ? kinds : "";
+    v->fns.push_back(h);
+    return register_common(v, name, (int)v->fns.size() - 1, true);
+}
+
+int set_classes(mq_script_vm* vm,
+                const mq_script_class_desc* const* classes, uint32_t class_count,
+                const mq_script_enum_desc* const* enums, uint32_t enum_count,
+                const mq_script_value_ctor_desc* ctors, uint32_t ctor_count,
+                const mq_script_comp_host* host) {
+    if (!vm) return 1;
+    LuaVm* v = S(vm);
+    lua_State* L = v->L;
+    for (auto& [tid, ref] : v->comp_mt_refs) { (void)tid; luaL_unref(L, LUA_REGISTRYINDEX, ref); }
+    v->comp_mt_refs.clear();
+    for (int ref : v->value_mt_refs) if (ref != LUA_NOREF) luaL_unref(L, LUA_REGISTRYINDEX, ref);
+    v->value_mt_refs.clear();
+    v->class_by_id.clear();
+    v->enum_by_id.clear();
+    v->enums_by_ns.clear();
+    if (host) v->comp_host = *host;
+    else v->comp_host = mq_script_comp_host{};
+    for (uint32_t i = 0; i < class_count; ++i) {
+        if (classes && classes[i]) v->class_by_id[classes[i]->type_id] = classes[i];
+    }
+    for (uint32_t i = 0; i < enum_count; ++i) {
+        if (enums && enums[i]) {
+            v->enum_by_id[enums[i]->type_id] = enums[i];
+            if (enums[i]->ns && enums[i]->name) {
+                v->enums_by_ns[enums[i]->ns][enums[i]->name] = enums[i];
+            }
+        }
+    }
+    /* 懒建枚举命名空间表（每命名空间 1 个表 + 1 个 __index 闭包，首次访问后直接 rawset 缓存） */
+    for (const auto& [ns, map] : v->enums_by_ns) {
+        if (map.empty()) continue;
+        const char* static_ns = map.begin()->second->ns;
+        lua_getglobal(L, ns.c_str());
+        if (!lua_istable(L, -1)) {
+            lua_pop(L, 1);
+            lua_newtable(L);
+            lua_pushvalue(L, -1);
+            lua_setglobal(L, ns.c_str());
+        }
+        lua_newtable(L);                                       /* tbl, mt */
+        lua_pushlightuserdata(L, const_cast<char*>(static_ns));
+        lua_pushcclosure(L, lua_enum_ns_index, 1);
+        lua_setfield(L, -2, "__index");
+        lua_setmetatable(L, -2);                               /* tbl */
+        lua_pop(L, 1);
+    }
+    /* 值构造器（vec2/vec3/vec4/color/rgba/quat/rect）：挂全局与 math 表 */
+    v->value_ctors.clear();
+    v->value_mt_refs.clear();
+    if (ctors && ctor_count > 0) {
+        lua_getglobal(L, "math");
+        const bool has_math = lua_istable(L, -1);
+        for (uint32_t i = 0; i < ctor_count; ++i) {
+            const int magic = (int)v->value_ctors.size();
+            v->value_ctors.push_back(&ctors[i]);
+            v->value_mt_refs.push_back(LUA_NOREF);
+            lua_pushinteger(L, magic);
+            lua_pushcclosure(L, lua_value_ctor, 1);
+            if (has_math) {
+                lua_pushvalue(L, -1);
+                lua_setfield(L, -3, ctors[i].name);
+            }
+            lua_setglobal(L, ctors[i].name);
+        }
+        lua_pop(L, 1);
+    }
+    return 0;
 }
 
 int eval(mq_script_vm* vm, const char* src, const char* filename) {

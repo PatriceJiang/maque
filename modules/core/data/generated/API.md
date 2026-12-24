@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **433** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
+统计：脚本 API **434** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -178,7 +178,8 @@
 | `node_set_content_size` | id: float, w: float, h: float | void | ctx |
 | `node_set_anchor` | id: float, ax: float, ay: float | void | ctx |
 | `node_has_component` | id: float, type: string | float | ctx |
-| `node_add_component` | id: float, type: string | float | ctx |
+| `node_add_component` | id: float, type: string | component | ctx · 挂载组件并返回带 schema 生成 getter/setter 的原生组件对象（失败返回 JS null / Lua nil） |
+| `node_get_component` | id: float, type: string | component | ctx · 按全名获取节点上的已有组件对象（不存在返回 JS null / Lua nil） |
 | `node_remove_component` | id: float, type: string | float | ctx |
 | `node_component_count` | id: float | float | ctx |
 | `node_component_at` | id: float, index: float | string | ctx |
@@ -1116,14 +1117,26 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_db_instance_draw` | int | inst: mq_db_instance*, vertices: float*, uvs: float*, colors: float*, indices: uint32_t*, batches: mq_db_batch*, max_vertices: int, max_indices: int, max_batches: int, out: mq_db_draw* |
 | `mq_db_instance_packed` | int | inst: mq_db_instance* |
 
-### script — `maque.script` v5
+### script — `maque.script` v6
 
 头文件：`build/modules/core/data/generated/abi/script.h` · 宏：`MQ_SCRIPT_ABI_VERSION` / `_IFACE_NAME`
+
+枚举：
+
+- `mq_script_prop_kind`：MQ_SCRIPT_PROP_NUM=0, MQ_SCRIPT_PROP_BOOL=1, MQ_SCRIPT_PROP_ENUM=2, MQ_SCRIPT_PROP_STR=3, MQ_SCRIPT_PROP_STRUCT=4, MQ_SCRIPT_PROP_ARRAY_FIXED=5, MQ_SCRIPT_PROP_ARRAY_DYN=6
+- `mq_script_elem_kind`：MQ_SCRIPT_ELEM_NUM=0, MQ_SCRIPT_ELEM_STR=1, MQ_SCRIPT_ELEM_STRUCT=2
 
 结构体：
 
 - `mq_script_bytes_view`：data: const void*, size: size_t
 - `mq_script_bytes_result`：data: void*, size: size_t, release: void (*)(void* user, void* data), release_user: void*
+- `mq_script_comp_ref`：entity_id: int32_t, type_id: uint32_t, epoch: uint64_t, ptr: void*
+- `mq_script_enum_entry`：name: const char*, value: int64_t
+- `mq_script_enum_desc`：fq_name: const char*, ns: const char*, name: const char*, type_id: uint32_t, value_count: uint32_t, values: const mq_script_enum_entry*
+- `mq_script_prop_desc`：name: const char*, kind: uint32_t, flags: uint32_t, offset: uint32_t, sub_type_id: uint32_t, elem_kind: uint32_t, count: uint32_t, get_num: double (*)(const void* obj), set_num: void (*)(void* obj, double v), get_bool: int (*)(const void* obj), set_bool: void (*)(void* obj, int v), get_str: const char* (*)(const void* obj), set_str: void (*)(void* obj, const char* v), arr_len: uint32_t (*)(const void* obj), arr_resize: void (*)(void* obj, uint32_t n), arr_get_num: double (*)(const void* obj, uint32_t i), arr_set_num: void (*)(void* obj, uint32_t i, double v), arr_get_str: const char* (*)(const void* obj, uint32_t i), arr_set_str: void (*)(void* obj, uint32_t i, const char* v), arr_elem: const void* (*)(const void* obj, uint32_t i), arr_elem_mut: void* (*)(void* obj, uint32_t i), sub_class: const mq_script_class_desc*, enum_desc: const mq_script_enum_desc*
+- `mq_script_class_desc`：name: const char*, type_id: uint32_t, size: uint32_t, prop_count: uint32_t, props: const mq_script_prop_desc*, is_flat_float: uint32_t, flat_defaults: double[4], assign_default: void (*)(void* obj), copy_assign: void (*)(void* dst, const void* src), set_flat: void (*)(void* obj, const double* vals), get_flat: void (*)(const void* obj, double* vals)
+- `mq_script_value_ctor_desc`：name: const char*, type_id: uint32_t, count: uint32_t, fields: const char*[4], defaults: double[4]
+- `mq_script_comp_host`：user: void*, epoch: const uint64_t*, resolve: void* (*)(void* user, int32_t entity_id, uint32_t root_type_id, uint64_t* out_epoch), on_str_set: void (*)(void* user, int32_t entity_id, uint32_t root_type_id, const char* field_name, const char* value)
 - `mq_script_vm_native_config`：struct_size: uint32_t, api: const struct mq_script_api_v1*, host_ctx: void*, resolver: int (*)(void* user, const char* source_path, char* out_spec, int cap), resolver_user: void*
 
 | 函数 | 返回 | 参数 |
@@ -1182,6 +1195,8 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_script_register_multi_ret_str` | int | vm: mq_script_vm*, name: const char*, kinds: const char*, fn: mq_script_multi_ret_str_fn, user: void* |
 | `mq_script_register_value` | int | vm: mq_script_vm*, name: const char*, kinds: const char*, ret_count: int32_t, ret_names: const char*, fn: mq_script_multi_fn, user: void* |
 | `mq_script_register_bytes` | int | vm: mq_script_vm*, name: const char*, kinds: const char*, fn: mq_script_bytes_fn, user: void* |
+| `mq_script_register_comp` | int | vm: mq_script_vm*, name: const char*, kinds: const char*, fn: mq_script_comp_fn, user: void* |
+| `mq_script_set_classes` | int | vm: mq_script_vm*, classes: const mq_script_class_desc* const*, class_count: uint32_t, enums: const mq_script_enum_desc* const*, enum_count: uint32_t, ctors: const mq_script_value_ctor_desc*, ctor_count: uint32_t, host: const mq_script_comp_host* |
 
 ### script_guest — `maque.script.guest` v1
 

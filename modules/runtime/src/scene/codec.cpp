@@ -67,6 +67,7 @@ size_t Scene::decode(Engine& eng, const uint8_t* in, size_t n) {
     if (!take(&count, 4) || count > (1u << 20)) return 0;
     for (auto& [k, ent] : nodes)
         for (auto& [t, b] : ent.comps) destroy_blob(eng, t, b.bytes);
+    bump_comp_storage_epoch(eng);
     nodes.clear();
     roots.clear();
     for (uint32_t i = 0; i < count; ++i) {

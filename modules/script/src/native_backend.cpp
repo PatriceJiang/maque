@@ -303,6 +303,11 @@ int register_multi(mq_script_vm*, const char*, const char*, mq_script_multi_fn, 
 int register_multi_ret_str(mq_script_vm*, const char*, const char*, mq_script_multi_ret_str_fn, void*) { return 0; }
 int register_value(mq_script_vm*, const char*, const char*, int32_t, const char*, mq_script_multi_fn, void*) { return 0; }
 int register_bytes(mq_script_vm*, const char*, const char*, mq_script_bytes_fn, void*) { return 0; }
+int register_comp(mq_script_vm*, const char*, const char*, mq_script_comp_fn, void*) { return 0; }
+int set_classes(mq_script_vm*, const mq_script_class_desc* const*, uint32_t,
+                const mq_script_enum_desc* const*, uint32_t,
+                const mq_script_value_ctor_desc*, uint32_t,
+                const mq_script_comp_host*) { return 0; }
 
 } // namespace maque::script::native
 
@@ -335,6 +340,11 @@ int register_multi(mq_script_vm*, const char*, const char*, mq_script_multi_fn, 
 int register_multi_ret_str(mq_script_vm*, const char*, const char*, mq_script_multi_ret_str_fn, void*) { return 1; }
 int register_value(mq_script_vm*, const char*, const char*, int32_t, const char*, mq_script_multi_fn, void*) { return 1; }
 int register_bytes(mq_script_vm*, const char*, const char*, mq_script_bytes_fn, void*) { return 1; }
+int register_comp(mq_script_vm*, const char*, const char*, mq_script_comp_fn, void*) { return 1; }
+int set_classes(mq_script_vm*, const mq_script_class_desc* const*, uint32_t,
+                const mq_script_enum_desc* const*, uint32_t,
+                const mq_script_value_ctor_desc*, uint32_t,
+                const mq_script_comp_host*) { return 1; }
 } // namespace maque::script::native
 
 #endif

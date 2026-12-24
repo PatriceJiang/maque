@@ -121,4 +121,12 @@ if(MAQUE_BUILD_TESTS)
     set_target_properties(maque_lod_weather_test PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
     add_test(NAME lod_weather COMMAND maque_lod_weather_test)
     maque_deploy_asan(maque_lod_weather_test)
+
+    # Schema 驱动的 JS/Lua 组件属性 getter/setter 绑定单测 + 微基准
+    add_executable(maque_component_binding_test tests/component_binding_test.cpp)
+    target_include_directories(maque_component_binding_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_link_libraries(maque_component_binding_test PRIVATE maque::runtime)
+    set_target_properties(maque_component_binding_test PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
+    add_test(NAME component_bindings COMMAND maque_component_binding_test)
+    maque_deploy_asan(maque_component_binding_test)
 endif()

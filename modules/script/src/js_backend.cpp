@@ -7,6 +7,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -33,7 +34,7 @@ const JSMallocFunctions kQjsMalloc = { qjs_calloc, qjs_malloc, qjs_free, qjs_rea
 #endif
 
 struct HostFn {
-    enum Kind { Num, Str, RetStr, Mixed, Multi, MultiRetStr, Value, Bytes } kind = Num;
+    enum Kind { Num, Str, RetStr, Mixed, Multi, MultiRetStr, Value, Bytes, Comp } kind = Num;
     bool is_str = false;                       /* Str：单字符串参数 */
     mq_script_num_fn    num = nullptr;
     mq_script_str_fn    str = nullptr;
@@ -42,6 +43,7 @@ struct HostFn {
     mq_script_multi_fn   multi = nullptr;      /* 通用：任意数值/字符串组合 + 值类型参数 */
     mq_script_multi_ret_str_fn multi_ret_str = nullptr;
     mq_script_bytes_fn bytes = nullptr;        /* bytes → Uint8Array（VM 复制后释放宿主结果） */
+    mq_script_comp_fn  comp = nullptr;         /* component → 带原生 getter/setter 的组件句柄对象 */
     const char* kinds = "";                    /* 逐参数 'n' / 's' / 'b' / '2'|'3'|'4'（值类型分量数） */
     int value_count = 0;                       /* Value：返回值分量数 */
     const char* value_names = "";              /* Value：返回值字段名（逗号分隔） */
@@ -67,6 +69,26 @@ struct JsVm : mq_script_vm {
     mq_script_module_read_fn    reader = nullptr;
     void*                       loader_user = nullptr;
     std::unordered_map<std::string, struct JsEsmModule*> esm_modules;
+    /* Schema 驱动的组件/结构体类绑定（原型按 type_id 懒建，零冷启动开销） */
+    JSClassID comp_class_id = 0;
+    JSClassID val_class_id = 0;
+    JSClassID enum_ns_class_id = 0;
+    JSValue   comp_base_proto = JS_UNDEFINED;
+    mq_script_comp_host comp_host{};
+    std::unordered_map<uint32_t, const mq_script_class_desc*> class_by_id;
+    std::unordered_map<uint32_t, const mq_script_enum_desc*>  enum_by_id;
+    std::map<std::string, std::map<std::string, const mq_script_enum_desc*>> enums_by_ns;
+    std::unordered_map<uint32_t, JSValue> comp_protos;
+    std::unordered_map<uint32_t, JSValue> enum_objs;
+    struct JsValueCtor {
+        const mq_script_value_ctor_desc* desc = nullptr;
+        JSAtom atoms[4] = { JS_ATOM_NULL, JS_ATOM_NULL, JS_ATOM_NULL, JS_ATOM_NULL };
+        JSValue proto = JS_UNDEFINED;
+    };
+    std::vector<JsValueCtor> value_ctors;
+    JSAtom atom_xyzw[4] = { JS_ATOM_NULL, JS_ATOM_NULL, JS_ATOM_NULL, JS_ATOM_NULL };
+    JSAtom atom_rgba[4] = { JS_ATOM_NULL, JS_ATOM_NULL, JS_ATOM_NULL, JS_ATOM_NULL };
+    JSAtom atom_rect[4] = { JS_ATOM_NULL, JS_ATOM_NULL, JS_ATOM_NULL, JS_ATOM_NULL };
 };
 
 struct JsModule : mq_script_module {
@@ -101,6 +123,29 @@ static JSValue js_math_random(JSContext* ctx, JSValueConst, int, JSValueConst*, 
 
 /* 值类型实参：接受 {x,y,z} / [x,y,z] / {r,g,b,a} / 连续 3 个数字。 */
 static int read_value_arg(JSContext* ctx, JSValueConst v, int count, double* out) {
+    /* 快路径：原生扁平 float 子结构句柄（如 tf.local.position / mat.base_color）直接拷贝分量 */
+    if (auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)))) {
+        if (vm->val_class_id != 0) {
+            if (auto* box = static_cast<ScriptValueBox*>(JS_GetOpaque(v, vm->val_class_id))) {
+                const int n = box->desc ? (int)box->desc->count : 0;
+                for (int c = 0; c < count && c < 4; ++c) out[c] = (c < n) ? box->v[c] : 0.0;
+                return 0;
+            }
+        }
+        if (vm->comp_class_id != 0) {
+            if (auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(v, vm->comp_class_id))) {
+                if (h->cls && h->cls->is_flat_float && h->cls->get_flat) {
+                    void* p = resolve_comp_handle(h, vm->comp_host);
+                    if (p) {
+                        double tmp[4] = { 0, 0, 0, 0 };
+                        h->cls->get_flat(p, tmp);
+                        for (int c = 0; c < count && c < 4; ++c) out[c] = tmp[c];
+                        return 0;
+                    }
+                }
+            }
+        }
+    }
     if (JS_IsObject(v)) {
         static const char* const kNames[4] = { "x", "y", "z", "w" };
         static const char* const kColors[4] = { "r", "g", "b", "a" };
@@ -225,6 +270,698 @@ static JSValue multi_trampoline(JSContext* ctx, JSValueConst, int argc, JSValueC
     if (h.kind == HostFn::MultiRetStr) return JS_NewString(ctx, sbuf.data());
     if (h.kind == HostFn::Value) return value_result(ctx, h, ret);
     return JS_NewFloat64(ctx, ret[0]);
+}
+
+/* ============================================================================
+ * Schema 驱动的组件 / 结构体原生对象绑定（QuickJS 原型 getter/setter）
+ * ==========================================================================*/
+
+static JSValue make_comp_handle_js(JSContext* ctx, JsVm* vm,
+                                   int32_t entity_id, uint32_t root_type_id,
+                                   uint32_t byte_offset, uint32_t type_id,
+                                   uint64_t epoch, void* ptr, uint32_t read_only = 0);
+static bool js_write_struct_from_val(JSContext* ctx, JsVm* vm, void* dst,
+                                     const mq_script_class_desc* cls, JSValueConst val,
+                                     int depth);
+static JSValue js_snapshot_struct(JSContext* ctx, JsVm* vm, const void* src,
+                                  const mq_script_class_desc* cls, int depth);
+
+static void js_comp_finalizer(JSRuntime* rt, JSValueConst val) {
+    JSClassID cid = JS_GetClassID(val);
+    auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(val, cid));
+    if (h) js_free_rt(rt, h);
+}
+
+static void js_val_finalizer(JSRuntime* rt, JSValueConst val) {
+    JSClassID cid = JS_GetClassID(val);
+    auto* box = static_cast<ScriptValueBox*>(JS_GetOpaque(val, cid));
+    if (box) js_free_rt(rt, box);
+}
+
+static JSValue js_val_prop_get(JSContext* ctx, JSValueConst this_val, int magic) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm || magic < 0 || magic >= 4) return JS_UNDEFINED;
+    auto* box = static_cast<ScriptValueBox*>(JS_GetOpaque(this_val, vm->val_class_id));
+    return box ? JS_NewFloat64(ctx, box->v[magic]) : JS_UNDEFINED;
+}
+
+static JSValue js_val_prop_set(JSContext* ctx, JSValueConst this_val, JSValueConst val, int magic) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm || magic < 0 || magic >= 4) return JS_UNDEFINED;
+    auto* box = static_cast<ScriptValueBox*>(JS_GetOpaque(this_val, vm->val_class_id));
+    if (!box) return JS_UNDEFINED;
+    double d = 0.0;
+    if (JS_ToFloat64(ctx, &d, val) == 0) box->v[magic] = d;
+    return JS_UNDEFINED;
+}
+
+static JSValue js_val_to_json(JSContext* ctx, JSValueConst this_val, int, JSValueConst*) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_NULL;
+    auto* box = static_cast<ScriptValueBox*>(JS_GetOpaque(this_val, vm->val_class_id));
+    if (!box || !box->desc) return JS_NULL;
+    JSValue out = JS_NewObject(ctx);
+    for (uint32_t i = 0; i < box->desc->count && i < 4; ++i) {
+        JS_SetPropertyStr(ctx, out, box->desc->fields[i], JS_NewFloat64(ctx, box->v[i]));
+    }
+    return out;
+}
+
+static JSValue js_val_to_string(JSContext* ctx, JSValueConst this_val, int, JSValueConst*) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_NewString(ctx, "[Value]");
+    auto* box = static_cast<ScriptValueBox*>(JS_GetOpaque(this_val, vm->val_class_id));
+    if (!box || !box->desc) return JS_NewString(ctx, "[Value]");
+    char buf[128];
+    if (box->desc->count == 2)
+        std::snprintf(buf, sizeof buf, "%s(%.4g, %.4g)", box->desc->name, box->v[0], box->v[1]);
+    else if (box->desc->count == 3)
+        std::snprintf(buf, sizeof buf, "%s(%.4g, %.4g, %.4g)", box->desc->name, box->v[0], box->v[1], box->v[2]);
+    else
+        std::snprintf(buf, sizeof buf, "%s(%.4g, %.4g, %.4g, %.4g)", box->desc->name, box->v[0], box->v[1], box->v[2], box->v[3]);
+    return JS_NewString(ctx, buf);
+}
+
+static JSValue js_comp_get_valid(JSContext* ctx, JSValueConst this_val) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_FALSE;
+    auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(this_val, vm->comp_class_id));
+    return JS_NewBool(ctx, h && resolve_comp_handle(h, vm->comp_host) != nullptr);
+}
+
+static JSValue js_comp_get_entity_id(JSContext* ctx, JSValueConst this_val) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_NewInt32(ctx, -1);
+    auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(this_val, vm->comp_class_id));
+    return JS_NewInt32(ctx, h ? h->entity_id : -1);
+}
+
+static JSValue js_comp_get_type_name(JSContext* ctx, JSValueConst this_val) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_NewString(ctx, "");
+    auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(this_val, vm->comp_class_id));
+    return JS_NewString(ctx, (h && h->cls && h->cls->name) ? h->cls->name : "");
+}
+
+static JSValue js_comp_to_string(JSContext* ctx, JSValueConst this_val, int, JSValueConst*) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_NewString(ctx, "[Component]");
+    auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(this_val, vm->comp_class_id));
+    char buf[160];
+    if (h && h->cls && h->cls->name) {
+        std::snprintf(buf, sizeof buf, "[Component %s #%d]", h->cls->name, (int)h->entity_id);
+    } else if (h) {
+        std::snprintf(buf, sizeof buf, "[Component #%d]", (int)h->entity_id);
+    } else {
+        std::snprintf(buf, sizeof buf, "[Component]");
+    }
+    return JS_NewString(ctx, buf);
+}
+
+/* 兼容历史脚本 `if (node_add_component(id, comp) <= 0)`：数值比较走 hint="number" → 1/0。 */
+static JSValue js_comp_value_of(JSContext* ctx, JSValueConst this_val, int, JSValueConst*) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_NewInt32(ctx, 0);
+    auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(this_val, vm->comp_class_id));
+    return JS_NewInt32(ctx, (h && resolve_comp_handle(h, vm->comp_host) != nullptr) ? 1 : 0);
+}
+
+static JSValue js_comp_to_primitive(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv) {
+    if (argc >= 1) {
+        const char* hint = JS_ToCString(ctx, argv[0]);
+        const bool is_num = hint && std::strcmp(hint, "number") == 0;
+        if (hint) JS_FreeCString(ctx, hint);
+        if (is_num) return js_comp_value_of(ctx, this_val, 0, nullptr);
+    }
+    return js_comp_to_string(ctx, this_val, 0, nullptr);
+}
+
+static JSValue js_read_prop_snapshot(JSContext* ctx, JsVm* vm, const void* obj,
+                                     const mq_script_prop_desc& prop, int depth) {
+    switch (prop.kind) {
+        case MQ_SCRIPT_PROP_NUM:
+        case MQ_SCRIPT_PROP_ENUM:
+            return prop.get_num ? JS_NewFloat64(ctx, prop.get_num(obj)) : JS_UNDEFINED;
+        case MQ_SCRIPT_PROP_BOOL:
+            return prop.get_bool ? JS_NewBool(ctx, prop.get_bool(obj) != 0) : JS_UNDEFINED;
+        case MQ_SCRIPT_PROP_STR: {
+            const char* s = prop.get_str ? prop.get_str(obj) : "";
+            return JS_NewString(ctx, s ? s : "");
+        }
+        case MQ_SCRIPT_PROP_STRUCT: {
+            const mq_script_class_desc* sub = prop.sub_class;
+            if (!sub) {
+                auto it = vm->class_by_id.find(prop.sub_type_id);
+                if (it != vm->class_by_id.end()) sub = it->second;
+            }
+            if (!sub) return JS_UNDEFINED;
+            return js_snapshot_struct(ctx, vm, static_cast<const uint8_t*>(obj) + prop.offset,
+                                      sub, depth + 1);
+        }
+        case MQ_SCRIPT_PROP_ARRAY_FIXED:
+        case MQ_SCRIPT_PROP_ARRAY_DYN: {
+            if (!prop.arr_len) return JS_NewArray(ctx);
+            const uint32_t len = prop.arr_len(obj);
+            JSValue arr = JS_NewArray(ctx);
+            if (JS_IsException(arr)) return arr;
+            if (prop.elem_kind == MQ_SCRIPT_ELEM_NUM && prop.arr_get_num) {
+                for (uint32_t i = 0; i < len; ++i)
+                    JS_SetPropertyUint32(ctx, arr, i, JS_NewFloat64(ctx, prop.arr_get_num(obj, i)));
+            } else if (prop.elem_kind == MQ_SCRIPT_ELEM_STR && prop.arr_get_str) {
+                for (uint32_t i = 0; i < len; ++i) {
+                    const char* s = prop.arr_get_str(obj, i);
+                    JS_SetPropertyUint32(ctx, arr, i, JS_NewString(ctx, s ? s : ""));
+                }
+            } else if (prop.elem_kind == MQ_SCRIPT_ELEM_STRUCT && prop.arr_elem) {
+                const mq_script_class_desc* sub = prop.sub_class;
+                if (!sub) {
+                    auto it = vm->class_by_id.find(prop.sub_type_id);
+                    if (it != vm->class_by_id.end()) sub = it->second;
+                }
+                if (sub) {
+                    for (uint32_t i = 0; i < len; ++i) {
+                        const void* ep = prop.arr_elem(obj, i);
+                        JSValue ev = ep ? js_snapshot_struct(ctx, vm, ep, sub, depth + 1) : JS_NULL;
+                        JS_SetPropertyUint32(ctx, arr, i, ev);
+                    }
+                }
+            }
+            return arr;
+        }
+        default:
+            return JS_UNDEFINED;
+    }
+}
+
+static JSValue js_snapshot_struct(JSContext* ctx, JsVm* vm, const void* src,
+                                  const mq_script_class_desc* cls, int depth) {
+    if (!src || !cls || depth > 6) return JS_NULL;
+    JSValue out = JS_NewObject(ctx);
+    if (JS_IsException(out)) return out;
+    for (uint32_t i = 0; i < cls->prop_count; ++i) {
+        JSValue v = js_read_prop_snapshot(ctx, vm, src, cls->props[i], depth);
+        JS_SetPropertyStr(ctx, out, cls->props[i].name, v);
+    }
+    return out;
+}
+
+static JSValue js_comp_to_json(JSContext* ctx, JSValueConst this_val, int, JSValueConst*) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_NULL;
+    auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(this_val, vm->comp_class_id));
+    if (!h || !h->cls) return JS_NULL;
+    void* p = resolve_comp_handle(h, vm->comp_host);
+    if (!p) return JS_NULL;
+    return js_snapshot_struct(ctx, vm, p, h->cls, 0);
+}
+
+static bool js_write_prop_val(JSContext* ctx, JsVm* vm, void* obj,
+                              const mq_script_prop_desc& prop, JSValueConst val,
+                              ScriptCompHandle* root_h, int depth) {
+    if (prop.flags & 2u) return false; /* readonly */
+    switch (prop.kind) {
+        case MQ_SCRIPT_PROP_NUM: {
+            if (!prop.set_num) return false;
+            double d = 0.0;
+            if (JS_ToFloat64(ctx, &d, val) != 0) return false;
+            prop.set_num(obj, d);
+            return true;
+        }
+        case MQ_SCRIPT_PROP_BOOL: {
+            if (!prop.set_bool) return false;
+            const int b = JS_ToBool(ctx, val);
+            if (b < 0) return false;
+            prop.set_bool(obj, b ? 1 : 0);
+            return true;
+        }
+        case MQ_SCRIPT_PROP_ENUM: {
+            if (!prop.set_num) return false;
+            if (JS_IsString(val)) {
+                const char* s = JS_ToCString(ctx, val);
+                double ev = 0.0;
+                bool ok = false;
+                if (s) {
+                    const mq_script_enum_desc* ed = prop.enum_desc;
+                    if (!ed) {
+                        auto it = vm->enum_by_id.find(prop.sub_type_id);
+                        if (it != vm->enum_by_id.end()) ed = it->second;
+                    }
+                    if (ed) ok = lookup_enum_by_name(ed, s, &ev);
+                    JS_FreeCString(ctx, s);
+                }
+                if (ok) prop.set_num(obj, ev);
+                return ok;
+            }
+            double d = 0.0;
+            if (JS_ToFloat64(ctx, &d, val) != 0) return false;
+            prop.set_num(obj, d);
+            return true;
+        }
+        case MQ_SCRIPT_PROP_STR: {
+            if (!prop.set_str) return false;
+            const char* s = JS_IsUndefined(val) || JS_IsNull(val) ? nullptr : JS_ToCString(ctx, val);
+            const char* text = s ? s : "";
+            prop.set_str(obj, text);
+            if (root_h && root_h->byte_offset == 0 && vm->comp_host.on_str_set) {
+                vm->comp_host.on_str_set(vm->comp_host.user, root_h->entity_id,
+                                         root_h->root_type_id, prop.name, text);
+            }
+            if (s) JS_FreeCString(ctx, s);
+            return true;
+        }
+        case MQ_SCRIPT_PROP_STRUCT: {
+            const mq_script_class_desc* sub = prop.sub_class;
+            if (!sub) {
+                auto it = vm->class_by_id.find(prop.sub_type_id);
+                if (it != vm->class_by_id.end()) sub = it->second;
+            }
+            if (!sub) return false;
+            return js_write_struct_from_val(ctx, vm, static_cast<uint8_t*>(obj) + prop.offset,
+                                            sub, val, depth + 1);
+        }
+        case MQ_SCRIPT_PROP_ARRAY_FIXED:
+        case MQ_SCRIPT_PROP_ARRAY_DYN: {
+            if (!JS_IsObject(val)) return false;
+            int64_t len64 = 0;
+            if (JS_GetLength(ctx, val, &len64) != 0 || len64 < 0) return false;
+            uint32_t n = static_cast<uint32_t>(len64);
+            if (prop.kind == MQ_SCRIPT_PROP_ARRAY_DYN) {
+                if (!prop.arr_resize) return false;
+                prop.arr_resize(obj, n);
+            } else {
+                if (n > prop.count) n = prop.count;
+            }
+            if (prop.elem_kind == MQ_SCRIPT_ELEM_NUM && prop.arr_set_num) {
+                for (uint32_t i = 0; i < n; ++i) {
+                    JSValue ev = JS_GetPropertyUint32(ctx, val, i);
+                    double d = 0.0;
+                    if (JS_ToFloat64(ctx, &d, ev) == 0) prop.arr_set_num(obj, i, d);
+                    JS_FreeValue(ctx, ev);
+                }
+                return true;
+            }
+            if (prop.elem_kind == MQ_SCRIPT_ELEM_STR && prop.arr_set_str) {
+                for (uint32_t i = 0; i < n; ++i) {
+                    JSValue ev = JS_GetPropertyUint32(ctx, val, i);
+                    const char* s = JS_ToCString(ctx, ev);
+                    prop.arr_set_str(obj, i, s ? s : "");
+                    if (s) JS_FreeCString(ctx, s);
+                    JS_FreeValue(ctx, ev);
+                }
+                return true;
+            }
+            if (prop.elem_kind == MQ_SCRIPT_ELEM_STRUCT && prop.arr_elem_mut) {
+                const mq_script_class_desc* sub = prop.sub_class;
+                if (!sub) {
+                    auto it = vm->class_by_id.find(prop.sub_type_id);
+                    if (it != vm->class_by_id.end()) sub = it->second;
+                }
+                if (!sub) return false;
+                for (uint32_t i = 0; i < n; ++i) {
+                    void* ep = prop.arr_elem_mut(obj, i);
+                    if (!ep) continue;
+                    JSValue ev = JS_GetPropertyUint32(ctx, val, i);
+                    js_write_struct_from_val(ctx, vm, ep, sub, ev, depth + 1);
+                    JS_FreeValue(ctx, ev);
+                }
+                return true;
+            }
+            return false;
+        }
+        default:
+            return false;
+    }
+}
+
+static bool js_write_struct_from_val(JSContext* ctx, JsVm* vm, void* dst,
+                                     const mq_script_class_desc* cls, JSValueConst val,
+                                     int depth) {
+    if (!dst || !cls || depth > 8) return false;
+    /* 极速路径 0：RHS 是 vec2/vec3/vec4/color/rgba/quat/rect 原生值箱（零属性查询） */
+    if (cls->is_flat_float && cls->set_flat && vm->val_class_id != 0) {
+        if (auto* box = static_cast<ScriptValueBox*>(JS_GetOpaque(val, vm->val_class_id))) {
+            if (box->desc && box->desc->type_id == cls->type_id) {
+                cls->set_flat(dst, box->v);
+                return true;
+            }
+            double vals[4] = { cls->flat_defaults[0], cls->flat_defaults[1],
+                               cls->flat_defaults[2], cls->flat_defaults[3] };
+            const uint32_t sn = box->desc ? box->desc->count : 0u;
+            const uint32_t n = sn < cls->prop_count ? sn : cls->prop_count;
+            for (uint32_t i = 0; i < n && i < 4; ++i) vals[i] = box->v[i];
+            cls->set_flat(dst, vals);
+            return true;
+        }
+    }
+    /* 快路径 1：RHS 为原生句柄 */
+    if (auto* src_h = static_cast<ScriptCompHandle*>(JS_GetOpaque(val, vm->comp_class_id))) {
+        if (src_h->cls == cls) {
+            void* src_p = resolve_comp_handle(src_h, vm->comp_host);
+            if (src_p && cls->copy_assign) { cls->copy_assign(dst, src_p); return true; }
+            return false;
+        }
+        if (cls->is_flat_float && src_h->cls && src_h->cls->is_flat_float &&
+            cls->set_flat && src_h->cls->get_flat) {
+            void* src_p = resolve_comp_handle(src_h, vm->comp_host);
+            if (!src_p) return false;
+            double vals[4] = { cls->flat_defaults[0], cls->flat_defaults[1],
+                               cls->flat_defaults[2], cls->flat_defaults[3] };
+            double sv[4] = { 0, 0, 0, 0 };
+            src_h->cls->get_flat(src_p, sv);
+            const uint32_t n = src_h->cls->prop_count < cls->prop_count ? src_h->cls->prop_count : cls->prop_count;
+            for (uint32_t i = 0; i < n && i < 4; ++i) vals[i] = sv[i];
+            cls->set_flat(dst, vals);
+            return true;
+        }
+    }
+    if (!JS_IsObject(val)) return false;
+    /* 快路径 2：扁平 float POD（Vec2/3/4, Color, Rgba, Quat, Rect）用缓存 JSAtom 直读 */
+    if (cls->is_flat_float && cls->set_flat) {
+        double vals[4] = { cls->flat_defaults[0], cls->flat_defaults[1],
+                           cls->flat_defaults[2], cls->flat_defaults[3] };
+        const uint32_t n = cls->prop_count <= 4 ? cls->prop_count : 4;
+        const bool is_arr = JS_IsArray(val);
+        for (uint32_t i = 0; i < n; ++i) {
+            JSValue p = JS_UNDEFINED;
+            if (is_arr) {
+                p = JS_GetPropertyUint32(ctx, val, i);
+            } else {
+                const char* fname = cls->props[i].name;
+                JSAtom primary = JS_ATOM_NULL;
+                if (fname[0] == 'x' && fname[1] == '\0') primary = vm->atom_xyzw[0];
+                else if (fname[0] == 'y' && fname[1] == '\0') primary = vm->atom_xyzw[1];
+                else if (fname[0] == 'z' && fname[1] == '\0') primary = vm->atom_xyzw[2];
+                else if (fname[0] == 'w' && fname[1] == '\0') primary = vm->atom_xyzw[3];
+                else if (fname[0] == 'r' && fname[1] == '\0') primary = vm->atom_rgba[0];
+                else if (fname[0] == 'g' && fname[1] == '\0') primary = vm->atom_rgba[1];
+                else if (fname[0] == 'b' && fname[1] == '\0') primary = vm->atom_rgba[2];
+                else if (fname[0] == 'a' && fname[1] == '\0') primary = vm->atom_rgba[3];
+                else if (std::strcmp(fname, "width") == 0) primary = vm->atom_rect[2];
+                else if (std::strcmp(fname, "height") == 0) primary = vm->atom_rect[3];
+                if (primary != JS_ATOM_NULL) p = JS_GetProperty(ctx, val, primary);
+                else p = JS_GetPropertyStr(ctx, val, fname);
+                if (JS_IsUndefined(p)) {
+                    JS_FreeValue(ctx, p);
+                    p = JS_GetPropertyUint32(ctx, val, i);
+                }
+                if (JS_IsUndefined(p)) {
+                    JS_FreeValue(ctx, p);
+                    JSAtom alt = (primary == vm->atom_rgba[i]) ? vm->atom_xyzw[i] : vm->atom_rgba[i];
+                    if (alt != JS_ATOM_NULL) p = JS_GetProperty(ctx, val, alt);
+                }
+            }
+            if (!JS_IsUndefined(p) && !JS_IsNull(p)) {
+                double d = 0.0;
+                if (JS_ToFloat64(ctx, &d, p) == 0) vals[i] = d;
+            }
+            JS_FreeValue(ctx, p);
+        }
+        cls->set_flat(dst, vals);
+        return true;
+    }
+    /* 通用嵌套结构体：先置默认值，再按存在的字段递归写入 */
+    if (cls->assign_default) cls->assign_default(dst);
+    for (uint32_t i = 0; i < cls->prop_count; ++i) {
+        const mq_script_prop_desc& prop = cls->props[i];
+        if (prop.flags & 2u) continue;
+        JSValue fv = JS_GetPropertyStr(ctx, val, prop.name);
+        if (!JS_IsUndefined(fv)) {
+            js_write_prop_val(ctx, vm, dst, prop, fv, nullptr, depth + 1);
+        }
+        JS_FreeValue(ctx, fv);
+    }
+    return true;
+}
+
+static JSValue js_comp_prop_get(JSContext* ctx, JSValueConst this_val, int magic) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_UNDEFINED;
+    auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(this_val, vm->comp_class_id));
+    if (!h || !h->cls || magic < 0 || (uint32_t)magic >= h->cls->prop_count) return JS_UNDEFINED;
+    void* obj = resolve_comp_handle(h, vm->comp_host);
+    if (!obj) return JS_UNDEFINED;
+    const mq_script_prop_desc& prop = h->cls->props[(uint32_t)magic];
+    if (prop.kind == MQ_SCRIPT_PROP_STRUCT) {
+        return make_comp_handle_js(ctx, vm, h->entity_id, h->root_type_id,
+                                   h->byte_offset + prop.offset, prop.sub_type_id,
+                                   h->cached_epoch, static_cast<uint8_t*>(obj) + prop.offset,
+                                   (h->read_only || (prop.flags & 2u)) ? 1u : 0u);
+    }
+    return js_read_prop_snapshot(ctx, vm, obj, prop, 0);
+}
+
+static JSValue js_comp_prop_set(JSContext* ctx, JSValueConst this_val, JSValueConst val, int magic) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return JS_UNDEFINED;
+    auto* h = static_cast<ScriptCompHandle*>(JS_GetOpaque(this_val, vm->comp_class_id));
+    if (!h || !h->cls || magic < 0 || (uint32_t)magic >= h->cls->prop_count) return JS_UNDEFINED;
+    if (h->read_only) return JS_ThrowTypeError(ctx, "cannot modify read-only struct property");
+    void* obj = resolve_comp_handle(h, vm->comp_host);
+    if (!obj) return JS_UNDEFINED;
+    const mq_script_prop_desc& prop = h->cls->props[(uint32_t)magic];
+    (void)js_write_prop_val(ctx, vm, obj, prop, val, h, 0);
+    return JS_UNDEFINED;
+}
+
+static void ensure_comp_base_proto(JSContext* ctx, JsVm* vm) {
+    if (!JS_IsUndefined(vm->comp_base_proto)) return;
+    JSValue base = JS_NewObject(ctx);
+    {
+        JSCFunctionType g{};
+        g.getter = js_comp_get_valid;
+        JSAtom a = JS_NewAtom(ctx, "valid");
+        JS_DefinePropertyGetSet(ctx, base, a,
+                                JS_NewCFunction2(ctx, g.generic, "valid", 0, JS_CFUNC_getter, 0),
+                                JS_UNDEFINED, JS_PROP_CONFIGURABLE);
+        JS_FreeAtom(ctx, a);
+    }
+    {
+        JSCFunctionType g{};
+        g.getter = js_comp_get_entity_id;
+        JSAtom a = JS_NewAtom(ctx, "entity_id");
+        JS_DefinePropertyGetSet(ctx, base, a,
+                                JS_NewCFunction2(ctx, g.generic, "entity_id", 0, JS_CFUNC_getter, 0),
+                                JS_UNDEFINED, JS_PROP_CONFIGURABLE);
+        JS_FreeAtom(ctx, a);
+    }
+    {
+        JSCFunctionType g{};
+        g.getter = js_comp_get_type_name;
+        JSAtom a = JS_NewAtom(ctx, "type_name");
+        JS_DefinePropertyGetSet(ctx, base, a,
+                                JS_NewCFunction2(ctx, g.generic, "type_name", 0, JS_CFUNC_getter, 0),
+                                JS_UNDEFINED, JS_PROP_CONFIGURABLE);
+        JS_FreeAtom(ctx, a);
+    }
+    JS_DefinePropertyValueStr(ctx, base, "toString",
+                              JS_NewCFunction(ctx, js_comp_to_string, "toString", 0),
+                              JS_PROP_CONFIGURABLE | JS_PROP_WRITABLE);
+    JS_DefinePropertyValueStr(ctx, base, "valueOf",
+                              JS_NewCFunction(ctx, js_comp_value_of, "valueOf", 0),
+                              JS_PROP_CONFIGURABLE | JS_PROP_WRITABLE);
+    JS_DefinePropertyValueStr(ctx, base, "toJSON",
+                              JS_NewCFunction(ctx, js_comp_to_json, "toJSON", 0),
+                              JS_PROP_CONFIGURABLE | JS_PROP_WRITABLE);
+    JSValue global = JS_GetGlobalObject(ctx);
+    JSValue sym_ctor = JS_GetPropertyStr(ctx, global, "Symbol");
+    JSValue sym_tp = JS_GetPropertyStr(ctx, sym_ctor, "toPrimitive");
+    if (JS_IsSymbol(sym_tp)) {
+        JSAtom tp_atom = JS_ValueToAtom(ctx, sym_tp);
+        JS_DefinePropertyValue(ctx, base, tp_atom,
+                               JS_NewCFunction(ctx, js_comp_to_primitive, "[Symbol.toPrimitive]", 1),
+                               JS_PROP_CONFIGURABLE);
+        JS_FreeAtom(ctx, tp_atom);
+    }
+    JS_FreeValue(ctx, sym_tp);
+    JS_FreeValue(ctx, sym_ctor);
+    JS_FreeValue(ctx, global);
+    vm->comp_base_proto = base;
+}
+
+static JSValue get_or_create_comp_proto(JSContext* ctx, JsVm* vm, uint32_t type_id) {
+    auto pit = vm->comp_protos.find(type_id);
+    if (pit != vm->comp_protos.end()) return pit->second;
+    ensure_comp_base_proto(ctx, vm);
+    JSValue proto = JS_NewObjectProto(ctx, vm->comp_base_proto);
+    if (JS_IsException(proto)) return proto;
+    auto cit = vm->class_by_id.find(type_id);
+    if (cit != vm->class_by_id.end() && cit->second) {
+        const mq_script_class_desc* cls = cit->second;
+        for (uint32_t i = 0; i < cls->prop_count; ++i) {
+            const mq_script_prop_desc& prop = cls->props[i];
+            const bool writable = (prop.flags & 2u) == 0u;
+            JSCFunctionType gft{}, sft{};
+            gft.getter_magic = js_comp_prop_get;
+            sft.setter_magic = js_comp_prop_set;
+            JSValue getter = JS_NewCFunction2(ctx, gft.generic, prop.name, 0, JS_CFUNC_getter_magic, (int)i);
+            JSValue setter = writable
+                ? JS_NewCFunction2(ctx, sft.generic, prop.name, 1, JS_CFUNC_setter_magic, (int)i)
+                : JS_UNDEFINED;
+            JSAtom atom = JS_NewAtom(ctx, prop.name);
+            JS_DefinePropertyGetSet(ctx, proto, atom, getter, setter,
+                                    JS_PROP_CONFIGURABLE | JS_PROP_ENUMERABLE);
+            JS_FreeAtom(ctx, atom);
+        }
+    }
+    vm->comp_protos[type_id] = proto;
+    return proto;
+}
+
+static JSValue make_comp_handle_js(JSContext* ctx, JsVm* vm,
+                                   int32_t entity_id, uint32_t root_type_id,
+                                   uint32_t byte_offset, uint32_t type_id,
+                                   uint64_t epoch, void* ptr, uint32_t read_only) {
+    if (vm->comp_class_id == 0) {
+        JS_NewClassID(vm->rt, &vm->comp_class_id);
+        JSClassDef def{};
+        def.class_name = "MaqueComponent";
+        def.finalizer = js_comp_finalizer;
+        JS_NewClass(vm->rt, vm->comp_class_id, &def);
+    }
+    JSValue proto = get_or_create_comp_proto(ctx, vm, type_id);
+    if (JS_IsException(proto)) return JS_EXCEPTION;
+    JSValue obj = JS_NewObjectProtoClass(ctx, proto, vm->comp_class_id);
+    if (JS_IsException(obj)) return JS_EXCEPTION;
+    auto* h = static_cast<ScriptCompHandle*>(js_malloc(ctx, sizeof(ScriptCompHandle)));
+    if (!h) { JS_FreeValue(ctx, obj); return JS_ThrowOutOfMemory(ctx); }
+    h->entity_id = entity_id;
+    h->root_type_id = root_type_id;
+    h->byte_offset = byte_offset;
+    h->read_only = read_only;
+    auto it = vm->class_by_id.find(type_id);
+    h->cls = (it != vm->class_by_id.end()) ? it->second : nullptr;
+    h->cached_epoch = epoch;
+    h->cached_ptr = ptr;
+    JS_SetOpaque(obj, h);
+    return obj;
+}
+
+static JSValue comp_trampoline(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv, int magic) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm || magic < 0 || magic >= (int)vm->fns.size()) return JS_NULL;
+    HostFn& h = vm->fns[(size_t)magic];
+    double nums[16] = { 0 };
+    const char* strs[16] = { nullptr };
+    bool str_owned[16] = { false };
+    int nnum = 0, nstr = 0;
+    if (marshal_args(ctx, h, argc, argv, nums, &nnum, strs, str_owned, &nstr) != 0) {
+        for (int i = 0; i < nstr; ++i) if (str_owned[i] && strs[i]) JS_FreeCString(ctx, strs[i]);
+        return JS_ThrowTypeError(ctx, "not enough arguments");
+    }
+    mq_script_comp_ref ref{ -1, 0u, 0ull, nullptr };
+    const int rc = h.comp ? h.comp(h.user, nnum, nums, nstr, strs, &ref) : 1;
+    for (int i = 0; i < nstr; ++i) if (str_owned[i] && strs[i]) JS_FreeCString(ctx, strs[i]);
+    if (rc != 0) return JS_EXCEPTION;
+    if (ref.entity_id < 0 || ref.type_id == 0) return JS_NULL;
+    return make_comp_handle_js(ctx, vm, ref.entity_id, ref.type_id, 0u, ref.type_id, ref.epoch, ref.ptr);
+}
+
+/* 值类型构造器：vec2/vec3/vec4/color/rgba/quat/rect（用缓存 JSAtom 零哈希构造对象）。 */
+static JSValue js_value_ctor(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv, int magic) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm || magic < 0 || magic >= (int)vm->value_ctors.size()) return JS_UNDEFINED;
+    auto& vc = vm->value_ctors[(size_t)magic];
+    if (!vc.desc) return JS_UNDEFINED;
+    if (vm->val_class_id == 0) {
+        JS_NewClassID(vm->rt, &vm->val_class_id);
+        JSClassDef def{};
+        def.class_name = "MaqueValue";
+        def.finalizer = js_val_finalizer;
+        JS_NewClass(vm->rt, vm->val_class_id, &def);
+    }
+    if (JS_IsUndefined(vc.proto)) {
+        JSValue p = JS_NewObject(ctx);
+        for (uint32_t i = 0; i < vc.desc->count && i < 4; ++i) {
+            JSCFunctionType gft{}, sft{};
+            gft.getter_magic = js_val_prop_get;
+            sft.setter_magic = js_val_prop_set;
+            JSValue g = JS_NewCFunction2(ctx, gft.generic, vc.desc->fields[i], 0, JS_CFUNC_getter_magic, (int)i);
+            JSValue s = JS_NewCFunction2(ctx, sft.generic, vc.desc->fields[i], 1, JS_CFUNC_setter_magic, (int)i);
+            JS_DefinePropertyGetSet(ctx, p, vc.atoms[i], g, s, JS_PROP_CONFIGURABLE | JS_PROP_ENUMERABLE);
+        }
+        JS_DefinePropertyValueStr(ctx, p, "toJSON", JS_NewCFunction(ctx, js_val_to_json, "toJSON", 0),
+                                  JS_PROP_CONFIGURABLE | JS_PROP_WRITABLE);
+        JS_DefinePropertyValueStr(ctx, p, "toString", JS_NewCFunction(ctx, js_val_to_string, "toString", 0),
+                                  JS_PROP_CONFIGURABLE | JS_PROP_WRITABLE);
+        vc.proto = p;
+    }
+    JSValue obj = JS_NewObjectProtoClass(ctx, vc.proto, vm->val_class_id);
+    if (JS_IsException(obj)) return obj;
+    auto* box = static_cast<ScriptValueBox*>(js_malloc(ctx, sizeof(ScriptValueBox)));
+    if (!box) { JS_FreeValue(ctx, obj); return JS_ThrowOutOfMemory(ctx); }
+    box->desc = vc.desc;
+    for (uint32_t i = 0; i < vc.desc->count && i < 4; ++i) {
+        double d = vc.desc->defaults[i];
+        if ((int)i < argc && !JS_IsUndefined(argv[i]) && !JS_IsNull(argv[i])) {
+            JS_ToFloat64(ctx, &d, argv[i]);
+        }
+        box->v[i] = d;
+    }
+    JS_SetOpaque(obj, box);
+    return obj;
+}
+
+/* 懒加载枚举命名空间对象（render.MeshGeometry.Cube 等；冷启动仅 10 个空壳对象）。 */
+static int js_enum_ns_get_own_property(JSContext* ctx, JSPropertyDescriptor* desc,
+                                       JSValueConst obj, JSAtom prop) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    if (!vm) return 0;
+    const char* ns = static_cast<const char*>(JS_GetOpaque(obj, vm->enum_ns_class_id));
+    if (!ns) return 0;
+    const char* key = JS_AtomToCString(ctx, prop);
+    if (!key) return -1;
+    const mq_script_enum_desc* ed = nullptr;
+    auto nit = vm->enums_by_ns.find(ns);
+    if (nit != vm->enums_by_ns.end()) {
+        auto eit = nit->second.find(key);
+        if (eit != nit->second.end()) ed = eit->second;
+    }
+    JS_FreeCString(ctx, key);
+    if (!ed) return 0;
+    if (desc) {
+        JSValue ev = JS_UNDEFINED;
+        auto cit = vm->enum_objs.find(ed->type_id);
+        if (cit != vm->enum_objs.end()) {
+            ev = JS_DupValue(ctx, cit->second);
+        } else {
+            ev = JS_NewObject(ctx);
+            for (uint32_t i = 0; i < ed->value_count; ++i) {
+                JS_DefinePropertyValueStr(ctx, ev, ed->values[i].name,
+                                          JS_NewInt64(ctx, ed->values[i].value),
+                                          JS_PROP_ENUMERABLE);
+            }
+            vm->enum_objs[ed->type_id] = JS_DupValue(ctx, ev);
+        }
+        desc->flags = JS_PROP_ENUMERABLE | JS_PROP_CONFIGURABLE;
+        desc->value = ev;
+        desc->getter = JS_UNDEFINED;
+        desc->setter = JS_UNDEFINED;
+    }
+    return 1;
+}
+
+static int js_enum_ns_get_own_property_names(JSContext* ctx, JSPropertyEnum** ptab,
+                                             uint32_t* plen, JSValueConst obj) {
+    auto* vm = S(static_cast<mq_script_vm*>(JS_GetContextOpaque(ctx)));
+    *ptab = nullptr; *plen = 0;
+    if (!vm) return 0;
+    const char* ns = static_cast<const char*>(JS_GetOpaque(obj, vm->enum_ns_class_id));
+    if (!ns) return 0;
+    auto nit = vm->enums_by_ns.find(ns);
+    if (nit == vm->enums_by_ns.end() || nit->second.empty()) return 0;
+    const uint32_t n = static_cast<uint32_t>(nit->second.size());
+    auto* tab = static_cast<JSPropertyEnum*>(js_malloc(ctx, sizeof(JSPropertyEnum) * n));
+    if (!tab) return -1;
+    uint32_t idx = 0;
+    for (const auto& [name, ed] : nit->second) {
+        (void)ed;
+        tab[idx].is_enumerable = true;
+        tab[idx].atom = JS_NewAtom(ctx, name.c_str());
+        ++idx;
+    }
+    *ptab = tab;
+    *plen = idx;
+    return 0;
 }
 
 static JSValue bytes_trampoline(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv, int magic) {
@@ -386,6 +1123,15 @@ mq_script_vm* vm_create(void) {
     if (!S(vm)->ctx) { JS_FreeRuntime(S(vm)->rt); delete vm; return nullptr; }
     JS_SetContextOpaque(S(vm)->ctx, vm);
     JS_SetModuleLoaderFunc(S(vm)->rt, js_module_normalize_cb, js_module_load_cb, vm);
+    /* 预驻留扁平向量/颜色/矩形字段原子，组件 setter 零字符串哈希 */
+    static const char* const kXyzw[4] = { "x", "y", "z", "w" };
+    static const char* const kRgba[4] = { "r", "g", "b", "a" };
+    static const char* const kRect[4] = { "x", "y", "width", "height" };
+    for (int i = 0; i < 4; ++i) {
+        vm->atom_xyzw[i] = JS_NewAtom(vm->ctx, kXyzw[i]);
+        vm->atom_rgba[i] = JS_NewAtom(vm->ctx, kRgba[i]);
+        vm->atom_rect[i] = JS_NewAtom(vm->ctx, kRect[i]);
+    }
     return vm;
 }
 
@@ -394,6 +1140,28 @@ void vm_destroy(mq_script_vm* vm) {
     JsVm* self = S(vm);
     for (auto* p : self->kinds_store) delete p;
     self->kinds_store.clear();
+    if (self->ctx) {
+        for (auto& [tid, proto] : self->comp_protos) { (void)tid; JS_FreeValue(self->ctx, proto); }
+        self->comp_protos.clear();
+        for (auto& [tid, ev] : self->enum_objs) { (void)tid; JS_FreeValue(self->ctx, ev); }
+        self->enum_objs.clear();
+        if (!JS_IsUndefined(self->comp_base_proto)) {
+            JS_FreeValue(self->ctx, self->comp_base_proto);
+            self->comp_base_proto = JS_UNDEFINED;
+        }
+        for (auto& vc : self->value_ctors) {
+            if (!JS_IsUndefined(vc.proto)) JS_FreeValue(self->ctx, vc.proto);
+            for (int i = 0; i < 4; ++i) {
+                if (vc.atoms[i] != JS_ATOM_NULL) JS_FreeAtom(self->ctx, vc.atoms[i]);
+            }
+        }
+        self->value_ctors.clear();
+        for (int i = 0; i < 4; ++i) {
+            if (self->atom_xyzw[i] != JS_ATOM_NULL) JS_FreeAtom(self->ctx, self->atom_xyzw[i]);
+            if (self->atom_rgba[i] != JS_ATOM_NULL) JS_FreeAtom(self->ctx, self->atom_rgba[i]);
+            if (self->atom_rect[i] != JS_ATOM_NULL) JS_FreeAtom(self->ctx, self->atom_rect[i]);
+        }
+    }
     for (auto& [key, m] : self->esm_modules) {
         (void)key;
         if (self->ctx && m) {
@@ -410,7 +1178,8 @@ void vm_destroy(mq_script_vm* vm) {
 
 /* 支持 "ns.fn" 形式：在全局上创建/复用命名空间对象后挂函数。 */
 static int register_common(mq_script_vm* vm, const char* name, int magic, int trampoline = 0) {
-    JSCFunctionMagic* call = trampoline == 2 ? bytes_trampoline
+    JSCFunctionMagic* call = trampoline == 3 ? comp_trampoline
+                          : trampoline == 2 ? bytes_trampoline
                           : trampoline == 1 ? multi_trampoline : host_trampoline;
     JSValue fn = JS_NewCFunctionMagic(S(vm)->ctx, call, name,
                                       trampoline ? 8 : 4, JS_CFUNC_generic_magic, magic);
@@ -490,6 +1259,114 @@ int register_bytes(mq_script_vm* vm, const char* name, const char* kinds,
     HostFn h; h.kind = HostFn::Bytes; h.bytes = fn; h.user = user; h.kinds = intern_kinds(vm, kinds);
     S(vm)->fns.push_back(h);
     return register_common(vm, name, (int)S(vm)->fns.size() - 1, 2);
+}
+
+int register_comp(mq_script_vm* vm, const char* name, const char* kinds,
+                  mq_script_comp_fn fn, void* user) {
+    if (!vm || !name || !fn) return 1;
+    HostFn h; h.kind = HostFn::Comp; h.comp = fn; h.user = user; h.kinds = intern_kinds(vm, kinds);
+    S(vm)->fns.push_back(h);
+    return register_common(vm, name, (int)S(vm)->fns.size() - 1, 3);
+}
+
+int set_classes(mq_script_vm* vm,
+                const mq_script_class_desc* const* classes, uint32_t class_count,
+                const mq_script_enum_desc* const* enums, uint32_t enum_count,
+                const mq_script_value_ctor_desc* ctors, uint32_t ctor_count,
+                const mq_script_comp_host* host) {
+    if (!vm) return 1;
+    JsVm* v = S(vm);
+    JSContext* ctx = v->ctx;
+    for (auto& [tid, proto] : v->comp_protos) { (void)tid; JS_FreeValue(ctx, proto); }
+    v->comp_protos.clear();
+    for (auto& [tid, ev] : v->enum_objs) { (void)tid; JS_FreeValue(ctx, ev); }
+    v->enum_objs.clear();
+    v->class_by_id.clear();
+    v->enum_by_id.clear();
+    v->enums_by_ns.clear();
+    if (host) v->comp_host = *host;
+    else v->comp_host = mq_script_comp_host{};
+    for (uint32_t i = 0; i < class_count; ++i) {
+        if (classes && classes[i]) v->class_by_id[classes[i]->type_id] = classes[i];
+    }
+    for (uint32_t i = 0; i < enum_count; ++i) {
+        if (enums && enums[i]) {
+            v->enum_by_id[enums[i]->type_id] = enums[i];
+            if (enums[i]->ns && enums[i]->name) {
+                v->enums_by_ns[enums[i]->ns][enums[i]->name] = enums[i];
+            }
+        }
+    }
+    /* 注册懒加载枚举命名空间对象（每个命名空间仅 1 个壳对象，首次访问才建枚举表） */
+    if (!v->enums_by_ns.empty()) {
+        if (v->enum_ns_class_id == 0) {
+            static JSClassExoticMethods kEnumNsExotic = {};
+            kEnumNsExotic.get_own_property = js_enum_ns_get_own_property;
+            kEnumNsExotic.get_own_property_names = js_enum_ns_get_own_property_names;
+            JSClassDef def{};
+            def.class_name = "MaqueEnumNamespace";
+            def.exotic = &kEnumNsExotic;
+            JS_NewClassID(v->rt, &v->enum_ns_class_id);
+            JS_NewClass(v->rt, v->enum_ns_class_id, &def);
+        }
+        JSValue global = JS_GetGlobalObject(ctx);
+        for (const auto& [ns, map] : v->enums_by_ns) {
+            if (map.empty()) continue;
+            const char* static_ns = map.begin()->second->ns;
+            JSValue existing = JS_GetPropertyStr(ctx, global, ns.c_str());
+            if (JS_IsUndefined(existing)) {
+                JSValue ns_obj = JS_NewObjectClass(ctx, v->enum_ns_class_id);
+                JS_SetOpaque(ns_obj, const_cast<char*>(static_ns));
+                JS_SetPropertyStr(ctx, global, ns.c_str(), ns_obj);
+            } else if (JS_IsObject(existing)) {
+                /* 已有命名空间对象（如 math）：直接挂载枚举子对象 */
+                for (const auto& [ename, ed] : map) {
+                    JSValue ev = JS_NewObject(ctx);
+                    for (uint32_t j = 0; j < ed->value_count; ++j) {
+                        JS_DefinePropertyValueStr(ctx, ev, ed->values[j].name,
+                                                  JS_NewInt64(ctx, ed->values[j].value),
+                                                  JS_PROP_ENUMERABLE);
+                    }
+                    JS_SetPropertyStr(ctx, existing, ename.c_str(), ev);
+                }
+            }
+            JS_FreeValue(ctx, existing);
+        }
+        JS_FreeValue(ctx, global);
+    }
+    /* 注册 math 值构造器（全局 vec2/vec3/vec4/color/rgba/quat/rect + math.* 别名） */
+    for (auto& vc : v->value_ctors) {
+        if (!JS_IsUndefined(vc.proto)) JS_FreeValue(ctx, vc.proto);
+        for (int i = 0; i < 4; ++i) {
+            if (vc.atoms[i] != JS_ATOM_NULL) JS_FreeAtom(ctx, vc.atoms[i]);
+        }
+    }
+    v->value_ctors.clear();
+    if (ctors && ctor_count > 0) {
+        JSValue global = JS_GetGlobalObject(ctx);
+        JSValue math_obj = JS_GetPropertyStr(ctx, global, "math");
+        if (!JS_IsObject(math_obj)) {
+            JS_FreeValue(ctx, math_obj);
+            math_obj = JS_NewObject(ctx);
+            JS_SetPropertyStr(ctx, global, "math", JS_DupValue(ctx, math_obj));
+        }
+        for (uint32_t i = 0; i < ctor_count; ++i) {
+            JsVm::JsValueCtor vc;
+            vc.desc = &ctors[i];
+            for (uint32_t k = 0; k < ctors[i].count && k < 4; ++k) {
+                vc.atoms[k] = JS_NewAtom(ctx, ctors[i].fields[k]);
+            }
+            const int magic = (int)v->value_ctors.size();
+            v->value_ctors.push_back(vc);
+            JSValue fn = JS_NewCFunctionMagic(ctx, js_value_ctor, ctors[i].name,
+                                              (int)ctors[i].count, JS_CFUNC_generic_magic, magic);
+            JS_SetPropertyStr(ctx, math_obj, ctors[i].name, JS_DupValue(ctx, fn));
+            JS_SetPropertyStr(ctx, global, ctors[i].name, fn);
+        }
+        JS_FreeValue(ctx, math_obj);
+        JS_FreeValue(ctx, global);
+    }
+    return 0;
 }
 
 int register_mixed(mq_script_vm* vm, const char* name, mq_script_mixed_fn fn, void* user) {

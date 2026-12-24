@@ -421,21 +421,35 @@ float node_has_component(void* ctx, float id, const char* type) {
     return comp_by_name(*eng, (int)id, type, nullptr) ? 1.0F : 0.0F;
 }
 
-float node_add_component(void* ctx, float id, const char* type) {
+mq_script_comp_ref node_add_component(void* ctx, float id, const char* type) {
     auto* eng = (Engine*)ctx;
     const char* tn = type ? type : "";
     const mq_type_desc* d = mq_reflect_type_by_name(eng->reflect, tn);
     if (!d) {
         char fq[128];
-        for (const char* ns : { "scn", "ui", "physics", "anim", "render", "input" }) {
+        for (const char* ns : { "scn", "ui", "physics", "anim", "render", "input", "asset", "scene", "audio", "nav" }) {
             std::snprintf(fq, sizeof fq, "%s.%s", ns, tn);
             d = mq_reflect_type_by_name(eng->reflect, fq);
             if (d) break;
         }
     }
-    if (!d || !eng->scene->at((int)id)) return 0.0F;
-    attach_component(*eng, (int)id, d->name);
-    return 1.0F;
+    const int eid = (int)id;
+    SceneNode* e = eng->scene->at(eid);
+    if (!d || !e) return mq_script_comp_ref{ -1, 0u, 0ull, nullptr };
+    attach_component(*eng, eid, d->name);
+    auto it = e->comps.find(d->type_id);
+    if (it == e->comps.end() || it->second.empty())
+        return mq_script_comp_ref{ -1, 0u, 0ull, nullptr };
+    return mq_script_comp_ref{ eid, d->type_id, eng->comp_storage_epoch, it->second.data() };
+}
+
+mq_script_comp_ref node_get_component(void* ctx, float id, const char* type) {
+    auto* eng = (Engine*)ctx;
+    const int eid = (int)id;
+    const mq_type_desc* d = nullptr;
+    auto* blob = comp_by_name(*eng, eid, type, &d);
+    if (!blob || !d || blob->empty()) return mq_script_comp_ref{ -1, 0u, 0ull, nullptr };
+    return mq_script_comp_ref{ eid, d->type_id, eng->comp_storage_epoch, blob->data() };
 }
 
 float node_remove_component(void* ctx, float id, const char* type) {
@@ -560,37 +574,52 @@ float node_set_string(void* ctx, float id, const char* comp, const char* field, 
     if (!f || f->kind != MQ_TK_STRING) return 0.0F;
     std::string assigned = value ? value : "";
     (void)field_set_str(f, blob->data(), assigned.c_str());
+    notify_component_string_set(*eng, (int)id, d->type_id, f->name, assigned.c_str());
+    return 1.0F;
+}
+
+}  // namespace host
+
+namespace maque::rt {
+
+void notify_component_string_set(Engine& eng, int entity_id, uint32_t root_type_id,
+                                 const char* field_name, const char* value) {
+    if (root_type_id != MQ_TID_UI_IMAGE && root_type_id != MQ_TID_SCN_SPRITE) return;
+    if (!field_name || !value || !*value) return;
+    SceneNode* e = eng.scene ? eng.scene->at(entity_id) : nullptr;
+    if (!e) return;
+    const std::string assigned(value);
     /* 改了资源引用就**当场解析并缓存**。
      * 为什么必须在这里做：渲染提取（Scene::extract）是**只读**的（docs/13 §8 / docs/15 §1：
      * 不得触发加载），它只查 material_cache / tex_cache。装配期会预解析场景自带实体的资源，
      * 但**脚本运行时生成的**实体没有那次机会 —— 于是贴图缺失、图元退化成纯色方块
      *（实测：动态生成的水管全是 sprite 默认蓝色，而不是贴图的绿色）。
      * 所以"赋值即解析"是这条路径上唯一能补齐的时机。 */
-    if (auto* ui_img = as_component_mut<ui::Image>(d, blob->data())) {
+    if (root_type_id == MQ_TID_UI_IMAGE) {
         /* UI 图片：走独立贴图通道（create_texture2 → 可进 UI 动态合图），并刷新缺省尺寸。 */
-        if (f->name && std::strcmp(f->name, "texture") == 0 && !assigned.empty()) {
-            int w = 0, h = 0;
-            if (eng->load_ui_texture(eng->scoped_texture_ref((int)id, assigned), &w, &h) >= 0)
-                ui_img->texture_size = math::Vec2{ (float)w, (float)h };
-        }
-    } else if (d->role & MQ_ROLE_SPRITE) {
-        const std::string& ref = assigned;
-        if (!ref.empty()) {
-            /* 直接比字段名：这里原实现又调用两次 mq_reflect_field 来"认"字段，
-             * 每个 set_string 白付 ~50ns；字段描述符名就是唯一真相。 */
-            if (f->name && std::strcmp(f->name, "material") == 0) {
-                scn::SpriteMaterial m{};
-                if (eng->load_material(ref, m)) {
-                    eng->material_cache[ref] = m;
-                    if (!m.texture.empty()) eng->load_texture_ref(eng->scoped_texture_ref((int)id, m.texture));
-                }
-            } else if (f->name && std::strcmp(f->name, "texture") == 0) {
-                eng->load_texture_ref(eng->scoped_texture_ref((int)id, ref));
+        if (std::strcmp(field_name, "texture") == 0) {
+            if (auto* ui_img = component<ui::Image>(*e)) {
+                int w = 0, h = 0;
+                if (eng.load_ui_texture(eng.scoped_texture_ref(entity_id, assigned), &w, &h) >= 0)
+                    ui_img->texture_size = math::Vec2{ (float)w, (float)h };
             }
         }
+    } else if (root_type_id == MQ_TID_SCN_SPRITE) {
+        if (std::strcmp(field_name, "material") == 0) {
+            scn::SpriteMaterial m{};
+            if (eng.load_material(assigned, m)) {
+                eng.material_cache[assigned] = m;
+                if (!m.texture.empty()) eng.load_texture_ref(eng.scoped_texture_ref(entity_id, m.texture));
+            }
+        } else if (std::strcmp(field_name, "texture") == 0) {
+            eng.load_texture_ref(eng.scoped_texture_ref(entity_id, assigned));
+        }
     }
-    return 1.0F;
 }
+
+}  // namespace maque::rt
+
+namespace host {
 
 /* ---- 事件（node.on/off/emit；emit 沿父链冒泡，docs/32 §4.2/§4.3）---- */
 float node_on(void* ctx, float id, const char* event, const char* handler) {

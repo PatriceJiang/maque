@@ -206,6 +206,7 @@ bool Engine::ensure_module_vm() {
     }
     mq_script_set_rng(module_vm, [](void* u) -> uint32_t { return static_cast<Engine*>(u)->next_rng(); }, this);
     mq_bind_generated(module_vm, this);
+    bind_components(module_vm);
     mq_script_vm_set_module_loader(module_vm, module_resolve_cb, module_read_cb, this);
     install_message_shim(module_vm, "js");
     std::print("runtime: package script VM ready (one js VM per engine)\n");
@@ -312,9 +313,15 @@ void write_json_string_pub(std::string& out, const std::string& s) {
     out += '"';
 }
 
+void bump_comp_storage_epoch(Engine& eng) {
+    ++eng.comp_storage_epoch;
+    if (eng.comp_storage_epoch == 0) eng.comp_storage_epoch = 1;
+}
+
 /* 组件 blob 生命周期（关键）：组件含 std::string/容器时，裸字节缓冲**不是有效对象**；
  * 必须显式构造（默认构造 = 反射默认值）后再反序列化，覆盖前显式析构。 */
 void destroy_blob(Engine& eng, uint32_t type_id, std::vector<uint8_t>& blob) {
+    bump_comp_storage_epoch(eng);
     const mq_type_desc* d = mq_reflect_type_by_id(eng.reflect, type_id);
     if (!d || blob.size() < d->size) { blob.clear(); return; }
     if (d->destroy) {

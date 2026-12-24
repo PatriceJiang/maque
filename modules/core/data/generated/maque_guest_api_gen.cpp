@@ -249,6 +249,7 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_node_set_anchor
         && a.host_node_has_component
         && a.host_node_add_component
+        && a.host_node_get_component
         && a.host_node_remove_component
         && a.host_node_component_count
         && a.host_node_component_at
@@ -689,6 +690,7 @@ constexpr mq_script_api_v1 kApi = {
     &host::node_set_anchor,
     &host::node_has_component,
     &host::node_add_component,
+    &host::node_get_component,
     &host::node_remove_component,
     &host::node_component_count,
     &host::node_component_at,

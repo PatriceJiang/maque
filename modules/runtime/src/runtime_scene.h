@@ -47,6 +47,7 @@ struct Scene {
         if (!eng) { nodes.clear(); roots.clear(); pending_parents.clear(); return; }
         for (auto& [k, ent] : nodes)
             for (auto& [t, b] : ent.comps) destroy_blob(*eng, t, b.bytes);
+        bump_comp_storage_epoch(*eng);
         nodes.clear();
         roots.clear();
         pending_parents.clear();

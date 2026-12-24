@@ -37,6 +37,29 @@ std::string strip_leading_slash(std::string s) {
 
 } // namespace
 
+void Engine::bind_components(mq_script_vm* script_vm) {
+    if (!script_vm) return;
+    mq_script_comp_host h{};
+    h.user = this;
+    h.epoch = &comp_storage_epoch;
+    h.resolve = [](void* u, int32_t entity_id, uint32_t root_type_id, uint64_t* out_epoch) -> void* {
+        auto* e = static_cast<Engine*>(u);
+        if (!e || !e->scene) return nullptr;
+        SceneNode* n = e->scene->at(entity_id);
+        if (!n) return nullptr;
+        auto it = n->comps.find(root_type_id);
+        if (it == n->comps.end() || it->second.empty()) return nullptr;
+        if (out_epoch) *out_epoch = e->comp_storage_epoch;
+        return it->second.data();
+    };
+    h.on_str_set = [](void* u, int32_t entity_id, uint32_t root_type_id,
+                      const char* field_name, const char* value) {
+        auto* e = static_cast<Engine*>(u);
+        if (e) notify_component_string_set(*e, entity_id, root_type_id, field_name, value);
+    };
+    mq_bind_components(script_vm, &h);
+}
+
 mq_script_vm* Engine::make_script_vm(const char* lang, const std::string& source_path) {
     (void)source_path;
     mq_script_vm* vm = mq_script_vm_create_lang(lang);
@@ -59,6 +82,7 @@ mq_script_vm* Engine::make_script_vm(const char* lang, const std::string& source
     }
     mq_script_set_rng(vm, [](void* u) -> uint32_t { return static_cast<Engine*>(u)->next_rng(); }, this);
     mq_bind_generated(vm, this);   // native 的 register_* 是 no-op
+    bind_components(vm);
     install_message_shim(vm, lang);
     return vm;
 }

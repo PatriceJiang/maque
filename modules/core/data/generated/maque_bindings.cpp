@@ -468,9 +468,16 @@ int b_host_node_set_anchor(void* user, int argc, const double* a, double* ret) {
 int b_host_node_has_component(void* user, int argc, const double* a, const char* s, double* ret) {
   *ret = (double)host::node_has_component(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
-int b_host_node_add_component(void* user, int argc, const double* a, const char* s, double* ret) {
-  *ret = (double)host::node_add_component(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
-}
+int b_host_node_add_component(void* user, int na, const double* a, int ns, const char** s, mq_script_comp_ref* ret) {
+  if (!ret) return 1;
+  *ret = host::node_add_component(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""));
+  return 0;
+}  /* kinds=ns */
+int b_host_node_get_component(void* user, int na, const double* a, int ns, const char** s, mq_script_comp_ref* ret) {
+  if (!ret) return 1;
+  *ret = host::node_get_component(user, (float)(0 < na && a ? a[0] : 0.0), (0 < ns && s && s[0] ? s[0] : ""));
+  return 0;
+}  /* kinds=ns */
 int b_host_node_remove_component(void* user, int argc, const double* a, const char* s, double* ret) {
   *ret = (double)host::node_remove_component(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
 }
@@ -1502,7 +1509,8 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "node_set_content_size", b_host_node_set_content_size, ctx);
   mq_script_register_num(vm, "node_set_anchor", b_host_node_set_anchor, ctx);
   mq_script_register_mixed(vm, "node_has_component", b_host_node_has_component, ctx);
-  mq_script_register_mixed(vm, "node_add_component", b_host_node_add_component, ctx);
+  mq_script_register_comp(vm, "node_add_component", "ns", b_host_node_add_component, ctx);
+  mq_script_register_comp(vm, "node_get_component", "ns", b_host_node_get_component, ctx);
   mq_script_register_mixed(vm, "node_remove_component", b_host_node_remove_component, ctx);
   mq_script_register_num(vm, "node_component_count", b_host_node_component_count, ctx);
   mq_script_register_ret_str(vm, "node_component_at", b_host_node_component_at, ctx);

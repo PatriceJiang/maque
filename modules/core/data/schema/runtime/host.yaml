@@ -175,7 +175,10 @@
     - { fn: node_set_anchor,     ctx: true, args: [ { name: id, type: float }, { name: ax, type: float }, { name: ay, type: float } ] }
     # 组件（getComponent / addComponent / getComponentInChildren 等价）
     - { fn: node_has_component,  ctx: true, args: [ { name: id, type: float }, { name: type, type: string } ], returns: float }
-    - { fn: node_add_component,  ctx: true, args: [ { name: id, type: float }, { name: type, type: string } ], returns: float }
+    - { fn: node_add_component,  ctx: true, args: [ { name: id, type: float }, { name: type, type: string } ], returns: component,
+        doc: "挂载组件并返回带 schema 生成 getter/setter 的原生组件对象（失败返回 JS null / Lua nil）" }
+    - { fn: node_get_component,  ctx: true, args: [ { name: id, type: float }, { name: type, type: string } ], returns: component,
+        doc: "按全名获取节点上的已有组件对象（不存在返回 JS null / Lua nil）" }
     - { fn: node_remove_component, ctx: true, args: [ { name: id, type: float }, { name: type, type: string } ], returns: float }
     - { fn: node_component_count, ctx: true, args: [ { name: id, type: float } ], returns: float }
     - { fn: node_component_at,   ctx: true, args: [ { name: id, type: float }, { name: index, type: float } ], returns: string }

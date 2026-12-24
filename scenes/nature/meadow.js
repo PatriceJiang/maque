@@ -1,3 +1,5 @@
+/// <reference path="../../modules/core/data/generated/maque.d.ts" />
+
 // Maque Nature Showcase（plans/39）：
 //   · GPU-Driven 3D 草地 + 滚球实时压草交互 + 地形精确贴合
 //   · 动态天气系统（1-7 切换 Clear/Cloudy/Overcast/Rain/Storm/Snow/Foggy，T 切昼夜，L 闪电）
@@ -30,18 +32,14 @@ function spawn_box(name, x, y, z, sx, sy, sz, r, g, b, max_dist, occ_culled) {
   const id = entity_spawn();
   node_set_name(id, name);
   node_set_local_position(id, x, y, z);
-  node_add_component(id, "render.MeshRenderer");
-  node_set_number(id, "render.MeshRenderer", "geometry", 0);
-  node_set_number(id, "render.MeshRenderer", "geometry_size.x", sx);
-  node_set_number(id, "render.MeshRenderer", "geometry_size.y", sy);
-  node_set_number(id, "render.MeshRenderer", "geometry_size.z", sz);
-  node_set_number(id, "render.MeshRenderer", "max_draw_distance", max_dist);
-  node_set_bool(id, "render.MeshRenderer", "occlusion_culled", occ_culled ? 1 : 0);
-  node_add_component(id, "asset.PbrMaterial");
-  node_set_number(id, "asset.PbrMaterial", "base_color.r", r);
-  node_set_number(id, "asset.PbrMaterial", "base_color.g", g);
-  node_set_number(id, "asset.PbrMaterial", "base_color.b", b);
-  node_set_number(id, "asset.PbrMaterial", "roughness", 0.68);
+  const meshRenderer = node_add_component(id, "render.MeshRenderer");
+  meshRenderer.geometry = 0;
+  meshRenderer.geometry_size = vec3(sx, sy, sz);
+  meshRenderer.max_draw_distance = max_dist;
+  meshRenderer.occlusion_culled = occ_culled;
+  const material = node_add_component(id, "asset.PbrMaterial");
+  material.base_color = color(r, g, b);
+  material.roughness = 0.68;
   return id;
 }
 

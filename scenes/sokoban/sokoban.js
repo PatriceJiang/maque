@@ -58,14 +58,14 @@ function spawnTile(cx, cy, w, h, r, g, b, z) {
   const id = entity_spawn();
   if (id < 0) return -1;
   node_add_component(id, 'scn.Transform2D');
-  node_add_component(id, 'scn.Sprite');
+  const sprite = node_add_component(id, 'scn.Sprite');
   node_set_position(id, cx, cy);
-  node_set_number(id, 'scn.Sprite', 'width', w);
-  node_set_number(id, 'scn.Sprite', 'height', h);
-  node_set_number(id, 'scn.Sprite', 'r', r);
-  node_set_number(id, 'scn.Sprite', 'g', g);
-  node_set_number(id, 'scn.Sprite', 'b', b);
-  node_set_number(id, 'scn.Sprite', 'z_index', z);
+  sprite.width = w;
+  sprite.height = h;
+  sprite.r = r;
+  sprite.g = g;
+  sprite.b = b;
+  sprite.z_index = z;
   return id;
 }
 

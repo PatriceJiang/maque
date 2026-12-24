@@ -536,9 +536,13 @@ public:
             const std::string _s0(type);
             return c.api_ptr()->host_node_has_component(c.host_ctx(), id, _s0.c_str());
         }
-        float node_add_component(float id, std::string_view type) const {
+        mq_script_comp_ref node_add_component(float id, std::string_view type) const {
             const std::string _s0(type);
             return c.api_ptr()->host_node_add_component(c.host_ctx(), id, _s0.c_str());
+        }
+        mq_script_comp_ref node_get_component(float id, std::string_view type) const {
+            const std::string _s0(type);
+            return c.api_ptr()->host_node_get_component(c.host_ctx(), id, _s0.c_str());
         }
         float node_remove_component(float id, std::string_view type) const {
             const std::string _s0(type);

@@ -518,6 +518,9 @@ void  device_event_to_world(const Engine& eng, mq_platform_pointer_event* p);  /
 void attach_component(Engine& eng, int idx, const char* type_name);
 void construct_blob(Engine& eng, const mq_type_desc* d, std::vector<uint8_t>& blob);
 void destroy_blob(Engine& eng, uint32_t type_id, std::vector<uint8_t>& blob);
+void bump_comp_storage_epoch(Engine& eng);
+void notify_component_string_set(Engine& eng, int entity_id, uint32_t root_type_id,
+                                 const char* field_name, const char* value);
 
 /* 贴图路径里的 sampler 后缀（plans/20）：
  * `textures/x.png#wrap=clamp,mirror&filter=nearest` —— '#' 前是 VFS 路径，

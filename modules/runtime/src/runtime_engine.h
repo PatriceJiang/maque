@@ -97,6 +97,8 @@ struct Engine {
     int                      msg_next_id = 1;
     int                      msg_depth = 0;
     int                      next_vm_id = 1;
+    /* 脚本组件句柄指针缓存纪元（任意组件/节点销毁或重建均递增，保证零 UAF）。 */
+    uint64_t                 comp_storage_epoch = 1;
 
     /* ---- 帧回读、快照与检查点 ---- */
     std::vector<uint8_t>      frame_pixels;
@@ -463,6 +465,7 @@ struct Engine {
     int  script_slot_for_handler(const char* handler) const;
     void purge_node_handlers(int instance, int slot, mq_script_vm* fresh, mq_script_bus* bus, bool single_vm);
     int  install_message_shim(mq_script_vm* vm, const char* lang);
+    void bind_components(mq_script_vm* vm);
     void clear_msg_listeners(int instance);
     void clear_msg_listeners_slot(int instance, int slot);
     int  msg_publish_internal(const std::string& bus, const std::string& subject,

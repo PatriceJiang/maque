@@ -21,8 +21,54 @@ function out() {
   return g_output
 }
 
+/* ------------------------------- .scn Schema ------------------------------- */
+
+/* 定位唯一真相生成物 modules/core/data/generated/scn.schema.json（不保留副本）：
+ * 优先用当前工作区的生成物，找不到再回退扩展所在仓库目录（realpath 兼容 install.sh 软链）。 */
+function findSchemaPath() {
+  for (const folder of vscode.workspace.workspaceFolders || []) {
+    const guess = path.join(folder.uri.fsPath, 'modules', 'core', 'data', 'generated', 'scn.schema.json')
+    if (fs.existsSync(guess)) return guess
+  }
+  let dir = __dirname
+  try { dir = fs.realpathSync(__dirname) } catch {}
+  const repoGuess = path.resolve(dir, '..', '..', 'modules', 'core', 'data', 'generated', 'scn.schema.json')
+  if (fs.existsSync(repoGuess)) return repoGuess
+  return null
+}
+
+function createSchemaFsProvider() {
+  const emitter = new vscode.EventEmitter()
+  const resolve = (uri) => {
+    if (uri.path !== '/scn.schema.json') throw vscode.FileSystemError.FileNotFound(uri)
+    const file = findSchemaPath()
+    if (!file) throw vscode.FileSystemError.FileNotFound(uri)
+    return file
+  }
+  const provider = {
+    onDidChangeFile: emitter.event,
+    watch() { return { dispose() {} } },
+    async stat(uri) {
+      const st = await fs.promises.stat(resolve(uri))
+      return { type: vscode.FileType.File, ctime: st.ctimeMs, mtime: st.mtimeMs, size: st.size }
+    },
+    readDirectory(uri) { throw vscode.FileSystemError.NoPermissions(uri) },
+    createDirectory(uri) { throw vscode.FileSystemError.NoPermissions(uri) },
+    async readFile(uri) {
+      return await fs.promises.readFile(resolve(uri))
+    },
+    writeFile(uri) { throw vscode.FileSystemError.NoPermissions(uri) },
+    delete(uri) { throw vscode.FileSystemError.NoPermissions(uri) },
+    rename(uri) { throw vscode.FileSystemError.NoPermissions(uri) },
+  }
+  return { emitter, provider }
+}
+
 function activate(context) {
+  const { emitter, provider } = createSchemaFsProvider()
   context.subscriptions.push(
+    emitter,
+    vscode.workspace.registerFileSystemProvider('maque-scn', provider, { isReadonly: true }),
     vscode.commands.registerCommand('maque.previewScn', (uri) => preview(uri)),
     vscode.commands.registerCommand('maque.setPlayerPath', () => setPlayerPath())
   )

@@ -156,7 +156,8 @@ namespace host {
   void node_set_content_size(void* ctx, float id, float w, float h);
   void node_set_anchor(void* ctx, float id, float ax, float ay);
   float node_has_component(void* ctx, float id, const char* type);
-  float node_add_component(void* ctx, float id, const char* type);
+  mq_script_comp_ref node_add_component(void* ctx, float id, const char* type);
+  mq_script_comp_ref node_get_component(void* ctx, float id, const char* type);
   float node_remove_component(void* ctx, float id, const char* type);
   float node_component_count(void* ctx, float id);
   const char* node_component_at(void* ctx, float id, float index);

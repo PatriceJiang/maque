@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_by": "parser.js",
   "type_count": 275,
-  "api_count": 433,
+  "api_count": 434,
   "control_count": 64,
   "callback_count": 12,
   "module_count": 29,
@@ -21843,9 +21843,29 @@
           "type": "string"
         }
       ],
-      "returns": "float",
+      "returns": "component",
       "ctx": true,
-      "doc": null,
+      "doc": "挂载组件并返回带 schema 生成 getter/setter 的原生组件对象（失败返回 JS null / Lua nil）",
+      "manual": null
+    },
+    {
+      "name": "host.node_get_component",
+      "namespace": "host",
+      "fn": "node_get_component",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "type",
+          "type": "string"
+        }
+      ],
+      "returns": "component",
+      "ctx": true,
+      "doc": "按全名获取节点上的已有组件对象（不存在返回 JS null / Lua nil）",
       "manual": null
     },
     {
@@ -34555,7 +34575,7 @@
     {
       "module": "script",
       "abi_name": "maque.script",
-      "version": 5,
+      "version": 6,
       "language": "c",
       "header": "abi/script.h",
       "fns": [
@@ -35690,6 +35710,83 @@
               "doc": null
             }
           ]
+        },
+        {
+          "name": "mq_script_register_comp",
+          "returns": "int",
+          "args": [
+            {
+              "name": "vm",
+              "type": "mq_script_vm*",
+              "doc": null
+            },
+            {
+              "name": "name",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "kinds",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "fn",
+              "type": "mq_script_comp_fn",
+              "doc": null
+            },
+            {
+              "name": "user",
+              "type": "void*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_script_set_classes",
+          "returns": "int",
+          "args": [
+            {
+              "name": "vm",
+              "type": "mq_script_vm*",
+              "doc": null
+            },
+            {
+              "name": "classes",
+              "type": "const mq_script_class_desc* const*",
+              "doc": null
+            },
+            {
+              "name": "class_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "enums",
+              "type": "const mq_script_enum_desc* const*",
+              "doc": null
+            },
+            {
+              "name": "enum_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "ctors",
+              "type": "const mq_script_value_ctor_desc*",
+              "doc": null
+            },
+            {
+              "name": "ctor_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "host",
+              "type": "const mq_script_comp_host*",
+              "doc": null
+            }
+          ]
         }
       ],
       "structs": [
@@ -35734,6 +35831,316 @@
           ]
         },
         {
+          "name": "mq_script_comp_ref",
+          "fields": [
+            {
+              "name": "entity_id",
+              "type": "int32_t",
+              "doc": null
+            },
+            {
+              "name": "type_id",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "epoch",
+              "type": "uint64_t",
+              "doc": null
+            },
+            {
+              "name": "ptr",
+              "type": "void*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_script_enum_entry",
+          "fields": [
+            {
+              "name": "name",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "value",
+              "type": "int64_t",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_script_enum_desc",
+          "fields": [
+            {
+              "name": "fq_name",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "ns",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "name",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "type_id",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "value_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "values",
+              "type": "const mq_script_enum_entry*",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_script_prop_desc",
+          "fields": [
+            {
+              "name": "name",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "kind",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "flags",
+              "type": "uint32_t",
+              "doc": "bit0=transient, bit1=readonly, bit2=deprecated"
+            },
+            {
+              "name": "offset",
+              "type": "uint32_t",
+              "doc": "offsetof(T, field) — 嵌套结构体子句柄偏移"
+            },
+            {
+              "name": "sub_type_id",
+              "type": "uint32_t",
+              "doc": "STRUCT/ENUM/STRUCT数组元素的 schema type_id"
+            },
+            {
+              "name": "elem_kind",
+              "type": "uint32_t",
+              "doc": "mq_script_elem_kind（仅数组属性有效）"
+            },
+            {
+              "name": "count",
+              "type": "uint32_t",
+              "doc": "定长数组长度（其余 0）"
+            },
+            {
+              "name": "get_num",
+              "type": "double (*)(const void* obj)",
+              "doc": null
+            },
+            {
+              "name": "set_num",
+              "type": "void (*)(void* obj, double v)",
+              "doc": null
+            },
+            {
+              "name": "get_bool",
+              "type": "int (*)(const void* obj)",
+              "doc": null
+            },
+            {
+              "name": "set_bool",
+              "type": "void (*)(void* obj, int v)",
+              "doc": null
+            },
+            {
+              "name": "get_str",
+              "type": "const char* (*)(const void* obj)",
+              "doc": null
+            },
+            {
+              "name": "set_str",
+              "type": "void (*)(void* obj, const char* v)",
+              "doc": null
+            },
+            {
+              "name": "arr_len",
+              "type": "uint32_t (*)(const void* obj)",
+              "doc": null
+            },
+            {
+              "name": "arr_resize",
+              "type": "void (*)(void* obj, uint32_t n)",
+              "doc": null
+            },
+            {
+              "name": "arr_get_num",
+              "type": "double (*)(const void* obj, uint32_t i)",
+              "doc": null
+            },
+            {
+              "name": "arr_set_num",
+              "type": "void (*)(void* obj, uint32_t i, double v)",
+              "doc": null
+            },
+            {
+              "name": "arr_get_str",
+              "type": "const char* (*)(const void* obj, uint32_t i)",
+              "doc": null
+            },
+            {
+              "name": "arr_set_str",
+              "type": "void (*)(void* obj, uint32_t i, const char* v)",
+              "doc": null
+            },
+            {
+              "name": "arr_elem",
+              "type": "const void* (*)(const void* obj, uint32_t i)",
+              "doc": null
+            },
+            {
+              "name": "arr_elem_mut",
+              "type": "void* (*)(void* obj, uint32_t i)",
+              "doc": null
+            },
+            {
+              "name": "sub_class",
+              "type": "const mq_script_class_desc*",
+              "doc": "编译期直链的子结构体类描述符（免运行期查表）"
+            },
+            {
+              "name": "enum_desc",
+              "type": "const mq_script_enum_desc*",
+              "doc": "编译期直链的枚举描述符（免运行期查表）"
+            }
+          ]
+        },
+        {
+          "name": "mq_script_class_desc",
+          "fields": [
+            {
+              "name": "name",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "type_id",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "size",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "prop_count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "props",
+              "type": "const mq_script_prop_desc*",
+              "doc": null
+            },
+            {
+              "name": "is_flat_float",
+              "type": "uint32_t",
+              "doc": "1 = Vec2/3/4/Color/Rgba/Quat/Rect 等扁平 float POD"
+            },
+            {
+              "name": "flat_defaults",
+              "type": "double[4]",
+              "doc": null
+            },
+            {
+              "name": "assign_default",
+              "type": "void (*)(void* obj)",
+              "doc": null
+            },
+            {
+              "name": "copy_assign",
+              "type": "void (*)(void* dst, const void* src)",
+              "doc": null
+            },
+            {
+              "name": "set_flat",
+              "type": "void (*)(void* obj, const double* vals)",
+              "doc": null
+            },
+            {
+              "name": "get_flat",
+              "type": "void (*)(const void* obj, double* vals)",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_script_value_ctor_desc",
+          "fields": [
+            {
+              "name": "name",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "type_id",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "count",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "fields",
+              "type": "const char*[4]",
+              "doc": null
+            },
+            {
+              "name": "defaults",
+              "type": "double[4]",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_script_comp_host",
+          "fields": [
+            {
+              "name": "user",
+              "type": "void*",
+              "doc": "Engine*（不透明）"
+            },
+            {
+              "name": "epoch",
+              "type": "const uint64_t*",
+              "doc": "宿主组件存储纪元指针（单次整数比较验证缓存指针有效）"
+            },
+            {
+              "name": "resolve",
+              "type": "void* (*)(void* user, int32_t entity_id, uint32_t root_type_id, uint64_t* out_epoch)",
+              "doc": "epoch 未命中时重新解析组件 blob 指针并写回 *out_epoch；已销毁返回 NULL"
+            },
+            {
+              "name": "on_str_set",
+              "type": "void (*)(void* user, int32_t entity_id, uint32_t root_type_id, const char* field_name, const char* value)",
+              "doc": "可选：字符串字段写入后通知宿主（如 Sprite/ui.Image 贴图即时解析）"
+            }
+          ]
+        },
+        {
           "name": "mq_script_vm_native_config",
           "fields": [
             {
@@ -35764,7 +36171,68 @@
           ]
         }
       ],
-      "enums": []
+      "enums": [
+        {
+          "name": "mq_script_prop_kind",
+          "values": [
+            {
+              "name": "MQ_SCRIPT_PROP_NUM",
+              "value": 0,
+              "doc": "标量数值（float/double/intN/uintN/entity_ref/asset_ref）"
+            },
+            {
+              "name": "MQ_SCRIPT_PROP_BOOL",
+              "value": 1,
+              "doc": "布尔（JS/Lua boolean；写入也接受 0/非0 数值）"
+            },
+            {
+              "name": "MQ_SCRIPT_PROP_ENUM",
+              "value": 2,
+              "doc": "枚举（读返回整数；写接受整数或枚举名字符串）"
+            },
+            {
+              "name": "MQ_SCRIPT_PROP_STR",
+              "value": 3,
+              "doc": "字符串（std::string 或定长 char[N]）"
+            },
+            {
+              "name": "MQ_SCRIPT_PROP_STRUCT",
+              "value": 4,
+              "doc": "嵌套结构体（读返回活子对象代理；写接受同类型对象/字面量/数组）"
+            },
+            {
+              "name": "MQ_SCRIPT_PROP_ARRAY_FIXED",
+              "value": 5,
+              "doc": "定长数组（读/写 JS Array / Lua table）"
+            },
+            {
+              "name": "MQ_SCRIPT_PROP_ARRAY_DYN",
+              "value": 6,
+              "doc": "动态数组（读/写 JS Array / Lua table）"
+            }
+          ]
+        },
+        {
+          "name": "mq_script_elem_kind",
+          "values": [
+            {
+              "name": "MQ_SCRIPT_ELEM_NUM",
+              "value": 0,
+              "doc": null
+            },
+            {
+              "name": "MQ_SCRIPT_ELEM_STR",
+              "value": 1,
+              "doc": null
+            },
+            {
+              "name": "MQ_SCRIPT_ELEM_STRUCT",
+              "value": 2,
+              "doc": null
+            }
+          ]
+        }
+      ]
     },
     {
       "module": "script_guest",

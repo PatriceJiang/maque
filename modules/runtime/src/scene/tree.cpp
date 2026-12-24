@@ -135,6 +135,7 @@ void Scene::remove(int index) {
         eng->entity_instance.erase(id);
         eng->node_events.erase(id);
     }
+    if (eng) bump_comp_storage_epoch(*eng);
     /* 不回收 id（单调分配）→ 之后 entity_valid(旧 id) 恒为 false */
 }
 

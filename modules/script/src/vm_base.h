@@ -7,6 +7,58 @@
 #pragma once
 
 #include "core/script/mq_script.h"
+#include <cstring>
+
+/* 脚本组件 / 嵌套结构体代理句柄（JS 类对象不透明数据 & Lua full userdata 共用布局）。
+ * 热路径仅做一次 *host.epoch == cached_epoch 比较即可直接访问 C++ 结构体成员；
+ * 任意组件/节点销毁均递增宿主 epoch，保证陈旧句柄永不悬空（ASan 安全）。 */
+struct ScriptCompHandle {
+    int32_t                     entity_id = -1;
+    uint32_t                    root_type_id = 0;
+    uint32_t                    byte_offset = 0;
+    uint32_t                    read_only = 0;
+    const mq_script_class_desc* cls = nullptr;
+    uint64_t                    cached_epoch = 0;
+    void*                       cached_ptr = nullptr;
+};
+
+/* 轻量值装箱（vec2/vec3/vec4/color/rgba/quat/rect）：避免构造/读取普通 JS 对象或 Lua 表
+ * 的多次属性哈希；传入组件 setter 或值类型 API 时直接按 double[4] 拷入。 */
+struct ScriptValueBox {
+    const mq_script_value_ctor_desc* desc = nullptr;
+    double                           v[4] = { 0.0, 0.0, 0.0, 0.0 };
+};
+
+inline void* resolve_comp_handle(ScriptCompHandle* h, const mq_script_comp_host& host) {
+    if (!h || h->entity_id < 0 || h->root_type_id == 0) return nullptr;
+    const uint64_t cur_ep = host.epoch ? *host.epoch : 0ull;
+    if (h->cached_ptr && cur_ep != 0ull && h->cached_epoch == cur_ep) return h->cached_ptr;
+    if (!host.resolve) return nullptr;
+    uint64_t next_ep = 0ull;
+    void* root = host.resolve(host.user, h->entity_id, h->root_type_id, &next_ep);
+    if (!root) {
+        h->cached_ptr = nullptr;
+        h->cached_epoch = 0ull;
+        return nullptr;
+    }
+    h->cached_ptr = static_cast<uint8_t*>(root) + h->byte_offset;
+    h->cached_epoch = next_ep;
+    return h->cached_ptr;
+}
+
+inline bool lookup_enum_by_name(const mq_script_enum_desc* ed, const char* s, double* out) {
+    if (!ed || !s || !*s || !out) return false;
+    const char* short_name = s;
+    if (const char* col = std::strstr(s, "::")) short_name = col + 2;
+    else if (const char* dot = std::strrchr(s, '.')) short_name = dot + 1;
+    for (uint32_t i = 0; i < ed->value_count; ++i) {
+        if (ed->values[i].name && std::strcmp(ed->values[i].name, short_name) == 0) {
+            *out = static_cast<double>(ed->values[i].value);
+            return true;
+        }
+    }
+    return false;
+}
 
 struct mq_script_vm;
 struct ScriptOps;
@@ -78,6 +130,13 @@ struct ScriptOps {
                           const char* ret_names, mq_script_multi_fn, void*);
     int (*register_bytes)(mq_script_vm*, const char* name, const char* kinds,
                           mq_script_bytes_fn, void*);
+    int (*register_comp)(mq_script_vm*, const char* name, const char* kinds,
+                         mq_script_comp_fn, void*);
+    int (*set_classes)(mq_script_vm*,
+                       const mq_script_class_desc* const* classes, uint32_t class_count,
+                       const mq_script_enum_desc* const* enums, uint32_t enum_count,
+                       const mq_script_value_ctor_desc* ctors, uint32_t ctor_count,
+                       const mq_script_comp_host* host);
 };
 
 namespace maque::script::js {
@@ -122,6 +181,13 @@ int register_value(mq_script_vm* vm, const char* name, const char* kinds, int32_
                    const char* ret_names, mq_script_multi_fn fn, void* user);
 int register_bytes(mq_script_vm* vm, const char* name, const char* kinds,
                    mq_script_bytes_fn fn, void* user);
+int register_comp(mq_script_vm* vm, const char* name, const char* kinds,
+                  mq_script_comp_fn fn, void* user);
+int set_classes(mq_script_vm* vm,
+                const mq_script_class_desc* const* classes, uint32_t class_count,
+                const mq_script_enum_desc* const* enums, uint32_t enum_count,
+                const mq_script_value_ctor_desc* ctors, uint32_t ctor_count,
+                const mq_script_comp_host* host);
 void frame_boundary(mq_script_vm* vm);      /* 帧边界钩子（GC 等，docs/10 D7） */
 } // namespace maque::script::js
 
@@ -168,6 +234,13 @@ int register_value(mq_script_vm* vm, const char* name, const char* kinds, int32_
                    const char* ret_names, mq_script_multi_fn fn, void* user);
 int register_bytes(mq_script_vm* vm, const char* name, const char* kinds,
                    mq_script_bytes_fn fn, void* user);
+int register_comp(mq_script_vm* vm, const char* name, const char* kinds,
+                  mq_script_comp_fn fn, void* user);
+int set_classes(mq_script_vm* vm,
+                const mq_script_class_desc* const* classes, uint32_t class_count,
+                const mq_script_enum_desc* const* enums, uint32_t enum_count,
+                const mq_script_value_ctor_desc* ctors, uint32_t ctor_count,
+                const mq_script_comp_host* host);
 void frame_boundary(mq_script_vm* vm);
 } // namespace maque::script::lua
 
@@ -201,4 +274,11 @@ int register_value(mq_script_vm* vm, const char* name, const char* kinds, int32_
                    const char* ret_names, mq_script_multi_fn fn, void* user);
 int register_bytes(mq_script_vm* vm, const char* name, const char* kinds,
                    mq_script_bytes_fn fn, void* user);
+int register_comp(mq_script_vm* vm, const char* name, const char* kinds,
+                  mq_script_comp_fn fn, void* user);
+int set_classes(mq_script_vm* vm,
+                const mq_script_class_desc* const* classes, uint32_t class_count,
+                const mq_script_enum_desc* const* enums, uint32_t enum_count,
+                const mq_script_value_ctor_desc* ctors, uint32_t ctor_count,
+                const mq_script_comp_host* host);
 } // namespace maque::script::native

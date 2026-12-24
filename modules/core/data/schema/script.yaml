@@ -51,7 +51,7 @@
         - { name: init_err, type: uint16_t, default: 0, attrs: { transient: true, readonly: true } }
   module_abi:
     module: script
-    version: 5
+    version: 6
     abi_name: "maque.script"
     includes: [ "<stddef.h>", "<stdint.h>" ]
     opaque: [ mq_script_vm, mq_script_module, mq_script_instance, mq_script_bus ]
@@ -70,6 +70,25 @@
       - { name: mq_script_multi_ret_str_fn, type: "int (*)(void* user, int nnum, const double* nums, int nstr, const char** strs, char* ret, int ret_cap)" }
       - { name: mq_script_bytes_fn, type: "int (*)(void* user, int nnum, const double* nums, int nbytes, const void** bytes, const size_t* byte_sizes, mq_script_bytes_result* ret)",
           doc: "二进制编组：kinds 用 n/b 描述数值/字节参数；结果带长度与释放回调" }
+      - { name: mq_script_comp_fn, type: "int (*)(void* user, int nnum, const double* nums, int nstr, const char** strs, mq_script_comp_ref* ret)",
+          doc: "返回组件对象引用的宿主函数编组（node_add_component / node_get_component）" }
+    enums:
+      - name: mq_script_prop_kind
+        doc: "schema 生成组件/结构属性的编组种类（直接调用生成的类型化 getter/setter）"
+        values:
+          - { name: MQ_SCRIPT_PROP_NUM,         value: 0, doc: "标量数值（float/double/intN/uintN/entity_ref/asset_ref）" }
+          - { name: MQ_SCRIPT_PROP_BOOL,        value: 1, doc: "布尔（JS/Lua boolean；写入也接受 0/非0 数值）" }
+          - { name: MQ_SCRIPT_PROP_ENUM,        value: 2, doc: "枚举（读返回整数；写接受整数或枚举名字符串）" }
+          - { name: MQ_SCRIPT_PROP_STR,         value: 3, doc: "字符串（std::string 或定长 char[N]）" }
+          - { name: MQ_SCRIPT_PROP_STRUCT,      value: 4, doc: "嵌套结构体（读返回活子对象代理；写接受同类型对象/字面量/数组）" }
+          - { name: MQ_SCRIPT_PROP_ARRAY_FIXED, value: 5, doc: "定长数组（读/写 JS Array / Lua table）" }
+          - { name: MQ_SCRIPT_PROP_ARRAY_DYN,   value: 6, doc: "动态数组（读/写 JS Array / Lua table）" }
+      - name: mq_script_elem_kind
+        doc: "数组属性的元素种类"
+        values:
+          - { name: MQ_SCRIPT_ELEM_NUM,    value: 0 }
+          - { name: MQ_SCRIPT_ELEM_STR,    value: 1 }
+          - { name: MQ_SCRIPT_ELEM_STRUCT, value: 2 }
     structs:
       - name: mq_script_bytes_view
         doc: "只读二进制视图；data 仅在同步宿主调用期间有效"
@@ -83,6 +102,84 @@
           - { name: size, type: "size_t" }
           - { name: release, type: "void (*)(void* user, void* data)" }
           - { name: release_user, type: "void*" }
+      - name: mq_script_comp_ref
+        doc: "脚本组件对象引用：entity_id < 0 表示无效（JS null / Lua nil）；ptr 在 *host.epoch == epoch 时免查表直访"
+        fields:
+          - { name: entity_id, type: "int32_t" }
+          - { name: type_id, type: "uint32_t" }
+          - { name: epoch, type: "uint64_t" }
+          - { name: ptr, type: "void*" }
+      - name: mq_script_enum_entry
+        doc: "枚举名 → 整数值映射（用于脚本枚举表与按名赋值）"
+        fields:
+          - { name: name, type: "const char*" }
+          - { name: value, type: "int64_t" }
+      - name: mq_script_enum_desc
+        doc: "schema 枚举描述符（进程级静态只读表）"
+        fields:
+          - { name: fq_name, type: "const char*" }
+          - { name: ns, type: "const char*" }
+          - { name: name, type: "const char*" }
+          - { name: type_id, type: "uint32_t" }
+          - { name: value_count, type: "uint32_t" }
+          - { name: values, type: "const mq_script_enum_entry*" }
+      - name: mq_script_prop_desc
+        doc: "schema 生成的结构字段 getter/setter 描述符（直接访问 C++ 结构体成员，零反射开销）"
+        fields:
+          - { name: name, type: "const char*" }
+          - { name: kind, type: "uint32_t" }
+          - { name: flags, type: "uint32_t", doc: "bit0=transient, bit1=readonly, bit2=deprecated" }
+          - { name: offset, type: "uint32_t", doc: "offsetof(T, field) — 嵌套结构体子句柄偏移" }
+          - { name: sub_type_id, type: "uint32_t", doc: "STRUCT/ENUM/STRUCT数组元素的 schema type_id" }
+          - { name: elem_kind, type: "uint32_t", doc: "mq_script_elem_kind（仅数组属性有效）" }
+          - { name: count, type: "uint32_t", doc: "定长数组长度（其余 0）" }
+          - { name: get_num, type: "double (*)(const void* obj)" }
+          - { name: set_num, type: "void (*)(void* obj, double v)" }
+          - { name: get_bool, type: "int (*)(const void* obj)" }
+          - { name: set_bool, type: "void (*)(void* obj, int v)" }
+          - { name: get_str, type: "const char* (*)(const void* obj)" }
+          - { name: set_str, type: "void (*)(void* obj, const char* v)" }
+          - { name: arr_len, type: "uint32_t (*)(const void* obj)" }
+          - { name: arr_resize, type: "void (*)(void* obj, uint32_t n)" }
+          - { name: arr_get_num, type: "double (*)(const void* obj, uint32_t i)" }
+          - { name: arr_set_num, type: "void (*)(void* obj, uint32_t i, double v)" }
+          - { name: arr_get_str, type: "const char* (*)(const void* obj, uint32_t i)" }
+          - { name: arr_set_str, type: "void (*)(void* obj, uint32_t i, const char* v)" }
+          - { name: arr_elem, type: "const void* (*)(const void* obj, uint32_t i)" }
+          - { name: arr_elem_mut, type: "void* (*)(void* obj, uint32_t i)" }
+          - { name: sub_class, type: "const mq_script_class_desc*", doc: "编译期直链的子结构体类描述符（免运行期查表）" }
+          - { name: enum_desc, type: "const mq_script_enum_desc*", doc: "编译期直链的枚举描述符（免运行期查表）" }
+      - name: mq_script_class_desc
+        doc: "schema 结构体脚本类描述符（每个 VM 按需懒建原型/元表）"
+        fields:
+          - { name: name, type: "const char*" }
+          - { name: type_id, type: "uint32_t" }
+          - { name: size, type: "uint32_t" }
+          - { name: prop_count, type: "uint32_t" }
+          - { name: props, type: "const mq_script_prop_desc*" }
+          - { name: is_flat_float, type: "uint32_t", doc: "1 = Vec2/3/4/Color/Rgba/Quat/Rect 等扁平 float POD" }
+          - { name: flat_defaults, type: "double[4]" }
+          - { name: assign_default, type: "void (*)(void* obj)" }
+          - { name: copy_assign, type: "void (*)(void* dst, const void* src)" }
+          - { name: set_flat, type: "void (*)(void* obj, const double* vals)" }
+          - { name: get_flat, type: "void (*)(const void* obj, double* vals)" }
+      - name: mq_script_value_ctor_desc
+        doc: "值类型构造器（vec2/vec3/vec4/color/rgba/quat/rect；由 math.yaml 自动生成）"
+        fields:
+          - { name: name, type: "const char*" }
+          - { name: type_id, type: "uint32_t" }
+          - { name: count, type: "uint32_t" }
+          - { name: fields, type: "const char*[4]" }
+          - { name: defaults, type: "double[4]" }
+      - name: mq_script_comp_host
+        doc: "脚本组件句柄的宿主回调（解耦 maque::script 与 maque::runtime）"
+        fields:
+          - { name: user, type: "void*", doc: "Engine*（不透明）" }
+          - { name: epoch, type: "const uint64_t*", doc: "宿主组件存储纪元指针（单次整数比较验证缓存指针有效）" }
+          - { name: resolve, type: "void* (*)(void* user, int32_t entity_id, uint32_t root_type_id, uint64_t* out_epoch)",
+              doc: "epoch 未命中时重新解析组件 blob 指针并写回 *out_epoch；已销毁返回 NULL" }
+          - { name: on_str_set, type: "void (*)(void* user, int32_t entity_id, uint32_t root_type_id, const char* field_name, const char* value)",
+              doc: "可选：字符串字段写入后通知宿主（如 Sprite/ui.Image 贴图即时解析）" }
       # native guest 的每次 VM 配置（plans/26-cpp-scripts.md §4.6）：
       # api 指向生成的 mq_script_api_v1（maque_guest_api.h）；resolver 把源路径映射为
       # so:/soname:/static:/wasm: 规格。字段用内联函数指针，避免 module_abi 的
@@ -185,6 +282,18 @@
           doc: "注册值类型返回（docs/21 §6.1）：ret_count 个 double 写入 ret[]，ret_names 为逗号分隔字段名（JS 对象 / Lua table）；kinds 的 2/3/4 = 值参数分量数" }
       - { fn: mq_script_register_bytes, returns: "int", args: [ { name: vm, type: "mq_script_vm*" }, { name: name, type: "const char*" }, { name: kinds, type: "const char*" }, { name: fn, type: "mq_script_bytes_fn" }, { name: user, type: "void*" } ],
           doc: "注册二进制函数：JS bytes=Uint8Array/ArrayBuffer/UTF-8 string，Lua bytes=二进制 string" }
+      - { fn: mq_script_register_comp, returns: "int",
+          args: [ { name: vm, type: "mq_script_vm*" }, { name: name, type: "const char*" },
+                  { name: kinds, type: "const char*" }, { name: fn, type: "mq_script_comp_fn" },
+                  { name: user, type: "void*" } ],
+          doc: "注册返回组件对象句柄的宿主函数（有效 → 原生带 getter/setter 对象；无效 → JS null / Lua nil）" }
+      - { fn: mq_script_set_classes, returns: "int",
+          args: [ { name: vm, type: "mq_script_vm*" },
+                  { name: classes, type: "const mq_script_class_desc* const*" }, { name: class_count, type: "uint32_t" },
+                  { name: enums, type: "const mq_script_enum_desc* const*" }, { name: enum_count, type: "uint32_t" },
+                  { name: ctors, type: "const mq_script_value_ctor_desc*" }, { name: ctor_count, type: "uint32_t" },
+                  { name: host, type: "const mq_script_comp_host*" } ],
+          doc: "绑定 schema 生成的组件/结构类表、枚举表、值构造器表与宿主解析器（原型/元表按需懒建）" }
   # 脚本事件回调（docs/14 §4、docs/19 §8）：引擎按声明调用，名字与参数统一来自 DSL
   callbacks:
     - { name: on_start,        args: [] }

@@ -55,6 +55,8 @@ const ScriptOps kJsOps = {
     .register_multi_ret_str = &maque::script::js::register_multi_ret_str,
     .register_value = &maque::script::js::register_value,
     .register_bytes = &maque::script::js::register_bytes,
+    .register_comp = &maque::script::js::register_comp,
+    .set_classes = &maque::script::js::set_classes,
 };
 
 const ScriptOps kLuaOps = {
@@ -95,6 +97,8 @@ const ScriptOps kLuaOps = {
     .register_multi_ret_str = &maque::script::lua::register_multi_ret_str,
     .register_value = &maque::script::lua::register_value,
     .register_bytes = &maque::script::lua::register_bytes,
+    .register_comp = &maque::script::lua::register_comp,
+    .set_classes = &maque::script::lua::set_classes,
 };
 
 /* native 的 module/instance 面刻意留空：P0 走旧“每脚本一个 VM”路径。
@@ -136,6 +140,8 @@ const ScriptOps kNativeOps = {
     .register_multi_ret_str = &maque::script::native::register_multi_ret_str,
     .register_value = &maque::script::native::register_value,
     .register_bytes = &maque::script::native::register_bytes,
+    .register_comp = &maque::script::native::register_comp,
+    .set_classes = &maque::script::native::set_classes,
 };
 
 const ScriptOps* find_ops(const char* lang) {
@@ -405,6 +411,21 @@ int mq_script_register_bytes(mq_script_vm* vm, const char* name, const char* kin
     MQ_TRACY_ZONE_N(script, "register");
     if (!vm || !vm->ops || !vm->ops->register_bytes) return 1;
     return vm->ops->register_bytes(vm, name, kinds, fn, user);
+}
+int mq_script_register_comp(mq_script_vm* vm, const char* name, const char* kinds,
+                            mq_script_comp_fn fn, void* user) {
+    MQ_TRACY_ZONE_N(script, "register");
+    if (!vm || !vm->ops || !vm->ops->register_comp) return 1;
+    return vm->ops->register_comp(vm, name, kinds, fn, user);
+}
+int mq_script_set_classes(mq_script_vm* vm,
+                          const mq_script_class_desc* const* classes, uint32_t class_count,
+                          const mq_script_enum_desc* const* enums, uint32_t enum_count,
+                          const mq_script_value_ctor_desc* ctors, uint32_t ctor_count,
+                          const mq_script_comp_host* host) {
+    MQ_TRACY_ZONE_N(script, "set.classes");
+    if (!vm || !vm->ops || !vm->ops->set_classes) return 1;
+    return vm->ops->set_classes(vm, classes, class_count, enums, enum_count, ctors, ctor_count, host);
 }
 
 } // extern "C"
