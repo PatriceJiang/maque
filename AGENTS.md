@@ -6,10 +6,7 @@ maque 是一个以 **"引擎即浏览器、游戏即资源"** 为核心理念的
 ## 构建与测试（务必用这些命令）
 
 ```bash
-# 首次：codegen 依赖（node + yaml）
-cd modules/core/data && npm install && cd -
-
-# 构建（Ninja）
+# 构建（Ninja；codegen 已由零依赖 C++23 maque_codegen 内置，无需 npm install）
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 
@@ -17,7 +14,8 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 
 # 只跑 codegen 校验（schema 目录/import/尺寸/引用）
-cd modules/core/data && node parser.js --check
+./build/modules/core/data/codegen/maque_codegen --schema modules/core/data/schema --check
+# （兼容别名：cd modules/core/data && node parser.js --check）
 
 # 运行示例
 ./build/samples/player/maque_player scenes/ball.scn

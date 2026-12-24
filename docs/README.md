@@ -45,6 +45,7 @@
 | [34](34-脚本模块与实例上下文.md) | **脚本模块、包与实例上下文（重新设计）**：每语言一个 VM；`maque.package.json` 包清单 + 模块键；原生 ESM / Lua `require`；模块定义 + 每挂载点 `this`/`self` 上下文；`props` 持久化；包作用域 `global_*`；模块级热重载与迁移/测试影响面 |
 | [35](35-Linux采样剖析（perf）.md) | **Linux 采样剖析（perf）**：为什么选 perf 不选 oprofile；`MAQUE_PROFILE` 构建/环境/F5/控制面；`tools/perf/maque_perf.py` 的 check/record/report/parse/bench/compare；agent 的“采集→归因→改一处→回归门”自动优化闭环与权限/排错 |
 | [36](36-DragonBones运行时接入.md) | **DragonBones 2D 运行时接入**：自研 runtime（`*_ske.json` + `*_tex.json` 解析/求值/绘制数据）、`anim.DragonBonesSkeleton` 组件 + `dragonbones_*` 脚本 API、与 spine 的分层同构与 y 轴差异、`inheritScale=false` 等语义坑、官方运行时数值对拍与测试 |
+| [37](37-C++代码生成器架构与性能优化.md) | **C++23 代码生成器架构与性能优化（`maque_codegen`）**：将 `parser.js` 重构为零外部依赖的 5 层模块化 C++23 架构（自研 YAML 1.2 解析器 + 只读 IR + 11 个独立领域生成器 + 可复用线程池），7 大性能优化与实测基准（49/49 文件逐字节一致、纯计算 ~50× 加速、峰值内存降 7.2×） |
 | [bugs/](bugs/README.md) | **Bug 档案（内存/崩溃/性能必录）**：症状、最小复现、根因、修复/状态、回归与证据 |
 | [api/](api/README.md) | **API 参考（自动生成，随仓库提交）**：脚本 API / 控制面 / 事件 / 插件 vtable / 模块 C ABI / 数据类型 |
 | [assets/00](assets/00-index.md) | 资产系列索引（Effect/Material/Mesh/Texture/Font/AnimationClip/Skeleton/Spine） |

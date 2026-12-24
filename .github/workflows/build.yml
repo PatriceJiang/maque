@@ -54,15 +54,10 @@ jobs:
             zlib1g-dev libzstd-dev libfreetype-dev libharfbuzz-dev \
             ninja-build pkg-config unzip zstd
 
-      - name: Set up Node.js (codegen needs node + yaml)
+      - name: Set up Node.js (shader_pack + binding probe)
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Install codegen dependencies
-        # modules/core/data/package-lock.json is gitignored → plain `npm install`, not `npm ci`.
-        working-directory: modules/core/data
-        run: npm install --no-audit --no-fund
 
       - name: Fetch wgpu-native (WebGPU binaries are not committed)
         env:
@@ -92,22 +87,22 @@ jobs:
             -DCMAKE_CXX_COMPILER=g++-14 \
             -DMAQUE_BUILD_TESTS=ON
 
+      - name: Build
+        run: cmake --build build --parallel
+
       - name: Verify generated sources are committed (no codegen drift)
-        # modules/core/data/generated/ is a tracked deliverable (AGENTS.md): configuring
-        # regenerates it, so any diff means schema/ and the committed output disagree.
+        # modules/core/data/generated/ is a tracked deliverable (AGENTS.md): building
+        # runs C++ maque_codegen, so any diff means schema/ and the committed output disagree.
         run: |
           set -euo pipefail
           status="$(git status --porcelain -- modules/core/data/generated)"
           if [ -n "$status" ]; then
             echo "$status"
             git --no-pager diff --stat -- modules/core/data/generated
-            echo "::error::generated/ is stale — run node parser.js and commit the result"
+            echo "::error::generated/ is stale — run maque_codegen and commit the result"
             exit 1
           fi
           echo "OK: generated sources in sync"
-
-      - name: Build
-        run: cmake --build build --parallel
 
       - name: Verify build outputs
         run: |
@@ -121,13 +116,12 @@ jobs:
           echo "OK: player + gfx plugin built"
 
       - name: Validate schema / codegen
-        working-directory: modules/core/data
-        run: node parser.js --check
+        run: ./build/modules/core/data/codegen/maque_codegen --schema modules/core/data/schema --check --timing
 
       - name: Run CPU unit tests (no GPU required)
         run: |
           ctest --test-dir build --output-on-failure --timeout 120 \
-            -R '^(math|handle|module|reflect|persist|snapshot|asset|vfs|storage|watcher|net|obs|control|platform|input|sim|script|lua|native|image|canvas|nav|physics|physics3d|audio|spine2d|dragonbones|text|imgui|ui_batch|null_renderer|builtin_shaders|primitives|morph_layout|nine_patch|tracy|profile|compression|schema_imports|codegen_drift)$'
+            -R '^(math|handle|module|reflect|persist|snapshot|asset|vfs|storage|watcher|net|obs|control|platform|input|sim|script|lua|native|image|canvas|nav|physics|physics3d|audio|spine2d|dragonbones|text|imgui|ui_batch|null_renderer|builtin_shaders|primitives|morph_layout|nine_patch|tracy|profile|compression|codegen|schema_imports|scn_schema|dts_schema|codegen_drift)$'
 
   # ---------------------------------------------------------------- WASM P0
   wasm:
@@ -140,14 +134,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Set up Node.js (shader_pack + wasm smoke)
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Install codegen dependencies
-        working-directory: modules/core/data
-        run: npm install --no-audit --no-fund
 
       - name: Set up Emscripten SDK
         uses: mymindstorm/setup-emsdk@v14
@@ -182,15 +172,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node.js (codegen needs node + yaml)
+      - name: Set up Node.js (shader_pack + binding probe)
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Install codegen dependencies
-        # modules/core/data/package-lock.json is gitignored → plain `npm install`, not `npm ci`.
-        working-directory: modules/core/data
-        run: npm install --no-audit --no-fund
 
       # 第三方原生依赖（SDL2/curl/lws/zlib/zstd/freetype）由脚本从源码构建，
       # 耗时且只与脚本自身版本相关 → 按脚本内容哈希缓存 .deps/dist 与下载缓存。
@@ -290,10 +275,9 @@ jobs:
           Write-Host "OK: player + gfx plugin built"
 
       - name: Validate schema / codegen
-        working-directory: modules/core/data
-        run: node parser.js --check
+        run: .\build-win\modules\core\data\codegen\maque_codegen.exe --schema modules/core/data/schema --check --timing
 
       - name: Run CPU unit tests (no GPU required)
         run: |
           ctest --test-dir build-win --output-on-failure --timeout 120 `
-            -R '^(math|handle|module|reflect|persist|snapshot|asset|vfs|storage|watcher|net|obs|control|platform|input|sim|script|lua|native|image|canvas|nav|physics|physics3d|audio|spine2d|dragonbones|text|imgui|ui_batch|null_renderer|builtin_shaders|primitives|morph_layout|nine_patch|tracy|profile|compression|schema_imports|codegen_drift)$'
+            -R '^(math|handle|module|reflect|persist|snapshot|asset|vfs|storage|watcher|net|obs|control|platform|input|sim|script|lua|native|image|canvas|nav|physics|physics3d|audio|spine2d|dragonbones|text|imgui|ui_batch|null_renderer|builtin_shaders|primitives|morph_layout|nine_patch|tracy|profile|compression|codegen|schema_imports|scn_schema|dts_schema|codegen_drift)$'

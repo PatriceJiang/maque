@@ -1,7 +1,7 @@
 # maque schema 语言规范（v1）
 
 > `schema/` 目录（入口 `schema/schema.yaml`）是**反射中枢的唯一真相**（docs/06）。本规范定义其语法与 codegen 各产出的映射。
-> `parser.js` 读取 schema 目录，生成：① C++ 类型头 ② C ABI 描述符 ③ JSON 元数据 & `.scn` JSON Schema ④ 脚本绑定/控制面/事件/模块 ABI/文档。
+> 原生 C++23 代码生成器 `maque_codegen`（`modules/core/data/codegen/`，详设见 `docs/37-C++代码生成器架构与性能优化.md`；`parser.js` 保留为兼容 CLI 代理）读取 schema 目录，生成：① C++ 类型头 ② C ABI 描述符 ③ JSON 元数据 & `.scn` JSON Schema ④ 脚本绑定/控制面/事件/模块 ABI/文档。
 
 ## 1. schema 目录与 import（顶层结构）
 
@@ -191,7 +191,7 @@ extern const uint32_t            mq_schema_type_count;
   - `generated/maque_schema.json` —— JSON schema
   - `generated/scn.schema.json` —— `.scn` 场景文档的标准 JSON Schema（Draft-07，供编辑器补全/校验）
   - `generated/maque.d.ts` —— TypeScript 全局类型声明（全部组件/结构体 getter/setter、`MaqueComponentMap` 泛型推导、枚举、`vec2/vec3/vec4/color/rgba/quat/rect`、全部 `api_list` 与 `callbacks`）
-- CLI：`node parser.js [--schema <目录|文件>] [--out generated] [--check]`
+- CLI：`maque_codegen [--schema <目录|文件>] [--out generated] [--check] [--jobs N] [--timing]`（兼容入口：`node parser.js ...`）
   - `--schema`：目录（内含入口 `schema.yaml`）或单个 YAML 文件（旧式单文件）。
   - `--check`：只校验，不写文件；打印「文件 → namespace + import」表；发现问题非零退出。
 
