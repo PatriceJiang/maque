@@ -566,7 +566,10 @@ void destroy_device(Device* dv) {
         for (int mi = 0; mi < 2; ++mi)
             for (int b = 0; b < 2; ++b)
                 for (int f = 0; f < 2; ++f)
-                    if (dv->partPipeline[fi][mi][b][f]) wgpuRenderPipelineRelease(dv->partPipeline[fi][mi][b][f]);
+                    if (dv->partPipeline[fi][mi][b][f]) {
+                        wgpuRenderPipelineRelease(dv->partPipeline[fi][mi][b][f]);
+                        dv->partPipeline[fi][mi][b][f] = nullptr;   /* 后面 release_material_pipelines 还会再扫一次，必须置空避免二次释放 */
+                    }
     if (dv->partPl) wgpuPipelineLayoutRelease(dv->partPl);
     if (dv->partTexBgl) wgpuBindGroupLayoutRelease(dv->partTexBgl);
     if (dv->partGlobalsBgl) wgpuBindGroupLayoutRelease(dv->partGlobalsBgl);

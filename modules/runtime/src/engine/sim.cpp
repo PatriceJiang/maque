@@ -10,6 +10,11 @@ namespace maque::rt {
  * （与设备事件同一条路径：mq_input_inject → 输入模块 → 命中测试 → 脚本回调），
  * 因此同样被录制/回放覆盖（docs/10 D3：输入即数据）。 */
 void Engine::sim_setup() {
+    /* 模拟器是**整场运行**的帧索引事件流（docs/19）：切场景（director_load_scene）
+     * 会再次走到这里，不能重新装载场景文件 —— 否则游标归零，已经过去的
+     * pointer_down/up 会在新场景里过期重放（例如首页点击开始后立刻在新场景误触蓄力）。
+     * 运行期换场景用 Input.sim_load（带 reset 参数）显式重装。 */
+    if (sim && mq_sim_loaded(sim)) return;
     if (!sim) sim = mq_sim_create();
     const char* path = cfg.sim.empty() ? nullptr : cfg.sim.c_str();
     const char* clicks = cfg.sim_click.empty() ? nullptr : cfg.sim_click.c_str();
