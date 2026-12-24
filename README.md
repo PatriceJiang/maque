@@ -58,10 +58,18 @@ ctest --test-dir build --output-on-failure
 ./build/samples/player/maque_player scenes/td/menu.scn     # 小小塔防（场景组合：3 塔 / 4 敌人 / 3 关卡 + 全局脚本）
 ./build/samples/player/maque_player scenes/lua/lua.scn     # 同一份逻辑的 Lua 版弹跳球
 ./build/samples/player/maque_player samples/tank/tank.scn  # FC 坦克大战（Lua + scn 嵌套/prefab 复用标杆）
+./samples/jumps/run.sh                                     # 微信小游戏《跳一跳》3D 等距复刻（首页→游戏 · 蓄力起跳 · 完美连击 · 音效/存档）
 ```
 
 > **`samples/tank/`** 是场景组织/嵌套/复用的标杆：根场景 + `actors/` prefab 池 +
 > `ui/hud.scn` 独立 VM + 动态 `stages/stageN.scn`，详见 `samples/tank/README.md`。
+>
+> **`samples/jumps/`** 是 480×800 竖屏 3D 等距微游戏复刻：正交 Camera3D + PBR 方块/基础几何体小棋子 +
+> 方向光实时软阴影（ShadowMaterial 接影背景）+ 纯色背景过渡，2D 块状数字分数/菜单叠在 3D 之上；
+> **首页 `home.scn` 与游戏主页面 `game.scn` 拆成两个独立场景**（`Esc` 返回首页、结算可重开，最高分跨页面读回）；
+> 方块模板抽成 `prefabs/box.prefab.json`（首页 2 次 / 游戏 4 次 prefab 实例化 + name_prefix）；
+> 场景（`tools/make_jumps_scene.py`）、UI（`tools/make_jumps_art.py`）与音效（`tools/make_jumps_audio.py`）
+> 全程序化生成，含井盖/便利店/音乐盒特殊盒、连击计分与最高分存档，详见 `samples/jumps/README.md`。
 
 > **示例一览**（`scenes/`）：
 > | 场景 | 演示内容 |

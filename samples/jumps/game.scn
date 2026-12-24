@@ -1,0 +1,1338 @@
+{
+ "title": "跳一跳 · 游戏",
+ "script": "game.js",
+ "width": 480,
+ "height": 800,
+ "views": 1,
+ "seed": 20260416,
+ "env_color": {
+  "r": 0.24,
+  "g": 0.29,
+  "b": 0.44,
+  "a": 1.0
+ },
+ "env_intensity": 0.55,
+ "env_sky_color": {
+  "r": 0.42,
+  "g": 0.58,
+  "b": 0.95,
+  "a": 1.0
+ },
+ "env_ground_color": {
+  "r": 0.62,
+  "g": 0.42,
+  "b": 0.32,
+  "a": 1.0
+ },
+ "env_highlight": 1.2,
+ "env_rotation": 20.0,
+ "entities": [
+  {
+   "name": "camera",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 12.701705922171765,
+       "y": 13.151705922171764,
+       "z": 12.701705922171769
+      },
+      "rotation": {
+       "x": -0.6154797086703873,
+       "y": 0.7853981633974483,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.Camera3D",
+     "projection": 1,
+     "fov_y": 30.0,
+     "ortho_height": 9.6,
+     "near": 0.1,
+     "far": 100.0,
+     "orbit_controls": false,
+     "clear_mode": 1,
+     "clear_color": {
+      "r": 0.878,
+      "g": 0.949,
+      "b": 0.953,
+      "a": 1.0
+     },
+     "small_feature_cull_px": 0.0,
+     "occlusion_culling": false
+    }
+   ]
+  },
+  {
+   "name": "sun",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "rotation": {
+       "x": -0.9,
+       "y": 1.3,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.Light",
+     "intensity": 2.35,
+     "color": {
+      "r": 1.0,
+      "g": 0.96,
+      "b": 0.9,
+      "a": 1.0
+     },
+     "shadow_mode": 2,
+     "shadow_bias": 0.0007,
+     "shadow_distance": 40.0,
+     "shadow_cascades": 1,
+     "shadow_resolution": 1024,
+     "shadow_normal_bias": 0.02,
+     "shadow_fade_distance": 0.0
+    }
+   ]
+  },
+  {
+   "name": "ground_shadow",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -1.005,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": -1.5707963267948966,
+       "y": 0.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 2,
+     "geometry_size": {
+      "x": 140.0,
+      "y": 140.0,
+      "z": 0.0
+     },
+     "geometry_segments": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "cast_shadow": 0,
+     "frustum_culled": false,
+     "occlusion_culled": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.0,
+      "g": 0.0,
+      "b": 0.0,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 9,
+     "alpha_mode": 2,
+     "side": 2,
+     "opacity": 0.3
+    }
+   ]
+  },
+  {
+   "source": "prefabs/box.prefab.json",
+   "name_prefix": "box_0_"
+  },
+  {
+   "source": "prefabs/box.prefab.json",
+   "name_prefix": "box_1_"
+  },
+  {
+   "source": "prefabs/box.prefab.json",
+   "name_prefix": "box_2_"
+  },
+  {
+   "source": "prefabs/box.prefab.json",
+   "name_prefix": "box_3_"
+  },
+  {
+   "name": "char_root",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": 0.7,
+       "z": 0.0
+      }
+     }
+    }
+   ],
+   "children": [
+    {
+     "name": "char_base",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": -0.6499999999999999,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 3,
+       "geometry_size": {
+        "x": 0.31,
+        "y": 0.1,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 40.0,
+        "y": 1.0,
+        "z": 1.0
+       }
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.01,
+        "g": 0.018,
+        "b": 0.06,
+        "a": 1.0
+       },
+       "metallic": 0.1,
+       "roughness": 0.38,
+       "shading_model": 1,
+       "clearcoat": 0.22,
+       "clearcoat_roughness": 0.25
+      }
+     ]
+    },
+    {
+     "name": "char_body",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": -0.19999999999999996,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 4,
+       "geometry_size": {
+        "x": 0.34,
+        "y": 0.8,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 48.0,
+        "y": 1.0,
+        "z": 1.0
+       }
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.016,
+        "g": 0.028,
+        "b": 0.105,
+        "a": 1.0
+       },
+       "metallic": 0.1,
+       "roughness": 0.32,
+       "shading_model": 1,
+       "clearcoat": 0.35,
+       "clearcoat_roughness": 0.22
+      }
+     ]
+    },
+    {
+     "name": "char_collar",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.20500000000000007,
+         "z": 0.0
+        },
+        "rotation": {
+         "x": 1.5707963267948966,
+         "y": 0.0,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 5,
+       "geometry_size": {
+        "x": 0.17,
+        "y": 0.05,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 40.0,
+        "y": 12.0,
+        "z": 1.0
+       }
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.024,
+        "g": 0.04,
+        "b": 0.135,
+        "a": 1.0
+       },
+       "metallic": 0.15,
+       "roughness": 0.3,
+       "shading_model": 1,
+       "clearcoat": 0.4,
+       "clearcoat_roughness": 0.2
+      }
+     ]
+    },
+    {
+     "name": "char_head",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.47,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.27,
+        "y": 0.27,
+        "z": 0.27
+       },
+       "geometry_segments": {
+        "x": 48.0,
+        "y": 24.0,
+        "z": 8.0
+       }
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.018,
+        "g": 0.032,
+        "b": 0.12,
+        "a": 1.0
+       },
+       "metallic": 0.12,
+       "roughness": 0.27,
+       "shading_model": 1,
+       "clearcoat": 0.55,
+       "clearcoat_roughness": 0.14
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fx_ring_0",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 1.5707963267948966,
+       "y": 0.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 5,
+     "geometry_size": {
+      "x": 0.64,
+      "y": 0.032,
+      "z": 0.0
+     },
+     "geometry_segments": {
+      "x": 56.0,
+      "y": 10.0,
+      "z": 1.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_ring_1",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 1.5707963267948966,
+       "y": 0.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 5,
+     "geometry_size": {
+      "x": 0.64,
+      "y": 0.032,
+      "z": 0.0
+     },
+     "geometry_segments": {
+      "x": 56.0,
+      "y": 10.0,
+      "z": 1.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_ring_2",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 1.5707963267948966,
+       "y": 0.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 5,
+     "geometry_size": {
+      "x": 0.64,
+      "y": 0.032,
+      "z": 0.0
+     },
+     "geometry_segments": {
+      "x": 56.0,
+      "y": 10.0,
+      "z": 1.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_spark_0",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 1,
+     "geometry_size": {
+      "x": 0.085,
+      "y": 0.085,
+      "z": 0.085
+     },
+     "geometry_segments": {
+      "x": 16.0,
+      "y": 8.0,
+      "z": 8.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_spark_1",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 1,
+     "geometry_size": {
+      "x": 0.085,
+      "y": 0.085,
+      "z": 0.085
+     },
+     "geometry_segments": {
+      "x": 16.0,
+      "y": 8.0,
+      "z": 8.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_spark_2",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 1,
+     "geometry_size": {
+      "x": 0.085,
+      "y": 0.085,
+      "z": 0.085
+     },
+     "geometry_segments": {
+      "x": 16.0,
+      "y": 8.0,
+      "z": 8.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_spark_3",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 1,
+     "geometry_size": {
+      "x": 0.085,
+      "y": 0.085,
+      "z": 0.085
+     },
+     "geometry_segments": {
+      "x": 16.0,
+      "y": 8.0,
+      "z": 8.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_spark_4",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 1,
+     "geometry_size": {
+      "x": 0.085,
+      "y": 0.085,
+      "z": 0.085
+     },
+     "geometry_segments": {
+      "x": 16.0,
+      "y": 8.0,
+      "z": 8.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_spark_5",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 1,
+     "geometry_size": {
+      "x": 0.085,
+      "y": 0.085,
+      "z": 0.085
+     },
+     "geometry_segments": {
+      "x": 16.0,
+      "y": 8.0,
+      "z": 8.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_spark_6",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 1,
+     "geometry_size": {
+      "x": 0.085,
+      "y": 0.085,
+      "z": 0.085
+     },
+     "geometry_segments": {
+      "x": 16.0,
+      "y": 8.0,
+      "z": 8.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "fx_spark_7",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -20.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 1,
+     "geometry_size": {
+      "x": 0.085,
+      "y": 0.085,
+      "z": 0.085
+     },
+     "geometry_segments": {
+      "x": 16.0,
+      "y": 8.0,
+      "z": 8.0
+     },
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.95,
+      "g": 0.94,
+      "b": 0.88,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 2,
+     "side": 2,
+     "alpha_mode": 2,
+     "opacity": 1.0
+    }
+   ]
+  },
+  {
+   "name": "over_overlay",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 240,
+     "y": 400
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 480.0,
+     "height": 800.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/overlay.png"
+    }
+   ]
+  },
+  {
+   "name": "over_panel",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 240,
+     "y": 380
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 430.0,
+     "height": 488.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/panel.png"
+    }
+   ]
+  },
+  {
+   "name": "over_title",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 564
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "游戏结束",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 44.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 0.15,
+     "g": 0.22,
+     "b": 0.4,
+     "a": 1.0,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "name": "over_score_cap",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 500
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "本局得分",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 18.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 0.42,
+     "g": 0.48,
+     "b": 0.63,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "over_score",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 476
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "0",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 86.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 0.12,
+     "g": 0.19,
+     "b": 0.39,
+     "a": 1.0,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "name": "over_stats",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 368
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "完美连击 ×0",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 20.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 0.42,
+     "g": 0.48,
+     "b": 0.63,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "over_best",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 324
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "最高分 0",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 24.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 0.88,
+     "g": 0.47,
+     "b": 0.14,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "over_new",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 288
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "新纪录！",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 24.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 0.97,
+     "g": 0.3,
+     "b": 0.42,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "over_prompt",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 216
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "点击屏幕 / 空格 再来一次",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 24.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 0.16,
+     "g": 0.24,
+     "b": 0.45,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "over_home_hint",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 180
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "Esc 返回首页",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 16.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 0.45,
+     "g": 0.5,
+     "b": 0.62,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "score_d0",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 45,
+     "y": 748
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 46.0,
+     "height": 64.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/digit_0.png"
+    }
+   ]
+  },
+  {
+   "name": "score_d1",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 85,
+     "y": 748
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 46.0,
+     "height": 64.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/digit_0.png"
+    }
+   ]
+  },
+  {
+   "name": "score_d2",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 125,
+     "y": 748
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 46.0,
+     "height": 64.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/digit_0.png"
+    }
+   ]
+  },
+  {
+   "name": "score_d3",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 165,
+     "y": 748
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 46.0,
+     "height": 64.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/digit_0.png"
+    }
+   ]
+  },
+  {
+   "name": "score_d4",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 205,
+     "y": 748
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 46.0,
+     "height": 64.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/digit_0.png"
+    }
+   ]
+  },
+  {
+   "name": "score_d5",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 245,
+     "y": 748
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 46.0,
+     "height": 64.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/digit_0.png"
+    }
+   ]
+  },
+  {
+   "name": "popup_0",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 800
+    },
+    {
+     "type": "scn.Label",
+     "x": -150,
+     "y": 0,
+     "z": 30,
+     "text": "",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 36.0,
+     "max_width": 300.0,
+     "align": "ui::Align::Center",
+     "r": 0.33,
+     "g": 0.38,
+     "b": 0.4,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "popup_1",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 800
+    },
+    {
+     "type": "scn.Label",
+     "x": -150,
+     "y": 0,
+     "z": 30,
+     "text": "",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 36.0,
+     "max_width": 300.0,
+     "align": "ui::Align::Center",
+     "r": 0.33,
+     "g": 0.38,
+     "b": 0.4,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "popup_2",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 800
+    },
+    {
+     "type": "scn.Label",
+     "x": -150,
+     "y": 0,
+     "z": 30,
+     "text": "",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 36.0,
+     "max_width": 300.0,
+     "align": "ui::Align::Center",
+     "r": 0.33,
+     "g": 0.38,
+     "b": 0.4,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "popup_3",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 800
+    },
+    {
+     "type": "scn.Label",
+     "x": -150,
+     "y": 0,
+     "z": 30,
+     "text": "",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 36.0,
+     "max_width": 300.0,
+     "align": "ui::Align::Center",
+     "r": 0.33,
+     "g": 0.38,
+     "b": 0.4,
+     "a": 1.0
+    }
+   ]
+  }
+ ]
+}

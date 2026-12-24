@@ -1,0 +1,568 @@
+{
+ "title": "跳一跳 · 首页",
+ "script": "home.js",
+ "width": 480,
+ "height": 800,
+ "views": 1,
+ "seed": 20260416,
+ "env_color": {
+  "r": 0.24,
+  "g": 0.29,
+  "b": 0.44,
+  "a": 1.0
+ },
+ "env_intensity": 0.55,
+ "env_sky_color": {
+  "r": 0.42,
+  "g": 0.58,
+  "b": 0.95,
+  "a": 1.0
+ },
+ "env_ground_color": {
+  "r": 0.62,
+  "g": 0.42,
+  "b": 0.32,
+  "a": 1.0
+ },
+ "env_highlight": 1.2,
+ "env_rotation": 20.0,
+ "entities": [
+  {
+   "name": "camera",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 12.701705922171765,
+       "y": 13.151705922171764,
+       "z": 11.401705922171768
+      },
+      "rotation": {
+       "x": -0.6154797086703873,
+       "y": 0.7853981633974483,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.Camera3D",
+     "projection": 1,
+     "fov_y": 30.0,
+     "ortho_height": 9.6,
+     "near": 0.1,
+     "far": 100.0,
+     "orbit_controls": false,
+     "clear_mode": 1,
+     "clear_color": {
+      "r": 0.878,
+      "g": 0.949,
+      "b": 0.953,
+      "a": 1.0
+     },
+     "small_feature_cull_px": 0.0,
+     "occlusion_culling": false
+    }
+   ]
+  },
+  {
+   "name": "sun",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "rotation": {
+       "x": -0.9,
+       "y": 1.3,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.Light",
+     "intensity": 2.35,
+     "color": {
+      "r": 1.0,
+      "g": 0.96,
+      "b": 0.9,
+      "a": 1.0
+     },
+     "shadow_mode": 2,
+     "shadow_bias": 0.0007,
+     "shadow_distance": 40.0,
+     "shadow_cascades": 1,
+     "shadow_resolution": 1024,
+     "shadow_normal_bias": 0.02,
+     "shadow_fade_distance": 0.0
+    }
+   ]
+  },
+  {
+   "name": "ground_shadow",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -1.005,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": -1.5707963267948966,
+       "y": 0.0,
+       "z": 0.0
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "geometry": 2,
+     "geometry_size": {
+      "x": 140.0,
+      "y": 140.0,
+      "z": 0.0
+     },
+     "geometry_segments": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "cast_shadow": 0,
+     "frustum_culled": false,
+     "occlusion_culled": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.0,
+      "g": 0.0,
+      "b": 0.0,
+      "a": 1.0
+     },
+     "metallic": 0.0,
+     "roughness": 1.0,
+     "shading_model": 9,
+     "alpha_mode": 2,
+     "side": 2,
+     "opacity": 0.3
+    }
+   ]
+  },
+  {
+   "source": "prefabs/box.prefab.json",
+   "name_prefix": "box_0_"
+  },
+  {
+   "source": "prefabs/box.prefab.json",
+   "name_prefix": "box_1_"
+  },
+  {
+   "name": "char_root",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": 0.7,
+       "z": 0.0
+      }
+     }
+    }
+   ],
+   "children": [
+    {
+     "name": "char_base",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": -0.6499999999999999,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 3,
+       "geometry_size": {
+        "x": 0.31,
+        "y": 0.1,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 40.0,
+        "y": 1.0,
+        "z": 1.0
+       }
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.01,
+        "g": 0.018,
+        "b": 0.06,
+        "a": 1.0
+       },
+       "metallic": 0.1,
+       "roughness": 0.38,
+       "shading_model": 1,
+       "clearcoat": 0.22,
+       "clearcoat_roughness": 0.25
+      }
+     ]
+    },
+    {
+     "name": "char_body",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": -0.19999999999999996,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 4,
+       "geometry_size": {
+        "x": 0.34,
+        "y": 0.8,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 48.0,
+        "y": 1.0,
+        "z": 1.0
+       }
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.016,
+        "g": 0.028,
+        "b": 0.105,
+        "a": 1.0
+       },
+       "metallic": 0.1,
+       "roughness": 0.32,
+       "shading_model": 1,
+       "clearcoat": 0.35,
+       "clearcoat_roughness": 0.22
+      }
+     ]
+    },
+    {
+     "name": "char_collar",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.20500000000000007,
+         "z": 0.0
+        },
+        "rotation": {
+         "x": 1.5707963267948966,
+         "y": 0.0,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 5,
+       "geometry_size": {
+        "x": 0.17,
+        "y": 0.05,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 40.0,
+        "y": 12.0,
+        "z": 1.0
+       }
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.024,
+        "g": 0.04,
+        "b": 0.135,
+        "a": 1.0
+       },
+       "metallic": 0.15,
+       "roughness": 0.3,
+       "shading_model": 1,
+       "clearcoat": 0.4,
+       "clearcoat_roughness": 0.2
+      }
+     ]
+    },
+    {
+     "name": "char_head",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.47,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.27,
+        "y": 0.27,
+        "z": 0.27
+       },
+       "geometry_segments": {
+        "x": 48.0,
+        "y": 24.0,
+        "z": 8.0
+       }
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.018,
+        "g": 0.032,
+        "b": 0.12,
+        "a": 1.0
+       },
+       "metallic": 0.12,
+       "roughness": 0.27,
+       "shading_model": 1,
+       "clearcoat": 0.55,
+       "clearcoat_roughness": 0.14
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "menu_overlay",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 240,
+     "y": 400
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 480.0,
+     "height": 800.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/menu_overlay.png"
+    }
+   ]
+  },
+  {
+   "name": "title_logo",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 240,
+     "y": 563
+    },
+    {
+     "type": "scn.Sprite",
+     "width": 420.0,
+     "height": 190.0,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "texture": "/art/title.png"
+    }
+   ]
+  },
+  {
+   "name": "menu_sub",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 478
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "微信小游戏 · 经典复刻",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 22.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "a": 0.96,
+     "outline_size": 2.0,
+     "outline_r": 0.07,
+     "outline_g": 0.13,
+     "outline_b": 0.32,
+     "outline_a": 0.95
+    }
+   ]
+  },
+  {
+   "name": "menu_best",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 24,
+     "y": 770
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "最高分 0",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 22.0,
+     "max_width": 240.0,
+     "align": "ui::Align::Begin",
+     "r": 0.33,
+     "g": 0.38,
+     "b": 0.4,
+     "a": 1.0
+    }
+   ]
+  },
+  {
+   "name": "menu_rule1",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 204
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "按住屏幕蓄力，松开起跳",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 24.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "a": 0.98,
+     "outline_size": 2.0,
+     "outline_r": 0.07,
+     "outline_g": 0.13,
+     "outline_b": 0.32,
+     "outline_a": 0.9
+    }
+   ]
+  },
+  {
+   "name": "menu_rule2",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 170
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "跳中盒子中心触发完美连击，特殊盒子奖励更多",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 17.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "a": 0.86,
+     "outline_size": 2.0,
+     "outline_r": 0.07,
+     "outline_g": 0.13,
+     "outline_b": 0.32,
+     "outline_a": 0.8
+    }
+   ]
+  },
+  {
+   "name": "menu_prompt",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 110
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "点击屏幕 / 空格 开始游戏",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 28.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 1.0,
+     "g": 0.9,
+     "b": 0.52,
+     "a": 1.0,
+     "outline_size": 3.0,
+     "outline_r": 0.07,
+     "outline_g": 0.13,
+     "outline_b": 0.32,
+     "outline_a": 0.95
+    }
+   ]
+  },
+  {
+   "name": "menu_mute",
+   "components": [
+    {
+     "type": "scn.Transform2D",
+     "x": 0,
+     "y": 38
+    },
+    {
+     "type": "scn.Label",
+     "x": 0,
+     "y": 0,
+     "z": 20,
+     "text": "最高分自动保存到本地 · 游戏中 Esc 返回首页",
+     "font": "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf",
+     "font_size": 15.0,
+     "max_width": 480.0,
+     "align": "ui::Align::Center",
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "a": 0.72,
+     "outline_size": 1.0,
+     "outline_r": 0.07,
+     "outline_g": 0.13,
+     "outline_b": 0.32,
+     "outline_a": 0.6
+    }
+   ]
+  }
+ ]
+}

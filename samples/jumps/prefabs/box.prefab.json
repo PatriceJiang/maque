@@ -1,0 +1,933 @@
+{
+ "name": "box",
+ "entities": [
+  {
+   "name": "root",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.0,
+       "y": -30.0,
+       "z": 0.0
+      }
+     }
+    }
+   ],
+   "children": [
+    {
+     "name": "cube",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": -0.5,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 0,
+       "geometry_size": {
+        "x": 1.5,
+        "y": 1.0,
+        "z": 1.5
+       },
+       "geometry_segments": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+       }
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.14,
+        "g": 0.42,
+        "b": 0.82,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.42
+      }
+     ]
+    },
+    {
+     "name": "band_0",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": -0.3,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 0,
+       "geometry_size": {
+        "x": 1.52,
+        "y": 0.11,
+        "z": 1.52
+       },
+       "geometry_segments": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "band_1",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": -0.72,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 0,
+       "geometry_size": {
+        "x": 1.52,
+        "y": 0.11,
+        "z": 1.52
+       },
+       "geometry_segments": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "dot_0",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.755,
+         "y": -0.28,
+         "z": 0.24
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.085,
+        "y": 0.085,
+        "z": 0.085
+       },
+       "geometry_segments": {
+        "x": 20.0,
+        "y": 10.0,
+        "z": 8.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "dot_1",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.755,
+         "y": -0.28,
+         "z": -0.24
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.085,
+        "y": 0.085,
+        "z": 0.085
+       },
+       "geometry_segments": {
+        "x": 20.0,
+        "y": 10.0,
+        "z": 8.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "dot_2",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.755,
+         "y": -0.7,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.085,
+        "y": 0.085,
+        "z": 0.085
+       },
+       "geometry_segments": {
+        "x": 20.0,
+        "y": 10.0,
+        "z": 8.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "dot_3",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": -0.24,
+         "y": -0.28,
+         "z": 0.755
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.085,
+        "y": 0.085,
+        "z": 0.085
+       },
+       "geometry_segments": {
+        "x": 20.0,
+        "y": 10.0,
+        "z": 8.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "dot_4",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.24,
+         "y": -0.28,
+         "z": 0.755
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.085,
+        "y": 0.085,
+        "z": 0.085
+       },
+       "geometry_segments": {
+        "x": 20.0,
+        "y": 10.0,
+        "z": 8.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "dot_5",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": -0.7,
+         "z": 0.755
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.085,
+        "y": 0.085,
+        "z": 0.085
+       },
+       "geometry_segments": {
+        "x": 20.0,
+        "y": 10.0,
+        "z": 8.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "dot_6",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.24,
+         "y": 0.0,
+         "z": 0.24
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.085,
+        "y": 0.085,
+        "z": 0.085
+       },
+       "geometry_segments": {
+        "x": 20.0,
+        "y": 10.0,
+        "z": 8.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "dot_7",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": -0.3,
+         "y": 0.0,
+         "z": -0.3
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 1,
+       "geometry_size": {
+        "x": 0.085,
+        "y": 0.085,
+        "z": 0.085
+       },
+       "geometry_segments": {
+        "x": 20.0,
+        "y": 10.0,
+        "z": 8.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.88,
+        "g": 0.85,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.55
+      }
+     ]
+    },
+    {
+     "name": "manhole_ring",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.035,
+         "z": 0.0
+        },
+        "rotation": {
+         "x": 1.5707963267948966,
+         "y": 0.0,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 5,
+       "geometry_size": {
+        "x": 0.6,
+        "y": 0.055,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 64.0,
+        "y": 12.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.42,
+        "g": 0.47,
+        "b": 0.56,
+        "a": 1.0
+       },
+       "metallic": 0.85,
+       "roughness": 0.32
+      }
+     ]
+    },
+    {
+     "name": "manhole_cap",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.025,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 3,
+       "geometry_size": {
+        "x": 0.46,
+        "y": 0.045,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 48.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.18,
+        "g": 0.22,
+        "b": 0.29,
+        "a": 1.0
+       },
+       "metallic": 0.8,
+       "roughness": 0.38
+      }
+     ]
+    },
+    {
+     "name": "store_strip_0",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.032,
+         "z": -0.56
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 0,
+       "geometry_size": {
+        "x": 1.42,
+        "y": 0.055,
+        "z": 0.24
+       },
+       "geometry_segments": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.82,
+        "g": 0.1,
+        "b": 0.06,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.52
+      }
+     ]
+    },
+    {
+     "name": "store_strip_1",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.032,
+         "z": -0.28
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 0,
+       "geometry_size": {
+        "x": 1.42,
+        "y": 0.055,
+        "z": 0.24
+       },
+       "geometry_segments": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.95,
+        "g": 0.87,
+        "b": 0.7,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.52
+      }
+     ]
+    },
+    {
+     "name": "store_strip_2",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.032,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 0,
+       "geometry_size": {
+        "x": 1.42,
+        "y": 0.055,
+        "z": 0.24
+       },
+       "geometry_segments": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.82,
+        "g": 0.1,
+        "b": 0.06,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.52
+      }
+     ]
+    },
+    {
+     "name": "store_strip_3",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.032,
+         "z": 0.28
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 0,
+       "geometry_size": {
+        "x": 1.42,
+        "y": 0.055,
+        "z": 0.24
+       },
+       "geometry_segments": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.95,
+        "g": 0.87,
+        "b": 0.7,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.52
+      }
+     ]
+    },
+    {
+     "name": "store_strip_4",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.032,
+         "z": 0.56
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 0,
+       "geometry_size": {
+        "x": 1.42,
+        "y": 0.055,
+        "z": 0.24
+       },
+       "geometry_segments": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.82,
+        "g": 0.1,
+        "b": 0.06,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.52
+      }
+     ]
+    },
+    {
+     "name": "store_sign",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": -0.24,
+         "z": 0.775
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 0,
+       "geometry_size": {
+        "x": 1.04,
+        "y": 0.22,
+        "z": 0.07
+       },
+       "geometry_segments": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.96,
+        "g": 0.91,
+        "b": 0.78,
+        "a": 1.0
+       },
+       "metallic": 0.0,
+       "roughness": 0.5
+      }
+     ]
+    },
+    {
+     "name": "music_disc",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.0225,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 3,
+       "geometry_size": {
+        "x": 0.6,
+        "y": 0.045,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 56.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.022,
+        "g": 0.02,
+        "b": 0.038,
+        "a": 1.0
+       },
+       "metallic": 0.15,
+       "roughness": 0.22
+      }
+     ]
+    },
+    {
+     "name": "music_ring",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.055,
+         "z": 0.0
+        },
+        "rotation": {
+         "x": 1.5707963267948966,
+         "y": 0.0,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 5,
+       "geometry_size": {
+        "x": 0.59,
+        "y": 0.032,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 64.0,
+        "y": 10.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.85,
+        "g": 0.52,
+        "b": 0.12,
+        "a": 1.0
+       },
+       "metallic": 0.85,
+       "roughness": 0.26
+      }
+     ]
+    },
+    {
+     "name": "music_label",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0.0,
+         "y": 0.06,
+         "z": 0.0
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "geometry": 3,
+       "geometry_size": {
+        "x": 0.18,
+        "y": 0.055,
+        "z": 0.0
+       },
+       "geometry_segments": {
+        "x": 40.0,
+        "y": 1.0,
+        "z": 1.0
+       },
+       "cast_shadow": 0
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.86,
+        "g": 0.22,
+        "b": 0.3,
+        "a": 1.0
+       },
+       "metallic": 0.1,
+       "roughness": 0.42
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
