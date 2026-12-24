@@ -63,9 +63,13 @@ const RESTART_DELAY = 0.55;                     // 失败后多久允许重开
 const FALL_TIME = 0.62;                         // 坠落动画时长
 
 /* ---- 场景/池 ---- */
-const BOX_POOL = 4;
 const PAST_KEEP = 1;
-const LOOKAHEAD = 2;
+const LOOKAHEAD = 1;                          // 当前块之后只提前显示 1 个桩（贴近原版的干净画面）
+const BOX_POOL = PAST_KEEP + 1 + LOOKAHEAD + 1; // 3 个可见槽 + 1 个过渡槽（旧桩缩小与新桩长出可以重叠）
+const BOX_APPEAR_TIME = 0.28;                 // 新桩从地面长出的过渡时长（秒）
+const BOX_LEAVE_TIME = 0.20;                  // 旧桩缩回地面的过渡时长（秒）
+const BOX_MIN_SY = 0.02;                      // 过渡两端的最小高度/占地（贴地薄片，随后长出/缩回地面）
+const BOX_MIN_SXZ = 0.55;
 const POPUP_COUNT = 4;
 const RING_COUNT = 3;
 const SPARK_COUNT = 8;
@@ -180,7 +184,8 @@ function on_start() {
         node_set_active(root, 0);
         boxSlots.push({ root: root, cube: cube, bands: bands, dots: dots,
                         manhole: manhole, store: store, music: music,
-                        shown: false, kind: '', colorKey: '', style: '', boxIndex: -99 });
+                        kind: '', colorKey: '', style: '', boxIndex: -1,
+                        mode: 0, transT: 0.0 });   // mode: 0 空闲 / 1 出现中 / 2 稳定 / 3 消失中
     }
 
     E.charRoot = requireId('char_root');
@@ -396,6 +401,7 @@ function distXZ(ax, az, bx, bz) {
     return Math.sqrt(dx * dx + dz * dz);
 }
 function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function smooth01(t) { const c = clamp(t, 0.0, 1.0); return c * c * (3.0 - 2.0 * c); }
 
 /* ========================================================================== */
 /* 音频                                                                         */
@@ -533,7 +539,7 @@ function resetRun() {
     stand.x = boxes[0].x; stand.z = boxes[0].z;
     updateCamera(0.0, true);
     resetEffects();
-    syncBoxSlots();
+    syncBoxSlots(0.0, true);
     bgColor[0] = BG_PALETTES[0][0];
     bgColor[1] = BG_PALETTES[0][1];
     bgColor[2] = BG_PALETTES[0][2];
@@ -919,33 +925,107 @@ function setBoxLook(slot, box) {
     slot.style = box.style;
 }
 
-function syncBoxSlots() {
-    /* 结算时只保留当前对（当前块 + 下一块）；游戏中显示 4 块（上一块/当前/下两块） */
-    const lastVisible = (phase === 'over') ? currentIdx + 1 : currentIdx + LOOKAHEAD;
+function assignBoxSlot(slot, idx, instant) {
+    slot.boxIndex = idx;
+    slot.mode = instant ? 2 : 1;
+    slot.transT = 0.0;
+    const b = boxes[idx];
+    setBoxLook(slot, b);
+    node_set_active(slot.root, 1);
+    node_set_local_position(slot.root, b.x, instant ? 0.0 : -1.0 + BOX_MIN_SY, b.z);
+    node_set_local_scale(slot.root, instant ? 1.0 : BOX_MIN_SXZ, instant ? 1.0 : BOX_MIN_SY,
+                         instant ? 1.0 : BOX_MIN_SXZ);
+}
+
+/* 方块槽用**粘性归属**：一个槽一直代表同一个 boxIndex，直到它离开可见范围并完成退场；
+ * 这样"新桩长出 / 旧桩缩回地面"可以同时发生在不同槽上，不会把正在看的方块换槽或瞬移。 */
+function syncBoxSlots(dt, instant) {
+    dt = dt || 0.0;
+    const startIdx = Math.max(0, currentIdx - PAST_KEEP);
+    const endIdx = Math.min(boxes.length - 1,
+        (phase === 'over' && !instant) ? currentIdx + 1 : currentIdx + LOOKAHEAD);
+
+    /* 重置（开局/重开）立即清空；正常推进时，离开可见范围的槽进入退场过渡 */
     for (let k = 0; k < boxSlots.length; ++k) {
         const slot = boxSlots[k];
-        const bi = currentIdx - PAST_KEEP + k;
-        if (bi < 0 || bi >= boxes.length || bi > lastVisible) {
-            if (slot.shown) {
+        if (slot.mode === 0) continue;
+        const keep = slot.boxIndex >= startIdx && slot.boxIndex <= endIdx;
+        if (!keep) {
+            if (instant) {
+                slot.mode = 0;
+                slot.boxIndex = -1;
+                slot.transT = 0.0;
                 node_set_active(slot.root, 0);
-                slot.shown = false;
+            } else if (slot.mode !== 3) {
+                slot.mode = 3;
+                slot.transT = 0.0;
             }
-            continue;
         }
-        const b = boxes[bi];
-        if (!slot.shown) {
-            node_set_active(slot.root, 1);
-            slot.shown = true;
+    }
+
+    /* 给新进入可见范围的桩分配空闲槽（过渡重叠时使用额外的第 4 个槽） */
+    for (let idx = startIdx; idx <= endIdx; ++idx) {
+        let found = false;
+        for (let k = 0; k < boxSlots.length; ++k) {
+            const s = boxSlots[k];
+            if (s.mode !== 0 && s.boxIndex === idx) { found = true; break; }
         }
+        if (found) continue;
+        let free = null;
+        for (let k = 0; k < boxSlots.length; ++k) {
+            if (boxSlots[k].mode === 0) { free = boxSlots[k]; break; }
+        }
+        if (!free) {
+            /* 极端情况兜底：复用已完成度最高的退场槽（正常节奏下不会走到这里） */
+            for (let k = 0; k < boxSlots.length; ++k) {
+                const s = boxSlots[k];
+                if (s.mode === 3 && (!free || s.transT > free.transT)) free = s;
+            }
+            if (free) {
+                node_set_active(free.root, 0);
+                free.mode = 0;
+                free.boxIndex = -1;
+            }
+        }
+        if (free) assignBoxSlot(free, idx, instant);
+    }
+
+    for (let k = 0; k < boxSlots.length; ++k) {
+        const slot = boxSlots[k];
+        if (slot.mode === 0) continue;
+        if (slot.mode === 1) {
+            slot.transT += dt;
+            if (slot.transT >= BOX_APPEAR_TIME) {
+                slot.mode = 2;
+                slot.transT = 0.0;
+            }
+        } else if (slot.mode === 3) {
+            slot.transT += dt;
+            if (slot.transT >= BOX_LEAVE_TIME) {
+                slot.mode = 0;
+                slot.boxIndex = -1;
+                slot.transT = 0.0;
+                node_set_active(slot.root, 0);
+                continue;
+            }
+        }
+
+        /* 底部始终贴着地面 y=-1，缩放时长高/长胖；两端都做缓入缓出，避免突然弹出/消失 */
+        let e = 1.0;
+        if (slot.mode === 1) e = smooth01(slot.transT / BOX_APPEAR_TIME);
+        else if (slot.mode === 3) e = 1.0 - smooth01(slot.transT / BOX_LEAVE_TIME);
+        const syBase = BOX_MIN_SY + (1.0 - BOX_MIN_SY) * e;
+        const sxzBase = BOX_MIN_SXZ + (1.0 - BOX_MIN_SXZ) * e;
+        const b = boxes[slot.boxIndex];
         setBoxLook(slot, b);
-        slot.boxIndex = bi;
-        node_set_local_position(slot.root, b.x, 0.0, b.z);
-        let sy = 1.0, sxz = 1.0;
-        if (bi === currentIdx && landingTimer > 0.0) {
+
+        let sy = syBase, sxz = sxzBase;
+        if (slot.boxIndex === currentIdx && landingTimer > 0.0) {
             const kk = clamp(landingTimer / LAND_SETTLE, 0.0, 1.0);
-            sy = 1.0 + 0.06 * kk * Math.cos(kk * Math.PI * 2.0);
-            sxz = 1.0 - 0.03 * kk * Math.cos(kk * Math.PI * 2.0);
+            sy *= 1.0 + 0.06 * kk * Math.cos(kk * Math.PI * 2.0);
+            sxz *= 1.0 - 0.03 * kk * Math.cos(kk * Math.PI * 2.0);
         }
+        node_set_local_position(slot.root, b.x, -1.0 + syBase, b.z);
         node_set_local_scale(slot.root, sxz, sy, sxz);
     }
 }
@@ -1033,7 +1113,7 @@ function update(dt) {
         updateCamera(dt, false);
         updateEffects(dt);
         updateVisuals();
-        syncBoxSlots();
+        syncBoxSlots(dt);
         updateHud(dt);
         return;
     }
@@ -1060,6 +1140,6 @@ function update(dt) {
     updateCamera(dt, false);
     updateEffects(dt);
     updateVisuals();
-    syncBoxSlots();
+    syncBoxSlots(dt);
     updateHud(dt);
 }

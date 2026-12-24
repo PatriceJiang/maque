@@ -8,7 +8,7 @@
 
 - `home.scn` + `home.js`：首页（3D 预览 + 标题 + 玩法说明 + 最高分）
 - `game.scn` + `game.js`：游戏主页面（3D 玩法世界 + 分数 HUD + 结算面板）
-- `prefabs/box.prefab.json`：两个场景共用的方块模板（首页实例化 2 个，游戏实例化 4 个）
+- `prefabs/box.prefab.json`：两个场景共用的方块模板（首页实例化 2 个，游戏实例化 4 个：上一块 + 当前块 + 下一块 + 1 个过渡重叠槽）
 
 > 玩法与场景切换都在 `home.js` / `game.js` 里；宿主仍是通用 `samples/player`，没有游戏专属 C++。
 > 美术/音效由 `tools/make_jumps_*.py` 确定性生成；场景与 prefab 可由 `tools/make_jumps_scene.py` 重新生成。
@@ -51,7 +51,7 @@ MAQUE_HEADLESS=1 MAQUE_WINDOW=0x0 MAQUE_STORAGE=mem:// \
 
 # 游戏主页面 autoplay（自动蓄力到刚好落到下一块中心）+ 截图（game.scn）
 MAQUE_HEADLESS=1 MAQUE_WINDOW=0x0 MAQUE_STORAGE=mem:// MAQUE_JUMPS_AUTOPLAY=1 \
-  ./build/samples/player/maque_player --shot play.png --shot-frame 140 samples/jumps/game.scn
+  ./build/samples/player/maque_player --shot play.png --shot-frame 160 samples/jumps/game.scn
 ```
 
 ## 操作
@@ -131,7 +131,11 @@ samples/jumps/
 - **模拟器游标**：引擎的 `MAQUE_SIM` 是整场运行的帧索引事件流；切场景时保留游标
   （不重新装载场景文件，已过期事件不会在新场景重放）。`jumps_smoke` 断言首页→游戏只加载一次 sim。
 - **3D 预览**：首页只实例化 2 个 prefab 方块（初始浅青 plain 块与 `-Z` 方向 2.6 处的粉色 band 块），
-  相机拉近对准预览；游戏主页面使用 4 个方块槽，相机跟随"当前块↔下一块"中点。
+  相机拉近对准预览；游戏主页面使用 4 个方块槽（3 个可见槽：上一块 + 当前块 + 下一块，
+  外加 1 个过渡重叠槽），相机跟随"当前块↔下一块"中点。
+  可见范围只提前显示当前块之后的 1 个桩，保持接近原版的干净画面；新桩出现时从地面长出
+  （缩放 + 上升，缓入缓出），旧桩离开时缩小沉回地面（缓入缓出）。过渡期间新旧桩在不同槽上，
+  不换槽、不瞬移；额外那 1 个槽专门承接重叠的两段过渡。
 - **方块 prefab**：两个场景都不内联方块数据，而是用
   `{source: "prefabs/box.prefab.json", name_prefix: "box_k_"}` 平级展开。prefab 根 `root` 被加上实例前缀
   （`box_0_root`…），子节点沿用模板名（`cube` / `band_0..1` / `dot_0..7` / `manhole_*` / `store_*` / `music_*`）；

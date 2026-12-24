@@ -4,7 +4,7 @@
   · 正交（等距）Camera3D：yaw 45° / pitch 35.264°（经典 isometric 2:1 菱形），
     结构投影无透视收缩；相机只随"当前块↔下一块"中点平移，不旋转（orbit_controls=false）。
   · 背景 = Camera3D clear_color 的柔和纯色（脚本按进度在浅青/浅黄/浅绿/浅紫间缓慢过渡）。
-  · 方块：4 个槽都实例化同一个独立 prefab（prefabs/box.prefab.json，1.5×1.5×1.0 PBR Cube +
+  · 方块：4 个槽（3 个可见 + 1 个过渡重叠）都实例化同一个独立 prefab（prefabs/box.prefab.json，1.5×1.5×1.0 PBR Cube +
     普通/特殊装饰子节点），沿 XZ 网格逐块前进；普通块带三种风格
     plain / band（白色夹层条）/ dots（白色圆点），特殊块井盖（金属环+盖板）、
     便利店（红白雨棚+招牌）、音乐盒（黑胶唱片+金环）。
@@ -38,6 +38,8 @@ FONT = "../../scenes/fonts/AlibabaPuHuiTi-3-55-Regular.ttf"
 W, H = 480, 800
 
 # ---- 3D 构图参数（home.js / game.js 中保持同名常量）----
+# 游戏主页面的方块槽数量：上一块 + 当前块 + 后续 1 块 + 1 个过渡槽
+# （game.js 里旧桩退场与新桩长出可以重叠；可见范围仍只提前显示 1 个桩）
 BOX_POOL = 4
 BOX_SIZE = 1.5
 BOX_HEIGHT = 1.0
