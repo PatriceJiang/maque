@@ -2,6 +2,7 @@
 // 键盘焦点 / 录制→回放一致（输入即数据）。
 #include "core/input/mq_input.h"
 
+#include <cstring>
 #include <print>
 #include <vector>
 #include <string>
