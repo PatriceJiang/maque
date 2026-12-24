@@ -1724,7 +1724,7 @@ MAQUE_CHECKSUM=1 MAQUE_CRASH_REPORT=crash.json MAQUE_TRAIL_OUT=trail.txt \
 | ImGui / Tracy / perf | [`docs/28`](docs/28-ImGui调试面板.md)、[`docs/29`](docs/29-Tracy性能分析.md)、[`docs/35`](docs/35-Linux采样剖析（perf）.md) |
 | glTF 迁移/坑 | [`docs/31`](docs/31-gltf-model-migration.md)、[`plans/24`](plans/24-runtime-gltf-capabilities.md) |
 | 自动生成 API（脚本/控制面/事件/ABI） | [`modules/core/data/generated/API.md`](modules/core/data/generated/API.md)、[`TYPES.md`](modules/core/data/generated/TYPES.md) |
-| 场景组织标杆 | [`samples/tank/README.md`](samples/tank/README.md) |
+| 场景组织示例（非标准） | [`samples/tank/README.md`](samples/tank/README.md) |
 | Android | [`android/README.md`](android/README.md) |
 | WASM | [`docs/plan-wasm.md`](docs/plan-wasm.md) |
 | 引擎贡献/构建/约定 | [`AGENTS.md`](AGENTS.md) |
