@@ -54,29 +54,21 @@ std::string vfs_dirname(const std::string& vfs_path) {
  *   · 实体的 `source` 简写 → **平级展开**（prefab 的根直接成为兄弟，不套壳）。
  * `name_prefix` 非空时给展开出的**根实体**名加前缀 —— 同一个 prefab 实例多次时，
  * 名字必须能区分，否则场景里会出现一堆同名实体（脚本按名查找就只会命中第一个）。
- * `chain` 为当前展开链（循环引用检测，docs/12 §7）；`depth` 限制递归层数。 */
+ * `chain` 为当前展开链（循环引用检测，docs/12 §7）；`depth` 限制递归层数。
+ * `overrides` 是实例级局部覆盖；variant 继承与覆盖合并在 build_prefab_instance_json（docs/39）。 */
 static void expand_prefab(Engine& eng, Scene& sc, const std::string& src, int parent,
                           std::vector<std::string>* chain, int depth,
-                          const std::string& name_prefix = std::string()) {
+                          const std::string& name_prefix = std::string(),
+                          const std::vector<PrefabOverrideSpec>& overrides = {}) {
     /* 相对路径按**当前场景实例的资源基准**解析（嵌套场景内的 prefab 不再按根场景目录解析）。 */
     const std::string src_vfs = vfs_join(eng.building_base, src);
-    if (chain) {
-        for (const auto& c : *chain)
-            if (c == src_vfs) {
-                std::print(stderr, "runtime: cyclic prefab reference '{}' — skipped\n", src);
-                mq_obs_event(eng.obs, "runtime", 3, "prefab_cycle");
-                return;
-            }
-    }
-    void* pd = nullptr; size_t pn = 0;
-    if (mq_vfs_read(eng.vfs, src_vfs.c_str(), &pd, &pn) != MQ_VFS_OK) {
-        std::print(stderr, "runtime: prefab not found '{}' (resolved '{}')\n", src, src_vfs);
+    std::string merged;
+    if (!build_prefab_instance_json(eng, src, chain, depth, overrides, merged)) return;
+    mq_json* pdom = mq_json_parse(merged.c_str(), merged.size());
+    if (!pdom) {
+        std::print(stderr, "runtime: prefab json parse failed '{}' (merged)\n", src);
         return;
     }
-    std::string ptext((char*)pd, pn);
-    mq_vfs_free(pd);
-    mq_json* pdom = mq_json_parse(ptext.c_str(), ptext.size());
-    if (!pdom) return;
     std::vector<std::string> child_chain = chain ? *chain : std::vector<std::string>{};
     child_chain.push_back(src_vfs);
     const mq_json* pents = mq_json_get(pdom, "entities");
@@ -109,7 +101,8 @@ int load_entity(Engine& eng, Scene& sc, const mq_json* e, int parent,
      * 带 components/children 时仍走下面的"壳 + 子实体"路径（那种情况需要一个实体挂它们）。 */
     if (inline_src && *inline_src && cn == 0 && kn == 0) {
         const char* pfx = mq_json_str(mq_json_get(e, "name_prefix"), nullptr);
-        expand_prefab(eng, sc, inline_src, parent, chain, depth, pfx ? pfx : "");
+        const auto ov = read_prefab_overrides(mq_json_get(e, "overrides"));
+        expand_prefab(eng, sc, inline_src, parent, chain, depth, pfx ? pfx : "", ov);
         return parent;                                  // 未创建实体 → 返回父（调用方按 <0 判错）
     }
 
@@ -144,14 +137,12 @@ int load_entity(Engine& eng, Scene& sc, const mq_json* e, int parent,
      * ⚠️ 只认 `scn.PrefabInstance`：`scn.SceneInstance` 也有 source/detached 字段，
      * 若按字段名盲扫会被当成 prefab 再展开一次（docs/32 §5 的两类实例必须分开）。 */
     for (auto& [tid, blob] : ent->comps) {
-        const mq_type_desc* d = blob.desc;
-        if (!d || std::strcmp(d->name, "scn.PrefabInstance") != 0) continue;
-        const std::string* src = read_str(d, blob.data(), "source");
-        if (!src || src->empty()) continue;
-        bool detached = false;
-        if (const mq_field_desc* fd = mq_reflect_field(d, "detached")) detached = field_get_bool(fd, blob.data());
-        if (detached) continue;
-        expand_prefab(eng, sc, *src, idx, chain, depth);
+        const auto* pi = as_component<scn::PrefabInstance>(blob.desc, blob.data());
+        if (!pi || pi->detached || pi->source.empty()) continue;
+        std::vector<PrefabOverrideSpec> ov;
+        ov.reserve(pi->overrides.size());
+        for (const auto& o : pi->overrides) ov.push_back({ o.node, o.component, o.field, o.value_json });
+        expand_prefab(eng, sc, pi->source, idx, chain, depth, std::string(), ov);
     }
 
     /* 场景实例（docs/32 §5）：`scn.SceneInstance.source` 指向一个 .scn → 在该实体下实例化
@@ -210,7 +201,8 @@ int load_entity(Engine& eng, Scene& sc, const mq_json* e, int parent,
                            "source 本意是平级展开、不套壳；此处为了容纳组件仍创建了壳实体\n",
                    nm ? nm : "?");
         const char* pfx = mq_json_str(mq_json_get(e, "name_prefix"), nullptr);
-        expand_prefab(eng, sc, inline_src, idx, chain, depth, pfx ? pfx : "");
+        const auto ov = read_prefab_overrides(mq_json_get(e, "overrides"));
+        expand_prefab(eng, sc, inline_src, idx, chain, depth, pfx ? pfx : "", ov);
     }
     for (uint32_t i = 0; i < kn; ++i) load_entity(eng, sc, mq_json_at(ch, i), idx, chain, depth + 1);
     return idx;

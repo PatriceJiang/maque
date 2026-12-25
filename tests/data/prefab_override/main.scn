@@ -1,0 +1,98 @@
+{
+  "title": "Prefab override / variant",
+  "script": "",
+  "width": 320,
+  "height": 240,
+  "seed": 11,
+  "entities": [
+    {
+      "name": "InstA",
+      "components": [
+        { "type": "scn.Transform2D", "x": 0.0, "y": 0.0 },
+        {
+          "type": "scn.PrefabInstance",
+          "source": "prefabs/base.prefab.json",
+          "overrides": [
+            { "node": "Actor", "component": "scn.Sprite", "field": "r", "value_json": "0.11" },
+            { "node": "Actor", "component": "scn.Sprite", "field": "texture", "value_json": "\"override_a.png\"" },
+            { "node": "Actor/Body", "component": "scn.Sprite", "field": "r", "value_json": "0.91" },
+            { "node": "Actor/Body", "component": "scene.Transform3D", "field": "local.position.x", "value_json": "77.5" },
+            { "node": "Actor/Body", "component": "scn.Label", "field": "text", "value_json": "\"A\"" },
+            { "node": "Actor/Dup[1]", "component": "scn.Sprite", "field": "radius", "value_json": "22.0" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "InstB",
+      "components": [
+        { "type": "scn.Transform2D", "x": 100.0, "y": 0.0 },
+        {
+          "type": "scn.PrefabInstance",
+          "source": "prefabs/base.prefab.json",
+          "overrides": [
+            { "node": "", "component": "scn.Sprite", "field": "r", "value_json": "0.1" },
+            { "node": "Actor/Body", "component": "scn.Sprite", "field": "b", "value_json": "0.8" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "VariantMid",
+      "components": [
+        { "type": "scn.Transform2D", "x": 0.0, "y": 100.0 },
+        { "type": "scn.PrefabInstance", "source": "prefabs/variant_mid.prefab.json" }
+      ]
+    },
+    {
+      "name": "VariantLeaf",
+      "components": [
+        { "type": "scn.Transform2D", "x": 100.0, "y": 100.0 },
+        {
+          "type": "scn.PrefabInstance",
+          "source": "prefabs/variant_leaf.prefab.json",
+          "overrides": [
+            { "node": "Actor/Body", "component": "scn.Sprite", "field": "g", "value_json": "0.95" }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "prefabs/base.prefab.json",
+      "name_prefix": "inl_",
+      "overrides": [
+        { "node": "Actor", "component": "scn.Sprite", "field": "r", "value_json": "0.33" },
+        { "node": "Actor/Body", "component": "scn.Transform2D", "field": "x", "value_json": "44.0" }
+      ]
+    },
+    {
+      "name": "Bad",
+      "components": [
+        {
+          "type": "scn.PrefabInstance",
+          "source": "prefabs/base.prefab.json",
+          "overrides": [
+            { "node": "Actor/Nope", "component": "scn.Sprite", "field": "r", "value_json": "0.5" },
+            { "node": "Actor/Body", "component": "scn.NoSuchComponent", "field": "x", "value_json": "1" },
+            { "node": "Actor/Body", "component": "scn.Sprite", "field": "nope", "value_json": "1" },
+            { "node": "Actor/Body", "component": "scn.Sprite", "field": "r", "value_json": "not json" },
+            { "node": "Actor/Body", "component": "scn.Sprite", "field": "r", "value_json": "\"red\"" },
+            { "node": "Actor/Body", "component": "scn.Sprite", "field": "r", "value_json": "" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cycle",
+      "components": [
+        { "type": "scn.PrefabInstance", "source": "prefabs/cycle_a.prefab.json" }
+      ]
+    },
+    {
+      "name": "MissingBase",
+      "components": [
+        { "type": "scn.PrefabInstance", "source": "prefabs/missing_base.prefab.json" }
+      ]
+    }
+  ]
+}

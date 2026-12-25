@@ -1,0 +1,54 @@
+{
+  "name": "base_actor",
+  "entities": [
+    {
+      "name": "Actor",
+      "components": [
+        { "type": "scn.Transform2D", "x": 0.0, "y": 0.0 },
+        { "type": "scn.Sprite", "radius": 5.0, "r": 0.2, "g": 0.4, "b": 0.6, "texture": "base.png" }
+      ],
+      "children": [
+        {
+          "name": "Body",
+          "components": [
+            {
+              "type": "scene.Transform3D",
+              "local": {
+                "position": { "x": 1.0, "y": 2.0, "z": 3.0 },
+                "rotation": { "x": 0.0, "y": 0.0, "z": 0.0 },
+                "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+              }
+            },
+            { "type": "scn.Transform2D", "x": 10.0, "y": 20.0 },
+            { "type": "scn.Sprite", "radius": 8.0, "r": 0.25, "g": 0.5, "b": 0.75 },
+            { "type": "scn.Label", "x": 0.0, "y": 0.0, "text": "base" }
+          ]
+        },
+        {
+          "name": "Mount",
+          "components": [
+            { "type": "scn.Transform2D", "x": 30.0, "y": 40.0 }
+          ]
+        },
+        {
+          "name": "Dup",
+          "components": [
+            { "type": "scn.Sprite", "radius": 1.0, "r": 0.1, "g": 0.1, "b": 0.1 }
+          ]
+        },
+        {
+          "name": "Dup",
+          "components": [
+            { "type": "scn.Sprite", "radius": 2.0, "r": 0.2, "g": 0.2, "b": 0.2 }
+          ]
+        },
+        {
+          "name": "Aux",
+          "components": [
+            { "type": "scn.Sprite", "radius": 3.0, "r": 0.3, "g": 0.3, "b": 0.3 }
+          ]
+        }
+      ]
+    }
+  ]
+}

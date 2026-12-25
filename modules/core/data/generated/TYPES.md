@@ -3,7 +3,7 @@
 > ⚠️ 由 `modules/core/data/parser.js` 从 `schema/` 生成，**请勿手工编辑**。
 > 这些类型同时生成 C++ 头（`maque_types.h`）与 C ABI 描述符（`maque_desc.*`）；`role` 表示引擎会通用处理该组件的语义。
 
-共 **275** 个类型。字段格式：`名称: 类型 = 默认值 (attrs)`。
+共 **274** 个类型。字段格式：`名称: 类型 = 默认值 (attrs)`。
 
 ## anim（31） · `world/anim.yaml`
 
@@ -2163,7 +2163,7 @@ role: `ui_text`
 | `Foggy` | 6 |
 | `Custom` | 7 |
 
-## scene（9） · `world/scene.yaml`
+## scene（7） · `world/scene.yaml`
 
 ### scene.Active — struct (2B)
 
@@ -2196,25 +2196,6 @@ role: `ui_text`
 | `parent` | entity_ref | — | ref: Node |
 | `children` | entity_ref[] | — | ref: Node |
 
-### scene.PrefabInstance — struct (变长（含动态成员）)
-
-| 字段 | 类型 | 默认值 | attrs |
-|------|------|--------|-------|
-| `source` | asset_ref<Prefab> | null | ref: Prefab |
-| `overrides` | PrefabOverride[] | — |  |
-| `is_variant` | bool | false |  |
-| `override_count` | uint32_t | 0 | transient, readonly |
-| `dirty` | bool | false | transient, readonly |
-
-### scene.PrefabOverride — struct (变长（含动态成员）)
-
-| 字段 | 类型 | 默认值 | attrs |
-|------|------|--------|-------|
-| `node` | entity_ref | — |  |
-| `source_stable_id` | uint64_t | 0 |  |
-| `component_type_id` | uint32_t | 0 |  |
-| `field_path` | char[128] | "" |  |
-
 ### scene.Tags — struct (变长（含动态成员）)
 
 | 字段 | 类型 | 默认值 | attrs |
@@ -2239,7 +2220,7 @@ role: `ui_text`
 | `rotation_quat` | math.Quat | — | transient |
 | `world_dirty` | uint8_t | 1 | transient |
 
-## scn（14） · `world/scn.yaml`
+## scn（15） · `world/scn.yaml`
 
 ### scn.AnimationPlayer — struct (变长（含动态成员）)
 
@@ -2373,6 +2354,16 @@ role: `particle_emitter`
 |------|------|--------|-------|
 | `source` | string |  |  |
 | `detached` | bool | false |  |
+| `overrides` | PrefabOverride[] | — |  |
+
+### scn.PrefabOverride — struct (变长（含动态成员）)
+
+| 字段 | 类型 | 默认值 | attrs |
+|------|------|--------|-------|
+| `node` | string |  |  |
+| `component` | string |  |  |
+| `field` | string |  |  |
+| `value_json` | string |  |  |
 
 ### scn.Scene — struct (变长（含动态成员）)
 

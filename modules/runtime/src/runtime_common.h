@@ -560,9 +560,23 @@ extern volatile sig_atomic_t g_quit_requested;
 void on_quit_signal(int);
 void on_fatal_signal(int sig);
 /* 场景加载（docs/12 §5）：实体树反序列化 + prefab 展开（定义在 scene/loader.cpp）。 */
+std::string vfs_join(const std::string& base, const std::string& rel);
 std::string vfs_dirname(const std::string& vfs_path);
 int load_entity(Engine& eng, Scene& sc, const mq_json* e, int parent,
                 std::vector<std::string>* chain = nullptr, int depth = 0);
+/* Prefab override/variant（docs/39）：实例 override 的解析与 prefab 文档合并
+ * （定义在 scene/prefab.cpp）。 */
+struct PrefabOverrideSpec {
+    std::string node;
+    std::string component;
+    std::string field;
+    std::string value_json;
+};
+std::vector<PrefabOverrideSpec> read_prefab_overrides(const mq_json* list);
+bool build_prefab_instance_json(Engine& eng, const std::string& src,
+                                std::vector<std::string>* chain, int depth,
+                                const std::vector<PrefabOverrideSpec>& instance_overrides,
+                                std::string& out_json);
 void read_color(const mq_type_desc* d, const void* base, const char* field, math::Color* out);
 void build_cube(std::vector<float>& verts, std::vector<uint32_t>& indices);
 /* plans/27 M1-1：程序化图元（render.MeshRenderer.geometry）。

@@ -1138,8 +1138,6 @@ extern const mq_script_class_desc kClass_scene_Active;
 extern const mq_script_class_desc kClass_scene_Meta;
 extern const mq_script_class_desc kClass_scene_Name;
 extern const mq_script_class_desc kClass_scene_Node;
-extern const mq_script_class_desc kClass_scene_PrefabInstance;
-extern const mq_script_class_desc kClass_scene_PrefabOverride;
 extern const mq_script_class_desc kClass_scene_Tags;
 extern const mq_script_class_desc kClass_scene_Transform2D;
 extern const mq_script_class_desc kClass_scene_Transform3D;
@@ -1150,6 +1148,7 @@ extern const mq_script_class_desc kClass_scn_Label;
 extern const mq_script_class_desc kClass_scn_NavAgent;
 extern const mq_script_class_desc kClass_scn_ParticleEmitter;
 extern const mq_script_class_desc kClass_scn_PrefabInstance;
+extern const mq_script_class_desc kClass_scn_PrefabOverride;
 extern const mq_script_class_desc kClass_scn_Scene;
 extern const mq_script_class_desc kClass_scn_SceneInstance;
 extern const mq_script_class_desc kClass_scn_Sprite;
@@ -4330,45 +4329,6 @@ const mq_script_prop_desc kProps_scene_Node[] = {
 };
 const mq_script_class_desc kClass_scene_Node = { "scene.Node", 1164514215u, static_cast<uint32_t>(sizeof(scene::Node)), 2u, kProps_scene_Node, 0u, { 0.0, 0.0, 0.0, 0.0 }, cdef_scene_Node, ccpy_scene_Node, nullptr, nullptr };
 
-void cdef_scene_PrefabInstance(void* p) { *static_cast<scene::PrefabInstance*>(p) = scene::PrefabInstance{}; }
-void ccpy_scene_PrefabInstance(void* d, const void* s) { *static_cast<scene::PrefabInstance*>(d) = *static_cast<const scene::PrefabInstance*>(s); }
-double p_scene_PrefabInstance_source_gn(const void* p) { return static_cast<double>(static_cast<const scene::PrefabInstance*>(p)->source.id); }
-void p_scene_PrefabInstance_source_sn(void* p, double v) { static_cast<scene::PrefabInstance*>(p)->source.id = static_cast<uint64_t>(v); }
-uint32_t p_scene_PrefabInstance_overrides_al(const void* p) { return static_cast<uint32_t>(static_cast<const scene::PrefabInstance*>(p)->overrides.size()); }
-const void* p_scene_PrefabInstance_overrides_ae(const void* p, uint32_t i) { const auto& v = static_cast<const scene::PrefabInstance*>(p)->overrides; return i < v.size() ? &v[i] : nullptr; }
-void p_scene_PrefabInstance_overrides_ar(void* p, uint32_t n) { static_cast<scene::PrefabInstance*>(p)->overrides.resize(n); }
-void* p_scene_PrefabInstance_overrides_aem(void* p, uint32_t i) { auto& v = static_cast<scene::PrefabInstance*>(p)->overrides; return i < v.size() ? &v[i] : nullptr; }
-int p_scene_PrefabInstance_is_variant_gb(const void* p) { return static_cast<const scene::PrefabInstance*>(p)->is_variant ? 1 : 0; }
-void p_scene_PrefabInstance_is_variant_sb(void* p, int v) { static_cast<scene::PrefabInstance*>(p)->is_variant = (v != 0); }
-double p_scene_PrefabInstance_override_count_gn(const void* p) { return static_cast<double>(static_cast<const scene::PrefabInstance*>(p)->override_count); }
-int p_scene_PrefabInstance_dirty_gb(const void* p) { return static_cast<const scene::PrefabInstance*>(p)->dirty ? 1 : 0; }
-const mq_script_prop_desc kProps_scene_PrefabInstance[] = {
-    { "source", MQ_SCRIPT_PROP_NUM, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, p_scene_PrefabInstance_source_gn, p_scene_PrefabInstance_source_sn, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
-    { "overrides", MQ_SCRIPT_PROP_ARRAY_DYN, 0u, 0u, 276815009u, MQ_SCRIPT_ELEM_STRUCT, 0u, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, p_scene_PrefabInstance_overrides_al, p_scene_PrefabInstance_overrides_ar, nullptr, nullptr, nullptr, nullptr, p_scene_PrefabInstance_overrides_ae, p_scene_PrefabInstance_overrides_aem, &kClass_scene_PrefabOverride, nullptr },
-    { "is_variant", MQ_SCRIPT_PROP_BOOL, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, nullptr, nullptr, p_scene_PrefabInstance_is_variant_gb, p_scene_PrefabInstance_is_variant_sb, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
-    { "override_count", MQ_SCRIPT_PROP_NUM, 3u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, p_scene_PrefabInstance_override_count_gn, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
-    { "dirty", MQ_SCRIPT_PROP_BOOL, 3u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, nullptr, nullptr, p_scene_PrefabInstance_dirty_gb, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
-};
-const mq_script_class_desc kClass_scene_PrefabInstance = { "scene.PrefabInstance", 1237402062u, static_cast<uint32_t>(sizeof(scene::PrefabInstance)), 5u, kProps_scene_PrefabInstance, 0u, { 0.0, 0.0, 0.0, 0.0 }, cdef_scene_PrefabInstance, ccpy_scene_PrefabInstance, nullptr, nullptr };
-
-void cdef_scene_PrefabOverride(void* p) { *static_cast<scene::PrefabOverride*>(p) = scene::PrefabOverride{}; }
-void ccpy_scene_PrefabOverride(void* d, const void* s) { *static_cast<scene::PrefabOverride*>(d) = *static_cast<const scene::PrefabOverride*>(s); }
-double p_scene_PrefabOverride_node_gn(const void* p) { return static_cast<double>(static_cast<const scene::PrefabOverride*>(p)->node.id); }
-void p_scene_PrefabOverride_node_sn(void* p, double v) { static_cast<scene::PrefabOverride*>(p)->node.id = static_cast<uint32_t>(v); }
-double p_scene_PrefabOverride_source_stable_id_gn(const void* p) { return static_cast<double>(static_cast<const scene::PrefabOverride*>(p)->source_stable_id); }
-void p_scene_PrefabOverride_source_stable_id_sn(void* p, double v) { auto& s = *static_cast<scene::PrefabOverride*>(p); s.source_stable_id = static_cast<decltype(s.source_stable_id)>(v); }
-double p_scene_PrefabOverride_component_type_id_gn(const void* p) { return static_cast<double>(static_cast<const scene::PrefabOverride*>(p)->component_type_id); }
-void p_scene_PrefabOverride_component_type_id_sn(void* p, double v) { auto& s = *static_cast<scene::PrefabOverride*>(p); s.component_type_id = static_cast<decltype(s.component_type_id)>(v); }
-const char* p_scene_PrefabOverride_field_path_gs(const void* p) { return static_cast<const scene::PrefabOverride*>(p)->field_path; }
-void p_scene_PrefabOverride_field_path_ss(void* p, const char* v) { auto& s = *static_cast<scene::PrefabOverride*>(p); std::snprintf(s.field_path, sizeof(s.field_path), "%s", v ? v : ""); }
-const mq_script_prop_desc kProps_scene_PrefabOverride[] = {
-    { "node", MQ_SCRIPT_PROP_NUM, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, p_scene_PrefabOverride_node_gn, p_scene_PrefabOverride_node_sn, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
-    { "source_stable_id", MQ_SCRIPT_PROP_NUM, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, p_scene_PrefabOverride_source_stable_id_gn, p_scene_PrefabOverride_source_stable_id_sn, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
-    { "component_type_id", MQ_SCRIPT_PROP_NUM, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, p_scene_PrefabOverride_component_type_id_gn, p_scene_PrefabOverride_component_type_id_sn, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
-    { "field_path", MQ_SCRIPT_PROP_STR, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, nullptr, nullptr, nullptr, nullptr, p_scene_PrefabOverride_field_path_gs, p_scene_PrefabOverride_field_path_ss, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
-};
-const mq_script_class_desc kClass_scene_PrefabOverride = { "scene.PrefabOverride", 276815009u, static_cast<uint32_t>(sizeof(scene::PrefabOverride)), 4u, kProps_scene_PrefabOverride, 0u, { 0.0, 0.0, 0.0, 0.0 }, cdef_scene_PrefabOverride, ccpy_scene_PrefabOverride, nullptr, nullptr };
-
 void cdef_scene_Tags(void* p) { *static_cast<scene::Tags*>(p) = scene::Tags{}; }
 void ccpy_scene_Tags(void* d, const void* s) { *static_cast<scene::Tags*>(d) = *static_cast<const scene::Tags*>(s); }
 uint32_t p_scene_Tags_values_al(const void* p) { return static_cast<uint32_t>(static_cast<const scene::Tags*>(p)->values.size()); }
@@ -4677,11 +4637,34 @@ const char* p_scn_PrefabInstance_source_gs(const void* p) { return static_cast<c
 void p_scn_PrefabInstance_source_ss(void* p, const char* v) { static_cast<scn::PrefabInstance*>(p)->source = v ? v : ""; }
 int p_scn_PrefabInstance_detached_gb(const void* p) { return static_cast<const scn::PrefabInstance*>(p)->detached ? 1 : 0; }
 void p_scn_PrefabInstance_detached_sb(void* p, int v) { static_cast<scn::PrefabInstance*>(p)->detached = (v != 0); }
+uint32_t p_scn_PrefabInstance_overrides_al(const void* p) { return static_cast<uint32_t>(static_cast<const scn::PrefabInstance*>(p)->overrides.size()); }
+const void* p_scn_PrefabInstance_overrides_ae(const void* p, uint32_t i) { const auto& v = static_cast<const scn::PrefabInstance*>(p)->overrides; return i < v.size() ? &v[i] : nullptr; }
+void p_scn_PrefabInstance_overrides_ar(void* p, uint32_t n) { static_cast<scn::PrefabInstance*>(p)->overrides.resize(n); }
+void* p_scn_PrefabInstance_overrides_aem(void* p, uint32_t i) { auto& v = static_cast<scn::PrefabInstance*>(p)->overrides; return i < v.size() ? &v[i] : nullptr; }
 const mq_script_prop_desc kProps_scn_PrefabInstance[] = {
     { "source", MQ_SCRIPT_PROP_STR, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, nullptr, nullptr, nullptr, nullptr, p_scn_PrefabInstance_source_gs, p_scn_PrefabInstance_source_ss, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
     { "detached", MQ_SCRIPT_PROP_BOOL, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, nullptr, nullptr, p_scn_PrefabInstance_detached_gb, p_scn_PrefabInstance_detached_sb, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
+    { "overrides", MQ_SCRIPT_PROP_ARRAY_DYN, 0u, 0u, 555931965u, MQ_SCRIPT_ELEM_STRUCT, 0u, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, p_scn_PrefabInstance_overrides_al, p_scn_PrefabInstance_overrides_ar, nullptr, nullptr, nullptr, nullptr, p_scn_PrefabInstance_overrides_ae, p_scn_PrefabInstance_overrides_aem, &kClass_scn_PrefabOverride, nullptr },
 };
-const mq_script_class_desc kClass_scn_PrefabInstance = { "scn.PrefabInstance", 1743804050u, static_cast<uint32_t>(sizeof(scn::PrefabInstance)), 2u, kProps_scn_PrefabInstance, 0u, { 0.0, 0.0, 0.0, 0.0 }, cdef_scn_PrefabInstance, ccpy_scn_PrefabInstance, nullptr, nullptr };
+const mq_script_class_desc kClass_scn_PrefabInstance = { "scn.PrefabInstance", 1743804050u, static_cast<uint32_t>(sizeof(scn::PrefabInstance)), 3u, kProps_scn_PrefabInstance, 0u, { 0.0, 0.0, 0.0, 0.0 }, cdef_scn_PrefabInstance, ccpy_scn_PrefabInstance, nullptr, nullptr };
+
+void cdef_scn_PrefabOverride(void* p) { *static_cast<scn::PrefabOverride*>(p) = scn::PrefabOverride{}; }
+void ccpy_scn_PrefabOverride(void* d, const void* s) { *static_cast<scn::PrefabOverride*>(d) = *static_cast<const scn::PrefabOverride*>(s); }
+const char* p_scn_PrefabOverride_node_gs(const void* p) { return static_cast<const scn::PrefabOverride*>(p)->node.c_str(); }
+void p_scn_PrefabOverride_node_ss(void* p, const char* v) { static_cast<scn::PrefabOverride*>(p)->node = v ? v : ""; }
+const char* p_scn_PrefabOverride_component_gs(const void* p) { return static_cast<const scn::PrefabOverride*>(p)->component.c_str(); }
+void p_scn_PrefabOverride_component_ss(void* p, const char* v) { static_cast<scn::PrefabOverride*>(p)->component = v ? v : ""; }
+const char* p_scn_PrefabOverride_field_gs(const void* p) { return static_cast<const scn::PrefabOverride*>(p)->field.c_str(); }
+void p_scn_PrefabOverride_field_ss(void* p, const char* v) { static_cast<scn::PrefabOverride*>(p)->field = v ? v : ""; }
+const char* p_scn_PrefabOverride_value_json_gs(const void* p) { return static_cast<const scn::PrefabOverride*>(p)->value_json.c_str(); }
+void p_scn_PrefabOverride_value_json_ss(void* p, const char* v) { static_cast<scn::PrefabOverride*>(p)->value_json = v ? v : ""; }
+const mq_script_prop_desc kProps_scn_PrefabOverride[] = {
+    { "node", MQ_SCRIPT_PROP_STR, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, nullptr, nullptr, nullptr, nullptr, p_scn_PrefabOverride_node_gs, p_scn_PrefabOverride_node_ss, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
+    { "component", MQ_SCRIPT_PROP_STR, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, nullptr, nullptr, nullptr, nullptr, p_scn_PrefabOverride_component_gs, p_scn_PrefabOverride_component_ss, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
+    { "field", MQ_SCRIPT_PROP_STR, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, nullptr, nullptr, nullptr, nullptr, p_scn_PrefabOverride_field_gs, p_scn_PrefabOverride_field_ss, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
+    { "value_json", MQ_SCRIPT_PROP_STR, 0u, 0u, 0u, MQ_SCRIPT_ELEM_NUM, 0u, nullptr, nullptr, nullptr, nullptr, p_scn_PrefabOverride_value_json_gs, p_scn_PrefabOverride_value_json_ss, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr },
+};
+const mq_script_class_desc kClass_scn_PrefabOverride = { "scn.PrefabOverride", 555931965u, static_cast<uint32_t>(sizeof(scn::PrefabOverride)), 4u, kProps_scn_PrefabOverride, 0u, { 0.0, 0.0, 0.0, 0.0 }, cdef_scn_PrefabOverride, ccpy_scn_PrefabOverride, nullptr, nullptr };
 
 void cdef_scn_Scene(void* p) { *static_cast<scn::Scene*>(p) = scn::Scene{}; }
 void ccpy_scn_Scene(void* d, const void* s) { *static_cast<scn::Scene*>(d) = *static_cast<const scn::Scene*>(s); }
@@ -5892,8 +5875,6 @@ const mq_script_class_desc* const kClasses[] = {
     &kClass_scene_Meta,
     &kClass_scene_Name,
     &kClass_scene_Node,
-    &kClass_scene_PrefabInstance,
-    &kClass_scene_PrefabOverride,
     &kClass_scene_Tags,
     &kClass_scene_Transform2D,
     &kClass_scene_Transform3D,
@@ -5904,6 +5885,7 @@ const mq_script_class_desc* const kClasses[] = {
     &kClass_scn_NavAgent,
     &kClass_scn_ParticleEmitter,
     &kClass_scn_PrefabInstance,
+    &kClass_scn_PrefabOverride,
     &kClass_scn_Scene,
     &kClass_scn_SceneInstance,
     &kClass_scn_Sprite,
@@ -5948,7 +5930,7 @@ const mq_script_value_ctor_desc kCtors[] = {
 extern "C" void mq_bind_components(mq_script_vm* vm, const mq_script_comp_host* host) {
     if (!vm) return;
     mq_script_set_classes(vm,
-                          kClasses, 146u,
+                          kClasses, 145u,
                           kEnums,   129u,
                           kCtors,   7u,
                           host);

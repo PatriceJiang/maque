@@ -41,7 +41,7 @@ add_library(maque_runtime STATIC
     src/script/module.cpp src/script/reload.cpp src/script/overlay.cpp src/script/global.cpp
     src/script/native.cpp
     # 场景（树 / 加载 / 实例 / 世界变换 / 快照编解码 / 2D 提取 / 3D 拾取）
-    src/scene/tree.cpp src/scene/loader.cpp src/scene/instance.cpp
+    src/scene/tree.cpp src/scene/loader.cpp src/scene/prefab.cpp src/scene/instance.cpp
     src/scene/world.cpp src/scene/codec.cpp src/scene/world_state.cpp src/scene/pick.cpp
     src/render/items2d.cpp)
 add_library(maque::runtime ALIAS maque_runtime)

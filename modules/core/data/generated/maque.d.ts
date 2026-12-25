@@ -5121,56 +5121,6 @@ declare namespace scene {
     toJSON(): NodeData;
   }
 
-  interface PrefabInstanceData {
-    source: number;
-    overrides: PrefabOverrideData[];
-    is_variant: boolean;
-    override_count: number;
-    dirty: boolean;
-  }
-  type PrefabInstanceLike = PrefabInstance | {
-    source?: number;
-    overrides?: readonly PrefabOverrideLike[];
-    is_variant?: boolean | number;
-  };
-  interface PrefabInstance extends MaqueComponent {
-    /** @default null */
-    source: number;
-    get overrides(): PrefabOverrideData[];
-    set overrides(value: readonly PrefabOverrideLike[]);
-    /** @default false */
-    get is_variant(): boolean;
-    set is_variant(value: boolean | number);
-    /** @default 0 @transient */
-    readonly override_count: number;
-    /** @default false @transient */
-    readonly dirty: boolean;
-    toJSON(): PrefabInstanceData;
-  }
-
-  interface PrefabOverrideData {
-    node: number;
-    source_stable_id: number;
-    component_type_id: number;
-    field_path: string;
-  }
-  type PrefabOverrideLike = PrefabOverride | {
-    node?: number;
-    source_stable_id?: number;
-    component_type_id?: number;
-    field_path?: string;
-  };
-  interface PrefabOverride extends MaqueComponent {
-    node: number;
-    /** @default 0 */
-    source_stable_id: number;
-    /** @default 0 */
-    component_type_id: number;
-    /** @default "" */
-    field_path: string;
-    toJSON(): PrefabOverrideData;
-  }
-
   interface TagsData {
     values: string[];
     count: number;
@@ -5616,17 +5566,41 @@ declare namespace scn {
   interface PrefabInstanceData {
     source: string;
     detached: boolean;
+    overrides: PrefabOverrideData[];
   }
   type PrefabInstanceLike = PrefabInstance | {
     source?: string;
     detached?: boolean | number;
+    overrides?: readonly PrefabOverrideLike[];
   };
   interface PrefabInstance extends MaqueComponent {
     source: string;
     /** @default false */
     get detached(): boolean;
     set detached(value: boolean | number);
+    get overrides(): PrefabOverrideData[];
+    set overrides(value: readonly PrefabOverrideLike[]);
     toJSON(): PrefabInstanceData;
+  }
+
+  interface PrefabOverrideData {
+    node: string;
+    component: string;
+    field: string;
+    value_json: string;
+  }
+  type PrefabOverrideLike = PrefabOverride | {
+    node?: string;
+    component?: string;
+    field?: string;
+    value_json?: string;
+  };
+  interface PrefabOverride extends MaqueComponent {
+    node: string;
+    component: string;
+    field: string;
+    value_json: string;
+    toJSON(): PrefabOverrideData;
   }
 
   interface SceneData {
@@ -7778,8 +7752,6 @@ interface MaqueComponentMap {
   "scene.Meta": scene.Meta;
   "scene.Name": scene.Name;
   "scene.Node": scene.Node;
-  "scene.PrefabInstance": scene.PrefabInstance;
-  "scene.PrefabOverride": scene.PrefabOverride;
   "scene.Tags": scene.Tags;
   "scene.Transform2D": scene.Transform2D;
   "scene.Transform3D": scene.Transform3D;
@@ -7790,6 +7762,7 @@ interface MaqueComponentMap {
   "scn.NavAgent": scn.NavAgent;
   "scn.ParticleEmitter": scn.ParticleEmitter;
   "scn.PrefabInstance": scn.PrefabInstance;
+  "scn.PrefabOverride": scn.PrefabOverride;
   "scn.Scene": scn.Scene;
   "scn.SceneInstance": scn.SceneInstance;
   "scn.Sprite": scn.Sprite;

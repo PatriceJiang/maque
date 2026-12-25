@@ -365,8 +365,6 @@
         "scene.Meta",
         "scene.Name",
         "scene.Node",
-        "scene.PrefabInstance",
-        "scene.PrefabOverride",
         "scene.Tags",
         "scene.Transform2D",
         "scene.Transform3D",
@@ -377,6 +375,7 @@
         "scn.NavAgent",
         "scn.ParticleEmitter",
         "scn.PrefabInstance",
+        "scn.PrefabOverride",
         "scn.SceneInstance",
         "scn.Sprite",
         "scn.SpriteMaterial",
@@ -1711,30 +1710,6 @@
           "if": {
             "properties": {
               "$type": {
-                "const": "scene.PrefabInstance"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/definitions/component.scene.PrefabInstance"
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "$type": {
-                "const": "scene.PrefabOverride"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/definitions/component.scene.PrefabOverride"
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "$type": {
                 "const": "scene.Tags"
               }
             }
@@ -1853,6 +1828,18 @@
           },
           "then": {
             "$ref": "#/definitions/component.scn.PrefabInstance"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "$type": {
+                "const": "scn.PrefabOverride"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/definitions/component.scn.PrefabOverride"
           }
         },
         {
@@ -2413,8 +2400,6 @@
                     "scene.Meta",
                     "scene.Name",
                     "scene.Node",
-                    "scene.PrefabInstance",
-                    "scene.PrefabOverride",
                     "scene.Tags",
                     "scene.Transform2D",
                     "scene.Transform3D"
@@ -2438,6 +2423,7 @@
                     "scn.NavAgent",
                     "scn.ParticleEmitter",
                     "scn.PrefabInstance",
+                    "scn.PrefabOverride",
                     "scn.SceneInstance",
                     "scn.Sprite",
                     "scn.SpriteMaterial",
@@ -3807,30 +3793,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "scene.PrefabInstance"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/definitions/component.scene.PrefabInstance"
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "scene.PrefabOverride"
-              }
-            }
-          },
-          "then": {
-            "$ref": "#/definitions/component.scene.PrefabOverride"
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "scene.Tags"
               }
             }
@@ -3949,6 +3911,18 @@
           },
           "then": {
             "$ref": "#/definitions/component.scn.PrefabInstance"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "scn.PrefabOverride"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/definitions/component.scn.PrefabOverride"
           }
         },
         {
@@ -4509,8 +4483,6 @@
                     "scene.Meta",
                     "scene.Name",
                     "scene.Node",
-                    "scene.PrefabInstance",
-                    "scene.PrefabOverride",
                     "scene.Tags",
                     "scene.Transform2D",
                     "scene.Transform3D"
@@ -4534,6 +4506,7 @@
                     "scn.NavAgent",
                     "scn.ParticleEmitter",
                     "scn.PrefabInstance",
+                    "scn.PrefabOverride",
                     "scn.SceneInstance",
                     "scn.Sprite",
                     "scn.SpriteMaterial",
@@ -13488,84 +13461,6 @@
         }
       }
     },
-    "type.scene.PrefabInstance": {
-      "type": "object",
-      "description": "scene.PrefabInstance | source: world/scene.yaml",
-      "additionalProperties": false,
-      "properties": {
-        "source": {
-          "oneOf": [
-            {
-              "type": "string",
-              "pattern": "^(0[xX])?[0-9a-fA-F]+$"
-            },
-            {
-              "type": "integer",
-              "minimum": 0
-            }
-          ],
-          "description": "(ref: Prefab)"
-        },
-        "overrides": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/type.scene.PrefabOverride"
-          }
-        },
-        "is_variant": {
-          "type": "boolean",
-          "default": false
-        }
-      }
-    },
-    "type.scene.PrefabOverride": {
-      "type": "object",
-      "description": "scene.PrefabOverride | source: world/scene.yaml",
-      "additionalProperties": false,
-      "properties": {
-        "node": {
-          "oneOf": [
-            {
-              "type": "string",
-              "pattern": "^(0[xX])?[0-9a-fA-F]+$"
-            },
-            {
-              "type": "integer",
-              "minimum": 0
-            }
-          ]
-        },
-        "source_stable_id": {
-          "type": "integer",
-          "minimum": 0,
-          "default": 0
-        },
-        "component_type_id": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "default": 0
-        },
-        "field_path": {
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "minimum": -128,
-                "maximum": 127
-              },
-              "maxItems": 128
-            }
-          ],
-          "description": "(max 128 bytes)",
-          "default": ""
-        }
-      }
-    },
     "type.scene.Tags": {
       "type": "object",
       "description": "scene.Tags | source: world/scene.yaml",
@@ -14006,6 +13901,35 @@
         "detached": {
           "type": "boolean",
           "default": false
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/type.scn.PrefabOverride"
+          }
+        }
+      }
+    },
+    "type.scn.PrefabOverride": {
+      "type": "object",
+      "description": "scn.PrefabOverride | source: world/scn.yaml",
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": "string",
+          "default": ""
+        },
+        "component": {
+          "type": "string",
+          "default": ""
+        },
+        "field": {
+          "type": "string",
+          "default": ""
+        },
+        "value_json": {
+          "type": "string",
+          "default": ""
         }
       }
     },
@@ -25337,112 +25261,6 @@
         }
       }
     },
-    "component.scene.PrefabInstance": {
-      "type": "object",
-      "description": "scene.PrefabInstance | source: world/scene.yaml",
-      "additionalProperties": false,
-      "not": {
-        "required": [
-          "$type",
-          "type"
-        ]
-      },
-      "properties": {
-        "$type": {
-          "const": "scene.PrefabInstance",
-          "description": "Component type discriminator"
-        },
-        "type": {
-          "const": "scene.PrefabInstance",
-          "description": "Component type discriminator"
-        },
-        "source": {
-          "oneOf": [
-            {
-              "type": "string",
-              "pattern": "^(0[xX])?[0-9a-fA-F]+$"
-            },
-            {
-              "type": "integer",
-              "minimum": 0
-            }
-          ],
-          "description": "(ref: Prefab)"
-        },
-        "overrides": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/type.scene.PrefabOverride"
-          }
-        },
-        "is_variant": {
-          "type": "boolean",
-          "default": false
-        }
-      }
-    },
-    "component.scene.PrefabOverride": {
-      "type": "object",
-      "description": "scene.PrefabOverride | source: world/scene.yaml",
-      "additionalProperties": false,
-      "not": {
-        "required": [
-          "$type",
-          "type"
-        ]
-      },
-      "properties": {
-        "$type": {
-          "const": "scene.PrefabOverride",
-          "description": "Component type discriminator"
-        },
-        "type": {
-          "const": "scene.PrefabOverride",
-          "description": "Component type discriminator"
-        },
-        "node": {
-          "oneOf": [
-            {
-              "type": "string",
-              "pattern": "^(0[xX])?[0-9a-fA-F]+$"
-            },
-            {
-              "type": "integer",
-              "minimum": 0
-            }
-          ]
-        },
-        "source_stable_id": {
-          "type": "integer",
-          "minimum": 0,
-          "default": 0
-        },
-        "component_type_id": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "default": 0
-        },
-        "field_path": {
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "minimum": -128,
-                "maximum": 127
-              },
-              "maxItems": 128
-            }
-          ],
-          "description": "(max 128 bytes)",
-          "default": ""
-        }
-      }
-    },
     "component.scene.Tags": {
       "type": "object",
       "description": "scene.Tags | source: world/scene.yaml",
@@ -25991,6 +25809,49 @@
         "detached": {
           "type": "boolean",
           "default": false
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/type.scn.PrefabOverride"
+          }
+        }
+      }
+    },
+    "component.scn.PrefabOverride": {
+      "type": "object",
+      "description": "scn.PrefabOverride | source: world/scn.yaml",
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "$type",
+          "type"
+        ]
+      },
+      "properties": {
+        "$type": {
+          "const": "scn.PrefabOverride",
+          "description": "Component type discriminator"
+        },
+        "type": {
+          "const": "scn.PrefabOverride",
+          "description": "Component type discriminator"
+        },
+        "node": {
+          "type": "string",
+          "default": ""
+        },
+        "component": {
+          "type": "string",
+          "default": ""
+        },
+        "field": {
+          "type": "string",
+          "default": ""
+        },
+        "value_json": {
+          "type": "string",
+          "default": ""
         }
       }
     },

@@ -47,6 +47,7 @@
 | [36](36-DragonBones运行时接入.md) | **DragonBones 2D 运行时接入**：自研 runtime（`*_ske.json` + `*_tex.json` 解析/求值/绘制数据）、`anim.DragonBonesSkeleton` 组件 + `dragonbones_*` 脚本 API、与 spine 的分层同构与 y 轴差异、`inheritScale=false` 等语义坑、官方运行时数值对拍与测试 |
 | [37](37-C++代码生成器架构与性能优化.md) | **C++23 代码生成器架构与性能优化（`maque_codegen`）**：将 `parser.js` 重构为零外部依赖的 5 层模块化 C++23 架构（自研 YAML 1.2 解析器 + 只读 IR + 11 个独立领域生成器 + 可复用线程池），7 大性能优化与实测基准（49/49 文件逐字节一致、纯计算 ~50× 加速、峰值内存降 7.2×） |
 | [38](38-游戏开发协作流程与验收清单.md) | **游戏开发协作流程与验收清单（含跳一跳复盘）**：先验收单 → 最小可玩切片 → 结构冻结 → 批量打磨 → 测试/文档收口；prefab/页面拆分/单一数据源、测试锁行为、引擎问题先根因、AI 工具纪律与验收清单 |
+| [39](39-prefab-override与variant.md) | **Prefab override 与 variant**：`scn.PrefabInstance` 实例字段覆盖；`.prefab.json` 的 `variant_of` 继承与追加实体；节点/字段路径选择器、类型校验与诊断；加载期合并、未 bake 不写展开子树、bake 后固化；差分 prefab 用法与边界 |
 | [agent-reference](agent-reference.md) | **AI 协作者详细参考（按需查阅）**：由根 `AGENTS.md` 的细节段落移出（命令 / 环境变量 / 历史坑），只在需要具体细节时查阅；设计入口仍从本页开始 |
 | [bugs/](bugs/README.md) | **Bug 档案（内存/崩溃/性能必录）**：症状、最小复现、根因、修复/状态、回归与证据 |
 | [api/](api/README.md) | **API 参考（自动生成，随仓库提交）**：脚本 API / 控制面 / 事件 / 插件 vtable / 模块 C ABI / 数据类型 |

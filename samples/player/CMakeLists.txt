@@ -820,6 +820,14 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
              "${CMAKE_CURRENT_BINARY_DIR}/prefab_e2e")
 endif()
 
+# Prefab override / variant（docs/39）：实例字段覆盖、variant 继承、内联简写、诊断、保存/重载与 bake。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
+    add_test(NAME prefab_override_e2e COMMAND "${MAQUE_BASH}" "${CMAKE_SOURCE_DIR}/tests/prefab_override_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/tests/data/prefab_override"
+             "${CMAKE_CURRENT_BINARY_DIR}/prefab_override_e2e")
+endif()
+
 # Prefab **嵌套**实例化（docs/12 §5/§7）：prefab 里再引用 prefab。
 # prefab_e2e 只覆盖单层展开；嵌套是"重复对象做成独立资源"（如坦克的炮塔挂子弹）的刚需。
 if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)

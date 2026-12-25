@@ -323,8 +323,17 @@ extern "C" int mq_control_Scene_save(void* u, const mq_json* params, char* out, 
             json += " }";
         }
         json += "]";
+        /* PrefabInstance 的子树由源 prefab + overrides 在加载期重建（docs/39）：
+         * detached=false 时只保存实例自身（含 source/overrides），不把展开结果写回父场景；
+         * 否则重载会既展开源又读回旧子树 → 重复实体。detached=true（已 bake）才写子树。 */
+        bool prefab_children_derived = false;
+        for (auto& [tid, b] : ent->comps) {
+            const auto* pi = as_component<scn::PrefabInstance>(b.desc, b.data());
+            if (pi && !pi->detached && !pi->source.empty()) { prefab_children_derived = true; break; }
+        }
         std::vector<int> kids;
-        for (int k : ent->children) if (included(k)) kids.push_back(k);
+        if (!prefab_children_derived)
+            for (int k : ent->children) if (included(k)) kids.push_back(k);
         if (!kids.empty()) {
             json += ", \"children\": [";
             for (size_t i = 0; i < kids.size(); ++i) { if (i) json += ","; emit(kids[i], indent + 1); }

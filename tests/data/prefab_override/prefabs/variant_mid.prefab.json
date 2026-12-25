@@ -1,0 +1,16 @@
+{
+  "name": "variant_mid",
+  "variant_of": "base.prefab.json",
+  "overrides": [
+    { "node": "Actor/Body", "component": "scn.Sprite", "field": "g", "value_json": "0.65" },
+    { "node": "Actor", "component": "scn.Sprite", "field": "radius", "value_json": "12.0" }
+  ],
+  "entities": [
+    {
+      "name": "Badge",
+      "components": [
+        { "type": "scn.Sprite", "radius": 1.0, "r": 0.7, "g": 0.7, "b": 0.7 }
+      ]
+    }
+  ]
+}

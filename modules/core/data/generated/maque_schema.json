@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "parser.js",
-  "type_count": 275,
+  "type_count": 274,
   "api_count": 434,
   "control_count": 64,
   "callback_count": 12,
@@ -12800,121 +12800,6 @@
       ]
     },
     {
-      "name": "scene.PrefabInstance",
-      "namespace": "scene",
-      "kind": "struct",
-      "type_id": 1237402062,
-      "size": null,
-      "align": null,
-      "pod": false,
-      "has_dynamic": true,
-      "source": "world/scene.yaml",
-      "fields": [
-        {
-          "name": "source",
-          "type": "asset_ref<Prefab>",
-          "kind": "asset_ref",
-          "type_id": 0,
-          "count": 0,
-          "offset": null,
-          "attrs": {
-            "ref": "Prefab"
-          }
-        },
-        {
-          "name": "overrides",
-          "type": "PrefabOverride[]",
-          "kind": "array_dyn",
-          "type_id": 276815009,
-          "count": 0,
-          "offset": null,
-          "attrs": {}
-        },
-        {
-          "name": "is_variant",
-          "type": "bool",
-          "kind": "bool",
-          "type_id": 0,
-          "count": 0,
-          "offset": null,
-          "attrs": {}
-        },
-        {
-          "name": "override_count",
-          "type": "uint32_t",
-          "kind": "u32",
-          "type_id": 0,
-          "count": 0,
-          "offset": null,
-          "attrs": {
-            "readonly": true,
-            "transient": true
-          }
-        },
-        {
-          "name": "dirty",
-          "type": "bool",
-          "kind": "bool",
-          "type_id": 0,
-          "count": 0,
-          "offset": null,
-          "attrs": {
-            "readonly": true,
-            "transient": true
-          }
-        }
-      ]
-    },
-    {
-      "name": "scene.PrefabOverride",
-      "namespace": "scene",
-      "kind": "struct",
-      "type_id": 276815009,
-      "size": null,
-      "align": 1,
-      "pod": true,
-      "has_dynamic": false,
-      "source": "world/scene.yaml",
-      "fields": [
-        {
-          "name": "node",
-          "type": "entity_ref",
-          "kind": "entity_ref",
-          "type_id": 0,
-          "count": 0,
-          "offset": null,
-          "attrs": {}
-        },
-        {
-          "name": "source_stable_id",
-          "type": "uint64_t",
-          "kind": "u64",
-          "type_id": 0,
-          "count": 0,
-          "offset": null,
-          "attrs": {}
-        },
-        {
-          "name": "component_type_id",
-          "type": "uint32_t",
-          "kind": "u32",
-          "type_id": 0,
-          "count": 0,
-          "offset": null,
-          "attrs": {}
-        },
-        {
-          "name": "field_path",
-          "type": "char[128]",
-          "kind": "array_fixed",
-          "type_id": 0,
-          "count": 128,
-          "offset": null,
-          "attrs": {}
-        }
-      ]
-    },
-    {
       "name": "scene.Tags",
       "namespace": "scene",
       "kind": "struct",
@@ -13908,6 +13793,64 @@
           "name": "detached",
           "type": "bool",
           "kind": "bool",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "overrides",
+          "type": "PrefabOverride[]",
+          "kind": "array_dyn",
+          "type_id": 555931965,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        }
+      ]
+    },
+    {
+      "name": "scn.PrefabOverride",
+      "namespace": "scn",
+      "kind": "struct",
+      "type_id": 555931965,
+      "size": null,
+      "align": null,
+      "pod": false,
+      "has_dynamic": true,
+      "source": "world/scn.yaml",
+      "fields": [
+        {
+          "name": "node",
+          "type": "string",
+          "kind": "string",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "component",
+          "type": "string",
+          "kind": "string",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "field",
+          "type": "string",
+          "kind": "string",
+          "type_id": 0,
+          "count": 0,
+          "offset": null,
+          "attrs": {}
+        },
+        {
+          "name": "value_json",
+          "type": "string",
+          "kind": "string",
           "type_id": 0,
           "count": 0,
           "offset": null,

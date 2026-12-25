@@ -116,12 +116,23 @@
         - { name: b,         type: float, default: 0.2F }
         - { name: max_count, type: uint32_t, default: 256 }    # 池上限（docs/07 §8 预算）
         - { name: enabled,   type: bool, default: true }
-    # Prefab 实例（docs/12 §5、docs/assets）：指向 prefab 资源（.prefab.json），
-    # 由引擎在加载时就地实例化为子节点；编辑期删除该组件即"断开链接"（bake）。
+    # Prefab override 记录（docs/39）：对 source prefab 内某实体组件字段的局部覆盖。
+    # 字段路径按 "." 分隔（如 "local.position.x"）；value_json 是 JSON 文本
+    # （如 "0.5" / "\"assets/tex/ball_1.png\"" / "{\"r\":1}"），便于跨任意字段类型统一序列化。
+    - struct: PrefabOverride
+      fields:
+        - { name: node, type: string, default: "" }        # prefab 内节点路径；空 = 唯一根实体
+        - { name: component, type: string, default: "" }   # 组件类型名（如 render.MeshRenderer）
+        - { name: field, type: string, default: "" }       # 组件字段路径（"." 分隔）
+        - { name: value_json, type: string, default: "" }  # 覆盖值（JSON 文本）
+    # Prefab 实例（docs/12 §7、docs/39）：指向 prefab 资源（.prefab.json），
+    # 由引擎在加载时就地实例化为子节点；overrides 在源 prefab（含 variant 继承）之上生效。
+    # 编辑期删除该组件即"断开链接"（bake）。
     - struct: PrefabInstance
       fields:
         - { name: source, type: string, default: "" }        # 相对场景目录的资源路径
         - { name: detached, type: bool, default: false }     # true = 已 bake（不再跟随源）
+        - { name: overrides, type: "PrefabOverride[]" }      # 实例级局部覆盖
     # 场景实例（docs/32）：指向一个 .scn，加载/动态实例化为**有行为的子场景**——
     # 独立 VM 组（该 scn 的 script/scripts）、独立生命周期与事件作用域；docs/32 §5/§7。
     - struct: SceneInstance

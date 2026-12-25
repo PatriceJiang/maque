@@ -3,7 +3,7 @@
 > 上游：`17`（索引与设计约定，本文严格遵守 §2/§3）、`06`（反射 = 组件形状唯一真相）、
 > `12`（Scene=Node=Prefab / 双视图 / 生命周期）、`07`（句柄/内存/引用生命周期）、`08`（资产稳定 ID）。
 >
-> 本类共 5 个组件：**Name · Active · Tags · Meta · PrefabInstance(二期)**。
+> 本类共 5 个组件：**Name · Active · Tags · Meta · PrefabInstance**（实现类型为 `scn.PrefabInstance`）。
 > 它们不产生绘制/物理/脚本行为，只描述**节点是谁、是否生效、如何归类、如何被外部引用、如何从 Prefab 派生**。
 > 所有字段均为反射 POD：`schema/` 描述，`static_assert(sizeof==size)`；只放数据 + 句柄，禁裸指针与 `std::`。
 
@@ -149,69 +149,50 @@
 
 ---
 
-## 5. PrefabInstance（二期，设计草案）
+## 5. PrefabInstance（实现：`scn.PrefabInstance`）
 
-> **状态：二期。** 一期默认"实例化 + 引用重绑"（`12 §7`），本组件在一期**不落地**；
-> 下列为局部覆盖（override 列表 / variant）的**设计草案**，供二期评审。
+> **状态：已实现（docs/39）。** 实际 schema 唯一真相是 `modules/core/data/schema/world/scn.yaml`；
+> 旧的 `scene.PrefabInstance` 草案类型已删除，避免两个同名设计并存。
 
 **归属模块 / 上游文档**
-- 模块：`world`（场景/节点树）。上游 `12 §2/§7`、`08 §3`（稳定 ID/path）、`06 §3`（引用类型）。
+- 模块：`world`（场景/节点树）。上游 `12 §7`、`39`（override/variant 格式与合并语义）、`08`（持久化）。
 
 **说明**
-- 表达一个节点子树是某 `Prefab` 的**实例**，并记录相对源 Prefab 的**局部覆盖列表**（Godot `PackedScene` 实例 +
-  Unity `PrefabInstance` 的数据化合并）。
-- **设计要点**：覆盖采用"**值就地 + 路径标记**"模型——被覆盖字段的**实际值已写在实例节点的对应组件里**，
-  本组件的 `overrides` 只记录**哪些字段偏离了源**（path + type_id 标记），从而：
-  - 避免在本组件内嵌套任意变体值（保持 POD、避免动态 union）；
-  - 支持"重置为源值"= 删除标记 + 从源拷贝值；
-  - variant（Prefab 变体）可在此基础上叠加一层 override。
-- 何时挂：作为 Prefab 实例根的节点挂且**仅根挂一处**；后代不重复挂。
-- 与谁配对：与 `Meta.stable_id`（override 定位锚点）、`asset_ref<Prefab>`（源资产）配对。
+- 表达一个节点子树是某 `.prefab.json` 的**实例**，并记录相对源 prefab 的**局部字段覆盖**。
+  prefab 是纯数据模板（无脚本/生命周期）；行为单元用 `.scn` + `SceneInstance`（`32`）。
+- **合并模型**：覆盖值以声明式 `PrefabOverride` 记录在实例组件里，加载期按
+  `base → variant 链 → 实例 overrides` 合并成实体 JSON 后再走既有 `load_entity` 展开。
+  每个实例独立合并、互不污染；合并顺序确定（数组声明序，不依赖哈希序）。
+- 何时挂：作为 prefab 实例壳的节点挂且仅壳挂一处；其展开出的后代不重复挂。
+- 与 `source` 实体级简写（无组件、平级展开）互补：组件形式套壳、简写形式不套壳；两者都接受 `overrides`。
 
 **依赖类型 / enum**
-- 依赖 `asset_ref<T>`、`entity_ref` 引用类型（`06 §3`）。
-- 新增辅助 POD：`PrefabOverride`（本组件内联的子记录，非独立组件）：
-
-```yaml
-- namespace: world
-  type_list:
-    - struct: PrefabOverride
-      fields:
-        - { name: node,         type: "entity_ref" }        # 实例内被覆盖节点（重绑后）
-        - { name: source_stable_id, type: "uint64_t" }      # 对应源 Prefab 内节点稳定 ID
-        - { name: component_type_id, type: "uint32_t" }     # 被覆盖组件类型（稳定哈希）
-        - { name: field_path,   type: "fixed_string<128>" } # 字段路径，如 "position" / "entries.hp"
-```
+- 纯数据 + 动态数组；不依赖 `entity_ref`/`asset_ref`（source 是 VFS 路径字符串，与现有场景/资源路径约定一致）。
+- 辅助 POD `PrefabOverride`（同一 schema 文件，内联子记录）：
+  `{ node, component, field, value_json }`（均为 string；`value_json` 是 JSON 文本）。
 
 **字段表**
 
 | 字段 | 类型 | 默认 | attrs | 说明 |
 |------|------|------|-------|------|
-| `source` | `asset_ref<Prefab>` | `null` | `ref: Prefab` | 源 Prefab 资产；强引用计数（`07 §6`），控制其存活 |
-| `overrides` | `PrefabOverride[]` | `[]` | | 局部覆盖标记列表；**按 `(source_stable_id, component_type_id, field_path)` 字典序**存储以保证确定性 |
-| `is_variant` | `bool` | `false` | | 是否为 Prefab 变体（源本身是一个 Prefab 实例） |
-| `override_count` | `uint32_t` | `0` | `transient readonly` | 覆盖项计数缓存；不序列化 |
-| `dirty` | `bool` | `false` | `transient readonly` | 运行时：实例相对源是否有待重建/待合并变更；不序列化 |
+| `source` | `string` | `""` | | 相对场景目录的 `.prefab.json` 路径 |
+| `detached` | `bool` | `false` | | `true` = 已 bake；加载/重载不再展开源 |
+| `overrides` | `PrefabOverride[]` | `[]` | | 实例级局部覆盖；顺序即应用顺序 |
 
-**句柄/引用**
-- `source`：`asset_ref<Prefab>`（存句柄），序列化为 Prefab 的**稳定 ID / 路径**。
-- `PrefabOverride.node`：`entity_ref`（弱引用，指向本实例内的节点句柄，`07 §6`）；序列化时用
-  `source_stable_id` 表示（映射回源 Prefab，实例重建后重绑为本地句柄），**不**序列化运行时句柄。
-- `PrefabOverride.component_type_id` / `field_path`：类型与字段的稳定标识（`06 §5` 稳定哈希），
-  跨版本按名匹配 + 迁移（`06 §7`）。
+`PrefabOverride`：`node` 是 prefab 内节点路径（空=唯一根，支持 `name[n]` / `#n`）；`component` 是组件全名；
+`field` 是 `.` 分隔字段路径（数组段用数字下标）；`value_json` 是 JSON 文本，按目标字段反射类型校验。
 
 **生命周期 / 确定性**
-- 实例化流程：加载 `source` → 拷贝子树 → 重生成 id → **按 `source_stable_id` 重绑内部引用**（`12 §7`）
-  → 对本组件 `overrides` 中的字段应用实例节点上的就地值 → 清除 `dirty`。
-- 禁止循环实例化（A 含 B 含 A）：加载期检测并报错（`12 §7`）。
-- `overrides` 迭代/重建顺序按三元组字典序（`07 §9`），结果确定。
-- `dirty` 为运行时派生，参与本帧生命周期点的重建判定，不入序列化。
+- 实例化：解析 source（含 `variant_of` 继承）→ 合并实例 overrides → 实体 JSON 展开；非法单条 override
+  只记诊断跳过，未知 base/循环 variant/解析失败跳过该实例（循环/深度上限 64 与嵌套 prefab 共用）。
+- 加载期一次性合并；运行期改 `overrides` 不自动重建（需重载场景），无 `dirty` 运行期状态。
+- 禁止循环：variant 链（A→B→A）与嵌套 prefab 引用均在加载期报错并跳过，绝不递归爆栈。
 
 **序列化**
-- `source`、`overrides`（仅存 `source_stable_id` / `component_type_id` / `field_path`，丢弃运行时 `node` 句柄）、
-  `is_variant` 序列化。
-- `override_count`、`dirty` 标 `transient`。
-- 被覆盖字段的**值**存储在实例节点各自的组件记录中并随场景一同序列化（"值就地"原则）。
+- `source`、`detached`、`overrides` 全部序列化。
+- `detached=false` 保存时**不写展开子树**（只写壳 + 实例组件），重载由 source/overrides 重建，避免重复实体；
+  `detached=true` 时写壳 + 展开子树（字段值已固化含 override 结果），重载不再展开。
+- `value_json` 的可读字符串形式保证任意字段类型往返（`.scn` 保存/重载与脚本/控制面一致）。
 
 ---
 
@@ -223,4 +204,4 @@
 | Active | — | `active_in_hierarchy` | — | 一期 |
 | Tags | `string[]`(interned) | `count` | — | 一期 |
 | Meta | `asset_ref<Scene>`, `asset_ref<Prefab>` | — | `stable_id` | 一期 |
-| PrefabInstance | `asset_ref<Prefab>`, `entity_ref` | `override_count`, `dirty` | `source_stable_id` | 二期 |
+| PrefabInstance | 无（`string` 路径 + `overrides`） | — | 节点/字段路径（`value_json`） | 已实现（`scn.PrefabInstance`，docs/39） |

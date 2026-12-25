@@ -1,0 +1,9 @@
+{
+  "name": "variant_leaf",
+  "variant_of": "variant_mid.prefab.json",
+  "overrides": [
+    { "node": "Actor/Body", "component": "scn.Sprite", "field": "g", "value_json": "0.75" },
+    { "node": "Actor/Body", "component": "scn.Sprite", "field": "r", "value_json": "0.8" },
+    { "node": "Badge", "component": "scn.Sprite", "field": "b", "value_json": "0.9" }
+  ]
+}

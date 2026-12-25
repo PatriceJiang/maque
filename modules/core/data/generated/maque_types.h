@@ -862,13 +862,6 @@ struct Node {
     std::vector<maque::EntityRef> children;
 };
 
-struct PrefabOverride {
-    maque::EntityRef node;
-    uint64_t source_stable_id = 0;
-    uint32_t component_type_id = 0;
-    char field_path[128] = "";
-};
-
 struct Tags {
     std::vector<std::string> values;
     uint32_t count = 0;
@@ -888,14 +881,6 @@ struct Transform3D {
     uint8_t world_dirty = 1;
 };
 static_assert(sizeof(Transform3D) == 120, "Transform3D must be 120 bytes");
-
-struct PrefabInstance {
-    maque::AssetRef source = {};
-    std::vector<scene::PrefabOverride> overrides;
-    bool is_variant = false;
-    uint32_t override_count = 0;
-    bool dirty = false;
-};
 
 } // namespace scene
 
@@ -2769,9 +2754,11 @@ struct ParticleEmitter {
     bool enabled = true;
 };
 
-struct PrefabInstance {
-    std::string source = "";
-    bool detached = false;
+struct PrefabOverride {
+    std::string node = "";
+    std::string component = "";
+    std::string field = "";
+    std::string value_json = "";
 };
 
 struct SceneInstance {
@@ -2812,6 +2799,12 @@ enum class ToneMapping : int32_t {
 struct Transform2D {
     float x = 0.0F;
     float y = 0.0F;
+};
+
+struct PrefabInstance {
+    std::string source = "";
+    bool detached = false;
+    std::vector<scn::PrefabOverride> overrides;
 };
 
 struct Scene {
@@ -2954,8 +2947,6 @@ template <> inline constexpr uint32_t type_id_v<scene::Name> = 3009367844u;
 template <> inline constexpr uint32_t type_id_v<scene::Active> = 2230821881u;
 template <> inline constexpr uint32_t type_id_v<scene::Tags> = 2181137018u;
 template <> inline constexpr uint32_t type_id_v<scene::Meta> = 2628357706u;
-template <> inline constexpr uint32_t type_id_v<scene::PrefabOverride> = 276815009u;
-template <> inline constexpr uint32_t type_id_v<scene::PrefabInstance> = 1237402062u;
 template <> inline constexpr uint32_t type_id_v<scene::Transform2D> = 2885579967u;
 template <> inline constexpr uint32_t type_id_v<scene::Transform3D> = 2113662398u;
 template <> inline constexpr uint32_t type_id_v<ui::Anchor> = 1385295158u;
@@ -3026,6 +3017,7 @@ template <> inline constexpr uint32_t type_id_v<scn::Button> = 2843060339u;
 template <> inline constexpr uint32_t type_id_v<scn::Label> = 3449142243u;
 template <> inline constexpr uint32_t type_id_v<scn::AnimationPlayer> = 2959465410u;
 template <> inline constexpr uint32_t type_id_v<scn::ParticleEmitter> = 2243797837u;
+template <> inline constexpr uint32_t type_id_v<scn::PrefabOverride> = 555931965u;
 template <> inline constexpr uint32_t type_id_v<scn::PrefabInstance> = 1743804050u;
 template <> inline constexpr uint32_t type_id_v<scn::SceneInstance> = 576957334u;
 template <> inline constexpr uint32_t type_id_v<scn::NavAgent> = 2085504285u;
@@ -3231,8 +3223,6 @@ template <> struct type_of<3009367844u> { using type = scene::Name; };
 template <> struct type_of<2230821881u> { using type = scene::Active; };
 template <> struct type_of<2181137018u> { using type = scene::Tags; };
 template <> struct type_of<2628357706u> { using type = scene::Meta; };
-template <> struct type_of<276815009u> { using type = scene::PrefabOverride; };
-template <> struct type_of<1237402062u> { using type = scene::PrefabInstance; };
 template <> struct type_of<2885579967u> { using type = scene::Transform2D; };
 template <> struct type_of<2113662398u> { using type = scene::Transform3D; };
 template <> struct type_of<1385295158u> { using type = ui::Anchor; };
@@ -3303,6 +3293,7 @@ template <> struct type_of<2843060339u> { using type = scn::Button; };
 template <> struct type_of<3449142243u> { using type = scn::Label; };
 template <> struct type_of<2959465410u> { using type = scn::AnimationPlayer; };
 template <> struct type_of<2243797837u> { using type = scn::ParticleEmitter; };
+template <> struct type_of<555931965u> { using type = scn::PrefabOverride; };
 template <> struct type_of<1743804050u> { using type = scn::PrefabInstance; };
 template <> struct type_of<576957334u> { using type = scn::SceneInstance; };
 template <> struct type_of<2085504285u> { using type = scn::NavAgent; };

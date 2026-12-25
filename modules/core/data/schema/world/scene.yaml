@@ -29,19 +29,6 @@
         - { name: comment, type: "char[256]", default: '""' }
         - { name: source_scene, type: "asset_ref<asset.Scene>", default: "null", attrs: { ref: asset.Scene } }
         - { name: source_prefab, type: "asset_ref<Prefab>", default: "null", attrs: { ref: Prefab } }
-    - struct: PrefabOverride
-      fields:
-        - { name: node, type: entity_ref }
-        - { name: source_stable_id, type: uint64_t, default: 0 }
-        - { name: component_type_id, type: uint32_t, default: 0 }
-        - { name: field_path, type: "char[128]", default: '""' }
-    - struct: PrefabInstance
-      fields:
-        - { name: source, type: "asset_ref<Prefab>", default: "null", attrs: { ref: Prefab } }
-        - { name: overrides, type: "PrefabOverride[]" }
-        - { name: is_variant, type: bool, default: false }
-        - { name: override_count, type: uint32_t, default: 0, attrs: { transient: true, readonly: true } }
-        - { name: dirty, type: bool, default: false, attrs: { transient: true, readonly: true } }
     - struct: Transform2D
       size: 60
       fields:
