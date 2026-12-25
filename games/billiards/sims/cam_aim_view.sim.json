@@ -1,0 +1,8 @@
+{
+  "name": "billiards_aim_view",
+  "space": "world",
+  "events": [
+    { "frame": 6, "type": "key_down", "key": 86 },
+    { "frame": 8, "type": "key_up", "key": 86 }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+ "name": "pool_table_visual",
+ "entities": [
+  {
+   "name": "table_cloth",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/table_cloth.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.94,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0.55,
+     "base_color_texture": "assets/tex/cloth.png"
+    }
+   ]
+  },
+  {
+   "name": "table_cushions",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/table_cushions.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.92,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0.55,
+     "base_color_texture": "assets/tex/cloth.png"
+    }
+   ]
+  },
+  {
+   "name": "table_wood",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/table_wood.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.4,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0.8,
+     "base_color_texture": "assets/tex/wood.png"
+    }
+   ]
+  },
+  {
+   "name": "table_pockets",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/table_pockets.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.0015,
+      "g": 0.0021,
+      "b": 0.0024,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.96,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0.2
+    }
+   ]
+  },
+  {
+   "name": "table_rings",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/table_rings.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.4621,
+      "g": 0.2542,
+      "b": 0.0595,
+      "a": 1
+     },
+     "metallic": 0.9,
+     "roughness": 0.32,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.1
+    }
+   ]
+  }
+ ]
+}

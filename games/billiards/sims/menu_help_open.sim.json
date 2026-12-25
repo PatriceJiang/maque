@@ -1,0 +1,8 @@
+{
+  "name": "billiards_menu_help",
+  "space": "world",
+  "events": [
+    { "frame": 4, "type": "key_down", "key": 72 },
+    { "frame": 6, "type": "key_up", "key": 72 }
+  ]
+}

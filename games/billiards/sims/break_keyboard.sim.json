@@ -1,0 +1,8 @@
+{
+  "name": "billiards_break_keyboard",
+  "space": "world",
+  "events": [
+    { "frame": 20, "type": "key_down", "key": 32 },
+    { "frame": 76, "type": "key_up", "key": 32 }
+  ]
+}

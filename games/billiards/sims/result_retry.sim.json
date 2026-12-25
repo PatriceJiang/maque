@@ -1,0 +1,7 @@
+{
+  "name": "billiards_result_retry",
+  "space": "world",
+  "events": [
+    { "frame": 3005, "type": "click", "x": 640, "y": 288 }
+  ]
+}

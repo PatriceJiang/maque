@@ -440,6 +440,18 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx AND MAQUE_PHYSICS3D_BACKEND STREQUAL "
     set_tests_properties(physics3d_shapes_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
 endif()
 
+# MAQUE 8-BALL 台球游戏（games/billiards，独立游戏包：menu.scn/game.scn + JS + 生成资产）。
+# 只用 Rapier3D 构建注册：规则/AI Node 单测 + 首页/帮助/双人/键鼠 sim + 截图 + 音频 +
+# 双 AI 整局确定性（两跑 [game] 日志与 world_trail 一致）+ 结算重开。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx AND MAQUE_PHYSICS3D_BACKEND STREQUAL "rapier")
+    add_test(NAME billiards_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/billiards_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/games/billiards"
+             "${CMAKE_CURRENT_BINARY_DIR}/billiards_e2e")
+    set_tests_properties(billiards_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+endif()
+
 # 4x4 拾取 demo（scenes/pick_demo）：点击 cube/sphere → scene_pick 命中 → 换色 + 日志/HUD。
 #   ① 16 形状装配；② 世界空间模拟点击（设计坐标）；③ 二次点击 palette 递增且 base_color.r 改变；
 #   ④ 空隙 miss；⑤ 两次运行日志一致；⑥ --shot 非背景占比 / 颜色多样性。

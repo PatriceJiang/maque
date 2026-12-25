@@ -1,0 +1,3423 @@
+{
+ "title": "billiards_game",
+ "script": "scripts/game.js",
+ "width": 1280,
+ "height": 720,
+ "views": 1,
+ "seed": 20261225,
+ "env_color": {
+  "r": 0.16,
+  "g": 0.2,
+  "b": 0.26,
+  "a": 1
+ },
+ "env_intensity": 0.38,
+ "env_sky_color": {
+  "r": 0.36,
+  "g": 0.33,
+  "b": 0.28,
+  "a": 1
+ },
+ "env_ground_color": {
+  "r": 0.06,
+  "g": 0.045,
+  "b": 0.035,
+  "a": 1
+ },
+ "env_highlight": 0.9,
+ "msaa_samples": 4,
+ "gravity_3d": {
+  "x": 0,
+  "y": -9.81,
+  "z": 0
+ },
+ "entities": [
+  {
+   "name": "camera",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 2.3,
+       "z": 2.3
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.Camera3D",
+     "fov_y": 39,
+     "near": 0.05,
+     "far": 60,
+     "orbit_controls": false,
+     "clear_mode": 1,
+     "clear_color": {
+      "r": 0.0021,
+      "g": 0.0052,
+      "b": 0.0075,
+      "a": 1
+     },
+     "exposure": 1,
+     "active": true,
+     "priority": 0,
+     "small_feature_cull_px": 0,
+     "occlusion_culling": false
+    }
+   ]
+  },
+  {
+   "name": "club_room",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "scn.PrefabInstance",
+     "source": "prefabs/club_room.prefab.json"
+    }
+   ]
+  },
+  {
+   "name": "pool_table_visual",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "scn.PrefabInstance",
+     "source": "prefabs/pool_table_visual.prefab.json"
+    }
+   ]
+  },
+  {
+   "name": "rail_0",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": -0.596,
+       "y": 0.04,
+       "z": -0.63
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.2,
+     "restitution": 0.8,
+     "half_extents": {
+      "x": 0.484,
+      "y": 0.04,
+      "z": 0.03
+     }
+    }
+   ]
+  },
+  {
+   "name": "rail_1",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.596,
+       "y": 0.04,
+       "z": -0.63
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.2,
+     "restitution": 0.8,
+     "half_extents": {
+      "x": 0.484,
+      "y": 0.04,
+      "z": 0.03
+     }
+    }
+   ]
+  },
+  {
+   "name": "rail_2",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": -0.596,
+       "y": 0.04,
+       "z": 0.63
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.2,
+     "restitution": 0.8,
+     "half_extents": {
+      "x": 0.484,
+      "y": 0.04,
+      "z": 0.03
+     }
+    }
+   ]
+  },
+  {
+   "name": "rail_3",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.596,
+       "y": 0.04,
+       "z": 0.63
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.2,
+     "restitution": 0.8,
+     "half_extents": {
+      "x": 0.484,
+      "y": 0.04,
+      "z": 0.03
+     }
+    }
+   ]
+  },
+  {
+   "name": "rail_4",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": -1.23,
+       "y": 0.04,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.2,
+     "restitution": 0.8,
+     "half_extents": {
+      "x": 0.03,
+      "y": 0.04,
+      "z": 0.48
+     }
+    }
+   ]
+  },
+  {
+   "name": "rail_5",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 1.23,
+       "y": 0.04,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.2,
+     "restitution": 0.8,
+     "half_extents": {
+      "x": 0.03,
+      "y": 0.04,
+      "z": 0.48
+     }
+    }
+   ]
+  },
+  {
+   "name": "bed",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -0.05,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.28,
+     "restitution": 0.05,
+     "half_extents": {
+      "x": 1.755,
+      "y": 0.05,
+      "z": 1.155
+     }
+    }
+   ]
+  },
+  {
+   "name": "outer_wall_7",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 1.58,
+       "y": 0.12,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.1,
+     "restitution": 0.2,
+     "half_extents": {
+      "x": 0.225,
+      "y": 0.3,
+      "z": 1.205
+     }
+    }
+   ]
+  },
+  {
+   "name": "outer_wall_8",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": -1.58,
+       "y": 0.12,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.1,
+     "restitution": 0.2,
+     "half_extents": {
+      "x": 0.225,
+      "y": 0.3,
+      "z": 1.205
+     }
+    }
+   ]
+  },
+  {
+   "name": "outer_wall_9",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0.12,
+       "z": 0.98
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.1,
+     "restitution": 0.2,
+     "half_extents": {
+      "x": 1.805,
+      "y": 0.3,
+      "z": 0.225
+     }
+    }
+   ]
+  },
+  {
+   "name": "outer_wall_10",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0.12,
+       "z": -0.98
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 0
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 1,
+     "friction": 0.1,
+     "restitution": 0.2,
+     "half_extents": {
+      "x": 1.805,
+      "y": 0.3,
+      "z": 0.225
+     }
+    }
+   ]
+  },
+  {
+   "name": "ball_0",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": -0.6,
+       "y": 0.0325,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_0.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_1",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.6,
+       "y": 0.0325,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_1.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_2",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.65733,
+       "y": 0.0325,
+       "z": 0.0331
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_2.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_3",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.71466,
+       "y": 0.0325,
+       "z": 0.0662
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_3.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_4",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.77199,
+       "y": 0.0325,
+       "z": -0.0993
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_4.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_5",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.77199,
+       "y": 0.0325,
+       "z": 0.0331
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_5.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_6",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.82932,
+       "y": 0.0325,
+       "z": -0.0662
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_6.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_7",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.82932,
+       "y": 0.0325,
+       "z": 0.1324
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_7.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_8",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.71466,
+       "y": 0.0325,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_8.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_9",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.65733,
+       "y": 0.0325,
+       "z": -0.0331
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_9.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_10",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.71466,
+       "y": 0.0325,
+       "z": -0.0662
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_10.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_11",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.77199,
+       "y": 0.0325,
+       "z": 0.0993
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_11.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_12",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.82932,
+       "y": 0.0325,
+       "z": -0.1324
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_12.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_13",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.82932,
+       "y": 0.0325,
+       "z": 0.0662
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_13.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_14",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.77199,
+       "y": 0.0325,
+       "z": -0.0331
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_14.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "ball_15",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.82932,
+       "y": 0.0325,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 1,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.16,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 1.25,
+     "base_color_texture": "assets/tex/ball_15.png",
+     "shading_model": 1,
+     "clearcoat": 0.72,
+     "clearcoat_roughness": 0.055
+    },
+    {
+     "type": "physics.RigidBody3D",
+     "body_type": 2,
+     "mass": 0.17,
+     "linear_damping": 0.1,
+     "angular_damping": 0.8,
+     "gravity_scale": 1,
+     "ccd_enabled": true,
+     "can_sleep": true
+    },
+    {
+     "type": "physics.Collider3D",
+     "shape_type": 0,
+     "radius": 0.0325,
+     "density": 1,
+     "friction": 0.14,
+     "restitution": 0.93,
+     "is_sensor": false,
+     "collision_layer": 1,
+     "collision_mask": 4294967295
+    }
+   ]
+  },
+  {
+   "name": "cue",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": -0.6595,
+       "y": 0.0325,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0.09,
+       "y": 1.5708,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    }
+   ],
+   "children": [
+    {
+     "name": "cue_grip",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "scale": {
+         "x": 1,
+         "y": 1,
+         "z": 1
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "mesh_path": "assets/mesh/cue_grip.mesh.json",
+       "cast_shadow": 1,
+       "receive_shadow": false
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.0176,
+        "g": 0.0103,
+        "b": 0.008,
+        "a": 1
+       },
+       "metallic": 0,
+       "roughness": 0.45,
+       "side": 0,
+       "alpha_mode": 0,
+       "opacity": 1,
+       "emissive": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "emissive_intensity": 1,
+       "env_intensity": 0.9
+      }
+     ]
+    },
+    {
+     "name": "cue_shaft",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "scale": {
+         "x": 1,
+         "y": 1,
+         "z": 1
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "mesh_path": "assets/mesh/cue_shaft.mesh.json",
+       "cast_shadow": 1,
+       "receive_shadow": false
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.6867,
+        "g": 0.4452,
+        "b": 0.2016,
+        "a": 1
+       },
+       "metallic": 0,
+       "roughness": 0.32,
+       "side": 0,
+       "alpha_mode": 0,
+       "opacity": 1,
+       "emissive": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "emissive_intensity": 1,
+       "env_intensity": 0.9
+      }
+     ]
+    },
+    {
+     "name": "cue_ferrule",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "scale": {
+         "x": 1,
+         "y": 1,
+         "z": 1
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "mesh_path": "assets/mesh/cue_ferrule.mesh.json",
+       "cast_shadow": 1,
+       "receive_shadow": false
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.8469,
+        "g": 0.7913,
+        "b": 0.6445,
+        "a": 1
+       },
+       "metallic": 0,
+       "roughness": 0.35,
+       "side": 0,
+       "alpha_mode": 0,
+       "opacity": 1,
+       "emissive": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "emissive_intensity": 1,
+       "env_intensity": 0.9
+      }
+     ]
+    },
+    {
+     "name": "cue_tip",
+     "components": [
+      {
+       "type": "scene.Transform3D",
+       "local": {
+        "position": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "rotation": {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        "scale": {
+         "x": 1,
+         "y": 1,
+         "z": 1
+        }
+       }
+      },
+      {
+       "type": "render.MeshRenderer",
+       "mesh_path": "assets/mesh/cue_tip.mesh.json",
+       "cast_shadow": 1,
+       "receive_shadow": false
+      },
+      {
+       "type": "asset.PbrMaterial",
+       "base_color": {
+        "r": 0.0284,
+        "g": 0.1144,
+        "b": 0.3916,
+        "a": 1
+       },
+       "metallic": 0,
+       "roughness": 0.5,
+       "side": 0,
+       "alpha_mode": 0,
+       "opacity": 1,
+       "emissive": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       "emissive_intensity": 1,
+       "env_intensity": 0.9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_0",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_1",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_2",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_3",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_4",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_5",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_6",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_7",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_8",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_9",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_10",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_11",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_12",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_13",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_14",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_15",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_16",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_17",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_18",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.2747,
+      "g": 0.807,
+      "b": 0.7231,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_19",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.2747,
+      "g": 0.807,
+      "b": 0.7231,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_20",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.2747,
+      "g": 0.807,
+      "b": 0.7231,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_21",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.2747,
+      "g": 0.807,
+      "b": 0.7231,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "guide_dot_22",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.2,
+       "y": 0.2,
+       "z": 0.2
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ball.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.2747,
+      "g": 0.807,
+      "b": 0.7231,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "ghost_ring",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.0325,
+       "y": 0.5,
+       "z": 0.0325
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ring.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.7682,
+      "b": 0.3916,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 2,
+     "opacity": 0.82,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "cue_ring",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.0325,
+       "y": 0.5,
+       "z": 0.0325
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ring.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.2051,
+      "g": 0.7454,
+      "b": 0.6376,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 2,
+     "opacity": 0.82,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "target_ring",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": -5,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.0325,
+       "y": 0.5,
+       "z": 0.0325
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/ring.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.4793,
+      "b": 0.147,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.8,
+     "side": 0,
+     "alpha_mode": 2,
+     "opacity": 0.82,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  }
+ ]
+}

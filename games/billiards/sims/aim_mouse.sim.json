@@ -1,0 +1,9 @@
+{
+  "name": "billiards_aim_mouse",
+  "space": "world",
+  "events": [
+    { "frame": 15, "type": "pointer_move", "x": 708, "y": 284 },
+    { "frame": 20, "type": "pointer_down", "x": 708, "y": 284, "button": 0 },
+    { "frame": 50, "type": "pointer_up", "x": 708, "y": 284, "button": 0 }
+  ]
+}

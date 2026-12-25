@@ -1,0 +1,607 @@
+{
+ "name": "club_room",
+ "entities": [
+  {
+   "name": "key_light",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": -0.9,
+       "y": 1.3,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.Light",
+     "type": 0,
+     "intensity": 2.3,
+     "color": {
+      "r": 1,
+      "g": 0.6939,
+      "b": 0.3916,
+      "a": 1
+     },
+     "range": 10,
+     "inner_angle": 20,
+     "outer_angle": 30,
+     "shadow_mode": 2,
+     "shadow_bias": 0.0007,
+     "shadow_distance": 9,
+     "shadow_cascades": 1,
+     "shadow_resolution": 2048,
+     "shadow_normal_bias": 0.02,
+     "shadow_fade_distance": 0.15
+    }
+   ]
+  },
+  {
+   "name": "fill_light",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0.55,
+       "y": 2.35,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.Light",
+     "type": 0,
+     "intensity": 0.22,
+     "color": {
+      "r": 0.2747,
+      "g": 0.5711,
+      "b": 0.7379,
+      "a": 1
+     },
+     "range": 10,
+     "inner_angle": 20,
+     "outer_angle": 30,
+     "shadow_mode": 0,
+     "shadow_bias": 0.001,
+     "shadow_distance": 50,
+     "shadow_cascades": 1,
+     "shadow_resolution": 1024,
+     "shadow_normal_bias": 0.02,
+     "shadow_fade_distance": 0.15
+    }
+   ]
+  },
+  {
+   "name": "lamp_light_0",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": -0.8,
+       "y": 1.24,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.Light",
+     "type": 1,
+     "intensity": 0.85,
+     "color": {
+      "r": 1,
+      "g": 0.5711,
+      "b": 0.227,
+      "a": 1
+     },
+     "range": 3.2,
+     "inner_angle": 20,
+     "outer_angle": 30,
+     "shadow_mode": 0,
+     "shadow_bias": 0.001,
+     "shadow_distance": 50,
+     "shadow_cascades": 1,
+     "shadow_resolution": 1024,
+     "shadow_normal_bias": 0.02,
+     "shadow_fade_distance": 0.15
+    }
+   ]
+  },
+  {
+   "name": "lamp_light_1",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 1.24,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.Light",
+     "type": 1,
+     "intensity": 0.85,
+     "color": {
+      "r": 1,
+      "g": 0.5711,
+      "b": 0.227,
+      "a": 1
+     },
+     "range": 3.2,
+     "inner_angle": 20,
+     "outer_angle": 30,
+     "shadow_mode": 0,
+     "shadow_bias": 0.001,
+     "shadow_distance": 50,
+     "shadow_cascades": 1,
+     "shadow_resolution": 1024,
+     "shadow_normal_bias": 0.02,
+     "shadow_fade_distance": 0.15
+    }
+   ]
+  },
+  {
+   "name": "lamp_light_2",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0.8,
+       "y": 1.24,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.Light",
+     "type": 1,
+     "intensity": 0.85,
+     "color": {
+      "r": 1,
+      "g": 0.5711,
+      "b": 0.227,
+      "a": 1
+     },
+     "range": 3.2,
+     "inner_angle": 20,
+     "outer_angle": 30,
+     "shadow_mode": 0,
+     "shadow_bias": 0.001,
+     "shadow_distance": 50,
+     "shadow_cascades": 1,
+     "shadow_resolution": 1024,
+     "shadow_normal_bias": 0.02,
+     "shadow_fade_distance": 0.15
+    }
+   ]
+  },
+  {
+   "name": "room_floor",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/room_floor.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.52,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0.65,
+     "base_color_texture": "assets/tex/floor.png"
+    }
+   ]
+  },
+  {
+   "name": "room_wall",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/room_wall.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.88,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0.55,
+     "base_color_texture": "assets/tex/wall.png"
+    }
+   ]
+  },
+  {
+   "name": "room_wall_x",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/room_wall_x.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": true
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.88,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0.55,
+     "base_color_texture": "assets/tex/wall.png"
+    }
+   ]
+  },
+  {
+   "name": "room_sign",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/room_sign.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.55,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "base_color_texture": "assets/tex/sign.png",
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "room_sign_x",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/room_sign_x.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.55,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "base_color_texture": "assets/tex/sign.png",
+     "shading_model": 2
+    }
+   ]
+  },
+  {
+   "name": "lamp_shades",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/lamp_shades.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 0.011,
+      "g": 0.0176,
+      "b": 0.0212,
+      "a": 1
+     },
+     "metallic": 0.85,
+     "roughness": 0.3,
+     "side": 2,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0.9
+    }
+   ]
+  },
+  {
+   "name": "lamp_bulbs",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.MeshRenderer",
+     "mesh_path": "assets/mesh/lamp_bulbs.mesh.json",
+     "cast_shadow": 0,
+     "receive_shadow": false
+    },
+    {
+     "type": "asset.PbrMaterial",
+     "base_color": {
+      "r": 1,
+      "g": 0.6308,
+      "b": 0.2542,
+      "a": 1
+     },
+     "metallic": 0,
+     "roughness": 0.4,
+     "side": 0,
+     "alpha_mode": 0,
+     "opacity": 1,
+     "emissive": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "emissive_intensity": 1,
+     "env_intensity": 0,
+     "shading_model": 2
+    }
+   ]
+  }
+ ]
+}

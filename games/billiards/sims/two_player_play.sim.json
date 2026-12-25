@@ -1,0 +1,14 @@
+{
+  "name": "billiards_two_player",
+  "space": "world",
+  "events": [
+    { "frame": 6, "type": "key_down", "key": 83 },
+    { "frame": 8, "type": "key_up", "key": 83 },
+    { "frame": 12, "type": "key_down", "key": 3 },
+    { "frame": 14, "type": "key_up", "key": 3 },
+    { "frame": 28, "type": "key_down", "key": 32 },
+    { "frame": 80, "type": "key_up", "key": 32 },
+    { "frame": 270, "type": "key_down", "key": 32 },
+    { "frame": 300, "type": "key_up", "key": 32 }
+  ]
+}
