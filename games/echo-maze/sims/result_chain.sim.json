@@ -1,0 +1,13 @@
+{
+  "name": "echo_result_chain",
+  "space": "world",
+  "events": [
+    { "frame": 1250, "type": "click", "x": 220, "y": 122 },
+    { "frame": 2700, "type": "key_down", "key": 3 },
+    { "frame": 2702, "type": "key_up", "key": 3 },
+    { "frame": 2800, "type": "key_down", "key": 82 },
+    { "frame": 2802, "type": "key_up", "key": 82 },
+    { "frame": 2900, "type": "key_down", "key": 1 },
+    { "frame": 2902, "type": "key_up", "key": 1 }
+  ]
+}

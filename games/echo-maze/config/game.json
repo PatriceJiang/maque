@@ -1,0 +1,316 @@
+{
+  "meta": {
+    "id": "game.echo-maze",
+    "title": "回声盲道",
+    "subtitle": "ECHO CANE",
+    "version": "1.0.0",
+    "seed": 20261226,
+    "width": 1280,
+    "height": 720
+  },
+  "world": {
+    "cell": 2.2,
+    "wall_height": 2.9,
+    "cap_height": 0.07,
+    "floor_thickness": 0.12,
+    "base_height": 0.5,
+    "base_margin": 1.2,
+    "eye_height": 1.46,
+    "camera": {
+      "fov_y": 42.0,
+      "near": 0.1,
+      "far": 140.0,
+      "overview_elevation_deg": 60.0,
+      "overview_target": [0.0, 0.9, 0.0],
+      "overview_pad": 0.9,
+      "overview_center_x": 0.29,
+      "overview_ndc_half_x": 0.58,
+      "overview_ndc_y": 0.92,
+      "orbit_amp_rad": 0.04,
+      "orbit_speed": 0.32
+    }
+  },
+  "player": {
+    "radius": 0.34,
+    "speed": 1.85,
+    "turn_speed": 1.95,
+    "step_length": 0.68,
+    "key_pickup": 0.72
+  },
+  "cane": {
+    "charge_time": 0.95,
+    "min_power": 0.16,
+    "cooldown": 0.32,
+    "speed_of_sound": 343.0,
+    "rays": 24,
+    "second_rays": 12,
+    "ray_phase": 0.37,
+    "second_phase": 0.21,
+    "range_min": 2.2,
+    "range_gain": 7.4,
+    "echo_gain": 1.12,
+    "strength_floor": 0.35,
+    "second_gain": 0.42,
+    "path_limit": 1.05,
+    "min_echo_dist": 0.35,
+    "door_boost": 1.25,
+    "key_boost": 1.45,
+    "direct_gain": 0.72,
+    "spatial_min": 1.0,
+    "spatial_max_pad": 2.6,
+    "zones": {
+      "light_max": 0.4,
+      "mid_max": 0.72
+    }
+  },
+  "grade": {
+    "a_time": 1.5,
+    "a_noise": 1.6
+  },
+  "audio": {
+    "master": 0.86
+  },
+  "materials": {
+    "concrete": {
+      "label": "混凝土",
+      "reflectivity": 0.86,
+      "absorb": 0.035,
+      "pitch": 0.94,
+      "color": "#8e939c",
+      "texture": "assets/tex/concrete.png",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "env": 0.42,
+      "uv": [1.15, 1.5]
+    },
+    "wood": {
+      "label": "木板",
+      "reflectivity": 0.78,
+      "absorb": 0.07,
+      "pitch": 1.0,
+      "color": "#9a6a44",
+      "texture": "assets/tex/wood.png",
+      "roughness": 0.74,
+      "metallic": 0.0,
+      "env": 0.34,
+      "uv": [1.0, 1.35]
+    },
+    "metal": {
+      "label": "金属",
+      "reflectivity": 0.93,
+      "absorb": 0.025,
+      "pitch": 1.08,
+      "color": "#7c8fa2",
+      "texture": "assets/tex/metal.png",
+      "roughness": 0.3,
+      "metallic": 0.82,
+      "env": 0.9,
+      "uv": [1.15, 1.35]
+    },
+    "glass": {
+      "label": "玻璃",
+      "reflectivity": 0.9,
+      "absorb": 0.04,
+      "pitch": 1.22,
+      "color": "#4b7e86",
+      "texture": "",
+      "roughness": 0.16,
+      "metallic": 0.35,
+      "env": 1.25,
+      "uv": [1.0, 1.0]
+    },
+    "fabric": {
+      "label": "织物",
+      "reflectivity": 0.42,
+      "absorb": 0.3,
+      "pitch": 0.82,
+      "color": "#87444f",
+      "texture": "assets/tex/fabric.png",
+      "roughness": 0.95,
+      "metallic": 0.0,
+      "env": 0.25,
+      "uv": [1.15, 1.35]
+    },
+    "door": {
+      "label": "出口门",
+      "reflectivity": 0.92,
+      "absorb": 0.03,
+      "pitch": 0.9
+    },
+    "key": {
+      "label": "钥匙",
+      "reflectivity": 1.0,
+      "absorb": 0.0,
+      "pitch": 1.0
+    }
+  },
+  "floor_tones": {
+    "slate": "#4a5561",
+    "stone": "#615d54",
+    "rust": "#694f43",
+    "wood": "#70543a",
+    "garage": "#3c434c",
+    "moss": "#4c5a4d"
+  },
+  "levels": [
+    {
+      "id": "storage",
+      "name": "第一夜 · 寄存间",
+      "short": "寄存间",
+      "subtitle": "停电后的旧商场夹层，只有回声和远处的车流。",
+      "task": "exit",
+      "seed": 4101,
+      "cols": 4,
+      "rows": 4,
+      "loops": 0.14,
+      "walls": ["concrete", "concrete", "wood", "glass", "metal"],
+      "floors": ["slate", "stone", "rust"],
+      "palette": "storage",
+      "extra_right": 0.0,
+      "par_time": 85.0,
+      "par_noise": 6.0,
+      "ambient": "apartment"
+    },
+    {
+      "id": "old_store",
+      "name": "第二夜 · 旧物仓",
+      "short": "旧物仓",
+      "subtitle": "堆满旧家具的仓库，钥匙落在某个安静的尽头。",
+      "task": "key_exit",
+      "seed": 5217,
+      "cols": 5,
+      "rows": 4,
+      "loops": 0.16,
+      "walls": ["wood", "fabric", "wood", "metal", "concrete"],
+      "floors": ["wood", "slate", "rust"],
+      "palette": "old_store",
+      "extra_right": 0.0,
+      "par_time": 120.0,
+      "par_noise": 10.0,
+      "ambient": "old_store"
+    },
+    {
+      "id": "garage",
+      "name": "第三夜 · 地下车库",
+      "short": "地下车库",
+      "subtitle": "引擎声在墙外驶过，通风管低鸣；找到安全出口。",
+      "task": "exit",
+      "seed": 6311,
+      "cols": 6,
+      "rows": 5,
+      "loops": 0.12,
+      "walls": ["concrete", "concrete", "metal", "glass", "fabric"],
+      "floors": ["garage", "slate", "stone"],
+      "palette": "garage",
+      "extra_right": 4.8,
+      "par_time": 160.0,
+      "par_noise": 14.0,
+      "ambient": "garage"
+    }
+  ],
+  "ambience": {
+    "apartment": {
+      "interval": [3.0, 6.2],
+      "loops": [
+        { "clip": "traffic_bed", "volume": 0.16, "spatial": false },
+        { "clip": "rain", "volume": 0.075, "spatial": false },
+        { "clip": "vent", "volume": 0.34, "spatial": true, "anchor": "inside_corner", "min_distance": 1.2, "max_distance": 14.0 }
+      ],
+      "events": [
+        { "clip": "car", "weight": 3.0, "volume": 1.1, "placement": "car", "min_distance": 3.0, "max_distance": 45.0 },
+        { "clip": "drip", "weight": 3.2, "volume": 0.56, "placement": "inside", "min_distance": 0.8, "max_distance": 14.0 },
+        { "clip": "dog", "weight": 2.0, "volume": 1.0, "placement": "corner", "min_distance": 2.8, "max_distance": 45.0 },
+        { "clip": "horn", "weight": 0.8, "volume": 0.55, "placement": "corner", "min_distance": 3.0, "max_distance": 45.0 }
+      ]
+    },
+    "old_store": {
+      "interval": [2.8, 5.8],
+      "loops": [
+        { "clip": "traffic_bed", "volume": 0.13, "spatial": false },
+        { "clip": "rain", "volume": 0.06, "spatial": false },
+        { "clip": "vent", "volume": 0.3, "spatial": true, "anchor": "inside_corner", "min_distance": 1.2, "max_distance": 14.0 }
+      ],
+      "events": [
+        { "clip": "cat", "weight": 3.2, "volume": 1.1, "placement": "side", "min_distance": 2.2, "max_distance": 40.0 },
+        { "clip": "dog", "weight": 2.0, "volume": 0.95, "placement": "corner", "min_distance": 2.8, "max_distance": 45.0 },
+        { "clip": "car", "weight": 2.2, "volume": 1.0, "placement": "car", "min_distance": 3.0, "max_distance": 45.0 },
+        { "clip": "drip", "weight": 2.2, "volume": 0.5, "placement": "inside", "min_distance": 0.8, "max_distance": 14.0 },
+        { "clip": "horn", "weight": 0.6, "volume": 0.52, "placement": "corner", "min_distance": 3.0, "max_distance": 45.0 }
+      ]
+    },
+    "garage": {
+      "interval": [2.4, 5.2],
+      "loops": [
+        { "clip": "traffic_bed", "volume": 0.17, "spatial": false },
+        { "clip": "vent", "volume": 0.32, "spatial": true, "anchor": "inside_corner", "min_distance": 1.2, "max_distance": 14.0 },
+        { "clip": "hum", "volume": 0.3, "spatial": true, "anchor": "outside_far", "min_distance": 2.2, "max_distance": 40.0 }
+      ],
+      "events": [
+        { "clip": "car", "weight": 4.0, "volume": 1.3, "placement": "car", "min_distance": 3.0, "max_distance": 45.0 },
+        { "clip": "horn", "weight": 1.8, "volume": 0.65, "placement": "corner", "min_distance": 3.0, "max_distance": 45.0 },
+        { "clip": "dog", "weight": 1.4, "volume": 0.9, "placement": "corner", "min_distance": 2.8, "max_distance": 45.0 },
+        { "clip": "drip", "weight": 2.4, "volume": 0.55, "placement": "inside", "min_distance": 0.8, "max_distance": 14.0 },
+        { "clip": "cat", "weight": 0.7, "volume": 0.95, "placement": "side", "min_distance": 2.2, "max_distance": 40.0 }
+      ]
+    }
+  },
+  "colors": {
+    "bg": "#05070a",
+    "bgSoft": "#0b1117",
+    "text": "#e8edf2",
+    "dim": "#7f8d9c",
+    "dimmer": "#4b5866",
+    "gold": "#e8b96a",
+    "teal": "#62d6c8",
+    "red": "#e2685a",
+    "green": "#8be08a",
+    "panel": "#0b1118",
+    "panelEdge": "#2a3642",
+    "powerLight": "#68d8c8",
+    "powerMid": "#e9bf6a",
+    "powerHeavy": "#f07a58"
+  },
+  "assets": {
+    "ring": "assets/tex/ring.png",
+    "vignette": "assets/tex/vignette.png",
+    "helpPanel": "assets/tex/help_panel.png",
+    "resultPanel": "assets/tex/result_panel.png",
+    "pill": "assets/tex/pill.png",
+    "pillOn": "assets/tex/pill_on.png",
+    "resultBtn": "assets/tex/result_btn.png",
+    "resultBtnOn": "assets/tex/result_btn_on.png"
+  },
+  "visual": {
+    "trim": "#242a32",
+    "plinth": "#1b2027",
+    "plinthTop": "#252c35",
+    "pipe": "#666b70",
+    "doorFrame": "#2f2a27",
+    "doorPanel": "#8b5a37",
+    "doorSign": "#4df0b2",
+    "keyMetal": "#e8c15a",
+    "pedestal": "#3a3e45",
+    "avatarCoat": "#2c5264",
+    "avatarScarf": "#d9b16a",
+    "avatarSkin": "#d8a382",
+    "avatarPants": "#1b2733",
+    "avatarCane": "#f1eadb",
+    "lampMetal": "#2b3138",
+    "lampBulb": "#ffd08a",
+    "startMark": "#4bd3c0",
+    "trailMark": "#6ff0dc",
+    "trailBase": "#123238",
+    "crateWood": "#8a5a36",
+    "crateDark": "#6a4226",
+    "barrel": "#4f6472",
+    "puddle": "#24343f",
+    "coneOrange": "#e36b39",
+    "coneWhite": "#e8e2d6",
+    "carBody": "#3b5f72",
+    "carCabin": "#22333d",
+    "carLight": "#ffe7b0",
+    "exitLight": "#8ff5c5",
+    "lampLight": "#ffc98a",
+    "keyLight": "#ffd27a"
+  }
+}

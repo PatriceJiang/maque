@@ -522,6 +522,7 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_imgui_want_keyboard
         && a.host_audio_enabled
         && a.host_audio_play
+        && a.host_audio_play_pcm
         && a.host_audio_stop
         && a.host_audio_pause
         && a.host_audio_set_volume
@@ -529,6 +530,8 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_audio_state
         && a.host_audio_playhead
         && a.host_audio_set_listener
+        && a.host_audio_set_listener_3d
+        && a.host_audio_set_spatial
         && a.host_audio_master_volume
         && a.host_audio_bus_volume
         && a.host_imgui_hovered
@@ -988,6 +991,7 @@ constexpr mq_script_api_v1 kApi = {
     &host::imgui_want_keyboard,
     &host::audio_enabled,
     &host::audio_play,
+    &host::audio_play_pcm,
     &host::audio_stop,
     &host::audio_pause,
     &host::audio_set_volume,
@@ -995,6 +999,8 @@ constexpr mq_script_api_v1 kApi = {
     &host::audio_state,
     &host::audio_playhead,
     &host::audio_set_listener,
+    &host::audio_set_listener_3d,
+    &host::audio_set_spatial,
     &host::audio_master_volume,
     &host::audio_bus_volume,
     &host::imgui_hovered,

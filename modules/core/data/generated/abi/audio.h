@@ -39,7 +39,7 @@ typedef enum mq_audio_backend {
 typedef enum mq_audio_panning {
     MQ_AUDIO_PANNING_STEREO = 0,
     MQ_AUDIO_PANNING_SPATIAL = 1,
-    MQ_AUDIO_PANNING_HRTF = 2   /* P2 预留（当前按 SPATIAL 处理） */
+    MQ_AUDIO_PANNING_HRTF = 2   /* 双耳近似（仅单声道源）：ILD + ITD + 头影/后方低通与衰减 */
 } mq_audio_panning;
 
 typedef enum mq_audio_attenuation {
@@ -83,6 +83,7 @@ typedef struct mq_audio_voice_desc {
     float min_distance;
     float max_distance;
     float doppler;   /* 0=关（P0 仅记录，P2 生效） */
+    float delay;   /* 起始延迟（秒，0..10）：样本级排程；旧调用方 struct_size 较小时按 0 */
 } mq_audio_voice_desc;
 
 /* 听者（世界坐标；dir/up 为单位向量，右向量由 cross(dir, up) 派生）。 */
@@ -122,6 +123,8 @@ mq_audio* mq_audio_create(const mq_audio_desc* desc);
 void mq_audio_destroy(mq_audio* a);
 /* hint = 扩展名/路径（决定解码器；P0 仅 .wav） */
 int mq_audio_load_memory(mq_audio* a, const void* data, size_t size, const char* hint, mq_audio_clip** out);
+/* 从 float32 交错 PCM 创建 clip（脚本实时合成：单/双声道，rate 4k..192k） */
+int mq_audio_load_pcm(mq_audio* a, const float* samples, uint32_t frames, uint32_t channels, uint32_t sample_rate, mq_audio_clip** out);
 void mq_audio_clip_release(mq_audio_clip* clip);
 int mq_audio_clip_info(const mq_audio_clip* clip, uint32_t* frames, uint32_t* rate, uint32_t* channels);
 /* 返回 voice 句柄；0=失败 */

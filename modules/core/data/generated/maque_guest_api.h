@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0xad0bc5e3u
+#define MQ_SCRIPT_API_HASH 0xe95bd4fdu
 
 #ifdef __cplusplus
 extern "C" {
@@ -429,6 +429,7 @@ typedef struct mq_script_api_v1 {
     float (*host_imgui_want_keyboard)(void* ctx);
     float (*host_audio_enabled)(void* ctx);  /* 音频实例是否可用（MAQUE_AUDIO=off 时仍可逻辑播放） */
     double (*host_audio_play)(void* ctx, const char* path, float volume, float loop, const char* bus);  /* 播放（VFS 路径，P0 仅 WAV）；返回 voice，0=失败 */
+    mq_script_bytes_result (*host_audio_play_pcm)(void* ctx, mq_script_bytes_view data, float sample_rate, float channels, float volume, float loop, float delay, float bus);  /* 播放运行时合成的 float32 PCM；delay=样本级起始延迟秒；bus: 0=sfx 1=music 2=ambience 3=ui；返回 8B voice 句柄 */
     void (*host_audio_stop)(void* ctx, double voice);  /* 停止并释放 voice */
     void (*host_audio_pause)(void* ctx, double voice, float paused);
     void (*host_audio_set_volume)(void* ctx, double voice, float volume);
@@ -436,6 +437,8 @@ typedef struct mq_script_api_v1 {
     float (*host_audio_state)(void* ctx, double voice);  /* 0=停止 1=播放 2=暂停；-1=无效句柄 */
     float (*host_audio_playhead)(void* ctx, double voice);  /* 逻辑播放进度（秒，模拟时间；与设备是否出声无关） */
     void (*host_audio_set_listener)(void* ctx, float x, float y, float dir_x, float dir_y);
+    void (*host_audio_set_listener_3d)(void* ctx, float x, float y, float z, float dir_x, float dir_y, float dir_z, float up_x, float up_y, float up_z);  /* 3D 听者位置/朝向（右向量 = cross(dir, up)；y 向上） */
+    void (*host_audio_set_spatial)(void* ctx, double voice, float x, float y, float z, float panning, float attenuation, float min_distance, float max_distance);  /* 脚本 voice 的 3D 空间化参数；panning: 0=2D 1=3D 2=双耳近似(HRTF) */
     void (*host_audio_master_volume)(void* ctx, float volume);
     void (*host_audio_bus_volume)(void* ctx, const char* bus, float volume);
     float (*host_imgui_hovered)(void* ctx);  /* 指针是否落在面板上 */

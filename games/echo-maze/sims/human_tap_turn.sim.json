@@ -1,0 +1,24 @@
+{
+  "name": "echo_human_tap_turn",
+  "space": "world",
+  "events": [
+    { "frame": 5, "type": "key_down", "key": 87 },
+    { "frame": 45, "type": "key_up", "key": 87 },
+    { "frame": 50, "type": "key_down", "key": 2 },
+    { "frame": 95, "type": "key_up", "key": 2 },
+    { "frame": 100, "type": "key_down", "key": 81 },
+    { "frame": 125, "type": "key_up", "key": 81 },
+    { "frame": 130, "type": "key_down", "key": 65 },
+    { "frame": 150, "type": "key_up", "key": 65 },
+    { "frame": 160, "type": "key_down", "key": 2 },
+    { "frame": 172, "type": "key_up", "key": 2 },
+    { "frame": 180, "type": "key_down", "key": 69 },
+    { "frame": 195, "type": "key_up", "key": 69 },
+    { "frame": 200, "type": "key_down", "key": 68 },
+    { "frame": 215, "type": "key_up", "key": 68 },
+    { "frame": 225, "type": "key_down", "key": 83 },
+    { "frame": 245, "type": "key_up", "key": 83 },
+    { "frame": 255, "type": "pointer_down", "x": 640, "y": 360, "button": 0 },
+    { "frame": 300, "type": "pointer_up", "x": 640, "y": 360, "button": 0 }
+  ]
+}

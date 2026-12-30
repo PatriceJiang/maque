@@ -47,6 +47,7 @@ struct VoiceParams {
     float min_distance = 1.0F;
     float max_distance = 50.0F;
     float doppler = 0.0F;        /* 0 = 关；>0 = 强度（0..2） */
+    float delay = 0.0F;          /* 起始延迟（秒，0..10；样本级排程） */
     std::string bus = "sfx";
 };
 
@@ -101,6 +102,13 @@ private:
         uint32_t generation = 0;
         bool active = false;
         bool paused = false;
+        double delay_remaining = 0.0;   /* 音频线程：延迟开始前剩余设备帧数 */
+        double delay_logical = 0.0;     /* 模拟线程：逻辑时钟的剩余延迟（秒） */
+        /* HRTF-lite（panning==2，单声道源）：32 样本最大 ITD + 头影/后方一阶低通。 */
+        float binaural_hist[64] = {};
+        uint32_t binaural_wi = 0;
+        float binaural_lp_l = 0.0F;
+        float binaural_lp_r = 0.0F;
     };
     struct Bus {
         float volume = 1.0F;

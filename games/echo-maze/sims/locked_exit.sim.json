@@ -1,0 +1,206 @@
+{
+ "name": "echo_locked_exit",
+ "space": "world",
+ "events": [
+  {
+   "frame": 1,
+   "type": "key_down",
+   "key": 87
+  },
+  {
+   "frame": 109,
+   "type": "key_down",
+   "key": 69
+  },
+  {
+   "frame": 109,
+   "type": "key_up",
+   "key": 87
+  },
+  {
+   "frame": 131,
+   "type": "key_down",
+   "key": 87
+  },
+  {
+   "frame": 144,
+   "type": "key_up",
+   "key": 69
+  },
+  {
+   "frame": 172,
+   "type": "key_down",
+   "key": 69
+  },
+  {
+   "frame": 181,
+   "type": "key_up",
+   "key": 69
+  },
+  {
+   "frame": 245,
+   "type": "key_down",
+   "key": 69
+  },
+  {
+   "frame": 245,
+   "type": "key_up",
+   "key": 87
+  },
+  {
+   "frame": 271,
+   "type": "key_down",
+   "key": 87
+  },
+  {
+   "frame": 283,
+   "type": "key_up",
+   "key": 69
+  },
+  {
+   "frame": 289,
+   "type": "key_down",
+   "key": 69
+  },
+  {
+   "frame": 290,
+   "type": "key_up",
+   "key": 69
+  },
+  {
+   "frame": 308,
+   "type": "key_down",
+   "key": 69
+  },
+  {
+   "frame": 317,
+   "type": "key_up",
+   "key": 69
+  },
+  {
+   "frame": 381,
+   "type": "key_down",
+   "key": 81
+  },
+  {
+   "frame": 381,
+   "type": "key_up",
+   "key": 87
+  },
+  {
+   "frame": 399,
+   "type": "key_down",
+   "key": 87
+  },
+  {
+   "frame": 412,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 445,
+   "type": "key_down",
+   "key": 81
+  },
+  {
+   "frame": 453,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 473,
+   "type": "key_down",
+   "key": 81
+  },
+  {
+   "frame": 474,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 517,
+   "type": "key_down",
+   "key": 81
+  },
+  {
+   "frame": 517,
+   "type": "key_up",
+   "key": 87
+  },
+  {
+   "frame": 542,
+   "type": "key_down",
+   "key": 87
+  },
+  {
+   "frame": 555,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 579,
+   "type": "key_down",
+   "key": 81
+  },
+  {
+   "frame": 588,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 636,
+   "type": "key_down",
+   "key": 81
+  },
+  {
+   "frame": 637,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 652,
+   "type": "key_down",
+   "key": 81
+  },
+  {
+   "frame": 654,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 687,
+   "type": "key_down",
+   "key": 81
+  },
+  {
+   "frame": 688,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 758,
+   "type": "key_down",
+   "key": 81
+  },
+  {
+   "frame": 759,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 1000,
+   "type": "key_up",
+   "key": 87
+  },
+  {
+   "frame": 1000,
+   "type": "key_up",
+   "key": 81
+  },
+  {
+   "frame": 1000,
+   "type": "key_up",
+   "key": 69
+  }
+ ]
+}

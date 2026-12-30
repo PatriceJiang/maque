@@ -516,6 +516,17 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx AND MAQUE_PHYSICS3D_BACKEND STREQUAL "
     set_tests_properties(billiards_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
 endif()
 
+# 回声盲道（games/echo-maze，独立游戏包：实时合成音频 + 环境回声 + 2D 状态 HUD + 终局 3D 展示）。
+# 不依赖 Rapier3D：单测/生成器确定性 + 首页/帮助/键鼠/音频抓取/三关通关/门锁/结算链。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
+    add_test(NAME echo_maze_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/echo_maze_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/games/echo-maze"
+             "${CMAKE_CURRENT_BINARY_DIR}/echo_maze_e2e")
+    set_tests_properties(echo_maze_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+endif()
+
 # 4x4 拾取 demo（scenes/pick_demo）：点击 cube/sphere → scene_pick 命中 → 换色 + 日志/HUD。
 #   ① 16 形状装配；② 世界空间模拟点击（设计坐标）；③ 二次点击 palette 递增且 base_color.r 改变；
 #   ④ 空隙 miss；⑤ 两次运行日志一致；⑥ --shot 非背景占比 / 颜色多样性。

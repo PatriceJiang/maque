@@ -1,0 +1,8 @@
+{
+  "name": "echo_menu_help_shot",
+  "space": "world",
+  "events": [
+    { "frame": 8, "type": "key_down", "key": 72 },
+    { "frame": 10, "type": "key_up", "key": 72 }
+  ]
+}

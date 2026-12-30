@@ -1,0 +1,162 @@
+{
+ "title": "echo_game",
+ "script": "scripts/game.js",
+ "width": 1280,
+ "height": 720,
+ "views": 1,
+ "seed": 20261226,
+ "env_color": {
+  "r": 0.0452,
+  "g": 0.0612,
+  "b": 0.0976,
+  "a": 1
+ },
+ "env_intensity": 0.9,
+ "env_sky_color": {
+  "r": 0.4793,
+  "g": 0.5647,
+  "b": 0.7379,
+  "a": 1
+ },
+ "env_ground_color": {
+  "r": 0.016,
+  "g": 0.0185,
+  "b": 0.0242,
+  "a": 1
+ },
+ "env_highlight": 1,
+ "msaa_samples": 4,
+ "entities": [
+  {
+   "name": "camera",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": -6.002,
+       "y": 34.119,
+       "z": 19.179
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "render.Camera3D",
+     "fov_y": 42,
+     "near": 0.1,
+     "far": 140,
+     "orbit_controls": false,
+     "clear_mode": 1,
+     "clear_color": {
+      "r": 0.0015,
+      "g": 0.0024,
+      "b": 0.0037,
+      "a": 1
+     },
+     "exposure": 1,
+     "active": true,
+     "priority": 0,
+     "small_feature_cull_px": 0,
+     "occlusion_culling": false
+    }
+   ]
+  },
+  {
+   "name": "level_0",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "scn.PrefabInstance",
+     "source": "prefabs/level_storage.prefab.json"
+    }
+   ]
+  },
+  {
+   "name": "level_1",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "scn.PrefabInstance",
+     "source": "prefabs/level_old_store.prefab.json"
+    }
+   ]
+  },
+  {
+   "name": "level_2",
+   "components": [
+    {
+     "type": "scene.Transform3D",
+     "local": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      }
+     }
+    },
+    {
+     "type": "scn.PrefabInstance",
+     "source": "prefabs/level_garage.prefab.json"
+    }
+   ]
+  }
+ ]
+}

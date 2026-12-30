@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_by": "parser.js",
   "type_count": 274,
-  "api_count": 459,
+  "api_count": 462,
   "control_count": 66,
   "callback_count": 12,
   "module_count": 29,
@@ -26741,6 +26741,46 @@
       "manual": null
     },
     {
+      "name": "host.audio_play_pcm",
+      "namespace": "host",
+      "fn": "audio_play_pcm",
+      "global": true,
+      "args": [
+        {
+          "name": "data",
+          "type": "bytes"
+        },
+        {
+          "name": "sample_rate",
+          "type": "float"
+        },
+        {
+          "name": "channels",
+          "type": "float"
+        },
+        {
+          "name": "volume",
+          "type": "float"
+        },
+        {
+          "name": "loop",
+          "type": "float"
+        },
+        {
+          "name": "delay",
+          "type": "float"
+        },
+        {
+          "name": "bus",
+          "type": "float"
+        }
+      ],
+      "returns": "bytes",
+      "ctx": true,
+      "doc": "播放运行时合成的 float32 PCM；delay=样本级起始延迟秒；bus: 0=sfx 1=music 2=ambience 3=ui；返回 8B voice 句柄",
+      "manual": null
+    },
+    {
       "name": "host.audio_stop",
       "namespace": "host",
       "fn": "audio_stop",
@@ -26874,6 +26914,98 @@
       "returns": "void",
       "ctx": true,
       "doc": null,
+      "manual": null
+    },
+    {
+      "name": "host.audio_set_listener_3d",
+      "namespace": "host",
+      "fn": "audio_set_listener_3d",
+      "global": true,
+      "args": [
+        {
+          "name": "x",
+          "type": "float"
+        },
+        {
+          "name": "y",
+          "type": "float"
+        },
+        {
+          "name": "z",
+          "type": "float"
+        },
+        {
+          "name": "dir_x",
+          "type": "float"
+        },
+        {
+          "name": "dir_y",
+          "type": "float"
+        },
+        {
+          "name": "dir_z",
+          "type": "float"
+        },
+        {
+          "name": "up_x",
+          "type": "float"
+        },
+        {
+          "name": "up_y",
+          "type": "float"
+        },
+        {
+          "name": "up_z",
+          "type": "float"
+        }
+      ],
+      "returns": "void",
+      "ctx": true,
+      "doc": "3D 听者位置/朝向（右向量 = cross(dir, up)；y 向上）",
+      "manual": null
+    },
+    {
+      "name": "host.audio_set_spatial",
+      "namespace": "host",
+      "fn": "audio_set_spatial",
+      "global": true,
+      "args": [
+        {
+          "name": "voice",
+          "type": "double"
+        },
+        {
+          "name": "x",
+          "type": "float"
+        },
+        {
+          "name": "y",
+          "type": "float"
+        },
+        {
+          "name": "z",
+          "type": "float"
+        },
+        {
+          "name": "panning",
+          "type": "float"
+        },
+        {
+          "name": "attenuation",
+          "type": "float"
+        },
+        {
+          "name": "min_distance",
+          "type": "float"
+        },
+        {
+          "name": "max_distance",
+          "type": "float"
+        }
+      ],
+      "returns": "void",
+      "ctx": true,
+      "doc": "脚本 voice 的 3D 空间化参数；panning: 0=2D 1=3D 2=双耳近似(HRTF)",
       "manual": null
     },
     {
@@ -37340,6 +37472,42 @@
           ]
         },
         {
+          "name": "mq_audio_load_pcm",
+          "returns": "int",
+          "args": [
+            {
+              "name": "a",
+              "type": "mq_audio*",
+              "doc": null
+            },
+            {
+              "name": "samples",
+              "type": "const float*",
+              "doc": null
+            },
+            {
+              "name": "frames",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "channels",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "sample_rate",
+              "type": "uint32_t",
+              "doc": null
+            },
+            {
+              "name": "out",
+              "type": "mq_audio_clip**",
+              "doc": null
+            }
+          ]
+        },
+        {
           "name": "mq_audio_clip_release",
           "returns": "void",
           "args": [
@@ -37881,6 +38049,11 @@
               "name": "doppler",
               "type": "float",
               "doc": "0=关（P0 仅记录，P2 生效）"
+            },
+            {
+              "name": "delay",
+              "type": "float",
+              "doc": "起始延迟（秒，0..10）：样本级排程；旧调用方 struct_size 较小时按 0"
             }
           ]
         },
@@ -38067,7 +38240,7 @@
             {
               "name": "MQ_AUDIO_PANNING_HRTF",
               "value": 2,
-              "doc": "P2 预留（当前按 SPATIAL 处理）"
+              "doc": "双耳近似（仅单声道源）：ILD + ITD + 头影/后方低通与衰减"
             }
           ]
         },

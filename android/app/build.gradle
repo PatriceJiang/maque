@@ -6,8 +6,10 @@ plugins {
 
 def repoRoot = rootProject.projectDir.parentFile
 def scenesDir = new File(repoRoot, "scenes")
+def echoMazeDir = new File(repoRoot, "games/echo-maze")
 def sdl2Dir = rootProject.file(findProperty("maqueSdl2Dir") ?: ".deps/SDL")
 def generatedAssetsDir = layout.buildDirectory.dir("generated/maqueAssets")
+def stagedGameAssetsDir = layout.buildDirectory.dir("generated/maqueAssets/games/echo-maze")
 def sceneIndexFile = generatedAssetsDir.map { it.file("maque/scenes.json") }
 def androidAbis = (findProperty("maqueAbis") ?: "arm64-v8a")
         .split(",").collect { it.trim() }.findAll { !it.isEmpty() }
@@ -27,8 +29,23 @@ tasks.register("validateMaqueAndroidDeps") {
     }
 }
 
+tasks.register("stageMaqueGameAssets", Sync) {
+    from(echoMazeDir) {
+        // 只打包运行期资源；shots/ sims/ tests/ tools/ 与 Node 的 package.json 不进 APK。
+        include "maque.package.json",
+                "menu.scn",
+                "game.scn",
+                "prefabs/**",
+                "assets/tex/**",
+                "scripts/**"
+    }
+    into(stagedGameAssetsDir)
+}
+
 tasks.register("generateMaqueSceneIndex") {
+    dependsOn("stageMaqueGameAssets")
     inputs.dir(scenesDir)
+    inputs.dir(echoMazeDir)
     outputs.file(sceneIndexFile)
     doLast {
         if (!scenesDir.isDirectory()) {
@@ -38,7 +55,19 @@ tasks.register("generateMaqueSceneIndex") {
             include "**/*.scn"
         }.files.collect { file ->
             scenesDir.toPath().relativize(file.toPath()).toString().replace(File.separatorChar, '/' as char)
-        }.sort()
+        }
+        // 《回声盲道》放在独立包目录下（保持它自己的 maque.package.json 作用域），
+        // 同时出现在 Android 场景列表里。
+        def stagedRoot = generatedAssetsDir.get().asFile
+        def stagedGame = stagedGameAssetsDir.get().asFile
+        if (stagedGame.isDirectory()) {
+            paths += fileTree(stagedGame) {
+                include "**/*.scn"
+            }.files.collect { file ->
+                stagedRoot.toPath().relativize(file.toPath()).toString().replace(File.separatorChar, '/' as char)
+            }
+        }
+        paths = paths.unique().sort()
         def output = sceneIndexFile.get().asFile
         output.parentFile.mkdirs()
         output.setText(JsonOutput.prettyPrint(JsonOutput.toJson([

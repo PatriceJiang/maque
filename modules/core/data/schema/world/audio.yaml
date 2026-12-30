@@ -75,7 +75,7 @@
         values:
           - { name: MQ_AUDIO_PANNING_STEREO, value: 0 }
           - { name: MQ_AUDIO_PANNING_SPATIAL, value: 1 }
-          - { name: MQ_AUDIO_PANNING_HRTF, value: 2, doc: "P2 预留（当前按 SPATIAL 处理）" }
+          - { name: MQ_AUDIO_PANNING_HRTF, value: 2, doc: "双耳近似（仅单声道源）：ILD + ITD + 头影/后方低通与衰减" }
       - name: mq_audio_attenuation
         values:
           - { name: MQ_AUDIO_ATTEN_INVERSE, value: 0 }
@@ -116,6 +116,7 @@
           - { name: min_distance, type: "float" }
           - { name: max_distance, type: "float" }
           - { name: doppler, type: "float", doc: "0=关（P0 仅记录，P2 生效）" }
+          - { name: delay, type: "float", doc: "起始延迟（秒，0..10）：样本级排程；旧调用方 struct_size 较小时按 0" }
       - name: mq_audio_listener
         doc: "听者（世界坐标；dir/up 为单位向量，右向量由 cross(dir, up) 派生）。"
         fields:
@@ -146,6 +147,7 @@
       - { fn: mq_audio_create, returns: "mq_audio*", args: [ { name: desc, type: "const mq_audio_desc*" } ], doc: "desc=NULL → 默认；设备打开失败自动回退 null（仍返回实例）" }
       - { fn: mq_audio_destroy, returns: void, args: [ { name: a, type: "mq_audio*" } ] }
       - { fn: mq_audio_load_memory, returns: int, args: [ { name: a, type: "mq_audio*" }, { name: data, type: "const void*" }, { name: size, type: "size_t" }, { name: hint, type: "const char*" }, { name: out, type: "mq_audio_clip**" } ], doc: "hint = 扩展名/路径（决定解码器；P0 仅 .wav）" }
+      - { fn: mq_audio_load_pcm, returns: int, args: [ { name: a, type: "mq_audio*" }, { name: samples, type: "const float*" }, { name: frames, type: "uint32_t" }, { name: channels, type: "uint32_t" }, { name: sample_rate, type: "uint32_t" }, { name: out, type: "mq_audio_clip**" } ], doc: "从 float32 交错 PCM 创建 clip（脚本实时合成：单/双声道，rate 4k..192k）" }
       - { fn: mq_audio_clip_release, returns: void, args: [ { name: clip, type: "mq_audio_clip*" } ] }
       - { fn: mq_audio_clip_info, returns: int, args: [ { name: clip, type: "const mq_audio_clip*" }, { name: frames, type: "uint32_t*" }, { name: rate, type: "uint32_t*" }, { name: channels, type: "uint32_t*" } ] }
       - { fn: mq_audio_play, returns: uint64_t, args: [ { name: a, type: "mq_audio*" }, { name: d, type: "const mq_audio_voice_desc*" } ], doc: "返回 voice 句柄；0=失败" }

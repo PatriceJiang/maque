@@ -37,8 +37,9 @@ static_assert(offsetof(mq_audio_voice_desc, volume) == 16, "字段偏移变更")
 static_assert(offsetof(mq_audio_voice_desc, bus) == 32, "字段偏移变更");
 static_assert(offsetof(mq_audio_voice_desc, x) == 40, "字段偏移变更");
 static_assert(offsetof(mq_audio_voice_desc, doppler) == 68, "字段偏移变更");
+static_assert(offsetof(mq_audio_voice_desc, delay) == 72, "字段偏移变更");
 static_assert(sizeof(mq_audio_desc) == 32, "mq_audio_desc ABI 变更");
-static_assert(sizeof(mq_audio_voice_desc) == 72, "mq_audio_voice_desc ABI 变更");
+static_assert(sizeof(mq_audio_voice_desc) == 80, "mq_audio_voice_desc ABI 变更");
 static_assert(sizeof(mq_audio_stats) == 32, "mq_audio_stats ABI 变更");
 #endif
 
@@ -402,6 +403,145 @@ void test_spatial3d_and_doppler() {
     CHECK(n.active_voices() == 0);                       /* 无 Doppler → 已播完 */
 }
 
+/* 运行时合成 PCM clip（float32）与样本级延迟。 */
+void test_pcm_and_delay() {
+    mq_audio* a = make_audio(MQ_AUDIO_BACKEND_NULL, 4);
+    CHECK(a != nullptr);
+    std::vector<float> pcm(480, 0.5F);   /* 0.01s 常量 */
+    mq_audio_clip* clip = nullptr;
+    CHECK(mq_audio_load_pcm(a, pcm.data(), 480, 1, kRate, &clip) == MQ_AUDIO_OK);
+    CHECK(clip != nullptr);
+    uint32_t frames = 0, rate = 0, ch = 0;
+    CHECK(mq_audio_clip_info(clip, &frames, &rate, &ch) == MQ_AUDIO_OK);
+    CHECK(frames == 480 && rate == kRate && ch == 1);
+    mq_audio_clip* bad = nullptr;
+    CHECK(mq_audio_load_pcm(a, pcm.data(), 0, 1, kRate, &bad) == MQ_AUDIO_ERR_ARG && !bad);
+    CHECK(mq_audio_load_pcm(a, pcm.data(), 480, 3, kRate, &bad) == MQ_AUDIO_ERR_ARG && !bad);
+    CHECK(mq_audio_load_pcm(a, pcm.data(), 480, 1, 100, &bad) == MQ_AUDIO_ERR_ARG && !bad);
+
+    auto d = voice_desc(clip, 1.0F, 0.0F);
+    d.delay = 0.01F;                     /* 480 帧 @48k */
+    const uint64_t v = mq_audio_play(a, &d);
+    CHECK(v != 0);
+    const Rms silent = mix_rms(a, 480);
+    CHECK(silent.left < 1e-6 && silent.right < 1e-6);
+    const Rms heard = mix_rms(a, 480);
+    CHECK(std::abs(heard.left - 0.35355) < 0.01);
+    CHECK(std::abs(heard.right - 0.35355) < 0.01);
+    CHECK(v != 0);                       /* 播完后 voice 已自动失活（stop 会报过期句柄） */
+    mq_audio_clip_release(clip);
+    mq_audio_destroy(a);
+
+    /* 逻辑时钟也尊重 delay：延迟期间 playhead 不推进。 */
+    mq_audio* b = make_audio(MQ_AUDIO_BACKEND_NULL, 4);
+    CHECK(b != nullptr);
+    mq_audio_load_pcm(b, pcm.data(), 480, 1, kRate, &clip);
+    auto dl = voice_desc(clip, 1.0F, 0.0F);
+    dl.delay = 0.05F;
+    const uint64_t vl = mq_audio_play(b, &dl);
+    CHECK(vl != 0);
+    uint32_t state = 9;
+    float head = -1.0F;
+    CHECK(mq_audio_update(b, 0.02F) == MQ_AUDIO_OK);
+    CHECK(mq_audio_voice_state(b, vl, &state, &head) == MQ_AUDIO_OK);
+    CHECK(state == MQ_AUDIO_PLAYING && head < 1e-5F);
+    CHECK(mq_audio_update(b, 0.04F) == MQ_AUDIO_OK);
+    CHECK(mq_audio_voice_state(b, vl, &state, &head) == MQ_AUDIO_OK);
+    CHECK(state == MQ_AUDIO_PLAYING && std::abs(head - 0.01F) < 1e-3F);
+    mq_audio_clip_release(clip);
+    mq_audio_destroy(b);
+}
+
+std::vector<float> render_hrtf(float sx, float sy, float sz,
+                               const std::shared_ptr<maque::audio::Clip>& clip, uint32_t frames) {
+    maque::audio::Mixer m;
+    m.init(kRate, 2, 2);
+    maque::audio::Listener l;
+    l.x = 0.0F; l.y = 0.0F; l.z = 0.0F;
+    l.dir_x = 0.0F; l.dir_y = 0.0F; l.dir_z = -1.0F;   /* 看 -Z（前） */
+    l.up_x = 0.0F; l.up_y = 1.0F; l.up_z = 0.0F;
+    m.set_listener(l);
+    maque::audio::VoiceParams p;
+    p.panning = MQ_AUDIO_PANNING_HRTF;
+    p.attenuation = MQ_AUDIO_ATTEN_INVERSE;
+    p.min_distance = 1.0F;
+    p.max_distance = 50.0F;
+    p.x = sx; p.y = sy; p.z = sz;
+    if (m.play(clip, p) == 0) return std::vector<float>(frames * 2, 0.0F);
+    std::vector<float> out(static_cast<size_t>(frames) * 2, 0.0F);
+    m.mix(out.data(), frames);
+    return out;
+}
+
+void hrtf_rms(const std::vector<float>& out, double& l, double& r) {
+    const size_t n = out.size() / 2;
+    l = 0.0; r = 0.0;
+    for (size_t i = 0; i < n; ++i) {
+        l += static_cast<double>(out[i * 2]) * out[i * 2];
+        r += static_cast<double>(out[i * 2 + 1]) * out[i * 2 + 1];
+    }
+    l = std::sqrt(l / std::max<size_t>(n, 1));
+    r = std::sqrt(r / std::max<size_t>(n, 1));
+}
+
+/* HRTF-lite（panning=2）：前/后/左/右差异 + ITD 起始延迟。 */
+void test_binaural_hrtf() {
+    auto constant = std::make_shared<maque::audio::Clip>();
+    constant->sample_rate = kRate;
+    constant->channels = 1;
+    constant->samples.assign(9600, 0.5F);
+    double fl = 0, fr = 0, rl = 0, rr = 0, ll = 0, lr = 0;
+    hrtf_rms(render_hrtf(0.0F, 0.0F, -5.0F, constant, 4800), fl, fr);   /* 前 */
+    hrtf_rms(render_hrtf(5.0F, 0.0F, -5.0F, constant, 4800), rl, rr);   /* 右前 45° */
+    hrtf_rms(render_hrtf(-5.0F, 0.0F, -5.0F, constant, 4800), ll, lr);  /* 左前 45° */
+    CHECK(std::abs(fl - fr) < 0.002);                 /* 正前：左右对称 */
+    CHECK(rr > rl * 2.5);                             /* 右前：右耳显著更响 */
+    CHECK(ll > lr * 2.5);                             /* 左前：左耳显著更响 */
+
+    /* 正后方：左右对称，但整体比正前方小（后方衰减 + 低通瞬态）。 */
+    double bl = 0, br = 0;
+    hrtf_rms(render_hrtf(0.0F, 0.0F, 5.0F, constant, 4800), bl, br);
+    CHECK(std::abs(bl - br) < 0.002);
+    CHECK(fl > bl * 1.15);
+
+    /* 高频正弦：后方低通使 6 kHz 明显变闷。 */
+    auto high = std::make_shared<maque::audio::Clip>();
+    high->sample_rate = kRate;
+    high->channels = 1;
+    high->samples.assign(4800, 0.0F);
+    for (size_t i = 0; i < 4800; ++i) {
+        high->samples[i] = 0.4F * std::sin(2.0F * 3.14159265F * 6000.0F * (float)i / (float)kRate);
+    }
+    double hf_l = 0, hf_r = 0, hb_l = 0, hb_r = 0;
+    hrtf_rms(render_hrtf(0.0F, 0.0F, -5.0F, high, 4800), hf_l, hf_r);
+    hrtf_rms(render_hrtf(0.0F, 0.0F, 5.0F, high, 4800), hb_l, hb_r);
+    CHECK(hb_l < hf_l * 0.55 && hb_r < hf_r * 0.55);
+
+    /* ITD：右前方声源 → 左耳（对侧）比右耳晚若干采样到达。 */
+    auto impulse = std::make_shared<maque::audio::Clip>();
+    impulse->sample_rate = kRate;
+    impulse->channels = 1;
+    impulse->samples.assign(512, 0.0F);
+    impulse->samples[0] = 1.0F;
+    auto out = render_hrtf(5.0F, 0.0F, -5.0F, impulse, 256);
+    int first_l = -1, first_r = -1;
+    for (int i = 0; i < 256; ++i) {
+        if (first_l < 0 && std::abs(out[i * 2]) > 1e-4F) first_l = i;
+        if (first_r < 0 && std::abs(out[i * 2 + 1]) > 1e-4F) first_r = i;
+    }
+    CHECK(first_r == 0);
+    CHECK(first_l >= 5);
+    CHECK(first_l - first_r >= 10);                   /* 45° 时约 18 帧 ITD */
+    /* 正前方脉冲：两耳同时到达。 */
+    auto front = render_hrtf(0.0F, 0.0F, -5.0F, impulse, 64);
+    int ffl = -1, ffr = -1;
+    for (int i = 0; i < 64; ++i) {
+        if (ffl < 0 && std::abs(front[i * 2]) > 1e-4F) ffl = i;
+        if (ffr < 0 && std::abs(front[i * 2 + 1]) > 1e-4F) ffr = i;
+    }
+    CHECK(ffl == 0 && ffr == 0);
+}
+
 } // namespace
 
 int main() {
@@ -410,6 +550,8 @@ int main() {
     test_offline_mix();
     test_spatial();
     test_spatial3d_and_doppler();
+    test_pcm_and_delay();
+    test_binaural_hrtf();
     test_logical_clock();
     test_capacity();
     test_device_sdl();

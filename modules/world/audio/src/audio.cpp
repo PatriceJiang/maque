@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -163,6 +164,27 @@ int mq_audio_load_memory(mq_audio* a, const void* data, size_t size, const char*
     return MQ_AUDIO_OK;
 }
 
+int mq_audio_load_pcm(mq_audio* a, const float* samples, uint32_t frames, uint32_t channels,
+                      uint32_t sample_rate, mq_audio_clip** out) {
+    if (!a || !samples || !out) return MQ_AUDIO_ERR_ARG;
+    *out = nullptr;
+    if (frames == 0 || frames > 4000000u) return MQ_AUDIO_ERR_ARG;
+    if (channels != 1u && channels != 2u) return MQ_AUDIO_ERR_ARG;
+    if (sample_rate < 4000u || sample_rate > 192000u) return MQ_AUDIO_ERR_ARG;
+    auto clip = std::make_shared<Clip>();
+    clip->sample_rate = sample_rate;
+    clip->channels = channels;
+    clip->samples.resize(static_cast<size_t>(frames) * channels);
+    for (size_t i = 0; i < clip->samples.size(); ++i) {
+        const float v = samples[i];
+        clip->samples[i] = std::isfinite(v) ? std::clamp(v, -8.0F, 8.0F) : 0.0F;
+    }
+    auto* w = new mq_audio_clip();
+    w->clip = std::move(clip);
+    *out = w;
+    return MQ_AUDIO_OK;
+}
+
 void mq_audio_clip_release(mq_audio_clip* clip) { delete clip; }
 
 int mq_audio_clip_info(const mq_audio_clip* clip, uint32_t* frames, uint32_t* rate,
@@ -187,6 +209,10 @@ uint64_t mq_audio_play(mq_audio* a, const mq_audio_voice_desc* d) {
     p.min_distance = d->min_distance > 0.0F ? d->min_distance : 1.0F;
     p.max_distance = d->max_distance > p.min_distance ? d->max_distance : p.min_distance + 1.0F;
     p.doppler = d->doppler;
+    /* 尾部追加字段：旧调用方 struct_size 较小时保持 delay=0（ABI 兼容）。 */
+    if (d->struct_size >= offsetof(mq_audio_voice_desc, delay) + sizeof(d->delay)) {
+        p.delay = std::isfinite(d->delay) ? std::clamp(d->delay, 0.0F, 10.0F) : 0.0F;
+    }
     if (d->bus && *d->bus) p.bus = d->bus;
 
     a->device->lock();

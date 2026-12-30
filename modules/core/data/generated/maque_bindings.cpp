@@ -1294,6 +1294,11 @@ int b_host_audio_enabled(void* user, int argc, const double* a, double* ret) {
 int b_host_audio_play(void* user, int na, const double* a, int ns, const char** s, double* ret) {
   *ret = (double)host::audio_play(user, (0 < ns && s && s[0] ? s[0] : ""), (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (1 < ns && s && s[1] ? s[1] : "")); return 0;
 }  /* kinds=snns */
+int b_host_audio_play_pcm(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {
+  if (!ret) return 1;
+  *ret = host::audio_play_pcm(user, mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0}, (float)(0 < na && a ? a[0] : 0.0), (float)(1 < na && a ? a[1] : 0.0), (float)(2 < na && a ? a[2] : 0.0), (float)(3 < na && a ? a[3] : 0.0), (float)(4 < na && a ? a[4] : 0.0), (float)(5 < na && a ? a[5] : 0.0));
+  return ret->size != 0 && !ret->data ? 1 : 0;
+}  /* kinds=bnnnnnn */
 int b_host_audio_stop(void* user, int argc, const double* a, double* ret) {
   host::audio_stop(user, (0 < argc && a ? a[0] : 0.0)); return 0;
 }
@@ -1314,6 +1319,12 @@ int b_host_audio_playhead(void* user, int argc, const double* a, double* ret) {
 }
 int b_host_audio_set_listener(void* user, int argc, const double* a, double* ret) {
   host::audio_set_listener(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0)); return 0;
+}
+int b_host_audio_set_listener_3d(void* user, int argc, const double* a, double* ret) {
+  host::audio_set_listener_3d(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0), (float)(5 < argc && a ? a[5] : 0.0), (float)(6 < argc && a ? a[6] : 0.0), (float)(7 < argc && a ? a[7] : 0.0), (float)(8 < argc && a ? a[8] : 0.0)); return 0;
+}
+int b_host_audio_set_spatial(void* user, int argc, const double* a, double* ret) {
+  host::audio_set_spatial(user, (0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0), (float)(5 < argc && a ? a[5] : 0.0), (float)(6 < argc && a ? a[6] : 0.0), (float)(7 < argc && a ? a[7] : 0.0)); return 0;
 }
 int b_host_audio_master_volume(void* user, int argc, const double* a, double* ret) {
   host::audio_master_volume(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
@@ -1864,6 +1875,7 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "imgui_want_keyboard", b_host_imgui_want_keyboard, ctx);
   mq_script_register_num(vm, "audio_enabled", b_host_audio_enabled, ctx);
   mq_script_register_multi(vm, "audio_play", "snns", b_host_audio_play, ctx);
+  mq_script_register_bytes(vm, "audio_play_pcm", "bnnnnnn", b_host_audio_play_pcm, ctx);
   mq_script_register_num(vm, "audio_stop", b_host_audio_stop, ctx);
   mq_script_register_num(vm, "audio_pause", b_host_audio_pause, ctx);
   mq_script_register_num(vm, "audio_set_volume", b_host_audio_set_volume, ctx);
@@ -1871,6 +1883,8 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "audio_state", b_host_audio_state, ctx);
   mq_script_register_num(vm, "audio_playhead", b_host_audio_playhead, ctx);
   mq_script_register_num(vm, "audio_set_listener", b_host_audio_set_listener, ctx);
+  mq_script_register_num(vm, "audio_set_listener_3d", b_host_audio_set_listener_3d, ctx);
+  mq_script_register_num(vm, "audio_set_spatial", b_host_audio_set_spatial, ctx);
   mq_script_register_num(vm, "audio_master_volume", b_host_audio_master_volume, ctx);
   mq_script_register_multi(vm, "audio_bus_volume", "sn", b_host_audio_bus_volume, ctx);
   mq_script_register_num(vm, "imgui_hovered", b_host_imgui_hovered, ctx);

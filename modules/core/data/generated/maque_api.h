@@ -430,6 +430,7 @@ namespace host {
   float imgui_want_keyboard(void* ctx);
   float audio_enabled(void* ctx);
   double audio_play(void* ctx, const char* path, float volume, float loop, const char* bus);
+  mq_script_bytes_result audio_play_pcm(void* ctx, mq_script_bytes_view data, float sample_rate, float channels, float volume, float loop, float delay, float bus);
   void audio_stop(void* ctx, double voice);
   void audio_pause(void* ctx, double voice, float paused);
   void audio_set_volume(void* ctx, double voice, float volume);
@@ -437,6 +438,8 @@ namespace host {
   float audio_state(void* ctx, double voice);
   float audio_playhead(void* ctx, double voice);
   void audio_set_listener(void* ctx, float x, float y, float dir_x, float dir_y);
+  void audio_set_listener_3d(void* ctx, float x, float y, float z, float dir_x, float dir_y, float dir_z, float up_x, float up_y, float up_z);
+  void audio_set_spatial(void* ctx, double voice, float x, float y, float z, float panning, float attenuation, float min_distance, float max_distance);
   void audio_master_volume(void* ctx, float volume);
   void audio_bus_volume(void* ctx, const char* bus, float volume);
   float imgui_hovered(void* ctx);

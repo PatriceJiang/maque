@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **459** 个 · 控制面方法 **66** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
+统计：脚本 API **462** 个 · 控制面方法 **66** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -452,6 +452,7 @@
 | `imgui_want_keyboard` | — | float | ctx |
 | `audio_enabled` | — | float | ctx · 音频实例是否可用（MAQUE_AUDIO=off 时仍可逻辑播放） |
 | `audio_play` | path: string, volume: float, loop: float, bus: string | double | ctx · 播放（VFS 路径，P0 仅 WAV）；返回 voice，0=失败 |
+| `audio_play_pcm` | data: bytes, sample_rate: float, channels: float, volume: float, loop: float, delay: float, bus: float | bytes | ctx · 播放运行时合成的 float32 PCM；delay=样本级起始延迟秒；bus: 0=sfx 1=music 2=ambience 3=ui；返回 8B voice 句柄 |
 | `audio_stop` | voice: double | void | ctx · 停止并释放 voice |
 | `audio_pause` | voice: double, paused: float | void | ctx |
 | `audio_set_volume` | voice: double, volume: float | void | ctx |
@@ -459,6 +460,8 @@
 | `audio_state` | voice: double | float | ctx · 0=停止 1=播放 2=暂停；-1=无效句柄 |
 | `audio_playhead` | voice: double | float | ctx · 逻辑播放进度（秒，模拟时间；与设备是否出声无关） |
 | `audio_set_listener` | x: float, y: float, dir_x: float, dir_y: float | void | ctx |
+| `audio_set_listener_3d` | x: float, y: float, z: float, dir_x: float, dir_y: float, dir_z: float, up_x: float, up_y: float, up_z: float | void | ctx · 3D 听者位置/朝向（右向量 = cross(dir, up)；y 向上） |
+| `audio_set_spatial` | voice: double, x: float, y: float, z: float, panning: float, attenuation: float, min_distance: float, max_distance: float | void | ctx · 脚本 voice 的 3D 空间化参数；panning: 0=2D 1=3D 2=双耳近似(HRTF) |
 | `audio_master_volume` | volume: float | void | ctx |
 | `audio_bus_volume` | bus: string, volume: float | void | ctx |
 | `imgui_hovered` | — | float | ctx · 指针是否落在面板上 |
@@ -1297,7 +1300,7 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 结构体：
 
 - `mq_audio_desc`：struct_size: uint32_t, sample_rate: uint32_t, channels: uint32_t, buffer_frames: uint32_t, max_voices: uint32_t, backend: uint32_t, device: const char*
-- `mq_audio_voice_desc`：struct_size: uint32_t, clip: const mq_audio_clip*, volume: float, pitch: float, pan: float, loop: uint32_t, bus: const char*, x: float, y: float, z: float, panning: uint32_t, attenuation: uint32_t, min_distance: float, max_distance: float, doppler: float
+- `mq_audio_voice_desc`：struct_size: uint32_t, clip: const mq_audio_clip*, volume: float, pitch: float, pan: float, loop: uint32_t, bus: const char*, x: float, y: float, z: float, panning: uint32_t, attenuation: uint32_t, min_distance: float, max_distance: float, doppler: float, delay: float
 - `mq_audio_listener`：struct_size: uint32_t, x: float, y: float, z: float, dir_x: float, dir_y: float, dir_z: float, up_x: float, up_y: float, up_z: float, vel_x: float, vel_y: float, vel_z: float
 - `mq_audio_stats`：struct_size: uint32_t, sample_rate: uint32_t, channels: uint32_t, voices: uint32_t, callbacks: uint64_t, dropped: uint64_t
 
@@ -1306,6 +1309,7 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_audio_create` | mq_audio* | desc: const mq_audio_desc* |
 | `mq_audio_destroy` | void | a: mq_audio* |
 | `mq_audio_load_memory` | int | a: mq_audio*, data: const void*, size: size_t, hint: const char*, out: mq_audio_clip** |
+| `mq_audio_load_pcm` | int | a: mq_audio*, samples: const float*, frames: uint32_t, channels: uint32_t, sample_rate: uint32_t, out: mq_audio_clip** |
 | `mq_audio_clip_release` | void | clip: mq_audio_clip* |
 | `mq_audio_clip_info` | int | clip: const mq_audio_clip*, frames: uint32_t*, rate: uint32_t*, channels: uint32_t* |
 | `mq_audio_play` | uint64_t | a: mq_audio*, d: const mq_audio_voice_desc* |

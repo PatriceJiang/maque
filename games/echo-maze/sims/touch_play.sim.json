@@ -1,0 +1,236 @@
+{
+ "name": "echo_touch_play",
+ "space": "world",
+ "events": [
+  {
+   "frame": 5,
+   "type": "pointer_down",
+   "x": 180,
+   "y": 370,
+   "button": 0
+  },
+  {
+   "frame": 50,
+   "type": "pointer_up",
+   "x": 180,
+   "y": 370,
+   "button": 0
+  },
+  {
+   "frame": 60,
+   "type": "pointer_down",
+   "x": 1110,
+   "y": 325,
+   "button": 0
+  },
+  {
+   "frame": 105,
+   "type": "pointer_up",
+   "x": 1110,
+   "y": 325,
+   "button": 0
+  },
+  {
+   "frame": 115,
+   "type": "pointer_down",
+   "x": 104,
+   "y": 370,
+   "button": 0
+  },
+  {
+   "frame": 135,
+   "type": "pointer_up",
+   "x": 104,
+   "y": 370,
+   "button": 0
+  },
+  {
+   "frame": 145,
+   "type": "pointer_down",
+   "x": 104,
+   "y": 294,
+   "button": 0
+  },
+  {
+   "frame": 165,
+   "type": "pointer_up",
+   "x": 104,
+   "y": 294,
+   "button": 0
+  },
+  {
+   "frame": 175,
+   "type": "pointer_down",
+   "x": 180,
+   "y": 294,
+   "button": 0
+  },
+  {
+   "frame": 195,
+   "type": "pointer_up",
+   "x": 180,
+   "y": 294,
+   "button": 0
+  },
+  {
+   "frame": 205,
+   "type": "pointer_down",
+   "x": 256,
+   "y": 370,
+   "button": 0
+  },
+  {
+   "frame": 225,
+   "type": "pointer_up",
+   "x": 256,
+   "y": 370,
+   "button": 0
+  },
+  {
+   "frame": 235,
+   "type": "pointer_down",
+   "x": 256,
+   "y": 294,
+   "button": 0
+  },
+  {
+   "frame": 255,
+   "type": "pointer_up",
+   "x": 256,
+   "y": 294,
+   "button": 0
+  },
+  {
+   "frame": 265,
+   "type": "pointer_down",
+   "x": 448,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 268,
+   "type": "pointer_up",
+   "x": 448,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 280,
+   "type": "pointer_down",
+   "x": 448,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 282,
+   "type": "pointer_up",
+   "x": 448,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 295,
+   "type": "pointer_down",
+   "x": 342,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 297,
+   "type": "pointer_up",
+   "x": 342,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 310,
+   "type": "click",
+   "x": 640,
+   "y": 360
+  },
+  {
+   "frame": 325,
+   "type": "pointer_down",
+   "x": 1110,
+   "y": 325,
+   "button": 0
+  },
+  {
+   "frame": 345,
+   "type": "pointer_up",
+   "x": 1110,
+   "y": 325,
+   "button": 0
+  },
+  {
+   "frame": 360,
+   "type": "pointer_down",
+   "x": 180,
+   "y": 294,
+   "button": 0
+  },
+  {
+   "frame": 370,
+   "type": "pointer_down",
+   "x": 1110,
+   "y": 325,
+   "button": 0
+  },
+  {
+   "frame": 408,
+   "type": "pointer_up",
+   "x": 1110,
+   "y": 325,
+   "button": 0
+  },
+  {
+   "frame": 412,
+   "type": "pointer_up",
+   "x": 180,
+   "y": 294,
+   "button": 0
+  },
+  {
+   "frame": 420,
+   "type": "pointer_down",
+   "x": 554,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 422,
+   "type": "pointer_up",
+   "x": 554,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 428,
+   "type": "pointer_down",
+   "x": 554,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 430,
+   "type": "pointer_up",
+   "x": 554,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 436,
+   "type": "pointer_down",
+   "x": 554,
+   "y": 670,
+   "button": 0
+  },
+  {
+   "frame": 438,
+   "type": "pointer_up",
+   "x": 554,
+   "y": 670,
+   "button": 0
+  }
+ ]
+}

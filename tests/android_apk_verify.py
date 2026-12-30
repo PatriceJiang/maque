@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify an Android APK contains the complete scenes tree and arm64 native runtime."""
+"""Verify an Android APK contains the complete scenes tree, the echo-maze game pack, and arm64 native runtime."""
 
 from __future__ import annotations
 
@@ -17,6 +17,9 @@ REQUIRED_LIBS = (
     "lib/arm64-v8a/libwgpu_native.so",
 )
 INDEX_PATH = "assets/maque/scenes.json"
+GAME_DIR_REL = "games/echo-maze"
+GAME_ROOT_FILES = {"maque.package.json", "menu.scn", "game.scn"}
+GAME_PREFIXES = ("prefabs/", "assets/tex/", "scripts/")
 
 
 def fail(message: str) -> None:
@@ -25,11 +28,30 @@ def fail(message: str) -> None:
 
 
 def scene_files(root: Path) -> list[str]:
-    return sorted(
-        path.relative_to(root).as_posix()
-        for path in root.rglob("*")
-        if path.is_file()
-    )
+    out: list[str] = []
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root)
+        # 运行期存储（.maque/）等隐藏路径不会进入 APK assets。
+        if any(part.startswith(".") for part in rel.parts):
+            continue
+        out.append(rel.as_posix())
+    return sorted(out)
+
+
+def echo_maze_files(root: Path) -> list[str]:
+    """Must match android/app/build.gradle stageMaqueGameAssets 的 include 白名单。"""
+    if not root.is_dir():
+        fail(f"echo-maze game directory not found: {root}")
+    out: list[str] = []
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        if rel in GAME_ROOT_FILES or rel.startswith(GAME_PREFIXES):
+            out.append(rel)
+    return sorted(out)
 
 
 def verify_elf_aarch64(name: str, data: bytes) -> None:
@@ -54,8 +76,14 @@ def main() -> int:
         fail(f"scenes directory not found: {args.scenes}")
 
     source_files = scene_files(args.scenes)
+    game_root = args.scenes.parent / GAME_DIR_REL
+    game_files = echo_maze_files(game_root)
     expected_assets = {f"assets/{name}" for name in source_files}
-    expected_scenes = sorted(name for name in source_files if name.endswith(".scn"))
+    expected_assets |= {f"assets/{GAME_DIR_REL}/{name}" for name in game_files}
+    expected_scenes = sorted(
+        [name for name in source_files if name.endswith(".scn")]
+        + [f"{GAME_DIR_REL}/{name}" for name in game_files if name.endswith(".scn")]
+    )
 
     with zipfile.ZipFile(args.apk) as apk:
         names = {name for name in apk.namelist() if not name.endswith("/")}
@@ -84,7 +112,7 @@ def main() -> int:
 
     print(
         "OK: "
-        f"{len(source_files)} scene asset files, "
+        f"{len(source_files)} scene asset files + {len(game_files)} echo-maze asset files, "
         f"{len(expected_scenes)} .scn entries, "
         f"{len(REQUIRED_LIBS)} AArch64 native libraries"
     )

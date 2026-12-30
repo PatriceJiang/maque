@@ -1,0 +1,7 @@
+{
+  "name": "echo_result_restart",
+  "space": "world",
+  "events": [
+    { "frame": 1250, "type": "click", "x": 220, "y": 176 }
+  ]
+}

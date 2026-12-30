@@ -632,6 +632,9 @@
     # voice 是 uint64 句柄（脚本里当 number 用；gen<<32|index，远小于 2^53）。
     - { fn: audio_enabled,      ctx: true, returns: float, doc: "音频实例是否可用（MAQUE_AUDIO=off 时仍可逻辑播放）" }
     - { fn: audio_play,         ctx: true, args: [ { name: path, type: string }, { name: volume, type: float }, { name: loop, type: float }, { name: bus, type: string } ], returns: double, doc: "播放（VFS 路径，P0 仅 WAV）；返回 voice，0=失败" }
+    # 运行时合成/采样级排程（docs/30）：脚本生成 float32 交错 PCM（单/双声道）→ 混音器普通 voice。
+    # 返回 8 字节小端 voice 句柄（0 字节 = 失败；JS 侧可忽略返回值做一次性音效）。
+    - { fn: audio_play_pcm, ctx: true, args: [ { name: data, type: bytes }, { name: sample_rate, type: float }, { name: channels, type: float }, { name: volume, type: float }, { name: loop, type: float }, { name: delay, type: float }, { name: bus, type: float } ], returns: bytes, doc: "播放运行时合成的 float32 PCM；delay=样本级起始延迟秒；bus: 0=sfx 1=music 2=ambience 3=ui；返回 8B voice 句柄" }
     - { fn: audio_stop,         ctx: true, args: [ { name: voice, type: double } ], doc: "停止并释放 voice" }
     - { fn: audio_pause,        ctx: true, args: [ { name: voice, type: double }, { name: paused, type: float } ] }
     - { fn: audio_set_volume,   ctx: true, args: [ { name: voice, type: double }, { name: volume, type: float } ] }
@@ -639,6 +642,8 @@
     - { fn: audio_state,        ctx: true, args: [ { name: voice, type: double } ], returns: float, doc: "0=停止 1=播放 2=暂停；-1=无效句柄" }
     - { fn: audio_playhead,     ctx: true, args: [ { name: voice, type: double } ], returns: float, doc: "逻辑播放进度（秒，模拟时间；与设备是否出声无关）" }
     - { fn: audio_set_listener, ctx: true, args: [ { name: x, type: float }, { name: y, type: float }, { name: dir_x, type: float }, { name: dir_y, type: float } ] }
+    - { fn: audio_set_listener_3d, ctx: true, args: [ { name: x, type: float }, { name: y, type: float }, { name: z, type: float }, { name: dir_x, type: float }, { name: dir_y, type: float }, { name: dir_z, type: float }, { name: up_x, type: float }, { name: up_y, type: float }, { name: up_z, type: float } ], doc: "3D 听者位置/朝向（右向量 = cross(dir, up)；y 向上）" }
+    - { fn: audio_set_spatial,  ctx: true, args: [ { name: voice, type: double }, { name: x, type: float }, { name: y, type: float }, { name: z, type: float }, { name: panning, type: float }, { name: attenuation, type: float }, { name: min_distance, type: float }, { name: max_distance, type: float } ], doc: "脚本 voice 的 3D 空间化参数；panning: 0=2D 1=3D 2=双耳近似(HRTF)" }
     - { fn: audio_master_volume,ctx: true, args: [ { name: volume, type: float } ] }
     - { fn: audio_bus_volume,   ctx: true, args: [ { name: bus, type: string }, { name: volume, type: float } ] }
     - { fn: imgui_hovered,      ctx: true, returns: float, doc: "指针是否落在面板上" }

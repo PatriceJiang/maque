@@ -78,6 +78,8 @@ void configure_mobile_defaults() {
         }
     }
     if (!std::getenv("MAQUE_AUDIO")) maque::compat::set_env("MAQUE_AUDIO", "auto");
+    /* 触屏设备默认显示屏幕操控（《回声盲道》等需要方向/蓄力的游戏读取它）；显式设 0 可关。 */
+    if (!std::getenv("MAQUE_TOUCH_UI")) maque::compat::set_env("MAQUE_TOUCH_UI", "1");
     if (!std::getenv("MAQUE_IMGUI_INI")) {
         const char* internal = SDL_AndroidGetInternalStoragePath();
         if (internal && *internal) {

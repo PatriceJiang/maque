@@ -1,0 +1,26 @@
+{
+  "name": "echo_menu_help",
+  "space": "world",
+  "events": [
+    { "frame": 10, "type": "key_down", "key": 72 },
+    { "frame": 12, "type": "key_up", "key": 72 },
+    { "frame": 25, "type": "click", "x": 640, "y": 360 },
+    { "frame": 35, "type": "key_down", "key": 72 },
+    { "frame": 37, "type": "key_up", "key": 72 },
+    { "frame": 50, "type": "key_down", "key": 1 },
+    { "frame": 52, "type": "key_up", "key": 1 },
+    { "frame": 62, "type": "key_down", "key": 77 },
+    { "frame": 64, "type": "key_up", "key": 77 },
+    { "frame": 74, "type": "key_down", "key": 77 },
+    { "frame": 76, "type": "key_up", "key": 77 },
+    { "frame": 86, "type": "key_down", "key": 9 },
+    { "frame": 88, "type": "key_up", "key": 9 },
+    { "frame": 96, "type": "key_down", "key": 8 },
+    { "frame": 98, "type": "key_up", "key": 8 },
+    { "frame": 110, "type": "click", "x": 332, "y": 374 },
+    { "frame": 150, "type": "key_down", "key": 1 },
+    { "frame": 152, "type": "key_up", "key": 1 },
+    { "frame": 180, "type": "key_down", "key": 1 },
+    { "frame": 182, "type": "key_up", "key": 1 }
+  ]
+}

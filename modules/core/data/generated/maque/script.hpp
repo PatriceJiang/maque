@@ -1472,6 +1472,9 @@ public:
             const std::string _s1(bus);
             return c.api_ptr()->host_audio_play(c.host_ctx(), _s0.c_str(), volume, loop, _s1.c_str());
         }
+        Bytes audio_play_pcm(mq_script_bytes_view data, float sample_rate, float channels, float volume, float loop, float delay, float bus) const {
+            return Bytes(c.api_ptr()->host_audio_play_pcm(c.host_ctx(), data, sample_rate, channels, volume, loop, delay, bus));
+        }
         void audio_stop(double voice) const {
             c.api_ptr()->host_audio_stop(c.host_ctx(), voice);
         }
@@ -1492,6 +1495,12 @@ public:
         }
         void audio_set_listener(float x, float y, float dir_x, float dir_y) const {
             c.api_ptr()->host_audio_set_listener(c.host_ctx(), x, y, dir_x, dir_y);
+        }
+        void audio_set_listener_3d(float x, float y, float z, float dir_x, float dir_y, float dir_z, float up_x, float up_y, float up_z) const {
+            c.api_ptr()->host_audio_set_listener_3d(c.host_ctx(), x, y, z, dir_x, dir_y, dir_z, up_x, up_y, up_z);
+        }
+        void audio_set_spatial(double voice, float x, float y, float z, float panning, float attenuation, float min_distance, float max_distance) const {
+            c.api_ptr()->host_audio_set_spatial(c.host_ctx(), voice, x, y, z, panning, attenuation, min_distance, max_distance);
         }
         void audio_master_volume(float volume) const {
             c.api_ptr()->host_audio_master_volume(c.host_ctx(), volume);

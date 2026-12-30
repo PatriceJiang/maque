@@ -8415,6 +8415,8 @@ declare function imgui_want_keyboard(): number;
 declare function audio_enabled(): number;
 /** 播放（VFS 路径，P0 仅 WAV）；返回 voice，0=失败 */
 declare function audio_play(path: string, volume: number, loop: number, bus: string): number;
+/** 播放运行时合成的 float32 PCM；delay=样本级起始延迟秒；bus: 0=sfx 1=music 2=ambience 3=ui；返回 8B voice 句柄 */
+declare function audio_play_pcm(data: Uint8Array | ArrayBuffer | string, sample_rate: number, channels: number, volume: number, loop: number, delay: number, bus: number): Uint8Array;
 /** 停止并释放 voice */
 declare function audio_stop(voice: number): void;
 declare function audio_pause(voice: number, paused: number): void;
@@ -8425,6 +8427,10 @@ declare function audio_state(voice: number): number;
 /** 逻辑播放进度（秒，模拟时间；与设备是否出声无关） */
 declare function audio_playhead(voice: number): number;
 declare function audio_set_listener(x: number, y: number, dir_x: number, dir_y: number): void;
+/** 3D 听者位置/朝向（右向量 = cross(dir, up)；y 向上） */
+declare function audio_set_listener_3d(x: number, y: number, z: number, dir_x: number, dir_y: number, dir_z: number, up_x: number, up_y: number, up_z: number): void;
+/** 脚本 voice 的 3D 空间化参数；panning: 0=2D 1=3D 2=双耳近似(HRTF) */
+declare function audio_set_spatial(voice: number, x: number, y: number, z: number, panning: number, attenuation: number, min_distance: number, max_distance: number): void;
 declare function audio_master_volume(volume: number): void;
 declare function audio_bus_volume(bus: string, volume: number): void;
 /** 指针是否落在面板上 */

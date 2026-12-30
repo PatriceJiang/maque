@@ -79,10 +79,17 @@ uint64_t Mixer::play(std::shared_ptr<const Clip> clip, const VoiceParams& params
     slot->params.volume = std::clamp(slot->params.volume, 0.0F, 4.0F);
     slot->params.pitch = std::clamp(slot->params.pitch > 0.0F ? slot->params.pitch : 1.0F, 0.01F, 4.0F);
     slot->params.pan = std::clamp(slot->params.pan, -1.0F, 1.0F);
+    slot->params.delay = std::clamp(slot->params.delay, 0.0F, 10.0F);
     slot->pos = 0.0;
     slot->logical = 0.0;
+    slot->delay_remaining = static_cast<double>(slot->params.delay) * static_cast<double>(rate_);
+    slot->delay_logical = static_cast<double>(slot->params.delay);
     slot->paused = false;
     slot->active = true;
+    for (float& s : slot->binaural_hist) s = 0.0F;
+    slot->binaural_wi = 0;
+    slot->binaural_lp_l = 0.0F;
+    slot->binaural_lp_r = 0.0F;
     return make_handle(static_cast<uint32_t>(slot - voices_.data()));
 }
 
@@ -185,6 +192,17 @@ void Mixer::mix(float* out, uint32_t frames) {
         const uint32_t cch = c.channels;
         if (!cframes || !cch) continue;
 
+        /* 样本级起始延迟：本块开头跳过整帧，最多跨一个块边界（余量保留到下一块）。 */
+        uint32_t start = 0;
+        if (v.delay_remaining > 0.0) {
+            const double want = std::min(v.delay_remaining, static_cast<double>(frames));
+            uint32_t skip = static_cast<uint32_t>(std::ceil(want - 1e-9));
+            if (skip > frames) skip = frames;
+            v.delay_remaining = std::max(0.0, v.delay_remaining - static_cast<double>(skip));
+            if (skip >= frames) continue;
+            start = skip;
+        }
+
         const double base_step = static_cast<double>(v.params.pitch) *
                                  static_cast<double>(c.sample_rate) / static_cast<double>(rate_);
         if (!(base_step > 0.0)) continue;
@@ -192,6 +210,8 @@ void Mixer::mix(float* out, uint32_t frames) {
         float gain = v.params.volume * bus_gain(v.params.bus) * master;
         float pan = v.params.pan;
         double step = base_step;
+        bool binaural = false;
+        float bi_lx = 0.0F, bi_lf = 1.0F;
         if (v.params.panning != 0 && cch >= 1) {
             const float dx = v.params.x - listener_.x;
             const float dy = v.params.y - listener_.y;
@@ -219,6 +239,17 @@ void Mixer::mix(float* out, uint32_t frames) {
             if (dist > 1e-4F) {
                 const float inv = 1.0F / dist;
                 pan = std::clamp((dx * rx + dy * ry + dz * rz) * inv, -1.0F, 1.0F);
+                if (v.params.panning == 2 && channels_ == 2 && cch == 1 && ul >= 1e-6F) {
+                    float fx = listener_.dir_x, fy = listener_.dir_y, fz = listener_.dir_z;
+                    const float fl = std::sqrt(fx * fx + fy * fy + fz * fz);
+                    if (fl > 1e-6F) { fx /= fl; fy /= fl; fz /= fl; }
+                    else { fx = 0.0F; fy = 0.0F; fz = -1.0F; }
+                    const float inv2 = 1.0F / dist;
+                    const float ux = dx * inv2, uy = dy * inv2, uz = dz * inv2;
+                    bi_lx = ux * rx + uy * ry + uz * rz;
+                    bi_lf = ux * fx + uy * fy + uz * fz;
+                    binaural = true;
+                }
             } else {
                 pan = 0.0F;
             }
@@ -237,12 +268,71 @@ void Mixer::mix(float* out, uint32_t frames) {
                 step = base_step * std::clamp(scale, 0.5F, 2.0F);
             }
         }
+        if (binaural) {
+            /* 双耳近似（双声道输出、单声道源）：等功率 ILD + 头影 ITD 延迟线 +
+             * 耳侧/后方一阶低通与后方整体衰减。对侧耳（声源在右 → 左耳）延迟且更闷。 */
+            const float theta = std::atan2(bi_lx, bi_lf);
+            const double itd_norm = std::min(
+                1.0, (std::fabs(static_cast<double>(theta)) + std::fabs(std::sin(static_cast<double>(theta)))) /
+                         (kPi * 0.5 + 1.0));
+            const double itd_frames = 0.00066 * itd_norm * static_cast<double>(rate_);
+            const double delay_l = theta > 0.0F ? itd_frames : 0.0;
+            const double delay_r = theta < 0.0F ? itd_frames : 0.0;
+            const float rear = std::clamp((1.0F - bi_lf) * 0.5F, 0.0F, 1.0F);
+            const float contra_l = std::max(0.0F, bi_lx);
+            const float contra_r = std::max(0.0F, -bi_lx);
+            const float shadow_l = std::clamp(0.50F * contra_l + 0.82F * rear, 0.0F, 1.0F);
+            const float shadow_r = std::clamp(0.50F * contra_r + 0.82F * rear, 0.0F, 1.0F);
+            const float max_fc = 0.45F * static_cast<float>(rate_);
+            const float fc_l = std::min(22000.0F + (1800.0F - 22000.0F) * shadow_l, max_fc);
+            const float fc_r = std::min(22000.0F + (1800.0F - 22000.0F) * shadow_r, max_fc);
+            const float a_l = std::exp(-2.0F * static_cast<float>(kPi) * fc_l / static_cast<float>(rate_));
+            const float a_r = std::exp(-2.0F * static_cast<float>(kPi) * fc_r / static_cast<float>(rate_));
+            const float rear_gain = 1.0F - 0.28F * rear;
+            const float a = (pan + 1.0F) * 0.25F * static_cast<float>(kPi);
+            const float gl = std::cos(a) * gain * rear_gain;
+            const float gr = std::sin(a) * gain * rear_gain;
+            for (uint32_t i = start; i < frames; ++i) {
+                const uint32_t i0 = static_cast<uint32_t>(v.pos);
+                if (i0 >= cframes) break;
+                const uint32_t i1 = (i0 + 1u < cframes) ? (i0 + 1u) : (v.params.loop ? 0u : i0);
+                const float frac = static_cast<float>(v.pos - static_cast<double>(i0));
+                const float sample = c.samples[i0] + (c.samples[i1] - c.samples[i0]) * frac;
+                const uint32_t wi = v.binaural_wi;
+                v.binaural_hist[wi & 63u] = sample;
+                auto delayed = [&](double d) -> float {
+                    const double p = static_cast<double>(wi) - d;
+                    const int64_t k = static_cast<int64_t>(std::floor(p));
+                    const float f = static_cast<float>(p - static_cast<double>(k));
+                    const float s0 = v.binaural_hist[static_cast<uint32_t>(k) & 63u];
+                    const float s1 = v.binaural_hist[static_cast<uint32_t>(k + 1) & 63u];
+                    return s0 + (s1 - s0) * f;
+                };
+                const float xl = delayed(delay_l);
+                const float xr = delayed(delay_r);
+                v.binaural_lp_l += (1.0F - a_l) * (xl - v.binaural_lp_l);
+                v.binaural_lp_r += (1.0F - a_r) * (xr - v.binaural_lp_r);
+                out[i * 2 + 0] += v.binaural_lp_l * gl;
+                out[i * 2 + 1] += v.binaural_lp_r * gr;
+                v.binaural_wi = wi + 1u;
+                v.pos += step;
+                if (v.pos >= static_cast<double>(cframes)) {
+                    if (v.params.loop) {
+                        v.pos = std::fmod(v.pos, static_cast<double>(cframes));
+                    } else {
+                        v.active = false;
+                        break;
+                    }
+                }
+            }
+            continue;
+        }
         if (channels_ == 2) {
             /* 等功率 pan：pan=0 时两侧各 1/√2。 */
             const float a = (pan + 1.0F) * 0.25F * static_cast<float>(kPi);
             const float gl = std::cos(a) * gain;
             const float gr = std::sin(a) * gain;
-            for (uint32_t i = 0; i < frames; ++i) {
+            for (uint32_t i = start; i < frames; ++i) {
                 const uint32_t i0 = static_cast<uint32_t>(v.pos);
                 if (i0 >= cframes) break;
                 const uint32_t i1 = (i0 + 1u < cframes) ? (i0 + 1u) : (v.params.loop ? 0u : i0);
@@ -273,7 +363,7 @@ void Mixer::mix(float* out, uint32_t frames) {
                 }
             }
         } else { /* mono 设备输出 */
-            for (uint32_t i = 0; i < frames; ++i) {
+            for (uint32_t i = start; i < frames; ++i) {
                 const uint32_t i0 = static_cast<uint32_t>(v.pos);
                 if (i0 >= cframes) break;
                 const uint32_t i1 = (i0 + 1u < cframes) ? (i0 + 1u) : (v.params.loop ? 0u : i0);
@@ -302,7 +392,14 @@ void Mixer::update(float dt) {
     if (!(dt > 0.0F)) return;
     for (Voice& v : voices_) {
         if (!v.active || v.paused || !v.clip) continue;
-        v.logical += static_cast<double>(dt) * static_cast<double>(v.params.pitch);
+        double remaining = static_cast<double>(dt);
+        if (v.delay_logical > 0.0) {
+            const double used = std::min(remaining, v.delay_logical);
+            v.delay_logical -= used;
+            remaining -= used;
+            if (remaining <= 0.0) continue;
+        }
+        v.logical += remaining * static_cast<double>(v.params.pitch);
         const double len = v.clip->seconds();
         if (len <= 0.0) { v.active = false; v.clip.reset(); continue; }
         if (v.logical >= len) {

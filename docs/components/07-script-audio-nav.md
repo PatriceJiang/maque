@@ -57,7 +57,7 @@
   音频是**只读消费模拟状态**的**输出通道**：**不写回**任何模拟字段，**不参与**模拟推进与回放 checksum。
 - **依赖类型 / enum**：
   - `AttenuationModel`（音量衰减模型）：`InverseDistance`（默认）· `Linear` · `Exponential` · `CustomCurve`（引用衰减曲线资产）。
-  - `PanningMode`（空间化模式）：`Stereo2D`（无视空间）· `Spatial3D`（位置空间化）· `Spatial3D_HRTF`（二期，头相关传输）。
+  - `PanningMode`（空间化模式）：`Stereo2D`（无视空间）· `Spatial3D`（位置空间化）· `Spatial3D_HRTF`（双耳近似：ILD + ITD 延迟 + 头影/后方低通，仅单声道源）。
   - `AudioPlayState`：`Stopped` · `Playing` · `Paused`。
 - **字段表**：
 

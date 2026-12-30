@@ -1,0 +1,7 @@
+{
+  "name": "echo_menu_level2",
+  "space": "world",
+  "events": [
+    { "frame": 12, "type": "click", "x": 332, "y": 246 }
+  ]
+}

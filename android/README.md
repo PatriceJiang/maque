@@ -7,8 +7,17 @@
 ## 默认行为
 
 - Gradle 把仓库 [`scenes/`](../scenes/) 的**全部内容**作为 APK assets 根目录打包。
+- Gradle 同时把 [`games/echo-maze/`](../games/echo-maze/) 的运行期文件（`maque.package.json`、`menu.scn`、
+  `game.scn`、`prefabs/`、`assets/tex/`、`scripts/`）stage 到 `assets/games/echo-maze/`；
+  `stageMaqueGameAssets` → `generateMaqueSceneIndex` 保证 APK 内置《回声盲道》且它保留独立包作用域
+  （不影响其它场景的脚本解析）。场景索引里会出现 `games/echo-maze/menu.scn` 与 `games/echo-maze/game.scn`。
+  `tests/android_apk_verify.py` 会同时核对这部分 asset 与索引。
 - `generateMaqueSceneIndex` 在构建前递归扫描所有 `*.scn`，生成
-  `maque/scenes.json`；路径按字典序固定，构建结果可复现。
+  `maque/scenes.json`（`scenes/` + staged 的 `games/echo-maze/`）；路径按字典序固定，构建结果可复现。
+- 触屏宿主默认设置 `MAQUE_TOUCH_UI=1`（`android/app/src/main/cpp/main.cpp`）：需要屏幕操控的场景据此显示触屏控件。
+  《回声盲道》在触屏模式下提供左下方向按钮（左转/前进/右转/左移/后退/右移）、右下蓄力敲击按钮、
+  顶部帮助/声音/调试/重开按钮，并把结果卡压缩到 Android 底部场景栏上方；首页与帮助覆盖层也会换成触屏布局。
+  顶部「调试」按钮循环 黑幕 → 第一人称场景 → 俯瞰全景，可在真机上直接查看 3D 场景；原有 F2/F4 调试面板保留。
 - 首页/场景列表默认**竖屏**；进入场景后运行页切到**横屏**（保持场景宽高比），
   点左下角 `Home` 回到竖屏主页（保留当前场景索引）。
 - 场景运行页底部保留 `Home` / `Prev` / `Next`；`Prev`/`Next` 按索引循环切换。

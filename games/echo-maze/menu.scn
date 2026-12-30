@@ -1,0 +1,29 @@
+{
+ "title": "echo_menu",
+ "script": "scripts/menu.js",
+ "width": 1280,
+ "height": 720,
+ "views": 1,
+ "seed": 20261226,
+ "env_color": {
+  "r": 0.0033,
+  "g": 0.0052,
+  "b": 0.0091,
+  "a": 1
+ },
+ "env_intensity": 0.35,
+ "env_sky_color": {
+  "r": 0.0307,
+  "g": 0.0561,
+  "b": 0.1095,
+  "a": 1
+ },
+ "env_ground_color": {
+  "r": 0.0024,
+  "g": 0.003,
+  "b": 0.004,
+  "a": 1
+ },
+ "env_highlight": 0.8,
+ "entities": []
+}
