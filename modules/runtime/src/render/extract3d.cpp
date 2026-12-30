@@ -2,6 +2,7 @@
  *
  * 从 runtime.cpp 拆出（plans/25 第 1 阶段 S6，纯搬运）：实现与顺序不变。 */
 #include "../runtime_engine.h"
+#include "mesh_upload.h"
 
 namespace maque::rt {
 
@@ -703,10 +704,27 @@ void Engine::extract_3d(int32_t tw, int32_t th,
             if (!lod_handled && mesh && !mesh->mesh_path.empty()) {
                 const std::string* mp = &mesh->mesh_path;
                 mesh_path_str = *mp;
-                const int32_t loaded = load_mesh(*mp);
-                if (loaded >= 0) mesh_id = loaded;
-                if (render3d_info)
-                    std::print("runtime: mesh renderer node={} path='{}' → mesh={}\n", idx, *mp, loaded);
+                if (is_runtime_mesh_path(*mp)) {
+                    /* 运行时程序化网格（host.mesh_upload）：mesh_path = "runtime://<handle>"。
+                     * 句柄失效（未上传/场景重载后旧句柄）→ 跳过该实体，不回落内建 cube，
+                     * 否则旧的 runtime:// 会画出一个错误的立方体。 */
+                    const int32_t loaded = resolve_runtime_mesh(*mp);
+                    if (loaded < 0) {
+                        if (gltf_warned.insert("runtime-mesh:" + *mp).second)
+                            std::print(stderr, "runtime: runtime mesh '{}' missing（未上传或句柄已失效），跳过实体 {}\n",
+                                       *mp, idx);
+                        continue;
+                    }
+                    mesh_id = loaded;
+                    if (render3d_info)
+                        std::print("runtime: mesh renderer node={} path='{}' → mesh={} (uploaded)\n",
+                                   idx, *mp, loaded);
+                } else {
+                    const int32_t loaded = load_mesh(*mp);
+                    if (loaded >= 0) mesh_id = loaded;
+                    if (render3d_info)
+                        std::print("runtime: mesh renderer node={} path='{}' → mesh={}\n", idx, *mp, loaded);
+                }
             } else if (!lod_handled && mesh) {
                 const bool default_cube = mesh->geometry == render::MeshGeometry::Cube &&
                                           mesh->geometry_size.x == 1.2F &&

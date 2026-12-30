@@ -2,6 +2,7 @@
  *
  * 从 runtime.cpp 拆出（plans/25 第 1 阶段 S4，纯搬运）：实现与顺序不变。 */
 #include "../runtime_engine.h"
+#include "../render/mesh_upload.h"
 
 namespace maque::rt {
 
@@ -844,6 +845,9 @@ static int32_t upload_prepared_mesh(Engine& e, const std::string& path, Prepared
 }
 
 int32_t Engine::load_mesh(const std::string& path) {
+    /* 运行时程序化网格（host.mesh_upload）：mesh_path = "runtime://<handle>"。
+     * 不属于 VFS 资产、不进 mesh_cache（生命周期归 uploaded_meshes，clear_asset_caches 统一释放）。 */
+    if (is_runtime_mesh_path(path)) return resolve_runtime_mesh(path);
     auto it = mesh_cache.find(path);
     if (it != mesh_cache.end()) return it->second;
     if (!gltf_env_read) read_gltf_env();
@@ -901,6 +905,7 @@ void Engine::preload_mesh_refs(std::vector<std::string> paths) {
     jobs.reserve(paths.size());
     for (auto& p : paths) {
         if (p.empty() || mesh_cache.find(p) != mesh_cache.end()) continue;
+        if (is_runtime_mesh_path(p)) continue;      /* 运行时上传网格：不预载、不读 VFS */
         if (seen.insert(p).second) jobs.push_back(std::move(p));
     }
     if (jobs.empty()) return;

@@ -32,6 +32,16 @@ struct MeshBounds {
     float max[3] = { 0.0F, 0.0F, 0.0F };
 };
 
+/* 运行时上传网格（host.mesh_upload）：JS 句柄 → GPU 网格 + 本地 AABB + 统计。
+ * 句柄单调递增（next_uploaded_mesh），随 clear_asset_caches 一起销毁/清空，
+ * 因此场景重载后旧 "runtime://<handle>" 不会被新上传的网格别名。 */
+struct UploadedMesh {
+    int32_t mesh = -1;              /* gfx create_mesh 返回的网格句柄 */
+    MeshBounds bounds;
+    MeshStats stats;
+    uint64_t bytes = 0;             /* 顶点 + 索引原始字节（每场景总量上限用） */
+};
+
 /* 运行时 glTF/GLB 直接加载产物（plans/23/24）：装配期解析一次并上传，模拟帧内只读缓存。 */
 struct GltfGpuModel {
     bool failed = false;

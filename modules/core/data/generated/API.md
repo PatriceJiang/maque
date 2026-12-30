@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **434** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
+统计：脚本 API **435** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -462,6 +462,7 @@
 | `imgui_last_cmd_count` | — | float | ctx · 上一帧导出的绘制命令数（0 = 面板没画东西） |
 | `particles3d_upload` | id: float, data: bytes | bytes | ctx · 上传粒子数据（返回空 bytes；用 particles3d_count 查数量） |
 | `particles3d_count` | id: float | float | ctx · 当前粒子数（-1=无 ParticleField3D） |
+| `mesh_upload` | vertices: bytes, indices: bytes | bytes | ctx · 上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 "runtime://<句柄>" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放） |
 | `weather_set_preset` | preset: float, transition: float | float | ctx · 切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数） |
 | `weather_set_time` | hour: float | float | ctx · 设置昼夜时刻（0..24 小时） |
 | `weather_get_time` | — | float | ctx · 获取当前昼夜时刻（0..24 小时） |

@@ -43,6 +43,7 @@ struct Engine {
     using ParticleField            = maque::rt::ParticleField;
     using MeshStats                = maque::rt::MeshStats;
     using MeshBounds               = maque::rt::MeshBounds;
+    using UploadedMesh             = maque::rt::UploadedMesh;
     using GltfGpuModel             = maque::rt::GltfGpuModel;
     using GltfEntityState          = maque::rt::GltfEntityState;
     using LoadedShaderPass         = maque::rt::LoadedShaderPass;
@@ -312,6 +313,9 @@ struct Engine {
     int32_t                                       cube_mesh = -1;
     std::map<PrimitiveKey, int32_t>               primitive_meshes;
     bool                                          primitive_cap_warned = false;
+    /* 运行时程序化网格（host.mesh_upload）：句柄 → GPU 网格/AABB/统计；随场景资源一起清空。 */
+    std::unordered_map<int32_t, UploadedMesh>     uploaded_meshes;
+    int32_t                                       next_uploaded_mesh = 1;   /* 单调递增，场景重载不回退 */
     std::unordered_map<int, ParticleField>        particle_fields;
     std::unordered_map<std::string, int32_t>      mesh_cache;
     std::unordered_map<int32_t, MeshStats>        mesh_stats;
@@ -625,6 +629,11 @@ struct Engine {
     bool load_env_image_linear(const std::string& path, int& w, int& h, std::vector<float>& base);
     int32_t load_mesh(const std::string& path);
     int32_t load_primitive(const render::MeshRenderer& mesh);
+    /* 运行时程序化网格：校验 + gfx create_mesh + 记录 AABB/统计，返回 JS 句柄（-1=失败）。 */
+    int32_t upload_runtime_mesh(const uint8_t* vertices, size_t vertex_bytes,
+                                const uint8_t* indices, size_t index_bytes);
+    /* "runtime://<handle>" → gfx 网格句柄（句柄不存在/非法返回 -1）。 */
+    int32_t resolve_runtime_mesh(const std::string& path) const;
     int  load_texture_srgb(const std::string& path);
     int  load_texture_mips(const std::string& path);
     bool load_material(const std::string& ref, scn::SpriteMaterial& out);

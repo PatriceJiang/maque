@@ -1,0 +1,10 @@
+{
+  "name": "road_tools",
+  "space": "window",
+  "events": [
+    { "frame": 2, "type": "key_down", "key": 50 },
+    { "frame": 3, "type": "key_up", "key": 50 },
+    { "frame": 4, "type": "key_down", "key": 81 },
+    { "frame": 5, "type": "key_up", "key": 81 }
+  ]
+}

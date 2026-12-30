@@ -2,6 +2,7 @@
  *
  * 从 runtime.cpp 拆出（plans/25 第 1 阶段 S4，纯搬运）：实现与顺序不变。 */
 #include "../runtime_engine.h"
+#include "../render/mesh_upload.h"
 
 namespace maque::rt {
 
@@ -289,6 +290,8 @@ void Engine::setup_gltf_assets() {
                         gltf_state_ensure(id, *mp, *gm);
                         ++n_gltf;
                     }
+                } else if (is_runtime_mesh_path(*mp)) {
+                    /* 运行时程序化网格（host.mesh_upload）：脚本 on_start 才上传，装配期不解析。 */
                 } else {
                     (void)load_mesh(*mp);                     /* 缓存；失败只告警一次 */
                     auto mit = morph_meshes.find(*mp);

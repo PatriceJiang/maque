@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0x04ddb810u
+#define MQ_SCRIPT_API_HASH 0xea9bec97u
 
 #ifdef __cplusplus
 extern "C" {
@@ -439,6 +439,7 @@ typedef struct mq_script_api_v1 {
     float (*host_imgui_last_cmd_count)(void* ctx);  /* 上一帧导出的绘制命令数（0 = 面板没画东西） */
     mq_script_bytes_result (*host_particles3d_upload)(void* ctx, float id, mq_script_bytes_view data);  /* 上传粒子数据（返回空 bytes；用 particles3d_count 查数量） */
     float (*host_particles3d_count)(void* ctx, float id);  /* 当前粒子数（-1=无 ParticleField3D） */
+    mq_script_bytes_result (*host_mesh_upload)(void* ctx, mq_script_bytes_view vertices, mq_script_bytes_view indices);  /* 上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 "runtime://<句柄>" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放） */
     float (*host_weather_set_preset)(void* ctx, float preset, float transition);  /* 切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数） */
     float (*host_weather_set_time)(void* ctx, float hour);  /* 设置昼夜时刻（0..24 小时） */
     float (*host_weather_get_time)(void* ctx);  /* 获取当前昼夜时刻（0..24 小时） */

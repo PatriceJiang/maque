@@ -1,0 +1,94 @@
+{
+  "title": "Sweet Hollow Ct — Free Time",
+  "width": 1898,
+  "height": 908,
+  "views": 1,
+  "seed": 20261124,
+  "script": "scripts/main.js",
+  "tone_mapping": 4,
+  "msaa_samples": 4,
+  "env_color": { "r": 0.34, "g": 0.42, "b": 0.56, "a": 1.0 },
+  "env_intensity": 1.0,
+  "env_highlight": 1.65,
+  "env_rotation": 20.0,
+  "entities": [
+    {
+      "name": "camera",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 3.5, "y": 1.75, "z": 8.5 },
+            "rotation": { "x": -0.08, "y": 0.27, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.Camera3D",
+          "active": true,
+          "fov_y": 46.0,
+          "near": 0.045,
+          "far": 260.0,
+          "clear_mode": 0,
+          "exposure": 1.0,
+          "orbit_controls": true,
+          "small_feature_cull_px": 0.0,
+          "occlusion_culling": false
+        }
+      ]
+    },
+    {
+      "name": "weather",
+      "components": [
+        {
+          "type": "render.Weather",
+          "enabled": true,
+          "preset": 7,
+          "time_of_day": 10.6,
+          "time_speed": 0.0,
+          "sun_azimuth": 35.0,
+          "auto_sun_light": false,
+          "procedural_sky": true,
+          "cloud_coverage": 0.17,
+          "cloud_density": 0.9,
+          "cloud_speed": 0.0,
+          "cloud_altitude": 125.0,
+          "wind_direction": { "x": 0.92, "y": 0.38 },
+          "wind_speed": 2.2,
+          "wind_gust_strength": 0.45,
+          "wind_gust_frequency": 0.35,
+          "wind_turbulence": 0.35,
+          "fog_height": 0.0,
+          "fog_height_falloff": 0.10,
+          "fog_inscatter": 0.3,
+          "transition_time": 0.0
+        }
+      ]
+    },
+    {
+      "name": "sun",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "rotation": { "x": -0.98, "y": 0.62, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.Light",
+          "type": 0,
+          "intensity": 3.05,
+          "color": { "r": 1.0, "g": 0.955, "b": 0.86, "a": 1.0 },
+          "shadow_mode": 2,
+          "shadow_distance": 72.0,
+          "shadow_cascades": 4,
+          "shadow_resolution": 2048,
+          "shadow_split_lambda": 0.68,
+          "shadow_cascade_blend": 0.16,
+          "shadow_normal_bias": 0.022,
+          "shadow_fade_distance": 0.12,
+          "priority": 10
+        }
+      ]
+    }
+  ]
+}

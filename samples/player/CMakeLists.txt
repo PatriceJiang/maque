@@ -256,6 +256,18 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
     set_tests_properties(geometry_primitives_e2e PROPERTIES SKIP_RETURN_CODE 77)
 endif()
 
+# 运行时程序化网格上传端到端：host.mesh_upload（48B 顶点 + uint32 三角索引）→ 4B LE int32 句柄 →
+# render.MeshRenderer.mesh_path = "runtime://<id>"。覆盖渲染/阴影+CSM/视锥剔除/拾取 OBB/
+# 场景重载释放与重新上传/失效句柄不回落 cube/确定性（脚本 scenes/procedural_mesh/probe.js）。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
+    add_test(NAME procedural_mesh_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/procedural_mesh_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/procedural_mesh/probe.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/procedural_mesh_e2e")
+    set_tests_properties(procedural_mesh_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+endif()
+
 # 场景雾 + 色调映射端到端（plans/27 M1-2/M1-3）：同一几何/相机，只改 scn.Scene.fog_* / tone_mapping。
 #   ① 距离=near 的球与无雾一致、距离=far 的球混入雾色（偏蓝）
 #   ② ACES vs Reinhard 亮度下降、None 比 ACES 更亮 ③ 两次渲染逐字节一致。
@@ -1100,4 +1112,14 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
              "${CMAKE_SOURCE_DIR}"
              "${CMAKE_CURRENT_BINARY_DIR}/khronos_gallery_e2e")
     set_tests_properties(khronos_gallery_e2e PROPERTIES TIMEOUT 600 SKIP_RETURN_CODE 77)
+endif()
+
+# scenes/road 运行时程序化街景端到端：JS 生成全部网格（mesh_upload），PBR/CSM/云卡/HUD；
+# 校验确定性、关键区域语义颜色、模拟键盘切换工具只改 hotbar、ROAD_PHOTO=1 隐藏 HUD。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
+    add_test(NAME road_scene_e2e COMMAND "${MAQUE_BASH}" "${CMAKE_SOURCE_DIR}/tests/road_scene_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/road/road.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/road_scene_e2e")
+    set_tests_properties(road_scene_e2e PROPERTIES TIMEOUT 480 SKIP_RETURN_CODE 77)
 endif()

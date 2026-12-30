@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_by": "parser.js",
   "type_count": 274,
-  "api_count": 434,
+  "api_count": 435,
   "control_count": 64,
   "callback_count": 12,
   "module_count": 29,
@@ -26930,6 +26930,26 @@
       "returns": "float",
       "ctx": true,
       "doc": "当前粒子数（-1=无 ParticleField3D）",
+      "manual": null
+    },
+    {
+      "name": "host.mesh_upload",
+      "namespace": "host",
+      "fn": "mesh_upload",
+      "global": true,
+      "args": [
+        {
+          "name": "vertices",
+          "type": "bytes"
+        },
+        {
+          "name": "indices",
+          "type": "bytes"
+        }
+      ],
+      "returns": "bytes",
+      "ctx": true,
+      "doc": "上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 \"runtime://<句柄>\" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放）",
       "manual": null
     },
     {

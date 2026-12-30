@@ -1,0 +1,6 @@
+{
+  "id": "scene.road",
+  "version": "1.0.0",
+  "api": 1,
+  "backends": ["js"]
+}

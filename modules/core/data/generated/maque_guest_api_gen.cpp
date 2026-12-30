@@ -532,6 +532,7 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_imgui_last_cmd_count
         && a.host_particles3d_upload
         && a.host_particles3d_count
+        && a.host_mesh_upload
         && a.host_weather_set_preset
         && a.host_weather_set_time
         && a.host_weather_get_time
@@ -973,6 +974,7 @@ constexpr mq_script_api_v1 kApi = {
     &host::imgui_last_cmd_count,
     &host::particles3d_upload,
     &host::particles3d_count,
+    &host::mesh_upload,
     &host::weather_set_preset,
     &host::weather_set_time,
     &host::weather_get_time,

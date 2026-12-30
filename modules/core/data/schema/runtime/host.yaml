@@ -642,6 +642,12 @@
     # （pos3,size1,color4,rotation1,pad3 共 12×f32），JS 传 Uint8Array/Float32Array 的 buffer。
     - { fn: particles3d_upload, ctx: true, args: [ { name: id, type: float }, { name: data, type: bytes } ], returns: bytes, doc: "上传粒子数据（返回空 bytes；用 particles3d_count 查数量）" }
     - { fn: particles3d_count,  ctx: true, args: [ { name: id, type: float } ], returns: float, doc: "当前粒子数（-1=无 ParticleField3D）" }
+    # 运行时程序化网格上传（render.MeshRenderer.mesh_path = "runtime://<handle>"）：
+    # vertices = 每顶点 48B（pos3,normal3,tangent4,uv2 共 12×f32，与程序化图元同一布局），
+    # indices = uint32 三角列表。返回 4 字节小端 int32 句柄（-1=校验/创建失败），
+    # JS 用 new DataView(r.buffer).getInt32(0, true) 解码；切场景/重载自动释放，旧句柄失效。
+    - { fn: mesh_upload, ctx: true, args: [ { name: vertices, type: bytes }, { name: indices, type: bytes } ], returns: bytes,
+        doc: "上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 \"runtime://<句柄>\" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放）" }
     # ---- 动态天气 / GPU 3D 草地 / LOD / 多维剔除统计（plans/39）----
     - { fn: weather_set_preset, ctx: true, args: [ { name: preset, type: float }, { name: transition, type: float } ], returns: float,
         doc: "切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数）" }

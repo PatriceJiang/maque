@@ -1503,6 +1503,9 @@ public:
         float particles3d_count(float id) const {
             return c.api_ptr()->host_particles3d_count(c.host_ctx(), id);
         }
+        Bytes mesh_upload(mq_script_bytes_view vertices, mq_script_bytes_view indices) const {
+            return Bytes(c.api_ptr()->host_mesh_upload(c.host_ctx(), vertices, indices));
+        }
         float weather_set_preset(float preset, float transition) const {
             return c.api_ptr()->host_weather_set_preset(c.host_ctx(), preset, transition);
         }

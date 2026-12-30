@@ -2,6 +2,7 @@
  *
  * 从 runtime.cpp 拆出（plans/25 第 1 阶段 S7，纯搬运）：实现与顺序不变。 */
 #include "../runtime_engine.h"
+#include "../render/mesh_upload.h"
 
 namespace maque::rt {
 
@@ -74,7 +75,7 @@ void Engine::clear_asset_caches() {
     const size_t nt = tex_cache.size(), nm = mesh_cache.size(), ne = env_tex_cache.size();
     const size_t nec = env_cube_cache.size();
     const size_t ng = gclips.size(), ns = skeletons.size(), nmo = morph_meshes.size();
-    const size_t ngl = gltf_models.size();
+    const size_t ngl = gltf_models.size(), nu = uploaded_meshes.size();
     if (rapi && rself) {
         if (rapi->destroy_texture) {
             for (auto& [k, id] : tex_cache) if (id >= 0) rapi->destroy_texture(rself, id);
@@ -94,6 +95,8 @@ void Engine::clear_asset_caches() {
             for (auto& [k, id] : mesh_cache) if (id >= 0) rapi->destroy_mesh(rself, id);
             /* plans/27 M1-1：程序化图元句柄随场景资源销毁（cube_mesh 例外，跨场景保留）。 */
             for (auto& [k, id] : primitive_meshes) if (id >= 0) rapi->destroy_mesh(rself, id);
+            /* 运行时程序化网格（host.mesh_upload）：句柄随场景销毁，防止场景重载泄漏 GPU buffer。 */
+            for (auto& [k, um] : uploaded_meshes) if (um.mesh >= 0) rapi->destroy_mesh(rself, um.mesh);
             for (auto& [k, gm] : gltf_models)
                 for (const auto& pr : gm.prims)
                     if (pr.mesh >= 0) rapi->destroy_mesh(rself, pr.mesh);
@@ -101,6 +104,7 @@ void Engine::clear_asset_caches() {
     }
     for (const auto& [k, id] : mesh_cache) mesh_stats.erase(id);
     for (const auto& [k, id] : primitive_meshes) mesh_stats.erase(id);
+    for (const auto& [k, um] : uploaded_meshes) mesh_stats.erase(um.mesh);
     for (const auto& [k, gm] : gltf_models)
         for (const auto& pr : gm.prims) mesh_stats.erase(pr.mesh);
     /* cube_mesh 跨场景保留，其 stats 也保留；其余句柄随缓存销毁同步失效。 */
@@ -109,6 +113,8 @@ void Engine::clear_asset_caches() {
     material_cache.clear();
     mesh_cache.clear();
     primitive_meshes.clear();
+    /* 运行时上传网格句柄随场景失效（next_uploaded_mesh 不回退 → 旧 "runtime://N" 不会别名）。 */
+    uploaded_meshes.clear();
     particle_fields.clear();
     systems.particles3d.clear();
     systems.particle3d_accum.clear();
@@ -132,10 +138,10 @@ void Engine::clear_asset_caches() {
     gltf_warned.clear();
     gltf_frame_info = false;
     gltf_anim_info = false;
-    if (nt + nm + ne + nec + ng + ns + nmo + ngl > 0)
+    if (nt + nm + ne + nec + ng + ns + nmo + ngl + nu > 0)
         std::print("runtime: asset caches cleared on scene switch ({} textures, {} meshes, {} env, {} env_cube, "
-                   "{} clips, {} skeletons, {} morph, {} gltf)\n",
-                   nt, nm, ne, nec, ng, ns, nmo, ngl);
+                   "{} clips, {} skeletons, {} morph, {} gltf, {} uploaded)\n",
+                   nt, nm, ne, nec, ng, ns, nmo, ngl, nu);
 }
 
 void Engine::preload_scene_assets() {
@@ -148,7 +154,8 @@ void Engine::preload_scene_assets() {
         SceneNode* e = scene->at(id);
         if (!e) continue;
         if (const auto* mr = component<render::MeshRenderer>(*e)) {
-            if (!mr->mesh_path.empty() && !gltf::is_gltf_path(mr->mesh_path))
+            if (!mr->mesh_path.empty() && !gltf::is_gltf_path(mr->mesh_path) &&
+                !is_runtime_mesh_path(mr->mesh_path))
                 mesh_paths.push_back(mr->mesh_path);
         }
         if (auto* sp = component<scn::Sprite>(*e)) {

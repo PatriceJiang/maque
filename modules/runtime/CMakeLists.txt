@@ -20,6 +20,7 @@ add_library(maque_runtime STATIC
     src/api/system.cpp src/api/node.cpp src/api/ui.cpp src/api/scene.cpp
     src/api/spine.cpp src/api/dragonbones.cpp src/api/imgui.cpp src/api/physics.cpp src/api/physics3d.cpp src/api/nav.cpp
     src/api/audio.cpp src/api/storage.cpp src/api/message.cpp src/api/particles.cpp src/api/nature.cpp
+    src/api/mesh.cpp
     # 控制面（schema control_list 的 57 个方法）按域
     src/control/system.cpp src/control/scene.cpp src/control/world.cpp
     src/control/render.cpp src/control/storage.cpp src/control/audio.cpp
@@ -31,7 +32,8 @@ add_library(maque_runtime STATIC
     src/ui/debug_panel.cpp src/ui/engine_options.cpp
     # 渲染（3D 数学 / 渲染目标与相机 / 场景 shader / 3D 提取）
     src/render/math3d.cpp src/render/targets.cpp src/render/shader_passes.cpp
-    src/render/extract3d.cpp src/render/primitives.cpp src/render/lod.cpp src/render/text.cpp
+    src/render/extract3d.cpp src/render/primitives.cpp src/render/mesh_upload.cpp src/render/lod.cpp src/render/text.cpp
+    src/render/mesh_upload.h
     # 系统（动画/音频/粒子/导航/物理）
     src/systems/anim.cpp src/systems/audio.cpp src/systems/particles.cpp src/systems/nav.cpp
     src/systems/physics.cpp
@@ -106,6 +108,13 @@ if(MAQUE_BUILD_TESTS)
     set_target_properties(maque_primitives_test PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
     add_test(NAME primitives COMMAND maque_primitives_test)
     maque_deploy_asan(maque_primitives_test)
+
+    # 运行时程序化网格上传校验单测（host.mesh_upload）：尺寸/索引范围/有限值/上限/句柄解析 + AABB。
+    add_executable(maque_mesh_upload_test tests/mesh_upload_test.cpp)
+    target_include_directories(maque_mesh_upload_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    set_target_properties(maque_mesh_upload_test PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
+    add_test(NAME mesh_upload COMMAND maque_mesh_upload_test)
+    maque_deploy_asan(maque_mesh_upload_test)
 
     # GPU morph 增量打包单测（plans/28 §3.9）：32B/目标/顶点、target 主序、normal 缺失补 0、上限 8。
     add_executable(maque_morph_layout_test tests/morph_layout_test.cpp)

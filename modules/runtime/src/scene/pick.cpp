@@ -4,6 +4,7 @@
  * slab 测试 → 对旋转/非均匀缩放都正确，且 t 仍是世界射线参数）。bounds 来源：
  *   · glTF/GLB：GltfGpuModel::Prim.bounds_min/max（模型本地，叠加 glTF 节点世界矩阵）
  *   · .mesh.json：Engine::mesh_bounds（解析期写入；缺失时由顶点计算）
+ *   · 运行时上传网格（"runtime://<handle>"）：Engine::uploaded_meshes[handle].bounds（上传时由顶点计算）
  *   · 内建 cube：±0.6（与 build_cube 几何一致）
  *
  * 不做三角形级求交（v1）：包围盒对"点选物体"足够，且不依赖 CPU 顶点常驻；
@@ -13,6 +14,7 @@
  * 相机若本帧刚移动，会有一帧延迟 —— 与"所见即所点"一致，不需要额外预测。 */
 
 #include "../runtime_engine.h"
+#include "../render/mesh_upload.h"
 
 #include <algorithm>
 #include <cmath>
@@ -104,6 +106,14 @@ static void for_each_mesh_obb(Engine& eng, Fn&& fn) {
                     std::memcpy(model, wm, sizeof model);
                 fn(idx, model, pr.bounds_min, pr.bounds_max);
             }
+            continue;
+        }
+        if (!mesh->mesh_path.empty() && is_runtime_mesh_path(mesh->mesh_path)) {
+            /* 运行时程序化网格：OBB bounds 取上传时算好的本地 AABB（与 gfx 剔除/阴影同源）。 */
+            const int32_t handle = parse_runtime_mesh_path(mesh->mesh_path);
+            auto uit = handle > 0 ? eng.uploaded_meshes.find(handle) : eng.uploaded_meshes.end();
+            if (uit == eng.uploaded_meshes.end()) continue;
+            fn(idx, wm, uit->second.bounds.min, uit->second.bounds.max);
             continue;
         }
         if (!mesh->mesh_path.empty()) {
