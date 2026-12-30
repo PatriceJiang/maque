@@ -1,0 +1,207 @@
+{
+  "title": "Spa Bathroom — Walnut & Sage",
+  "script": "bathroom.js",
+  "width": 1600,
+  "height": 900,
+  "views": 1,
+  "seed": 20261230,
+  "tone_mapping": 4,
+  "msaa_samples": 4,
+  "env_color": { "r": 0.20, "g": 0.20, "b": 0.21, "a": 1.0 },
+  "env_intensity": 0.36,
+  "env_sky_color": { "r": 0.56, "g": 0.62, "b": 0.73, "a": 1.0 },
+  "env_ground_color": { "r": 0.32, "g": 0.30, "b": 0.27, "a": 1.0 },
+  "env_highlight": 0.35,
+  "env_rotation": 15.0,
+  "entities": [
+    {
+      "name": "camera",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 0.28, "y": 1.47, "z": 2.86 },
+            "rotation": { "x": -0.105, "y": 0.08, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.Camera3D",
+          "active": true,
+          "fov_y": 50.0,
+          "near": 0.04,
+          "far": 40.0,
+          "clear_mode": 1,
+          "clear_color": { "r": 0.02, "g": 0.02, "b": 0.025, "a": 1.0 },
+          "exposure": 1.0,
+          "orbit_controls": false,
+          "occlusion_culling": false
+        }
+      ]
+    },
+    {
+      "name": "daylight",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "rotation": { "x": -0.71, "y": 0.81, "z": 0.0 } }
+        },
+        {
+          "type": "render.Light",
+          "type": 0,
+          "intensity": 5.8,
+          "color": { "r": 1.0, "g": 0.89, "b": 0.75, "a": 1.0 },
+          "shadow_mode": 2,
+          "shadow_distance": 10.0,
+          "shadow_resolution": 2048,
+          "shadow_cascades": 4,
+          "shadow_split_lambda": 0.65,
+          "shadow_cascade_blend": 0.15,
+          "shadow_normal_bias": 0.018,
+          "shadow_fade_distance": 0.12,
+          "priority": 10
+        }
+      ]
+    },
+    {
+      "name": "spot_vanity",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": -0.12, "y": 2.62, "z": -1.55 },
+            "rotation": { "x": -1.5708, "y": 0.0, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.Light",
+          "type": 2,
+          "intensity": 4.0,
+          "range": 4.2,
+          "inner_angle": 24.0,
+          "outer_angle": 50.0,
+          "color": { "r": 1.0, "g": 0.84, "b": 0.67, "a": 1.0 },
+          "shadow_mode": 0,
+          "priority": 4
+        }
+      ]
+    },
+    {
+      "name": "spot_shower",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": -1.55, "y": 2.62, "z": -1.62 },
+            "rotation": { "x": -1.5708, "y": 0.0, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.Light",
+          "type": 2,
+          "intensity": 2.8,
+          "range": 4.0,
+          "inner_angle": 22.0,
+          "outer_angle": 46.0,
+          "color": { "r": 1.0, "g": 0.86, "b": 0.70, "a": 1.0 },
+          "shadow_mode": 0,
+          "priority": 4
+        }
+      ]
+    },
+    {
+      "name": "spot_toilet",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 1.42, "y": 2.62, "z": -1.28 },
+            "rotation": { "x": -1.5708, "y": 0.0, "z": 0.0 }
+          }
+        },
+        {
+          "type": "render.Light",
+          "type": 2,
+          "intensity": 3.0,
+          "range": 4.0,
+          "inner_angle": 20.0,
+          "outer_angle": 44.0,
+          "color": { "r": 1.0, "g": 0.84, "b": 0.68, "a": 1.0 },
+          "shadow_mode": 0,
+          "priority": 4
+        }
+      ]
+    },
+    {
+      "name": "point_sconce",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "position": { "x": -2.02, "y": 1.76, "z": -0.60 } }
+        },
+        {
+          "type": "render.Light",
+          "type": 1,
+          "intensity": 1.3,
+          "range": 2.4,
+          "color": { "r": 1.0, "g": 0.80, "b": 0.58, "a": 1.0 },
+          "shadow_mode": 0,
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "name": "point_vanity_fill",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "position": { "x": -0.12, "y": 1.55, "z": -2.04 } }
+        },
+        {
+          "type": "render.Light",
+          "type": 1,
+          "intensity": 0.8,
+          "range": 1.25,
+          "color": { "r": 1.0, "g": 0.72, "b": 0.42, "a": 1.0 },
+          "shadow_mode": 0,
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "name": "point_under_cabinet",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "position": { "x": -0.12, "y": 0.52, "z": -1.55 } }
+        },
+        {
+          "type": "render.Light",
+          "type": 1,
+          "intensity": 0.6,
+          "range": 1.8,
+          "color": { "r": 1.0, "g": 0.76, "b": 0.52, "a": 1.0 },
+          "shadow_mode": 0,
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "name": "mirror_room_fill",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "position": { "x": -0.8, "y": 1.75, "z": -5.55 } }
+        },
+        {
+          "type": "render.Light",
+          "type": 1,
+          "intensity": 1.3,
+          "range": 3.0,
+          "color": { "r": 1.0, "g": 0.88, "b": 0.72, "a": 1.0 },
+          "shadow_mode": 0,
+          "priority": 2
+        }
+      ]
+    }
+  ]
+}
