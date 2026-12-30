@@ -2,6 +2,13 @@
 #include "gfx_internal.h"
 
 namespace maque::gfx {
+
+/* 多材质 submesh 能力探测（vtable 表尾追加）：支持 mesh_gpu.submeshes + draw3d.submesh_first/count。 */
+int32_t r_supports_submesh_materials(void* self) {
+    (void)self;
+    return 1;
+}
+
 namespace {
 
 const mq_renderer_v4 g_api = {
@@ -26,7 +33,9 @@ const mq_renderer_v4 g_api = {
     /* ---- 2D drawcall 统计 ---- */
     r_last_2d_batches,
     /* ---- 3D 多维剔除/CSM/Hi-Z/草地统计（plans/39）---- */
-    r_last_3d_stats
+    r_last_3d_stats,
+    /* ---- 多材质 submesh 分段绘制能力探测（表尾追加）---- */
+    r_supports_submesh_materials
 };
 
 }  // namespace

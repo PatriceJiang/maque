@@ -126,6 +126,12 @@ typedef struct mq_renderer_morph {
     int32_t flags;
 } mq_renderer_morph;
 
+typedef struct mq_renderer_submesh {
+    uint32_t first_index;
+    uint32_t index_count;
+    uint32_t material_slot;
+} mq_renderer_submesh;
+
 typedef struct mq_renderer_mesh_gpu {
     const void* vertices;
     uint64_t vertex_bytes;
@@ -136,6 +142,8 @@ typedef struct mq_renderer_mesh_gpu {
     float bounds_min[3];
     float bounds_max[3];
     mq_renderer_morph morph;
+    const mq_renderer_submesh* submeshes;
+    uint32_t submesh_count;
 } mq_renderer_mesh_gpu;
 
 typedef struct mq_renderer_view3d {
@@ -550,4 +558,5 @@ typedef struct mq_renderer_v4 {
     int32_t (*create_shader_graph_target)(void* self, int32_t w, int32_t h, int32_t* out_id);
     uint32_t (*last_2d_batches)(void* self);
     int32_t (*last_3d_stats)(void* self, mq_renderer_cull_stats* out);
+    int32_t (*supports_submesh_materials)(void* self);
 } mq_renderer_v4;

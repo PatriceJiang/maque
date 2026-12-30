@@ -445,6 +445,7 @@ namespace host {
   mq_script_bytes_result particles3d_upload(void* ctx, float id, mq_script_bytes_view data);
   float particles3d_count(void* ctx, float id);
   mq_script_bytes_result mesh_upload(void* ctx, mq_script_bytes_view vertices, mq_script_bytes_view indices);
+  mq_script_bytes_result mesh_upload_batch(void* ctx, mq_script_bytes_view vertices, mq_script_bytes_view indices, mq_script_bytes_view spec);
   float weather_set_preset(void* ctx, float preset, float transition);
   float weather_set_time(void* ctx, float hour);
   float weather_get_time(void* ctx);

@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **456** 个 · 控制面方法 **66** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
+统计：脚本 API **457** 个 · 控制面方法 **66** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -467,6 +467,7 @@
 | `particles3d_upload` | id: float, data: bytes | bytes | ctx · 上传粒子数据（返回空 bytes；用 particles3d_count 查数量） |
 | `particles3d_count` | id: float | float | ctx · 当前粒子数（-1=无 ParticleField3D） |
 | `mesh_upload` | vertices: bytes, indices: bytes | bytes | ctx · 上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 "runtime://<句柄>" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放） |
+| `mesh_upload_batch` | vertices: bytes, indices: bytes, spec: bytes | bytes | ctx · 批量上传多个网格与多个 PBR 材质（spec JSON：materials + meshes + submeshes）；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；支持每 submesh 不同材质（旧渲染器不支持时拒绝） |
 | `weather_set_preset` | preset: float, transition: float | float | ctx · 切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数） |
 | `weather_set_time` | hour: float | float | ctx · 设置昼夜时刻（0..24 小时） |
 | `weather_get_time` | — | float | ctx · 获取当前昼夜时刻（0..24 小时） |
@@ -614,7 +615,8 @@ JSON-RPC（`{"jsonrpc":"2.0","id":N,"method":"<方法>","params":{…}}`）；
 - `caps`：max_texture_size: int32_t, max_lights: int32_t, max_samples: int32_t, target_format: int32_t, depth_format: int32_t, direct_present: int32_t, hdr: int32_t, reserved: int32_t, morph_max_targets: int32_t
 - `texture_desc`：width: int32_t, height: int32_t, pixel_format: int32_t, kind: int32_t, mip_levels: int32_t, filter: int32_t, wrap_u: int32_t, wrap_v: int32_t, data: const uint8_t*, data_size: uint64_t
 - `morph`：deltas: const float*, target_count: uint32_t, vertex_count: uint32_t, flags: int32_t
-- `mesh_gpu`：vertices: const void*, vertex_bytes: uint64_t, vertex_stride: uint32_t, vertex_layout: int32_t, indices: const uint32_t*, index_count: uint32_t, bounds_min: float[3], bounds_max: float[3], morph: mq_renderer_morph
+- `submesh`：first_index: uint32_t, index_count: uint32_t, material_slot: uint32_t
+- `mesh_gpu`：vertices: const void*, vertex_bytes: uint64_t, vertex_stride: uint32_t, vertex_layout: int32_t, indices: const uint32_t*, index_count: uint32_t, bounds_min: float[3], bounds_max: float[3], morph: mq_renderer_morph, submeshes: const mq_renderer_submesh*, submesh_count: uint32_t
 - `view3d`：view: float[16], proj: float[16], eye: float[3], viewport: float[4], exposure: float, clear_mode: int32_t, clear_color: float[4], layer_mask: int32_t
 - `light`：type: int32_t, pos: float[3], dir: float[3], color: float[3], intensity: float, range: float, inner_cos: float, outer_cos: float, flags: int32_t, shadow_slot: int32_t
 - `pbr_material`：base_color: float[4], emissive: float[3], metallic: float, roughness: float, normal_scale: float, occlusion_strength: float, alpha_cutoff: float, alpha_mode: int32_t, flags: int32_t, textures: int32_t[5], uv_scale: float[2], uv_offset: float[2], clearcoat: float, clearcoat_roughness: float, shading_model: int32_t, side: int32_t, flags2: int32_t, opacity: float, emissive_intensity: float, env_intensity: float, normal_scale_y: float, specular: float[3], shininess: float, specular_intensity: float, ior: float, sheen: float, sheen_roughness: float, sheen_color: float[3], iridescence: float, iridescence_ior: float, iridescence_thickness_min: float, iridescence_thickness_max: float, anisotropy: float, anisotropy_rotation: float, clearcoat_normal_scale: float, toon_steps: int32_t, depth_packing: int32_t, textures2: int32_t[3], normal_uv_scale: float[2], normal_uv_offset: float[2], uv1_mask: int32_t, textures3: int32_t[7], uv_rotation: float, normal_uv_rotation: float, textures4: int32_t[2], volume_thickness: float, dispersion: float, textures5: int32_t[1], diffuse_transmission_factor: float, diffuse_transmission_color: float[3], textures6: int32_t[2], attenuation_color: float[3], attenuation_distance: float, multiscatter_color: float[3], textures7: int32_t[1]
@@ -671,6 +673,7 @@ JSON-RPC（`{"jsonrpc":"2.0","id":N,"method":"<方法>","params":{…}}`）；
 | `create_shader_graph_target` | self: self, w: int32_t, h: int32_t, out_id: int32_t* | int32_t |
 | `last_2d_batches` | self: self | uint32_t |
 | `last_3d_stats` | self: self, out: mq_renderer_cull_stats* | int32_t |
+| `supports_submesh_materials` | self: self | int32_t |
 
 ## 5. 模块 C ABI（module_abi）
 

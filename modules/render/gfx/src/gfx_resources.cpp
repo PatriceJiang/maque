@@ -494,7 +494,29 @@ int32_t r_create_mesh(void* self, const mq_renderer_mesh_gpu* data, int32_t* out
                               : (data->vertex_layout == 1) ? 56u : 48u;
     if (data->vertex_stride != want_stride) return -4;                     /* stride 必须与布局匹配 */
 
+    /* submesh 表校验（尾部追加）：必须在分配任何 GPU buffer 之前返回，失败不留半分配资源。
+     * 旧调用方零初始化 → submesh_count==0，忽略 submeshes 指针（即便非空也按整网格绘制）。
+     * 约束：count<=kMaxSubmeshes；指针非空；每项 index_count>0 且 first/index_count 均为 3 的倍数、
+     *       范围落在 [0, index_count] 内；按 first 升序且互不重叠（允许首尾相邻）。 */
+    if (data->submesh_count > 0) {
+        if (data->submesh_count > kMaxSubmeshes) return -8;
+        if (!data->submeshes) return -9;
+        uint64_t prev_end = 0;
+        for (uint32_t si = 0; si < data->submesh_count; ++si) {
+            const mq_renderer_submesh& sm = data->submeshes[si];
+            if (sm.index_count == 0 || (sm.first_index % 3u) != 0 || (sm.index_count % 3u) != 0)
+                return -10;
+            if ((uint64_t)sm.first_index > data->index_count ||
+                (uint64_t)sm.index_count > (uint64_t)data->index_count - sm.first_index)
+                return -11;
+            if (si > 0 && (uint64_t)sm.first_index < prev_end) return -12;   /* 乱序或重叠 */
+            prev_end = (uint64_t)sm.first_index + sm.index_count;
+        }
+    }
+
     auto* m = new MeshGpu();
+    if (data->submesh_count > 0)
+        m->submeshes.assign(data->submeshes, data->submeshes + data->submesh_count);
     {
         WGPUBufferDescriptor bd = WGPU_BUFFER_DESCRIPTOR_INIT;
         bd.usage = WGPUBufferUsage_Vertex | WGPUBufferUsage_CopyDst;

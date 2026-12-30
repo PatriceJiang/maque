@@ -150,6 +150,13 @@
         - { name: vertex_count, type: uint32_t }        # 每条 target 的顶点数（= deltas 行宽）
         - { name: flags,        type: int32_t }         # bit0 = 含 normal 增量（0 → shader 跳过 nrm 累加）
     # 3D 网格（一次性上传，GPU 常驻；规范顶点布局 = pos3/normal3/tangent4/uv2，stride 48B）。
+    # 子网格（材质槽）范围：索引相对本网格 indices；material_slot 供调用方记录材质槽，
+    # gfx 只负责按范围索引绘制，不解释材质。用于 draw3d.submesh_first/count 的细粒度绘制。
+    - record: submesh
+      fields:
+        - { name: first_index,    type: uint32_t }   # 索引起点（相对网格 indices）
+        - { name: index_count,    type: uint32_t }   # 索引数量（三角列表：3 的倍数）
+        - { name: material_slot,  type: uint32_t }   # 材质槽（调用方语义；gfx 不解释）
     - record: mesh_gpu
       fields:
         - { name: vertices,      type: "const void*" }
@@ -162,6 +169,11 @@
         - { name: bounds_max,    type: "float[3]" }
         # GPU morph 增量（plans/28；尾部追加，旧调用方零初始化 = 无 morph）。
         - { name: morph,         type: mq_renderer_morph }
+        # 可选子网格表（尾部追加，旧调用方零初始化 = submesh_count 0 → 整网格绘制）。
+        # 每个范围必须落在 index_count 内且为完整三角形；gfx 绘制时按 draw3d 的
+        # submesh_first/count 选择。与 draw3d 保留字段配套（旧调用方 count=0 → 整网格）。
+        - { name: submeshes,     type: "const mq_renderer_submesh*" }
+        - { name: submesh_count, type: uint32_t }
     - record: view3d
       fields:
         - { name: view,        type: "float[16]" }  # 列主序
@@ -267,6 +279,9 @@
         - { name: mesh,          type: int32_t }
         - { name: material,      type: int32_t }       # frame3d.materials 下标
         - { name: model,         type: "float[16]" }
+        # submesh_count > 0：只绘制 mesh_gpu.submeshes[submesh_first .. +submesh_count)；
+        # submesh_count == 0：整网格（旧语义，submesh_first 忽略）。一个 draw 只有一个材质 →
+        # 不同子网格要不同材质时，由调用方按子网格各提交一条 draw。
         - { name: submesh_first, type: int32_t }
         - { name: submesh_count, type: int32_t }
         - { name: flags,         type: int32_t }       # cast/receive shadow 等；bit30=layer 字段是有效 culling mask
@@ -741,3 +756,8 @@
       returns: int32_t
       args: [ { name: self, type: self }, { name: out, type: "mq_renderer_cull_stats*" } ]
       doc: "上次 3D 提交的剔除/CSM/Hi-Z/草地统计快照（0=成功）"
+    # 多材质 submesh 能力探测（表尾追加）：旧插件 struct_size 更小 → 调用方用 MQ_RENDERER_HAS 判定。
+    - fn: supports_submesh_materials
+      returns: int32_t
+      args: [ { name: self, type: self } ]
+      doc: "是否支持 mesh_gpu.submeshes 与 draw3d.submesh_first/count 分段绘制（1=支持；runtime 在提交多材质 submesh 前探测，旧插件返回缺失并拒绝该路径）"

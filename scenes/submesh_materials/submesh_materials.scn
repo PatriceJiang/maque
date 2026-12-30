@@ -1,0 +1,83 @@
+{
+  "title": "submesh_materials",
+  "script": "probe.js",
+  "width": 960,
+  "height": 540,
+  "views": 1,
+  "env_color": { "r": 0.02, "g": 0.022, "b": 0.03, "a": 1.0 },
+  "env_intensity": 0.25,
+  "env_sky_color": { "r": 0.05, "g": 0.055, "b": 0.07, "a": 1.0 },
+  "env_ground_color": { "r": 0.01, "g": 0.01, "b": 0.012, "a": 1.0 },
+  "env_highlight": 0.4,
+  "entities": [
+    {
+      "name": "camera",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 0.0, "z": 8.0 } } },
+        { "type": "render.Camera3D", "fov_y": 42.0, "near": 0.1, "far": 100.0,
+          "clear_mode": 1,
+          "clear_color": { "r": 0.004, "g": 0.005, "b": 0.008, "a": 1.0 },
+          "orbit_controls": false }
+      ]
+    },
+    {
+      "name": "sun",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "rotation": { "x": -0.75, "y": -0.55, "z": 0.0 } } },
+        { "type": "render.Light", "intensity": 1.6,
+          "color": { "r": 1.0, "g": 0.97, "b": 0.92, "a": 1.0 },
+          "shadow_mode": 0 }
+      ]
+    },
+    {
+      "name": "mesh_panels",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 0.0, "z": 0.0 } } },
+        { "type": "render.MeshRenderer" },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.85, "g": 0.45, "b": 0.05, "a": 1.0 },
+          "metallic": 0.0, "roughness": 0.5,
+          "shading_model": 2, "alpha_mode": 0, "side": 2 }
+      ]
+    },
+    {
+      "name": "mesh_badges",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 0.0, "z": 0.0 } } },
+        { "type": "render.MeshRenderer" },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.5, "g": 0.5, "b": 0.5, "a": 1.0 },
+          "metallic": 0.0, "roughness": 0.5,
+          "shading_model": 2, "alpha_mode": 0, "side": 2 }
+      ]
+    },
+    {
+      "name": "mesh_fallback",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 0.0, "z": 0.0 } } },
+        { "type": "render.MeshRenderer" },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.0, "g": 1.0, "b": 1.0, "a": 1.0 },
+          "metallic": 0.0, "roughness": 0.5,
+          "shading_model": 2, "alpha_mode": 0, "side": 2 }
+      ]
+    },
+    {
+      "name": "stale_handle_probe",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 100.0, "y": 0.0, "z": 0.0 } } },
+        { "type": "render.MeshRenderer", "mesh_path": "runtime://1" },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 1.0, "g": 1.0, "b": 1.0, "a": 1.0 },
+          "metallic": 0.0, "roughness": 0.5,
+          "shading_model": 2, "alpha_mode": 0, "side": 2 }
+      ]
+    }
+  ]
+}

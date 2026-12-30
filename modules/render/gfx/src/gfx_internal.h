@@ -47,7 +47,18 @@ static_assert(offsetof(mq_renderer_particle, color) == 16, "particle.color 必�
 static_assert(offsetof(mq_renderer_particle, misc) == 32, "particle.misc 必须在 offset 32");
 static_assert(offsetof(mq_renderer_particle_system, first) == 16, "particle_system.first 必须在 offset 16");
 static_assert(offsetof(mq_renderer_morph, target_count) == sizeof(void*), "morph.target_count 必须在 deltas 之后");
-static_assert(offsetof(mq_renderer_mesh_gpu, morph) > 0, "mesh_gpu.morph 必须在尾部");
+static_assert(sizeof(mq_renderer_submesh) == 12, "mq_renderer_submesh 必须为 12B");
+static_assert(offsetof(mq_renderer_submesh, first_index) == 0, "submesh.first_index 必须在 offset 0");
+static_assert(offsetof(mq_renderer_submesh, index_count) == 4, "submesh.index_count 必须在 offset 4");
+static_assert(offsetof(mq_renderer_submesh, material_slot) == 8, "submesh.material_slot 必须在 offset 8");
+static_assert(offsetof(mq_renderer_mesh_gpu, morph) > 0, "mesh_gpu.morph 必须在 bounds 之后");
+/* submesh 表为尾部追加字段：旧调用方零初始化（count=0）→ 整网格旧行为。 */
+static_assert(offsetof(mq_renderer_mesh_gpu, submeshes) ==
+                  offsetof(mq_renderer_mesh_gpu, morph) + sizeof(mq_renderer_morph),
+              "mesh_gpu.submeshes 必须紧跟 morph（尾部追加）");
+static_assert(offsetof(mq_renderer_mesh_gpu, submesh_count) ==
+                  offsetof(mq_renderer_mesh_gpu, submeshes) + sizeof(const mq_renderer_submesh*),
+              "mesh_gpu.submesh_count 必须紧跟 submeshes（尾部追加）");
 static_assert(sizeof(mq_renderer_view3d) == 184, "mq_renderer_view3d 布局漂移");
 static_assert(sizeof(mq_renderer_light) == 64, "mq_renderer_light 布局漂移");
 static_assert(sizeof(mq_renderer_pbr_material) == 352, "mq_renderer_pbr_material 布局漂移");
@@ -135,6 +146,9 @@ struct Texture {
     bool ui_atlas_src = false;
 };
 
+/* 每网格 submesh 表上限（create_mesh 校验；渲染侧范围列表也按此定长，避免逐 draw 分配）。 */
+inline constexpr uint32_t kMaxSubmeshes = 256;
+
 struct MeshGpu {
     WGPUBuffer vbo = nullptr;
     WGPUBuffer ibo = nullptr;
@@ -153,6 +167,8 @@ struct MeshGpu {
     uint32_t morph_vertices = 0;
     bool morph_normals = false;
     uint64_t morph_bytes = 0;
+    /* create_mesh 校验后拷贝的 submesh 表；空 = 旧调用整网格语义（draw3d.submesh_count==0）。 */
+    std::vector<mq_renderer_submesh> submeshes;
 };
 
 struct ShaderPassGpu {
@@ -568,6 +584,9 @@ int32_t r_render_frame3d(void* self, const mq_renderer_frame3d* f);
 int32_t r_render_to_texture(void* self, int32_t id, const mq_renderer_frame3d* f);
 int32_t r_read_texture(void* self, int32_t id, uint8_t* out, uint32_t out_size);
 int32_t r_last_3d_stats(void* self, mq_renderer_cull_stats* out);
+
+/* gfx_api.cpp */
+int32_t r_supports_submesh_materials(void* self);
 
 /* gfx_hiz_grass.cpp */
 void release_hiz_grass_resources(Device* dv);

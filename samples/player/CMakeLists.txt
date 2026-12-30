@@ -279,6 +279,17 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
     set_tests_properties(runtime_model_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
 endif()
 
+# 多材质 submesh + 批量网格/材质上传端到端（docs/41）：mesh_upload_batch(spec: materials+meshes+submeshes)
+# → 每个 submesh 一条 draw 按范围绘制不同材质；覆盖失败原子性/句柄解码/多网格/像素结构/确定性/重载。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
+    add_test(NAME submesh_materials_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/submesh_materials_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/submesh_materials/submesh_materials.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/submesh_materials_e2e")
+    set_tests_properties(submesh_materials_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+endif()
+
 # 场景雾 + 色调映射端到端（plans/27 M1-2/M1-3）：同一几何/相机，只改 scn.Scene.fog_* / tone_mapping。
 #   ① 距离=near 的球与无雾一致、距离=far 的球混入雾色（偏蓝）
 #   ② ACES vs Reinhard 亮度下降、None 比 ACES 更亮 ③ 两次渲染逐字节一致。

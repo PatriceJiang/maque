@@ -1518,6 +1518,9 @@ public:
         Bytes mesh_upload(mq_script_bytes_view vertices, mq_script_bytes_view indices) const {
             return Bytes(c.api_ptr()->host_mesh_upload(c.host_ctx(), vertices, indices));
         }
+        Bytes mesh_upload_batch(mq_script_bytes_view vertices, mq_script_bytes_view indices, mq_script_bytes_view spec) const {
+            return Bytes(c.api_ptr()->host_mesh_upload_batch(c.host_ctx(), vertices, indices, spec));
+        }
         float weather_set_preset(float preset, float transition) const {
             return c.api_ptr()->host_weather_set_preset(c.host_ctx(), preset, transition);
         }

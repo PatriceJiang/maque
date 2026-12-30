@@ -86,7 +86,7 @@ maque 的能力不是“同一成熟度”的。**稳定**在本指南里的定�
 | 脚本 | JS（quickjs）与 Lua 5.4；同一套 API 与回调 | `scenes/ball.js`、`scenes/lua/ball.lua` |
 | 脚本类型面 | 生成 `maque.d.ts`；`node_get_component` / `node_add_component` 返回类型化组件句柄；`scn.schema.json` | `modules/core/data/generated/`、`scenes/nature/meadow.js` |
 | 2D | Sprite、Layer/z 排序、Sprite 合批、字体、UI 控件、ListView、Mask、九宫格 | `scenes/ui*.scn`、`scenes/ui_list/`、`scenes/ui_patch/` |
-| 3D | Camera3D、MeshRenderer、PBR 材质（10 种 shading model）、程序化图元、多光源、CSM 阴影、IBL / HDRI、glTF 直读、雾/色调映射、3D 粒子、LOD、多维剔除、动态天气、GPU 草地 | `scenes/pbr/`、`scenes/nature/`、`scenes/khronos/` |
+| 3D | Camera3D、MeshRenderer、PBR 材质（10 种 shading model）、多材质 submesh、程序化图元、运行期批量网格/材质上传、多光源、CSM 阴影、IBL / HDRI、glTF 直读、雾/色调映射、3D 粒子、LOD、多维剔除、动态天气、GPU 草地 | `scenes/pbr/`、`scenes/nature/`、`scenes/khronos/`、`scenes/submesh_materials/` |
 | 运行时模型 | MQM `.mqm` DSL（Sculta 风格：图元/变换/材质/分组枢轴/阵列/inst）→ 实体子树；`model.load/compile/instantiate/release` + 查询；`(group, material)` 网格桶 | `scenes/runtime_model/`、`docs/40`、`ctest -R 'model_dsl|runtime_model_e2e'` |
 | RenderTexture | 相机离屏纹理、同帧采样、脚本截图、逐目标 MSAA | `scenes/render_texture/` |
 | 2D 物理 | 默认自研确定性求解器（球/盒、静态/运动学/动态、接触、raycast）；Rapier 2D 可选扩展（旋转/力/关节/Area/CharacterBody/传感器/过滤） | `scenes/physics2d/`、`scenes/ball.scn` |
@@ -1482,6 +1482,55 @@ node_set_local_rotation(barrel, -0.1, 0, 0);
   `def`/宏/推导/导入/包含；这些交回离线 Sculta→GLB（docs/31）。不保证水密/流形；重叠部件是允许的。
 - **样例/验证**：`scenes/runtime_model/runtime_model.scn`（炮塔+贴图板条箱，参数覆盖/分组动画/重载）；
   `ctest -R '^(model_dsl|runtime_model_e2e)$'`；单测覆盖参数、枢轴、`array/radial/inst`、自动平滑与错误路径。
+
+### 9.12 多材质 submesh 与批量网格上传（`mesh_upload_batch`）
+
+一个运行期上传的网格可以拆成多个 **submesh**，每个 submesh 绑定不同的 PBR 材质；一次
+`mesh_upload_batch` 可同时上传多个网格和多个材质（适合“一个物件多种颜色/材质，但只占一个节点、
+一个网格句柄”的程序化资产）。旧的 `mesh_upload` 单网格 + 节点 `asset.PbrMaterial` 用法不变。
+
+```js
+// vertices: 48B/顶点（pos3|normal3|tangent4|uv2）；indices: uint32 三角列表；两者都是多网格拼接后的缓冲
+const spec = {
+  materials: [
+    { name: 'red',  base_color: [1.0, 0.05, 0.05, 1.0], shading_model: 'basic' },
+    { name: 'lit',  base_color: [0.1, 0.6, 0.2, 1.0], metallic: 0.2, roughness: 0.35 },
+  ],
+  meshes: [
+    { name: 'panels', vertex_first: 0, vertex_count: 12, index_first: 0, index_count: 18,
+      submeshes: [
+        { first_index: 0,  index_count: 6, material: 0 },
+        { first_index: 6,  index_count: 6, material: 1 },
+        { first_index: 12, index_count: 6, material: -1 },  // -1 = 回退节点 asset.PbrMaterial
+      ] },
+    { name: 'prop', vertex_first: 12, vertex_count: 12, index_first: 18, index_count: 6,
+      material: 1 },                                        // 整网格绑定上传材质 1
+  ],
+};
+const raw = mesh_upload_batch(new Uint8Array(vbuf), new Uint8Array(ibuf), JSON.stringify(spec));
+const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+if (raw.byteLength === 4 && dv.getInt32(0, true) < 0) { /* 整批失败，不占句柄 */ }
+const h0 = dv.getInt32(0, true), h1 = dv.getInt32(4, true);
+node_set_string(entity_find('panels'), 'render.MeshRenderer', 'mesh_path', 'runtime://' + h0);
+node_set_string(entity_find('prop'),   'render.MeshRenderer', 'mesh_path', 'runtime://' + h1);
+```
+
+- **返回**：成功为 `4 × mesh_count` 字节小端 int32 句柄数组（与 `spec.meshes` 同序）；失败为单个
+  `-1`，且不留下 GPU 网格、不推进句柄/预算。每个网格切片沿用旧 `mesh_upload` 的校验与
+  2M 顶点 / 6M 索引 / 1024 句柄 / 512 MiB 每场景限额。
+- **submesh 范围**：`first_index/index_count` 相对本网格索引切片，必须按顺序连续覆盖全部索引
+  （均为 3 的倍数）；`material` 是 `materials[]` 下标或 `-1`（节点回退）。不同 submesh 不同材质时，
+  运行时会按 submesh 拆成多条 draw，gfx 只绘制对应索引范围；wireframe、透明两遍、阴影同样按范围。
+- **材质**：字段对应 `asset.PbrMaterial`，常用 `base_color`（**线性** RGBA）、`metallic`、`roughness`、
+  `emissive`/`emissive_intensity`、`alpha_mode`（`opaque`/`mask`/`blend`）、`double_sided`/`side`、
+  `shading_model`（`standard`/`physical`/`basic`/...）、`clearcoat`、`transmission`、`ior`、
+  `uv_scale`/`uv_offset`、`flat_shading` 以及 base/MR/normal/AO/emissive 五张标准贴图；
+  贴图路径按场景 VFS 解析，缺图告警后继续。完整字段表、限制与 ABI 说明见 `docs/41`。
+- **注意**：批量上传材质是只读的（要逐实例改材质请用 `material:-1` 回退节点 `asset.PbrMaterial`）；
+  仅支持 48B 静态网格，不支持蒙皮/morph/LOD 低模；`.mesh.json`/glTF 的多材质仍走各自原路径；
+  MQM `.mqm` 仍按 `(group, material)` 分桶，不自动合并为一个多 submesh 网格。
+- **样例/验证**：`scenes/submesh_materials/`、`tests/submesh_materials_e2e.sh`；
+  `ctest -R '^(mesh_upload|gfx|submesh_materials_e2e|procedural_mesh_e2e)$'`。
 
 ---
 

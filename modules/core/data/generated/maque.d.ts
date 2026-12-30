@@ -8439,6 +8439,8 @@ declare function particles3d_upload(id: number, data: Uint8Array | ArrayBuffer |
 declare function particles3d_count(id: number): number;
 /** 上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 "runtime://<句柄>" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放） */
 declare function mesh_upload(vertices: Uint8Array | ArrayBuffer | string, indices: Uint8Array | ArrayBuffer | string): Uint8Array;
+/** 批量上传多个网格与多个 PBR 材质（spec JSON：materials + meshes + submeshes）；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；支持每 submesh 不同材质（旧渲染器不支持时拒绝） */
+declare function mesh_upload_batch(vertices: Uint8Array | ArrayBuffer | string, indices: Uint8Array | ArrayBuffer | string, spec: Uint8Array | ArrayBuffer | string): Uint8Array;
 /** 切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数） */
 declare function weather_set_preset(preset: number, transition: number): number;
 /** 设置昼夜时刻（0..24 小时） */

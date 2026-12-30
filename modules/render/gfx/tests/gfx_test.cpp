@@ -323,6 +323,196 @@ int main() {
         bad = md; bad.vertices = nullptr;
         CHECK(api->create_mesh(self, &bad, &dummy) != 0);
 
+        // ---- submesh 表（renderer.yaml）：合法表上传成功；非法范围必须拒绝且不分配 GPU buffer ----
+        {
+            const bool has_submesh_api = api->header.struct_size >=
+                offsetof(mq_renderer_v4, supports_submesh_materials) +
+                    sizeof(api->supports_submesh_materials);
+            CHECK(has_submesh_api);
+            if (has_submesh_api) CHECK(api->supports_submesh_materials(self) == 1);
+
+            const uint32_t sub_idx[6] = { 0, 1, 2, 0, 2, 1 };   // 两个三角形
+            const mq_renderer_submesh subs[2] = {
+                { 0, 3, 0 },                                    // 三角形 0 → 材质槽 0
+                { 3, 3, 1 },                                    // 三角形 1 → 材质槽 1
+            };
+            mq_renderer_mesh_gpu smd = md;
+            smd.indices = sub_idx; smd.index_count = 6;
+            smd.submeshes = subs; smd.submesh_count = 2;
+            int32_t smesh = -1;
+            CHECK(api->create_mesh(self, &smd, &smesh) == 0);
+            CHECK(smesh >= 0);
+            if (smesh >= 0) api->destroy_mesh(self, smesh);
+
+            // 旧调用：submesh_count==0（零初始化）仍成功；submeshes 指针即使非空也被忽略。
+            mq_renderer_mesh_gpu legacy = md;
+            legacy.submeshes = nullptr; legacy.submesh_count = 0;
+            int32_t legacy_id = -1;
+            CHECK(api->create_mesh(self, &legacy, &legacy_id) == 0);
+            if (legacy_id >= 0) api->destroy_mesh(self, legacy_id);
+            legacy.submeshes = subs; legacy.submesh_count = 0;
+            legacy_id = -1;
+            CHECK(api->create_mesh(self, &legacy, &legacy_id) == 0);
+            if (legacy_id >= 0) api->destroy_mesh(self, legacy_id);
+
+            // 上限 256 本身合法（257 个三角形 = 771 索引，每项恰好一个三角形）。
+            std::vector<uint32_t> big_idx(771);
+            for (uint32_t i = 0; i < big_idx.size(); ++i) big_idx[i] = i % 3u;
+            std::vector<mq_renderer_submesh> max_subs(256);
+            for (uint32_t i = 0; i < max_subs.size(); ++i) max_subs[i] = { i * 3u, 3u, i };
+            mq_renderer_mesh_gpu max_mesh = md;
+            max_mesh.indices = big_idx.data(); max_mesh.index_count = (uint32_t)big_idx.size();
+            max_mesh.submeshes = max_subs.data(); max_mesh.submesh_count = (uint32_t)max_subs.size();
+            int32_t max_id = -1;
+            CHECK(api->create_mesh(self, &max_mesh, &max_id) == 0);
+            if (max_id >= 0) api->destroy_mesh(self, max_id);
+
+            // 以下全部非法：返回非 0，且不能留下 GPU buffer 占用。
+            const uint64_t bytes_before_bad_submesh = api->resource_bytes(self);
+            int32_t bad_id = -1;
+            mq_renderer_mesh_gpu bad_sub = smd;
+            bad_sub.submeshes = nullptr; bad_sub.submesh_count = 2;        // 空指针 + count>0
+            CHECK(api->create_mesh(self, &bad_sub, &bad_id) != 0);
+            bad_sub.submeshes = nullptr; bad_sub.submesh_count = 1;
+            CHECK(api->create_mesh(self, &bad_sub, &bad_id) != 0);
+
+            const mq_renderer_submesh past_end[1] = { { 6, 3, 0 } };       // first+count=9 > 6
+            bad_sub = smd; bad_sub.submeshes = past_end; bad_sub.submesh_count = 1;
+            CHECK(api->create_mesh(self, &bad_sub, &bad_id) != 0);
+            const mq_renderer_submesh count_overflow[1] = { { 3, 6, 0 } };  // 3+6 > 6
+            bad_sub = smd; bad_sub.submeshes = count_overflow; bad_sub.submesh_count = 1;
+            CHECK(api->create_mesh(self, &bad_sub, &bad_id) != 0);
+            const mq_renderer_submesh zero_count[1] = { { 0, 0, 0 } };     // index_count==0
+            bad_sub = smd; bad_sub.submeshes = zero_count; bad_sub.submesh_count = 1;
+            CHECK(api->create_mesh(self, &bad_sub, &bad_id) != 0);
+            const mq_renderer_submesh not_tri_count[1] = { { 0, 4, 0 } };  // count 非 3 的倍数
+            bad_sub = smd; bad_sub.submeshes = not_tri_count; bad_sub.submesh_count = 1;
+            CHECK(api->create_mesh(self, &bad_sub, &bad_id) != 0);
+            const mq_renderer_submesh not_tri_first[1] = { { 1, 3, 0 } };  // first 非 3 的倍数
+            bad_sub = smd; bad_sub.submeshes = not_tri_first; bad_sub.submesh_count = 1;
+            CHECK(api->create_mesh(self, &bad_sub, &bad_id) != 0);
+            const mq_renderer_submesh overlap[2] = { { 0, 6, 0 }, { 3, 3, 1 } };  // 重叠
+            bad_sub = smd; bad_sub.submeshes = overlap; bad_sub.submesh_count = 2;
+            CHECK(api->create_mesh(self, &bad_sub, &bad_id) != 0);
+            const mq_renderer_submesh unsorted[2] = { { 3, 3, 0 }, { 0, 3, 1 } }; // 乱序
+            bad_sub = smd; bad_sub.submeshes = unsorted; bad_sub.submesh_count = 2;
+            CHECK(api->create_mesh(self, &bad_sub, &bad_id) != 0);
+
+            // 257 > 上限：范围本身合法（覆盖 771 索引），仅 count 超限被拒。
+            std::vector<mq_renderer_submesh> over_subs = max_subs;
+            over_subs.push_back({ 768, 3, 256 });
+            max_mesh.submeshes = over_subs.data(); max_mesh.submesh_count = (uint32_t)over_subs.size();
+            CHECK(api->create_mesh(self, &max_mesh, &bad_id) != 0);
+            CHECK(api->resource_bytes(self) == bytes_before_bad_submesh);
+
+            // 真实绘制：submesh 选择只画对应范围（Basic 无光照红材质；左/右各一个 NDC 三角形）。
+            {
+                const float tri[2 * 3 * 12] = {
+                    // 左三角形（NDC）
+                    -0.9F, -0.7F, 0.5F,  0.0F, 0.0F, 1.0F,  1.0F, 0.0F, 0.0F, 1.0F,  0.0F, 0.0F,
+                    -0.1F, -0.7F, 0.5F,  0.0F, 0.0F, 1.0F,  1.0F, 0.0F, 0.0F, 1.0F,  0.0F, 0.0F,
+                    -0.5F,  0.7F, 0.5F,  0.0F, 0.0F, 1.0F,  1.0F, 0.0F, 0.0F, 1.0F,  0.0F, 0.0F,
+                    // 右三角形（NDC）
+                     0.1F, -0.7F, 0.5F,  0.0F, 0.0F, 1.0F,  1.0F, 0.0F, 0.0F, 1.0F,  0.0F, 0.0F,
+                     0.9F, -0.7F, 0.5F,  0.0F, 0.0F, 1.0F,  1.0F, 0.0F, 0.0F, 1.0F,  0.0F, 0.0F,
+                     0.5F,  0.7F, 0.5F,  0.0F, 0.0F, 1.0F,  1.0F, 0.0F, 0.0F, 1.0F,  0.0F, 0.0F,
+                };
+                const uint32_t tri_idx[6] = { 0, 1, 2, 3, 4, 5 };
+                mq_renderer_mesh_gpu rmd{};
+                rmd.vertices = tri; rmd.vertex_bytes = sizeof tri; rmd.vertex_stride = 48;
+                rmd.vertex_layout = 0; rmd.indices = tri_idx; rmd.index_count = 6;
+                rmd.bounds_min[0] = -0.9F; rmd.bounds_min[1] = -0.7F; rmd.bounds_min[2] = 0.5F;
+                rmd.bounds_max[0] =  0.9F; rmd.bounds_max[1] =  0.7F; rmd.bounds_max[2] = 0.5F;
+                rmd.submeshes = subs; rmd.submesh_count = 2;   // 左=submesh 0，右=submesh 1
+                int32_t rmesh = -1;
+                CHECK(api->create_mesh(self, &rmd, &rmesh) == 0);
+                if (rmesh >= 0) {
+                    mq_renderer_pbr_material mat{};
+                    mat.base_color[0] = 1.0F; mat.base_color[1] = 0.0F;
+                    mat.base_color[2] = 0.0F; mat.base_color[3] = 1.0F;
+                    mat.metallic = 0.0F; mat.roughness = 0.6F;
+                    mat.normal_scale = 1.0F; mat.occlusion_strength = 1.0F; mat.alpha_cutoff = 0.5F;
+                    mat.alpha_mode = 0; mat.shading_model = 2 /* Basic */; mat.side = 2 /* Double */;
+                    mat.opacity = 1.0F; mat.emissive_intensity = 1.0F; mat.env_intensity = 1.0F;
+                    mat.ior = 1.5F;
+                    for (auto& t : mat.textures) t = -1;
+                    for (auto& t : mat.textures2) t = -1;
+                    for (auto& t : mat.textures3) t = -1;
+                    for (auto& t : mat.textures4) t = -1;
+                    for (auto& t : mat.textures5) t = -1;
+                    for (auto& t : mat.textures6) t = -1;
+                    for (auto& t : mat.textures7) t = -1;
+                    mq_renderer_view3d v3{};
+                    v3.view[0] = v3.view[5] = v3.view[10] = v3.view[15] = 1.0F;
+                    v3.proj[0] = v3.proj[5] = v3.proj[10] = v3.proj[15] = 1.0F;
+                    v3.eye[2] = 1.0F;
+                    v3.viewport[2] = 320.0F; v3.viewport[3] = 240.0F;
+                    v3.exposure = 1.0F;
+                    v3.clear_mode = 1; v3.clear_color[3] = 1.0F;
+                    v3.layer_mask = -1;
+                    auto render3d = [&](int32_t first, int32_t count) {
+                        mq_renderer_draw3d dr{};
+                        dr.mesh = rmesh; dr.material = 0;
+                        dr.model[0] = dr.model[5] = dr.model[10] = dr.model[15] = 1.0F;
+                        dr.submesh_first = first; dr.submesh_count = count;
+                        dr.layer = 0; dr.skin = -1;
+                        mq_renderer_frame3d fr{};
+                        fr.width = 320; fr.height = 240;
+                        fr.views = &v3; fr.view_count = 1;
+                        fr.materials = &mat; fr.material_count = 1;
+                        fr.draws = &dr; fr.draw_count = 1;
+                        fr.out = cv.px.data(); fr.out_size = (uint32_t)cv.px.size();
+                        cv.clear();
+                        CHECK(api->render_frame3d(self, &fr) == 0);
+                    };
+                    // submesh 0 → 只画左三角形；submesh 1 → 只画右三角形
+                    render3d(0, 1);
+                    CHECK(cv.at(80, 120, 0) > 200 && cv.at(80, 120, 1) < 60);
+                    CHECK(cv.at(240, 120, 0) < 40);
+                    render3d(1, 1);
+                    CHECK(cv.at(80, 120, 0) < 40);
+                    CHECK(cv.at(240, 120, 0) > 200 && cv.at(240, 120, 1) < 60);
+                    // 选中两个 submesh → 左右都画
+                    render3d(0, 2);
+                    CHECK(cv.at(80, 120, 0) > 200 && cv.at(240, 120, 0) > 200);
+                    // 旧语义：submesh_count==0 → 整网格（与旧调用逐字节同一绘制范围）
+                    render3d(0, 0);
+                    CHECK(cv.at(80, 120, 0) > 200 && cv.at(240, 120, 0) > 200);
+                    // 越界选择（网格只有 2 个 submesh）→ 跳过，不越界、不崩
+                    render3d(2, 1);
+                    CHECK(cv.at(80, 120, 0) < 40 && cv.at(240, 120, 0) < 40);
+                    // wireframe：子网格范围映射到 wire_ibo 的 first*2 / count*2（只画右三角形边线）
+                    {
+                        mq_renderer_draw3d dr{};
+                        dr.mesh = rmesh; dr.material = 0;
+                        dr.model[0] = dr.model[5] = dr.model[10] = dr.model[15] = 1.0F;
+                        dr.submesh_first = 1; dr.submesh_count = 1;
+                        dr.layer = 0; dr.skin = -1;
+                        mq_renderer_frame3d fr{};
+                        fr.width = 320; fr.height = 240;
+                        fr.views = &v3; fr.view_count = 1;
+                        fr.materials = &mat; fr.material_count = 1;
+                        fr.draws = &dr; fr.draw_count = 1;
+                        fr.render_mode = 2;   // wireframe
+                        fr.out = cv.px.data(); fr.out_size = (uint32_t)cv.px.size();
+                        cv.clear();
+                        CHECK(api->render_frame3d(self, &fr) == 0);
+                        int left_red = 0, right_red = 0;
+                        for (int y = 0; y < 240; ++y) {
+                            for (int x = 0; x < 320; ++x) {
+                                if (cv.at(x, y, 0) > 150 && cv.at(x, y, 1) < 100) {
+                                    if (x < 160) ++left_red; else ++right_red;
+                                }
+                            }
+                        }
+                        CHECK(left_red == 0);
+                        CHECK(right_red > 0);
+                    }
+                    api->destroy_mesh(self, rmesh);
+                }
+            }
+        }
+
         // GPU 资源按类拆分（docs/29 §10.4）：texture + buffer 必须等于旧 resource_bytes 总量。
         const bool has_res2 = api->header.struct_size >=
             offsetof(mq_renderer_v4, resource_bytes2) + sizeof(api->resource_bytes2);

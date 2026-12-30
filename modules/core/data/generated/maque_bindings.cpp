@@ -1343,6 +1343,11 @@ int b_host_mesh_upload(void* user, int na, const double* a, int nb, const void**
   *ret = host::mesh_upload(user, mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0}, mq_script_bytes_view{(1 < nb && b) ? b[1] : nullptr, (1 < nb && z) ? z[1] : 0});
   return ret->size != 0 && !ret->data ? 1 : 0;
 }  /* kinds=bb */
+int b_host_mesh_upload_batch(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {
+  if (!ret) return 1;
+  *ret = host::mesh_upload_batch(user, mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0}, mq_script_bytes_view{(1 < nb && b) ? b[1] : nullptr, (1 < nb && z) ? z[1] : 0}, mq_script_bytes_view{(2 < nb && b) ? b[2] : nullptr, (2 < nb && z) ? z[2] : 0});
+  return ret->size != 0 && !ret->data ? 1 : 0;
+}  /* kinds=bbb */
 int b_host_weather_set_preset(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::weather_set_preset(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
@@ -1866,6 +1871,7 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_bytes(vm, "particles3d_upload", "nb", b_host_particles3d_upload, ctx);
   mq_script_register_num(vm, "particles3d_count", b_host_particles3d_count, ctx);
   mq_script_register_bytes(vm, "mesh_upload", "bb", b_host_mesh_upload, ctx);
+  mq_script_register_bytes(vm, "mesh_upload_batch", "bbb", b_host_mesh_upload_batch, ctx);
   mq_script_register_num(vm, "weather_set_preset", b_host_weather_set_preset, ctx);
   mq_script_register_num(vm, "weather_set_time", b_host_weather_set_time, ctx);
   mq_script_register_num(vm, "weather_get_time", b_host_weather_get_time, ctx);

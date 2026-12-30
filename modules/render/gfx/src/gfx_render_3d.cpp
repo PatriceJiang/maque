@@ -16,6 +16,44 @@ static float mat3_det(const float m[16]) {
            m[4] * (m[1] * m[10] - m[2] * m[9]) +
            m[8] * (m[1] * m[6] - m[2] * m[5]);
 }
+/* ---- submesh 分段绘制范围（renderer.yaml mq_renderer_submesh / draw3d.submesh_*）----
+ * 旧调用方零初始化 draw3d.submesh_first/submesh_count → submesh_count==0 → 整网格单范围
+ * [0, index_count)，与旧代码的一次 DrawIndexed 完全等价（submesh_first 忽略）。
+ * submesh_count>0 → 只画 mesh_gpu.submeshes[submesh_first .. +submesh_count) 的每个范围。
+ * 一个 draw 仍只带一个材质；不同 submesh 不同材质由调用方拆成多条 draw（通常每条 count=1）。
+ * 任何不可用选择（负 first / 越界 / 网格无 submesh 表 / 非完整三角形）→ 返回 false，调用方跳过，
+ * 绝不生成越界 DrawIndexed。 */
+struct IndexRange {
+    uint32_t first;
+    uint32_t count;
+};
+struct IndexRangeList {
+    IndexRange items[kMaxSubmeshes];
+    uint32_t count = 0;
+};
+static bool resolve_draw_index_ranges(const MeshGpu* m, int32_t submesh_first, int32_t submesh_count,
+                                      IndexRangeList* out) {
+    out->count = 0;
+    if (!m || !m->ibo || m->index_count == 0) return false;
+    if (submesh_count <= 0) {
+        /* 旧语义：整网格（submesh_first 忽略）。 */
+        out->items[0] = IndexRange{ 0u, m->index_count };
+        out->count = 1;
+        return true;
+    }
+    if (submesh_first < 0) return false;
+    const uint64_t begin = (uint64_t)(uint32_t)submesh_first;
+    const uint64_t n = (uint64_t)(uint32_t)submesh_count;
+    if (n > kMaxSubmeshes || begin + n > (uint64_t)m->submeshes.size()) return false;
+    for (uint64_t i = begin; i < begin + n; ++i) {
+        const mq_renderer_submesh& s = m->submeshes[(size_t)i];
+        /* create_mesh 已校验；这里再守一次，保证传给 DrawIndexed 的 first/count 永不越界。 */
+        if (s.index_count == 0 || (s.first_index % 3u) != 0 || (s.index_count % 3u) != 0) return false;
+        if ((uint64_t)s.first_index + s.index_count > m->index_count) return false;
+        out->items[out->count++] = IndexRange{ s.first_index, s.index_count };
+    }
+    return out->count > 0;
+}
 /* 材质 uniform 打包（plans/19/24/28）：96 floats / 384B，与 pbr shader 的 Draw 结构逐项对应
  * （第 22 轮追加 trans vec4 = diffuse transmission factor/color；plans/28 追加 morph0/1/2 三个 vec4）。
  * 阴影 pass 与主 pass 共用同一函数，避免两处字段漂移。 */
@@ -1110,9 +1148,12 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
         if (shadow_ready && vi == 0) {
             GfxProfScope prof_shadow(PROF_3D_SHADOW);
             std::vector<uint8_t> shadow_slot_ready(f->draw_count, 0);
+            /* 换了 shadow mesh 且低模没有兼容 submesh 表时，整张低模每级联只投一次（避免每个材质重复画）。 */
+            std::vector<uint8_t> shadow_whole_drawn(dv->meshes.size(), 0);
             const bool shadow_cull = dv->cfg.cull && dv->cfg.cull_shadow && csm_plan.count > 1;
             for (int ci = 0; ci < csm_plan.count; ++ci) {
                 if (!dv->shadowLayerView[ci]) continue;
+                std::fill(shadow_whole_drawn.begin(), shadow_whole_drawn.end(), 0);
                 if (!dv->shadowCascadeCamBuf[ci]) {
                     WGPUBufferDescriptor sbd = WGPU_BUFFER_DESCRIPTOR_INIT;
                     sbd.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
@@ -1166,6 +1207,25 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                     if (smesh_id < 0 || smesh_id >= (int)dv->meshes.size()) continue;
                     MeshGpu* m = dv->meshes[(size_t)smesh_id];
                     if (!m || !m->vbo || !m->ibo || m->index_count == 0) continue;
+                    /* submesh 范围选择（阴影 pass）：
+                     * - 未换 shadow mesh，或 d.submesh_count==0：与主 pass 同一规则（整网格 / 选中 submesh 范围）；
+                     * - 换了降级 LOD 网格且带 submesh 选择：优先用 shadow mesh 自己的 submesh 表解析同样的
+                     *   submesh_first/count → 画低模对应范围；低模没有兼容表（通常如此）→ 整张低模只在本级联
+                     *   首次遇到该 shadow mesh 时画一次，后续同网格的其它材质 draw 跳过（不重复投射、不越界）；
+                     * - 范围非法 → 跳过（绝不生成越界 DrawIndexed）。 */
+                    IndexRangeList shadow_ranges;
+                    if (smesh_id == d.mesh || d.submesh_count <= 0) {
+                        if (!resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &shadow_ranges)) continue;
+                    } else if (resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &shadow_ranges)) {
+                        /* 低模自带兼容 submesh 表：已按相同 submesh 选择解析到 shadow mesh 的范围。 */
+                    } else {
+                        if ((size_t)smesh_id < shadow_whole_drawn.size() &&
+                            shadow_whole_drawn[(size_t)smesh_id]) continue;
+                        if ((size_t)smesh_id < shadow_whole_drawn.size())
+                            shadow_whole_drawn[(size_t)smesh_id] = 1;
+                        shadow_ranges.items[0] = IndexRange{ 0u, m->index_count };
+                        shadow_ranges.count = 1;
+                    }
                     /* 每级联视锥与微尺寸投影体剔除 */
                     if (shadow_cull && d.skin < 0 && m->morph_targets == 0) {
                         if (!draw_has_bounds[di]) {
@@ -1201,9 +1261,12 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                     if (slot.bg) {
                         wgpuRenderPassEncoderSetBindGroup(spass, 1, slot.bg, 0, nullptr);
                         wgpuRenderPassEncoderSetVertexBuffer(spass, 0, m->vbo, 0, WGPU_WHOLE_SIZE);
-                        wgpuRenderPassEncoderSetIndexBuffer(spass, m->ibo, WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
-                        wgpuRenderPassEncoderDrawIndexed(spass, m->index_count, 1, 0, 0, 0);
-                        ++vstats.shadow_draws;
+                        for (uint32_t ri = 0; ri < shadow_ranges.count; ++ri) {
+                            const IndexRange& r = shadow_ranges.items[ri];
+                            wgpuRenderPassEncoderSetIndexBuffer(spass, m->ibo, WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
+                            wgpuRenderPassEncoderDrawIndexed(spass, r.count, 1, r.first, 0, 0);
+                            ++vstats.shadow_draws;
+                        }
                     }
                 }
                 /* 级联 0：近景 LOD0 草叶向 CSM 投射真实草叶阴影 */
@@ -1256,6 +1319,8 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             if (d.mesh < 0 || d.mesh >= (int)dv->meshes.size()) return;
             MeshGpu* m = dv->meshes[(size_t)d.mesh];
             if (!m || !m->vbo || !m->ibo || m->index_count == 0) return;
+            IndexRangeList ranges;
+            if (!resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &ranges)) return;
             const bool use_wire = render_mode == 2;
             if (use_wire && (!m->wire_ibo || m->wire_index_count == 0)) return;
             const mq_renderer_pbr_material* mat =
@@ -1299,8 +1364,11 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                     wgpuRenderPassEncoderSetPipeline(p, back_pipe);
                     wgpuRenderPassEncoderSetBindGroup(p, 1, drawBg, 0, nullptr);
                     wgpuRenderPassEncoderSetVertexBuffer(p, 0, m->vbo, 0, WGPU_WHOLE_SIZE);
-                    wgpuRenderPassEncoderSetIndexBuffer(p, m->ibo, WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
-                    wgpuRenderPassEncoderDrawIndexed(p, m->index_count, 1, 0, 0, 0);
+                    for (uint32_t ri = 0; ri < ranges.count; ++ri) {
+                        const IndexRange& r = ranges.items[ri];
+                        wgpuRenderPassEncoderSetIndexBuffer(p, m->ibo, WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
+                        wgpuRenderPassEncoderDrawIndexed(p, r.count, 1, r.first, 0, 0);
+                    }
                 }
                 WGPURenderPipeline front_pipe =
                     get_material_pipeline(dv, model, is_blend, 0, mirrored, layout, msaa > 1);
@@ -1310,9 +1378,26 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             wgpuRenderPassEncoderSetPipeline(p, pipe);
             wgpuRenderPassEncoderSetBindGroup(p, 1, drawBg, 0, nullptr);
             wgpuRenderPassEncoderSetVertexBuffer(p, 0, m->vbo, 0, WGPU_WHOLE_SIZE);
-            wgpuRenderPassEncoderSetIndexBuffer(p, use_wire ? m->wire_ibo : m->ibo,
-                                                WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
-            wgpuRenderPassEncoderDrawIndexed(p, use_wire ? m->wire_index_count : m->index_count, 1, 0, 0, 0);
+            for (uint32_t ri = 0; ri < ranges.count; ++ri) {
+                const IndexRange& r = ranges.items[ri];
+                uint32_t first = r.first;
+                uint32_t count = r.count;
+                if (use_wire) {
+                    if (d.submesh_count <= 0) {
+                        /* 旧调用逐字节等价：整网格直接用 wire_index_count（容忍历史非 3 倍 index_count）。 */
+                        first = 0;
+                        count = m->wire_index_count;
+                    } else {
+                        /* wire_ibo 按原三角形序每 3 索引展开成 6 条边 → first*2 / count*2（子网格范围均为 3 的倍数）。 */
+                        first *= 2u;
+                        count *= 2u;
+                        if ((uint64_t)first + count > m->wire_index_count) continue;   /* 防御：绝不越界 */
+                    }
+                }
+                wgpuRenderPassEncoderSetIndexBuffer(p, use_wire ? m->wire_ibo : m->ibo,
+                                                    WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
+                wgpuRenderPassEncoderDrawIndexed(p, count, 1, first, 0, 0);
+            }
         };
         auto draw_view_clear = [&](WGPURenderPassEncoder p) {
             if (v.clear_mode > 1) return;

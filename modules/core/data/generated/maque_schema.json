@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_by": "parser.js",
   "type_count": 274,
-  "api_count": 456,
+  "api_count": 457,
   "control_count": 66,
   "callback_count": 12,
   "module_count": 29,
@@ -26999,6 +26999,30 @@
       "returns": "bytes",
       "ctx": true,
       "doc": "上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 \"runtime://<句柄>\" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放）",
+      "manual": null
+    },
+    {
+      "name": "host.mesh_upload_batch",
+      "namespace": "host",
+      "fn": "mesh_upload_batch",
+      "global": true,
+      "args": [
+        {
+          "name": "vertices",
+          "type": "bytes"
+        },
+        {
+          "name": "indices",
+          "type": "bytes"
+        },
+        {
+          "name": "spec",
+          "type": "bytes"
+        }
+      ],
+      "returns": "bytes",
+      "ctx": true,
+      "doc": "批量上传多个网格与多个 PBR 材质（spec JSON：materials + meshes + submeshes）；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；支持每 submesh 不同材质（旧渲染器不支持时拒绝）",
       "manual": null
     },
     {

@@ -288,6 +288,9 @@ int32_t null_last_3d_stats(void* self, mq_renderer_cull_stats* out) {
     return 0;
 }
 
+/* 多材质 submesh 能力探测：null 后端不消费索引缓冲，与 gfx 一致声明支持。 */
+int32_t null_supports_submesh_materials(void*) { return 1; }
+
 const mq_renderer_v4 kApi = {
     { static_cast<uint32_t>(sizeof(mq_renderer_v4)), MQ_RENDERER_API_VERSION },
     null_create,
@@ -322,6 +325,8 @@ const mq_renderer_v4 kApi = {
     null_create_shader_graph_target,
     null_last_2d_batches,
     null_last_3d_stats,
+    /* ---- 多材质 submesh 分段绘制能力探测（追加；表尾）---- */
+    null_supports_submesh_materials,
 };
 
 } // namespace
