@@ -228,6 +228,7 @@ jobs:
           }
           Write-Host "clang-cl: $clang"
           Write-Host "ninja   : $ninja"
+          Write-Host "cmake   : $((cmake --version | Select-Object -First 1))"
           powershell -NoProfile -ExecutionPolicy Bypass -File tools\win\fetch-deps.ps1 -ClangCl $clang -Ninja $ninja -SkipSelfCheck
           # fetch-deps.ps1 exits non-zero when a library fails; the next step still asserts
           # the resulting dist (and prints every log) so a partial build cannot slip through.

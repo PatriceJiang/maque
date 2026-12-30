@@ -233,6 +233,16 @@ function Apply-Patches($lib, $src) {
 }
 
 # ---------------------------------------------------------------- 构建 / 安装
+function Show-LogTail([string]$path, [int]$tail = 50) {
+    if (-not (Test-Path $path)) { return }
+    # 只打印非空行：Tee-Object/Out-File 的编码差异会插入大量空行，把真正的报错挤出尾部。
+    $lines = @(Get-Content $path -ErrorAction SilentlyContinue | Where-Object { $_.Trim() -ne '' })
+    if ($lines.Count -eq 0) { return }
+    $n = [Math]::Min($tail, $lines.Count)
+    Write-Host "   | --- 日志尾部（最后 $n 行非空内容，完整日志：$path）---"
+    $lines | Select-Object -Last $n | ForEach-Object { Write-Host "   | $_" }
+}
+
 function Invoke-Build($lib) {
     $src   = Join-Path $SrcRoot $lib.Dir
     if ($lib.Sub) { $src = Join-Path $src $lib.Sub }
@@ -262,14 +272,14 @@ function Invoke-Build($lib) {
         # 注意：这里的日志必须走 Write-Host。若直接输出到成功流，Invoke-Build 的返回值会变成
         # 「状态字符串 + 日志行」的数组，调用方 $results[...] 变为 System.Object[]，
         # 末尾的 fail(*) 检测就识别不到失败（CI 上曾因此跳过失败、直到下一步才发现缺 harfbuzz.lib）。
-        Get-Content $log -Tail 25 | ForEach-Object { Write-Host "   | $_" }
+        Show-LogTail $log
         return "fail(configure rc=$LASTEXITCODE)"
     }
     "=== build $($lib.Name) ===" | Add-Content -Path $log
     & cmake --build $bdir --parallel *>&1 | Tee-Object -FilePath $log -Append | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  FAIL build rc=$LASTEXITCODE  (log: $log)"
-        Get-Content $log -Tail 25 | ForEach-Object { Write-Host "   | $_" }
+        Show-LogTail $log
         return "fail(build rc=$LASTEXITCODE)"
     }
     "=== install $($lib.Name) ===" | Add-Content -Path $log
