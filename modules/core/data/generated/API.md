@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **457** 个 · 控制面方法 **66** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
+统计：脚本 API **459** 个 · 控制面方法 **66** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -467,7 +467,8 @@
 | `particles3d_upload` | id: float, data: bytes | bytes | ctx · 上传粒子数据（返回空 bytes；用 particles3d_count 查数量） |
 | `particles3d_count` | id: float | float | ctx · 当前粒子数（-1=无 ParticleField3D） |
 | `mesh_upload` | vertices: bytes, indices: bytes | bytes | ctx · 上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 "runtime://<句柄>" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放） |
-| `mesh_upload_batch` | vertices: bytes, indices: bytes, spec: bytes | bytes | ctx · 批量上传多个网格与多个 PBR 材质（spec JSON：materials + meshes + submeshes）；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；支持每 submesh 不同材质（旧渲染器不支持时拒绝） |
+| `mesh_upload_batch` | vertices: bytes, indices: bytes, spec: bytes, morphs: bytes | bytes | ctx · 批量上传多个网格/材质（spec JSON：vertex_layout + materials + meshes + submeshes + morph）；支持静态/蒙皮布局、GPU morph 增量、LOD 水平；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；morphs 可省略（旧 3 参调用兼容） |
+| `mesh_morph_set` | entity: float, weights: bytes | bytes | ctx · 设置实体上批量上传网格的 morph 权重（1..8 个小端 f32；空 bytes 清除覆盖回默认）；返回 4 字节小端 int32（1=成功，0=实体不存在/无上传 morph/参数非法） |
 | `weather_set_preset` | preset: float, transition: float | float | ctx · 切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数） |
 | `weather_set_time` | hour: float | float | ctx · 设置昼夜时刻（0..24 小时） |
 | `weather_get_time` | — | float | ctx · 获取当前昼夜时刻（0..24 小时） |
@@ -483,6 +484,7 @@
 | `render3d_stat` | kind: string | float | ctx · 查询上一帧 3D 剔除/CSM/Hi-Z/草地统计（total/rendered/layer/distance/frustum/small/occlusion/shadow_draws/shadow_culled/csm_cascades/hiz/grass_chunks_total/grass_chunks_vis/grass_blades/occluders） |
 | `lod_get_active` | id: float | float | ctx · 查询节点 render.LodGroup 当前激活的 LOD 级（-1=被距离/尺寸剔除或无组件） |
 | `lod_set_force` | id: float, level: float | float | ctx · 强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动） |
+| `lod_set_mesh_path` | id: float, level: float, mesh_path: string | float | ctx · 设置节点 render.LodGroup.levels[level].mesh_path（空串=回退该 level 的 geometry 图元；"runtime://<句柄>" 可动态绑定批量上传网格）；成功 1，无组件/level 越界 0 |
 
 ### model · `runtime/model.yaml`
 

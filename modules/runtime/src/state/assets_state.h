@@ -32,14 +32,31 @@ struct MeshBounds {
     float max[3] = { 0.0F, 0.0F, 0.0F };
 };
 
-/* 运行时上传网格（host.mesh_upload）：JS 句柄 → GPU 网格 + 本地 AABB + 统计。
+/* 批量上传网格（host.mesh_upload_batch，docs/41）的一个子网格范围：
+ * first_index/index_count 相对本网格索引切片；material 是本 UploadedMesh::materials 下标，
+ * -1 = 回退节点的 asset.PbrMaterial。 */
+struct UploadedSubmesh {
+    uint32_t first_index = 0;
+    uint32_t index_count = 0;
+    int32_t material = -1;
+};
+
+/* 运行时上传网格（host.mesh_upload / mesh_upload_batch）：JS 句柄 → GPU 网格 + 本地 AABB + 统计。
  * 句柄单调递增（next_uploaded_mesh），随 clear_asset_caches 一起销毁/清空，
- * 因此场景重载后旧 "runtime://<handle>" 不会被新上传的网格别名。 */
+ * 因此场景重载后旧 "runtime://<handle>" 不会被新上传的网格别名。
+ * 批量上传的每个 mesh 各占 1 个句柄，并携带子网格表 + 本网格本地材质表（只含被引用的批次材质，
+ * 已 remap 下标；材质里的纹理 id 由 tex_cache 统一持有/销毁）；旧单网格上传保持 submeshes/materials 为空。 */
 struct UploadedMesh {
     int32_t mesh = -1;              /* gfx create_mesh 返回的网格句柄 */
+    int32_t handle = -1;            /* JS 运行时句柄（"runtime://<handle>" 的 handle） */
+    int32_t vertex_layout = 0;      /* 0..3（docs/41：48/56/72/80B 布局） */
+    uint32_t vertex_stride = 48;    /* 由 vertex_layout 推导 */
+    uint32_t max_joint = 0;         /* 布局 2/3：本网格 joints u16 的最大值（用于蒙皮校验/调色板） */
     MeshBounds bounds;
     MeshStats stats;
-    uint64_t bytes = 0;             /* 顶点 + 索引原始字节（每场景总量上限用） */
+    uint64_t bytes = 0;             /* 顶点 + 索引 + morph 原始字节（每场景总量上限用） */
+    std::vector<UploadedSubmesh> submeshes;              /* 空 = 旧单网格路径（整网格节点材质） */
+    std::vector<mq_renderer_pbr_material> materials;     /* 本网格本地材质（submesh.material 下标指向这里） */
 };
 
 /* 运行时 glTF/GLB 直接加载产物（plans/23/24）：装配期解析一次并上传，模拟帧内只读缓存。 */

@@ -138,6 +138,7 @@ void Engine::clear_asset_caches() {
     mesh_layout.clear();
     anim_pose.clear();
     morph_weight_override.clear();
+    uploaded_morph_weights.clear();   /* 批量上传 morph 的实体级权重覆盖随场景失效 */
     entity_morph_mesh.clear();
     entity_by_name.clear();
     skin_palettes.clear();

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_by": "parser.js",
   "type_count": 274,
-  "api_count": 457,
+  "api_count": 459,
   "control_count": 66,
   "callback_count": 12,
   "module_count": 29,
@@ -27018,11 +27018,35 @@
         {
           "name": "spec",
           "type": "bytes"
+        },
+        {
+          "name": "morphs",
+          "type": "bytes"
         }
       ],
       "returns": "bytes",
       "ctx": true,
-      "doc": "批量上传多个网格与多个 PBR 材质（spec JSON：materials + meshes + submeshes）；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；支持每 submesh 不同材质（旧渲染器不支持时拒绝）",
+      "doc": "批量上传多个网格/材质（spec JSON：vertex_layout + materials + meshes + submeshes + morph）；支持静态/蒙皮布局、GPU morph 增量、LOD 水平；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；morphs 可省略（旧 3 参调用兼容）",
+      "manual": null
+    },
+    {
+      "name": "host.mesh_morph_set",
+      "namespace": "host",
+      "fn": "mesh_morph_set",
+      "global": true,
+      "args": [
+        {
+          "name": "entity",
+          "type": "float"
+        },
+        {
+          "name": "weights",
+          "type": "bytes"
+        }
+      ],
+      "returns": "bytes",
+      "ctx": true,
+      "doc": "设置实体上批量上传网格的 morph 权重（1..8 个小端 f32；空 bytes 清除覆盖回默认）；返回 4 字节小端 int32（1=成功，0=实体不存在/无上传 morph/参数非法）",
       "manual": null
     },
     {
@@ -27286,6 +27310,30 @@
       "returns": "float",
       "ctx": true,
       "doc": "强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动）",
+      "manual": null
+    },
+    {
+      "name": "host.lod_set_mesh_path",
+      "namespace": "host",
+      "fn": "lod_set_mesh_path",
+      "global": true,
+      "args": [
+        {
+          "name": "id",
+          "type": "float"
+        },
+        {
+          "name": "level",
+          "type": "float"
+        },
+        {
+          "name": "mesh_path",
+          "type": "string"
+        }
+      ],
+      "returns": "float",
+      "ctx": true,
+      "doc": "设置节点 render.LodGroup.levels[level].mesh_path（空串=回退该 level 的 geometry 图元；\"runtime://<句柄>\" 可动态绑定批量上传网格）；成功 1，无组件/level 越界 0",
       "manual": null
     },
     {

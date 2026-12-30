@@ -223,7 +223,7 @@ Result<std::string> gen_bindings_source(const std::vector<NamespaceDef>& namespa
             std::string bkinds;
             for (const auto& a : fn.args) {
                 if (a.type == "bytes") {
-                    bkinds.push_back('b');
+                    bkinds.push_back(a.optional ? 'B' : 'b');
                     int idx = bi++;
                     parts.push_back("mq_script_bytes_view{(" + std::to_string(idx) +
                                     " < nb && b) ? b[" + std::to_string(idx) + "] : nullptr, (" +
@@ -410,7 +410,8 @@ Result<std::string> gen_bindings_source(const std::vector<NamespaceDef>& namespa
         bool has_kinds = false;
         if (bf.bytes_binding) {
             has_kinds = true;
-            for (const auto& a : fn.args) kinds.push_back(a.type == "bytes" ? 'b' : 'n');
+            for (const auto& a : fn.args)
+                kinds.push_back(a.type == "bytes" ? (a.optional ? 'B' : 'b') : 'n');
         } else if (bf.comp_binding || bf.multi_binding || bf.value_binding) {
             has_kinds = true;
             kinds = api_kinds(fn);

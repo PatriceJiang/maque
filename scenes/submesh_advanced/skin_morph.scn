@@ -1,0 +1,64 @@
+{
+  "title": "submesh_advanced_skin_morph",
+  "script": "skin_morph.js",
+  "width": 960,
+  "height": 540,
+  "views": 1,
+  "env_color": { "r": 0.02, "g": 0.022, "b": 0.03, "a": 1.0 },
+  "env_intensity": 0.25,
+  "env_sky_color": { "r": 0.05, "g": 0.055, "b": 0.07, "a": 1.0 },
+  "env_ground_color": { "r": 0.01, "g": 0.01, "b": 0.012, "a": 1.0 },
+  "env_highlight": 0.4,
+  "entities": [
+    {
+      "name": "camera",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 0.0, "z": 8.0 } } },
+        { "type": "render.Camera3D", "fov_y": 42.0, "near": 0.1, "far": 100.0,
+          "clear_mode": 1,
+          "clear_color": { "r": 0.004, "g": 0.005, "b": 0.008, "a": 1.0 },
+          "orbit_controls": false }
+      ]
+    },
+    {
+      "name": "joint_root",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": -1.0, "y": 0.5, "z": 0.0 } } }
+      ]
+    },
+    {
+      "name": "joint_b",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 1.2, "y": 2.0, "z": 0.0 } } }
+      ]
+    },
+    {
+      "name": "adv_skin_mesh",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 3.0, "y": -2.5, "z": 0.0 } } },
+        { "type": "render.MeshRenderer",
+          "skin_path": "assets/adv_skin.skel.json" },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.85, "g": 0.45, "b": 0.05, "a": 1.0 },
+          "metallic": 0.0, "roughness": 0.5,
+          "shading_model": 2, "alpha_mode": 0, "side": 2 }
+      ]
+    },
+    {
+      "name": "adv_morph_mesh",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 0.0, "z": 0.0 } } },
+        { "type": "render.MeshRenderer" },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.0, "g": 1.0, "b": 1.0, "a": 1.0 },
+          "metallic": 0.0, "roughness": 0.5,
+          "shading_model": 2, "alpha_mode": 0, "side": 2 }
+      ]
+    }
+  ]
+}

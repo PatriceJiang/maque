@@ -54,6 +54,21 @@ static int host_bytes(void* user, int nnum, const double* nums, int nbytes,
     ret->release_user = user;
     return 0;
 }
+/* kinds="nbB"：1 个数字 + 必填 bytes + 可选尾部 bytes。输出 [首字节+数字, 可选字节长度或 0xEE]。 */
+static int host_bytes_opt(void* user, int nnum, const double* nums, int nbytes,
+                          const void** bytes, const size_t* sizes, mq_script_bytes_result* ret) {
+    if (!user || !ret || nnum != 1 || nbytes != 2) return 1;
+    auto* out = static_cast<uint8_t*>(std::malloc(2));
+    if (!out) return 1;
+    const auto* in = static_cast<const uint8_t*>(bytes[0]);
+    out[0] = (uint8_t)((sizes[0] > 0 ? in[0] : 0) + (int)nums[0]);
+    out[1] = bytes[1] ? (uint8_t)sizes[1] : (uint8_t)0xEE;
+    ret->data = out;
+    ret->size = 2;
+    ret->release = host_bytes_release;
+    ret->release_user = user;
+    return 0;
+}
 
 int main() {
     // ---- 1) 后端选择：语言 id 与扩展名 ----
@@ -82,6 +97,8 @@ int main() {
     CHECK(mq_script_register_num(lua, "hud.score", host_add, nullptr) == 0);   // 命名空间
     ByteState byte_state;
     CHECK(mq_script_register_bytes(lua, "host_bytes", "bn", host_bytes, &byte_state) == 0);
+    ByteState opt_state;
+    CHECK(mq_script_register_bytes(lua, "host_opt", "nbB", host_bytes_opt, &opt_state) == 0);
 
     const char* src = R"(
         frames = 0
@@ -105,6 +122,26 @@ int main() {
             return #r == 4 and string.byte(r, 1) == 1 and string.byte(r, 2) == 128
                 and string.byte(r, 3) == 129 and string.byte(r, 4) == 0 and 1 or 0
         end
+        function opt_omit()
+            local r = host_opt(1, string.char(10))
+            return (#r == 2 and string.byte(r, 1) == 11 and string.byte(r, 2) == 238) and 1 or 0
+        end
+        function opt_given()
+            local r = host_opt(1, string.char(10), string.char(1, 2, 3))
+            return (#r == 2 and string.byte(r, 1) == 11 and string.byte(r, 2) == 3) and 1 or 0
+        end
+        function opt_empty()
+            local r = host_opt(1, string.char(10), "")
+            return (#r == 2 and string.byte(r, 1) == 11) and 1 or 0
+        end
+        function opt_missing_required()
+            local r, err = host_opt(1)
+            return (r == nil and err == "not enough arguments") and 1 or 0
+        end
+        function opt_missing_number()
+            local r, err = host_opt()
+            return (r == nil and err == "not enough arguments") and 1 or 0
+        end
     )";
     CHECK(mq_script_eval(lua, src, "test.lua") == 0);
     CHECK(mq_script_has(lua, "on_start") == 1);
@@ -120,6 +157,12 @@ int main() {
     CHECK(ret == 14.0);                                   // 10 + #"abcd"
     CHECK(mq_script_call0(lua, "bytes_binary", &ret) == 0 && ret == 1.0);
     CHECK(byte_state.releases == 1);
+    CHECK(mq_script_call0(lua, "opt_omit", &ret) == 0 && ret == 1.0);
+    CHECK(mq_script_call0(lua, "opt_given", &ret) == 0 && ret == 1.0);
+    CHECK(mq_script_call0(lua, "opt_empty", &ret) == 0 && ret == 1.0);
+    CHECK(mq_script_call0(lua, "opt_missing_required", &ret) == 0 && ret == 1.0);
+    CHECK(mq_script_call0(lua, "opt_missing_number", &ret) == 0 && ret == 1.0);
+    CHECK(opt_state.releases == 3);
     // 命名空间函数真的被调用（返回值未用，但不应报错）
     CHECK(mq_script_call1(lua, "missing", 1.0, &ret) == 1);   // 不存在 → 1
 

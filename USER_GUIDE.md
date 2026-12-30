@@ -86,7 +86,7 @@ maque 的能力不是“同一成熟度”的。**稳定**在本指南里的定�
 | 脚本 | JS（quickjs）与 Lua 5.4；同一套 API 与回调 | `scenes/ball.js`、`scenes/lua/ball.lua` |
 | 脚本类型面 | 生成 `maque.d.ts`；`node_get_component` / `node_add_component` 返回类型化组件句柄；`scn.schema.json` | `modules/core/data/generated/`、`scenes/nature/meadow.js` |
 | 2D | Sprite、Layer/z 排序、Sprite 合批、字体、UI 控件、ListView、Mask、九宫格 | `scenes/ui*.scn`、`scenes/ui_list/`、`scenes/ui_patch/` |
-| 3D | Camera3D、MeshRenderer、PBR 材质（10 种 shading model）、多材质 submesh、程序化图元、运行期批量网格/材质上传、多光源、CSM 阴影、IBL / HDRI、glTF 直读、雾/色调映射、3D 粒子、LOD、多维剔除、动态天气、GPU 草地 | `scenes/pbr/`、`scenes/nature/`、`scenes/khronos/`、`scenes/submesh_materials/` |
+| 3D | Camera3D、MeshRenderer、PBR 材质（10 种 shading model）、多材质 submesh、程序化图元、运行期批量网格/材质/蒙皮/morph 上传、LOD 低模、多光源、CSM 阴影、IBL / HDRI、glTF 直读、雾/色调映射、3D 粒子、LOD、多维剔除、动态天气、GPU 草地 | `scenes/pbr/`、`scenes/nature/`、`scenes/khronos/`、`scenes/submesh_materials/`、`scenes/submesh_advanced/` |
 | 运行时模型 | MQM `.mqm` DSL（Sculta 风格：图元/变换/材质/分组枢轴/阵列/inst + CSG/bevel/shell/extrude/放样/扫掠/旋转/齿轮/镜像对齐）→ 实体子树；`model.load/compile/instantiate/release` + 查询；`(group, material)` 网格桶 | `scenes/runtime_model/`（含 `geometry_showcase`）、`docs/40`、`ctest -R 'model_dsl|model_geometry|runtime_model_(geometry_)?e2e'` |
 | RenderTexture | 相机离屏纹理、同帧采样、脚本截图、逐目标 MSAA | `scenes/render_texture/` |
 | 2D 物理 | 默认自研确定性求解器（球/盒、静态/运动学/动态、接触、raycast）；Rapier 2D 可选扩展（旋转/力/关节/Area/CharacterBody/传感器/过滤） | `scenes/physics2d/`、`scenes/ball.scn` |
@@ -1532,7 +1532,7 @@ node_set_string(entity_find('prop'),   'render.MeshRenderer', 'mesh_path', 'runt
 
 - **返回**：成功为 `4 × mesh_count` 字节小端 int32 句柄数组（与 `spec.meshes` 同序）；失败为单个
   `-1`，且不留下 GPU 网格、不推进句柄/预算。每个网格切片沿用旧 `mesh_upload` 的校验与
-  2M 顶点 / 6M 索引 / 1024 句柄 / 512 MiB 每场景限额。
+  2M 顶点 / 6M 索引 / 1024 句柄 / 512 MiB 每场景限额（morph 字节也计入预算）。
 - **submesh 范围**：`first_index/index_count` 相对本网格索引切片，必须按顺序连续覆盖全部索引
   （均为 3 的倍数）；`material` 是 `materials[]` 下标或 `-1`（节点回退）。不同 submesh 不同材质时，
   运行时会按 submesh 拆成多条 draw，gfx 只绘制对应索引范围；wireframe、透明两遍、阴影同样按范围。
@@ -1541,13 +1541,29 @@ node_set_string(entity_find('prop'),   'render.MeshRenderer', 'mesh_path', 'runt
   `shading_model`（`standard`/`physical`/`basic`/...）、`clearcoat`、`transmission`、`ior`、
   `uv_scale`/`uv_offset`、`flat_shading` 以及 base/MR/normal/AO/emissive 五张标准贴图；
   贴图路径按场景 VFS 解析，缺图告警后继续。完整字段表、限制与 ABI 说明见 `docs/41`。
+- **蒙皮 / morph / LOD 低模**（完整说明见 `docs/41 §3.3`）：
+  - `spec.vertex_layout`: `0`=48B（旧默认）、`1`=56B、`2`=72B 蒙皮（+joints u16×4/weights f32×4）、
+    `3`=80B 蒙皮+布局1；全批统一。蒙皮节点在 `.scn` 里配 `render.MeshRenderer.skin_path`
+    指向 `.skel.json`，关节实体与 `joint_names` 同名（静态存在）。`MAQUE_SKIN=0` 可看绑定姿态。
+  - morph：`mesh_upload_batch(..., spec, morphs?)` 第 4 参（可省略，旧 3 参调用有效）传增量缓冲
+    （32B/目标/顶点，target 主序 `[pos3,pad,nrm3,pad]`），`mesh.morph` 配
+    `{byte_first,target_count(1..8),default_weights}`；
+    脚本用 `mesh_morph_set(entity, new Uint8Array(new Float32Array([w0,...]).buffer))` 设权重
+    （返回 4B int32 1/0；空 bytes 清除覆盖回默认）；`MAQUE_MORPH=0` 基础网格。
+  - LOD：`render.LodGroup.levels[].mesh_path` 支持 `"runtime://<句柄>"`；推荐上传后用
+    `lod_set_mesh_path(entity, level, "runtime://"+h)` 动态绑定（静态写死句柄仅在单进程首次上传且不重载时可靠；
+    缺失的 runtime level 告警并跳过，不回退 cube）。`shadow_lod_bias` 指定阴影低模；主/次 LOD 各自按
+    submesh 材质、蒙皮、morph 提交；主网格与阴影低模蒙皮状态不一致时回退主网格投阴影。
 - **注意**：批量上传材质是只读的（要逐实例改材质请用 `material:-1` 回退节点 `asset.PbrMaterial`）；
   批量材质默认单面（`side=front`，与节点 `asset.PbrMaterial` 默认 Double 不同），开放面片请写
   `double_sided: true` 或 `side: "double"`；`transmission>0.001` 会自动按 glTF 近似转成 blend 并压低
-  opacity。仅支持 48B 静态网格，不支持蒙皮/morph/LOD 低模；`.mesh.json`/glTF 的多材质仍走各自原路径；
-  MQM `.mqm` 仍按 `(group, material)` 分桶，不自动合并为一个多 submesh 网格。
-- **样例/验证**：`scenes/submesh_materials/`、`tests/submesh_materials_e2e.sh`；
-  `ctest -R '^(mesh_upload|gfx|submesh_materials_e2e|procedural_mesh_e2e)$'`。
+  opacity。morph target 上限 8、每顶点最多 4 关节且关节下标 0..255；蒙皮骨架/关节缺失或 `max_joint`
+  越界时上传网格按单位调色板回退（绑定姿态，长度上限 256）并告警；LOD 阴影低模与主网格蒙皮状态
+  不一致时回退主网格投阴影。GPU morph 路径不常驻 CPU base/targets，CPU 回退才保留（预算仍按上传
+  原始字节计）。`.mesh.json`/glTF 的多材质仍走各自原路径；MQM `.mqm` 仍按
+  `(group, material)` 分桶，不自动合并为一个多 submesh 网格。
+- **样例/验证**：`scenes/submesh_materials/`、`scenes/submesh_advanced/`（蒙皮/morph/LOD 低模）；
+  `ctest -R '^(mesh_upload|gfx|submesh_materials_e2e|submesh_advanced_e2e|procedural_mesh_e2e)$'`。
 
 ---
 

@@ -157,4 +157,19 @@ float lod_set_force(void* ctx, float id_f, float level_f) {
     return 1.0F;
 }
 
+/* 动态设置 LodGroup 某级的 mesh_path：脚本拿到 mesh_upload_batch 句柄后可直接绑定
+ * "runtime://<handle>"（重载/多次上传导致句柄递增时不必在 .scn 里写死句柄）。 */
+float lod_set_mesh_path(void* ctx, float id_f, float level_f, const char* mesh_path) {
+    auto* e = static_cast<Engine*>(ctx);
+    if (!e || !e->scene) return 0.0F;
+    const int id = (int)std::lround(id_f);
+    const int level = (int)std::lround(level_f);
+    maque::rt::SceneNode* n = e->scene->at(id);
+    auto* lg = n ? maque::rt::component<render::LodGroup>(*n) : nullptr;
+    if (!lg || level < 0 || (size_t)level >= lg->levels.size()) return 0.0F;
+    lg->levels[(size_t)level].mesh_path = mesh_path ? mesh_path : "";
+    e->lod_prev_level.erase(id);          /* 下一帧重新评估（避免旧迟滞状态） */
+    return 1.0F;
+}
+
 }  // namespace host

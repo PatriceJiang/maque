@@ -225,6 +225,8 @@ Result<ApiDef> parse_api_def(std::string_view ns_name, const YamlValue& def) {
             const auto* at = a.find("type");
             arg.name = an ? an->to_string_js() : "undefined";
             arg.type = at ? at->to_string_js() : "undefined";
+            if (const auto* opt = a.find("optional"); opt && opt->is_bool())
+                arg.optional = opt->to_bool_js();
             args.push_back(std::move(arg));
         }
     }

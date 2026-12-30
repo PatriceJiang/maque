@@ -1,5 +1,6 @@
 /* 通用 3D LOD 解析与缓存（plans/39）：将 render.LodGroup 映射为具体的网格句柄 + Dither Crossfade 权重。 */
 #include "../runtime_engine.h"
+#include "mesh_upload.h"
 #include "lod_math.h"
 
 namespace maque::rt {
@@ -8,6 +9,16 @@ int32_t Engine::resolve_lod_level_mesh(const render::LodLevel& lv) {
     if (!lv.mesh_path.empty()) {
         const int32_t id = load_mesh(lv.mesh_path);
         if (id >= 0) return id;
+        /* runtime:// 句柄未上传/已失效（例如脚本 on_start 尚未上传、或重载后旧句柄）：
+         * 该 LOD level 直接不可用，不回退内建 cube（否则会凭空出现一个错误立方体，甚至顶替主网格）。
+         * 文件资产缺失仍保留旧的图元/cube 回退行为。 */
+        if (is_runtime_mesh_path(lv.mesh_path)) {
+            if (gltf_warned.insert("lod-mesh:" + lv.mesh_path).second)
+                std::print(stderr,
+                           "runtime: LOD level runtime mesh '{}' missing（未上传/句柄已失效），该级跳过\n",
+                           lv.mesh_path);
+            return -1;
+        }
     }
     render::MeshRenderer tmp{};
     tmp.geometry = lv.geometry;

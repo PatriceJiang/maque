@@ -273,7 +273,8 @@ void emit_api_fn(StringBuilder& sb, const ApiDef& fn, std::string_view indent, b
     sb.append(indent); sb.append(pfx); sb.append("function "); sb.append(fn.name); sb.push('(');
     for (size_t i = 0; i < fn.args.size(); ++i) {
         if (i > 0) sb.append(", ");
-        sb.append(safe_param(fn.args[i].name)); sb.append(": ");
+        sb.append(safe_param(fn.args[i].name));
+        sb.append(fn.args[i].optional ? "?: " : ": ");
         sb.append(ts_api_arg_type(fn.args[i], fn));
     }
     sb.append("): "); sb.append(ret); sb.line(";");

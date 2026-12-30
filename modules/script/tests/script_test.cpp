@@ -40,6 +40,21 @@ static int host_bytes(void* user, int nnum, const double* nums, int nbytes,
     ret->release_user = user;
     return 0;
 }
+/* kinds="nbB"：1 个数字 + 必填 bytes + 可选尾部 bytes。输出 [首字节+数字, 可选字节长度或 0xEE]。 */
+static int host_bytes_opt(void* user, int nnum, const double* nums, int nbytes,
+                          const void** bytes, const size_t* sizes, mq_script_bytes_result* ret) {
+    if (!user || !ret || nnum != 1 || nbytes != 2) return 1;
+    auto* out = static_cast<uint8_t*>(std::malloc(2));
+    if (!out) return 1;
+    const auto* in = static_cast<const uint8_t*>(bytes[0]);
+    out[0] = (uint8_t)((sizes[0] > 0 ? in[0] : 0) + (int)nums[0]);
+    out[1] = bytes[1] ? (uint8_t)sizes[1] : (uint8_t)0xEE;
+    ret->data = out;
+    ret->size = 2;
+    ret->release = host_bytes_release;
+    ret->release_user = user;
+    return 0;
+}
 
 /* ---- 原生 ESM + 实例（docs/34 P0）测试夹具 ---- */
 struct EsmFixture {
@@ -100,6 +115,8 @@ int main() {
     CHECK(mq_script_register_str(vm, "host_len", host_len, nullptr) == 0);
     ByteState byte_state;
     CHECK(mq_script_register_bytes(vm, "host_bytes", "bn", host_bytes, &byte_state) == 0);
+    ByteState opt_state;
+    CHECK(mq_script_register_bytes(vm, "host_opt", "nbB", host_bytes_opt, &opt_state) == 0);
 
     const char* src =
         "let n = 0;\n"
@@ -111,7 +128,15 @@ int main() {
         "function bytes_ab() { let a=new Uint8Array([0,255]); let r=host_bytes(a.buffer,2);"
         " return r.length===2 && r[0]===2 && r[1]===1 ? 1 : 0; }\n"
         "function bytes_text() { let r=host_bytes('A\\0B',0);"
-        " return r.length===3 && r[0]===65 && r[1]===0 && r[2]===66 ? 1 : 0; }\n";
+        " return r.length===3 && r[0]===65 && r[1]===0 && r[2]===66 ? 1 : 0; }\n"
+        "function opt_omit() { let r=host_opt(1,new Uint8Array([10]));"
+        " return r.length===2 && r[0]===11 && r[1]===238 ? 1 : 0; }\n"
+        "function opt_given() { let r=host_opt(1,new Uint8Array([10]),new Uint8Array([1,2,3]));"
+        " return r.length===2 && r[0]===11 && r[1]===3 ? 1 : 0; }\n"
+        "function opt_empty() { let r=host_opt(1,new Uint8Array([10]),new Uint8Array(0));"
+        " return r.length===2 && r[0]===11 ? 1 : 0; }\n"
+        "function opt_missing_required() { try { host_opt(1); return 0; } catch (e) { return 1; } }\n"
+        "function opt_missing_number() { try { host_opt(); return 0; } catch (e) { return 1; } }\n";
     CHECK(mq_script_eval(vm, src, "test.js") == 0);
     CHECK(mq_script_has(vm, "on_start"));
     CHECK(!mq_script_has(vm, "nope"));
@@ -124,6 +149,12 @@ int main() {
     CHECK(mq_script_call0(vm, "bytes_ab", &r) == 0 && r == 1.0);
     CHECK(mq_script_call0(vm, "bytes_text", &r) == 0 && r == 1.0);
     CHECK(byte_state.releases == 3);
+    CHECK(mq_script_call0(vm, "opt_omit", &r) == 0 && r == 1.0);
+    CHECK(mq_script_call0(vm, "opt_given", &r) == 0 && r == 1.0);
+    CHECK(mq_script_call0(vm, "opt_empty", &r) == 0 && r == 1.0);
+    CHECK(mq_script_call0(vm, "opt_missing_required", &r) == 0 && r == 1.0);
+    CHECK(mq_script_call0(vm, "opt_missing_number", &r) == 0 && r == 1.0);
+    CHECK(opt_state.releases == 3);
 
     // 调用不存在的函数
     CHECK(mq_script_call0(vm, "missing", &r) != 0);

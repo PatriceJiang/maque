@@ -96,6 +96,7 @@ struct ApiValueDescriptor {
 struct ApiArgDef {
     std::string name;
     std::string type;
+    bool optional = false;                   // 仅尾部 bytes 参数：脚本层可省略（补空 bytes）
     std::optional<ApiValueDescriptor> value; // populated for flat float POD value types
 };
 

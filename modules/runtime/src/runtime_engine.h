@@ -322,6 +322,8 @@ struct Engine {
     /* 运行时程序化网格（host.mesh_upload）：句柄 → GPU 网格/AABB/统计；随场景资源一起清空。 */
     std::unordered_map<int32_t, UploadedMesh>     uploaded_meshes;
     int32_t                                       next_uploaded_mesh = 1;   /* 单调递增，场景重载不回退 */
+    /* 批量上传网格的实体级 morph 权重覆盖（entity → 1..8 权重）；mesh_morph_set 写入，切场景清空。 */
+    std::unordered_map<int32_t, std::vector<float>> uploaded_morph_weights;
     std::unordered_map<int, ParticleField>        particle_fields;
     std::unordered_map<std::string, int32_t>      mesh_cache;
     std::unordered_map<int32_t, MeshStats>        mesh_stats;
@@ -647,6 +649,20 @@ struct Engine {
     /* 运行时程序化网格：校验 + gfx create_mesh + 记录 AABB/统计，返回 JS 句柄（-1=失败）。 */
     int32_t upload_runtime_mesh(const uint8_t* vertices, size_t vertex_bytes,
                                 const uint8_t* indices, size_t index_bytes);
+    /* 批量上传（host.mesh_upload_batch，docs/41）：解析/校验 spec（含 vertex_layout / morph）→
+     * 预检能力/句柄/字节预算 → 逐个 create_mesh（中途失败回收本批已建）→ 预构建本地材质
+     * （纹理经 load_texture_srgb/mips 缓存，缺图只告警）→ 提交句柄/统计/morph_meshes。成功填
+     * out_handles（与 spec.meshes 同序）并返回 true；失败清空 out_handles 并返回 false
+     * （不留下 GPU 网格/句柄/预算/morph 条目，不推进 next_uploaded_mesh）。 */
+    bool upload_runtime_mesh_batch(const uint8_t* vertices, size_t vertex_bytes,
+                                   const uint8_t* indices, size_t index_bytes,
+                                   const uint8_t* spec, size_t spec_bytes,
+                                   const uint8_t* morphs, size_t morphs_bytes,
+                                   std::vector<int32_t>& out_handles);
+    /* mesh_morph_set：设置/清除实体上批量上传网格的 morph 权重覆盖（entity → 1..8，另有 uploaded_morph_weights）。
+     * count==0 清除覆盖（实体存在且可达上传 morph 才返回 true）；否则要求实体存在、weights 有限、
+     * count 1..8，且 MeshRenderer.mesh_path 或 LodGroup.levels[].mesh_path 指向的上传网格带 morph。 */
+    bool set_uploaded_morph_weights(int32_t entity, const float* weights, uint32_t count);
     /* "runtime://<handle>" → gfx 网格句柄（句柄不存在/非法返回 -1）。 */
     int32_t resolve_runtime_mesh(const std::string& path) const;
     /* MQM v1 运行时模型（docs/40）：加载/内联编译注册、事务式实例化、无存活实例时释放。

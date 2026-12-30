@@ -1148,12 +1148,19 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
         if (shadow_ready && vi == 0) {
             GfxProfScope prof_shadow(PROF_3D_SHADOW);
             std::vector<uint8_t> shadow_slot_ready(f->draw_count, 0);
-            /* 换了 shadow mesh 且低模没有兼容 submesh 表时，整张低模每级联只投一次（避免每个材质重复画）。 */
-            std::vector<uint8_t> shadow_whole_drawn(dv->meshes.size(), 0);
+            /* 换了 shadow mesh 且低模没有兼容 submesh 表时，整张低模每级联只投一次（避免同一节点的
+             * 多个材质重复画）。去重键 = (shadow mesh, model, skin)：不同节点/变换/蒙皮姿态共用同一
+             * 低模时不能互相吞阴影（蒙皮 draw 的 model 恒为 identity，必须靠 skin 调色板区分）。 */
+            struct ShadowWholeDrawn {
+                int32_t smesh = -1;
+                int32_t skin = -1;      /* 蒙皮实体 dr.model=identity，靠 skin 调色板区分不同实体 */
+                float model[16] = {};
+            };
+            std::vector<ShadowWholeDrawn> shadow_whole_drawn;
             const bool shadow_cull = dv->cfg.cull && dv->cfg.cull_shadow && csm_plan.count > 1;
             for (int ci = 0; ci < csm_plan.count; ++ci) {
                 if (!dv->shadowLayerView[ci]) continue;
-                std::fill(shadow_whole_drawn.begin(), shadow_whole_drawn.end(), 0);
+                shadow_whole_drawn.clear();
                 if (!dv->shadowCascadeCamBuf[ci]) {
                     WGPUBufferDescriptor sbd = WGPU_BUFFER_DESCRIPTOR_INIT;
                     sbd.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
@@ -1209,22 +1216,36 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                     if (!m || !m->vbo || !m->ibo || m->index_count == 0) continue;
                     /* submesh 范围选择（阴影 pass）：
                      * - 未换 shadow mesh，或 d.submesh_count==0：与主 pass 同一规则（整网格 / 选中 submesh 范围）；
-                     * - 换了降级 LOD 网格且带 submesh 选择：优先用 shadow mesh 自己的 submesh 表解析同样的
-                     *   submesh_first/count → 画低模对应范围；低模没有兼容表（通常如此）→ 整张低模只在本级联
-                     *   首次遇到该 shadow mesh 时画一次，后续同网格的其它材质 draw 跳过（不重复投射、不越界）；
+                     * - 换了降级 LOD 网格且带 submesh 选择：只有主网格与低模的 submesh 表数量相同、且同样的
+                     *   submesh_first/count 在低模上每段范围都合法时，才按相同下标映射到低模对应范围；
+                     *   数量不一致（如主 2 段 / 低模 1 段）绝不能错位映射 → 回退整张低模，整张低模只在
+                     *   本级联首次遇到同一 (shadow mesh, model, skin) 时画一次，后续同节点其它材质 draw
+                     *   跳过（不重复投射、不影响共用低模的其它节点/变换/蒙皮）；低模没有 submesh 表同理；
+                     * - 主网格选中的范围非法 → 跳过（主 pass 不画，阴影也不应画）；旧 count<=0 语义不变；
                      * - 范围非法 → 跳过（绝不生成越界 DrawIndexed）。 */
                     IndexRangeList shadow_ranges;
+                    bool whole_shadow = false;
                     if (smesh_id == d.mesh || d.submesh_count <= 0) {
                         if (!resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &shadow_ranges)) continue;
-                    } else if (resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &shadow_ranges)) {
-                        /* 低模自带兼容 submesh 表：已按相同 submesh 选择解析到 shadow mesh 的范围。 */
                     } else {
-                        if ((size_t)smesh_id < shadow_whole_drawn.size() &&
-                            shadow_whole_drawn[(size_t)smesh_id]) continue;
-                        if ((size_t)smesh_id < shadow_whole_drawn.size())
-                            shadow_whole_drawn[(size_t)smesh_id] = 1;
-                        shadow_ranges.items[0] = IndexRange{ 0u, m->index_count };
-                        shadow_ranges.count = 1;
+                        /* 主网格的选择本身必须合法：否则主 pass 跳过、阴影也不画。 */
+                        if (d.mesh < 0 || d.mesh >= (int)dv->meshes.size() || !dv->meshes[(size_t)d.mesh])
+                            continue;
+                        const MeshGpu* main_m = dv->meshes[(size_t)d.mesh];
+                        IndexRangeList main_ranges;
+                        if (!resolve_draw_index_ranges(main_m, d.submesh_first, d.submesh_count, &main_ranges))
+                            continue;
+                        /* 表数量相同只是前提；低模每段下标范围还需重新校验（resolve 内部守 first/count 合法），
+                         * 任一不满足都不得把主网格下标映射到低模，回退整张低模。 */
+                        const bool submesh_table_matches = main_m->submeshes.size() == m->submeshes.size();
+                        if (submesh_table_matches &&
+                            resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &shadow_ranges)) {
+                            /* 低模自带数量一致的兼容 submesh 表：已按相同 submesh 选择解析到 shadow mesh 的范围。 */
+                        } else {
+                            whole_shadow = true;
+                            shadow_ranges.items[0] = IndexRange{ 0u, m->index_count };
+                            shadow_ranges.count = 1;
+                        }
                     }
                     /* 每级联视锥与微尺寸投影体剔除 */
                     if (shadow_cull && d.skin < 0 && m->morph_targets == 0) {
@@ -1259,6 +1280,23 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                     }
                     Device::DrawSlot& slot = dv->shadowDrawSlots[di];
                     if (slot.bg) {
+                        if (whole_shadow) {
+                            bool seen = false;
+                            for (const ShadowWholeDrawn& k : shadow_whole_drawn) {
+                                if (k.smesh == smesh_id &&
+                                    k.skin == d.skin &&
+                                    std::memcmp(k.model, d.model, sizeof k.model) == 0) {
+                                    seen = true;
+                                    break;
+                                }
+                            }
+                            if (seen) continue;
+                            ShadowWholeDrawn k;
+                            k.smesh = smesh_id;
+                            k.skin = d.skin;
+                            std::memcpy(k.model, d.model, sizeof k.model);
+                            shadow_whole_drawn.push_back(k);
+                        }
                         wgpuRenderPassEncoderSetBindGroup(spass, 1, slot.bg, 0, nullptr);
                         wgpuRenderPassEncoderSetVertexBuffer(spass, 0, m->vbo, 0, WGPU_WHOLE_SIZE);
                         for (uint32_t ri = 0; ri < shadow_ranges.count; ++ri) {

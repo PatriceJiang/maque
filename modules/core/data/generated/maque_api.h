@@ -445,7 +445,8 @@ namespace host {
   mq_script_bytes_result particles3d_upload(void* ctx, float id, mq_script_bytes_view data);
   float particles3d_count(void* ctx, float id);
   mq_script_bytes_result mesh_upload(void* ctx, mq_script_bytes_view vertices, mq_script_bytes_view indices);
-  mq_script_bytes_result mesh_upload_batch(void* ctx, mq_script_bytes_view vertices, mq_script_bytes_view indices, mq_script_bytes_view spec);
+  mq_script_bytes_result mesh_upload_batch(void* ctx, mq_script_bytes_view vertices, mq_script_bytes_view indices, mq_script_bytes_view spec, mq_script_bytes_view morphs);
+  mq_script_bytes_result mesh_morph_set(void* ctx, float entity, mq_script_bytes_view weights);
   float weather_set_preset(void* ctx, float preset, float transition);
   float weather_set_time(void* ctx, float hour);
   float weather_get_time(void* ctx);
@@ -461,6 +462,7 @@ namespace host {
   float render3d_stat(void* ctx, const char* kind);
   float lod_get_active(void* ctx, float id);
   float lod_set_force(void* ctx, float id, float level);
+  float lod_set_mesh_path(void* ctx, float id, float level, const char* mesh_path);
 }
 
 namespace model {

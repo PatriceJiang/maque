@@ -974,9 +974,16 @@ static JSValue bytes_trampoline(JSContext* ctx, JSValueConst, int argc, JSValueC
     const char* strings[16] = { nullptr };
     int nnum = 0, nbytes = 0, nstrings = 0;
     const size_t expected = std::strlen(h.kinds);
-    if ((size_t)argc < expected) return JS_ThrowTypeError(ctx, "not enough arguments");
     for (size_t i = 0; i < expected; ++i) {
-        if (h.kinds[i] == 'b') {
+        /* 'B' = 显式可选的尾部 bytes（schema args[].optional）：省略时占位 null/0 保持 bytes
+         * 参数序号；必填 'b' 与数字参数仍必须给全（不能全局放宽其他 bytes API 的语义）。 */
+        if (i >= (size_t)argc) {
+            if (h.kinds[i] != 'B') return JS_ThrowTypeError(ctx, "not enough arguments");
+            bytes[nbytes] = nullptr;
+            sizes[nbytes++] = 0;
+            continue;
+        }
+        if (h.kinds[i] == 'b' || h.kinds[i] == 'B') {
             size_t size = 0;
             uint8_t* data = nullptr;
             if (JS_IsString(argv[i])) {

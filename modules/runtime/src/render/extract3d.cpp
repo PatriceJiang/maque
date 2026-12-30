@@ -27,6 +27,9 @@ void Engine::extract_3d(int32_t tw, int32_t th,
     out_csm = mq_renderer_csm{};
     if (out_small_cull_px) *out_small_cull_px = 0.0F;
     if (out_occ_cull) *out_occ_cull = 0;
+    /* 批量上传材质（docs/41 §2.3）的帧内共享表：key = (GPU mesh id, 本地上传材质下标) → out_mats 下标。
+     * 同一本地材质被多个 submesh / 多个节点引用时复用同一条 out_mats，不重复 push。 */
+    std::map<std::pair<int32_t, int32_t>, int32_t> batch_mat_slots;
     skin_palettes.clear();                       /* 上一帧调色板已随上一帧渲染用完 */
     /* plans/28 §3.2：morph 权重按 **draw 下标** 连续 8 float；与 out_draws 严格同长，
      * 渲染器只在 morph_weight_count == draw_count 时启用 GPU morph。 */
@@ -50,6 +53,20 @@ void Engine::extract_3d(int32_t tw, int32_t th,
     /* 实体 id 排序：unordered_map 迭代顺序不可依赖（确定性） */
     std::vector<int> ids;
     scene->collect_preorder(ids);
+    /* 上传网格 / LOD 低模的 GPU 句柄反向索引：LodGroup 选中 runtime:// 后也能拿回 UploadedMesh
+     * （submesh 材质、蒙皮布局、morph 元数据）。extract 只读，映射在帧内稳定。 */
+    std::unordered_map<int32_t, const UploadedMesh*> uploaded_by_mesh;
+    uploaded_by_mesh.reserve(uploaded_meshes.size());
+    for (const auto& [h, um] : uploaded_meshes)
+        if (um.mesh >= 0) uploaded_by_mesh[um.mesh] = &um;
+    auto mesh_path_for_gfx = [&](int32_t gfx) -> std::string {
+        auto uit = uploaded_by_mesh.find(gfx);
+        if (uit != uploaded_by_mesh.end() && uit->second->handle > 0)
+            return std::string(kRuntimeMeshPrefix) + std::to_string(uit->second->handle);
+        for (const auto& [p, id] : mesh_cache)
+            if (id == gfx) return p;
+        return std::string();
+    };
 
     /* 材质：M3 从**同节点的 asset.PbrMaterial 组件**读取（M4 换成共享 .material.json 资产）；
      * 无材质组件的节点用默认灰（金属度 0 / 粗糙度 0.6）。 */
@@ -735,19 +752,64 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                     if (prim >= 0) mesh_id = prim;
                 }
             }
+            /* 选出网格来源（GPU 句柄 + 上传项/路径/顶点布局）。LOD 主/次/阴影低模都经此映射，
+             * runtime:// 上传网格即使在 LodGroup 下也能拿到 submesh 材质 / 蒙皮布局 / morph。 */
+            struct ExtractMeshSource {
+                int32_t gfx = -1;
+                const UploadedMesh* uploaded = nullptr;
+                std::string path;
+                int32_t layout = 0;
+            };
+            auto make_source = [&](int32_t gfx) -> ExtractMeshSource {
+                ExtractMeshSource s;
+                s.gfx = gfx;
+                if (gfx < 0) return s;
+                auto uit = uploaded_by_mesh.find(gfx);
+                if (uit != uploaded_by_mesh.end()) {
+                    s.uploaded = uit->second;
+                    s.path = mesh_path_for_gfx(gfx);
+                    s.layout = uit->second->vertex_layout;
+                    return s;
+                }
+                s.path = mesh_path_for_gfx(gfx);
+                if (!s.path.empty()) {
+                    auto lit = mesh_layout.find(s.path);
+                    if (lit != mesh_layout.end()) s.layout = lit->second;
+                }
+                return s;
+            };
+            const ExtractMeshSource primary_src = make_source(mesh_id);
+            const ExtractMeshSource secondary_src =
+                (secondary_mesh_id >= 0 && secondary_lod_fade > 0.001F)
+                    ? make_source(secondary_mesh_id) : ExtractMeshSource{};
+            const ExtractMeshSource shadow_src =
+                shadow_mesh_id >= 0 ? make_source(shadow_mesh_id) : ExtractMeshSource{};
+            mesh_path_str = primary_src.path;
             /* ---- 蒙皮（plans/22 §6.3）：调色板 palette[j] = world_m(joint) * inverse_bind[j] ----
              * 蒙皮网格忽略节点变换（glTF 规范）→ dr.model = identity、dr.skin = frame3d.skins 下标。
-             * 解析失败 → 告警一次并回退静态（dr.model = world_m、skin = -1）；
+             * 上传网格按每 grid 的 vertex_layout 判定（LOD 主/次/阴影低模都算）；文件资产仍走 mesh_layout。
+             * 解析失败 → 告警一次并回退静态（dr.model = world_m、skin = -1）；上传蒙皮网格的骨架/关节
+             * 异常时用足够长的单位调色板兜底（避免 layout 2/3 绑到 1×mat4 dummy 后越界读存储）。
              * MAQUE_SKIN=0 → 调色板填 identity（bind pose 不变量，用于 e2e A/B 对照）。 */
             int32_t skin_index = -1;
-            float model_m[16];
-            std::memcpy(model_m, wm, sizeof model_m);
+            bool skinned_model_identity = false;   /* skin_path 驱动的蒙皮（含单位兜底）忽略节点变换 */
+            bool any_skinned_layout = primary_src.layout >= 2 ||
+                                      (secondary_src.gfx >= 0 && secondary_src.layout >= 2) ||
+                                      (shadow_src.gfx >= 0 && shadow_src.layout >= 2);
+            uint32_t max_joint_needed = 0;
+            bool uploaded_skinned = false;
+            auto note_skinned = [&](const ExtractMeshSource& s) {
+                if (s.gfx >= 0 && s.layout >= 2 && s.uploaded) {
+                    uploaded_skinned = true;
+                    max_joint_needed = std::max(max_joint_needed, s.uploaded->max_joint);
+                }
+            };
+            note_skinned(primary_src);
+            note_skinned(secondary_src);
+            note_skinned(shadow_src);
             const std::string* skin_path = mesh ? &mesh->skin_path : nullptr;
             if (skin_path && !skin_path->empty()) {
-                auto lay_it = mesh_layout.find(mesh_path_str);
-                const bool skinned_ok = !mesh_path_str.empty() && lay_it != mesh_layout.end() &&
-                                        lay_it->second >= 2;
-                if (!skinned_ok) {
+                if (!any_skinned_layout) {
                     if (!gltf_warned.count("skin-layout:" + *skin_path)) {
                         gltf_warned.insert("skin-layout:" + *skin_path);
                         std::print(stderr, "runtime: 蒙皮网格 '{}/{}' 布局缺失或载入失败，回退静态\n",
@@ -760,16 +822,22 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                                              ? &sit->second : nullptr;
                     const size_t nj = sk ? sk->joint_names.size() : 0;
                     const bool sk_valid = sk && nj > 0 && sk->inverse_bind.size() == nj * 16;
+                    /* gfx palette storage 上限 256（joint_count > 256 会被拒绝并绑 dummy）；
+                     * 上传网格的关节已在 parse 期限定 < 256，这里只取前 256 个骨架关节。 */
+                    const size_t usable_joints = std::min<size_t>(nj, kMeshUploadMaxJoints);
                     bool built = false;
-                    if (sk_valid) {
-                        std::vector<float> pal(nj * 16);
+                    std::vector<float> pal;
+                    size_t pal_joints = 0;
+                    if (sk_valid && (!uploaded_skinned || max_joint_needed < usable_joints)) {
+                        pal_joints = uploaded_skinned ? usable_joints : nj;
+                        pal.assign(pal_joints * 16, 0.0F);
                         if (!skin_enabled) {
                             /* MAQUE_SKIN=0：identity 调色板（joint_count 保留）→ bind pose 不变量 */
-                            for (size_t j = 0; j < nj; ++j) m4_identity(pal.data() + j * 16);
+                            for (size_t j = 0; j < pal_joints; ++j) m4_identity(pal.data() + j * 16);
                             built = true;
                         } else if (!entity_by_name.empty()) {
                             built = true;
-                            for (size_t j = 0; j < nj; ++j) {
+                            for (size_t j = 0; j < pal_joints; ++j) {
                                 auto jhit = entity_by_name.find(sk->joint_names[j]);
                                 const SceneNode* je = jhit == entity_by_name.end()
                                                        ? nullptr : scene->at(jhit->second);
@@ -778,78 +846,192 @@ void Engine::extract_3d(int32_t tw, int32_t th,
                                        pal.data() + j * 16);
                             }
                         }
-                        if (built) {
-                            skin_palettes.push_back(std::move(pal));
-                            mq_renderer_skin rs{};
-                            rs.palette = skin_palettes.back().data();
-                            rs.joint_count = (uint32_t)nj;
-                            out_skins.push_back(rs);
-                            skin_index = (int32_t)out_skins.size() - 1;
-                            m4_identity(model_m);            /* 蒙皮网格忽略节点世界变换 */
+                    }
+                    if (!built && uploaded_skinned) {
+                        /* 上传蒙皮网格兜底：骨架缺失/关节越界/关节实体缺失 → 单位调色板（绑定姿态）。
+                         * 调色板长度覆盖 max_joint 且不超过 gfx 的 256 上限，避免索引超出 storage。 */
+                        pal_joints = std::min<size_t>(
+                            kMeshUploadMaxJoints,
+                            std::max<size_t>({ nj, (size_t)max_joint_needed + 1u, 1u }));
+                        pal.assign(pal_joints * 16, 0.0F);
+                        for (size_t j = 0; j < pal_joints; ++j) m4_identity(pal.data() + j * 16);
+                        built = true;
+                        if (!gltf_warned.count("skin-fallback:" + mesh_path_str + "/" + *skin_path)) {
+                            gltf_warned.insert("skin-fallback:" + mesh_path_str + "/" + *skin_path);
+                            std::print(stderr,
+                                       "runtime: 蒙皮 '{}/{}' 骨架/关节不可用（joints={} max_joint={}），按单位调色板回退\n",
+                                       mesh_path_str, *skin_path, (long long)nj,
+                                       (unsigned long long)max_joint_needed);
                         }
                     }
-                    if (!built && !gltf_warned.count("skin-joint:" + *skin_path)) {
+                    if (built) {
+                        skin_palettes.push_back(std::move(pal));
+                        mq_renderer_skin rs{};
+                        rs.palette = skin_palettes.back().data();
+                        rs.joint_count = (uint32_t)pal_joints;
+                        out_skins.push_back(rs);
+                        skin_index = (int32_t)out_skins.size() - 1;
+                        skinned_model_identity = true;
+                    } else if (!gltf_warned.count("skin-joint:" + *skin_path)) {
                         gltf_warned.insert("skin-joint:" + *skin_path);
                         std::print(stderr, "runtime: 蒙皮 '{}/{}' 关节解析失败，回退静态\n",
                                    mesh_path_str, *skin_path);
                     }
                 }
+            } else if (uploaded_skinned) {
+                /* 蒙皮布局 2/3 但节点未配 skin_path：绑单位调色板（覆盖 max_joint）避免 layout2/3
+                 * 绑到 1×mat4 dummy 后越界读 storage；模型矩阵仍用节点世界矩阵（未配骨架=静态姿态）。 */
+                const size_t pal_joints =
+                    std::min<size_t>(kMeshUploadMaxJoints, (size_t)max_joint_needed + 1u);
+                std::vector<float> pal(pal_joints * 16, 0.0F);
+                for (size_t j = 0; j < pal_joints; ++j) m4_identity(pal.data() + j * 16);
+                skin_palettes.push_back(std::move(pal));
+                mq_renderer_skin rs{};
+                rs.palette = skin_palettes.back().data();
+                rs.joint_count = (uint32_t)pal_joints;
+                out_skins.push_back(rs);
+                skin_index = (int32_t)out_skins.size() - 1;
+                if (!gltf_warned.count("skin-nopath:" + mesh_path_str)) {
+                    gltf_warned.insert("skin-nopath:" + mesh_path_str);
+                    std::print(stderr,
+                               "runtime: 蒙皮网格 '{}' 使用 layout 2/3 但未配置 skin_path，按单位调色板渲染\n",
+                               mesh_path_str);
+                }
             }
             /* ---- morph（plans/28 §3.6）----
-             * GPU：增量已在装配期上传，这里只填逐 draw 权重（每实体独立，修 G2）。
-             * CPU 回退：权重 = 动画覆盖 > 默认；权变才重算 + update_mesh；共享 mesh 仍只取首实体。 */
-            float w8[8] = {};
-            if (!mesh_path_str.empty()) {
-                auto mit = morph_meshes.find(mesh_path_str);
-                if (mit != morph_meshes.end() && mit->second.mesh >= 0 && !mit->second.targets.empty()) {
-                    MorphMesh& mm = mit->second;
-                    auto oit = morph_weight_override.find(idx);
-                    const std::vector<float>& mw = (oit != morph_weight_override.end())
-                                                       ? oit->second : mm.default_weights;
-                    if (morph_gpu && morph_enabled && mm.gpu_ok) {
-                        for (size_t k = 0; k < mw.size() && k < 8; ++k) w8[k] = mw[k];
-                    } else if (mm.owner_entity < 0) {
-                        mm.owner_entity = idx;
+             * 上传网格（含 LOD 各 level）：权重 = uploaded_morph_weights[entity] 覆盖 > MorphMesh.default_weights；
+             * GPU 路径填逐 draw 权重，CPU 回退权变才 update_mesh。文件资产保持原逻辑（动画覆盖 > 默认）。
+             * 次级 LOD 用自己网格的默认权重/覆盖；没有独立数据时沿用主级权重（旧行为）。 */
+            float w8_primary[8] = {};
+            float w8_secondary[8] = {};
+            auto fill_uploaded_morph = [&](const ExtractMeshSource& src, float out[8]) {
+                for (int k = 0; k < 8; ++k) out[k] = 0.0F;
+                if (!src.uploaded || src.path.empty() || !morph_enabled) return;
+                auto mit = morph_meshes.find(src.path);
+                if (mit == morph_meshes.end() || mit->second.mesh < 0) return;
+                MorphMesh& mm = mit->second;
+                if (mm.targets.empty() && !mm.gpu_ok) return;
+                const std::vector<float>* mw = &mm.default_weights;
+                auto oit = uploaded_morph_weights.find(idx);
+                if (oit != uploaded_morph_weights.end()) mw = &oit->second;
+                if (morph_gpu && mm.gpu_ok) {
+                    for (size_t k = 0; k < mw->size() && k < 8; ++k) out[k] = (*mw)[k];
+                } else {
+                    if (mm.owner_entity < 0) mm.owner_entity = idx;
+                    if (mm.owner_entity == idx) {
+                        if (mm.applied_weights != *mw) (void)apply_morph(src.path, *mw);
+                    } else if (!mm.warned_shared) {
+                        mm.warned_shared = true;
+                        std::print(stderr, "runtime: mesh '{}' 被多个实体共享，morph 只取首实体 entity={}\n",
+                                   src.path, mm.owner_entity);
                     }
-                    if (!(morph_gpu && morph_enabled && mm.gpu_ok)) {
-                        if (mm.owner_entity == idx) {
-                            if (mm.applied_weights != mw) (void)apply_morph(mesh_path_str, mw);
-                        } else if (!mm.warned_shared) {
-                            mm.warned_shared = true;
-                            std::print(stderr, "runtime: mesh '{}' 被多个实体共享，morph 只取首实体 entity={}\n",
-                                       mesh_path_str, mm.owner_entity);
+                }
+            };
+            if (primary_src.gfx >= 0) {
+                if (primary_src.uploaded) {
+                    fill_uploaded_morph(primary_src, w8_primary);
+                } else if (!mesh_path_str.empty()) {
+                    auto mit = morph_meshes.find(mesh_path_str);
+                    if (mit != morph_meshes.end() && mit->second.mesh >= 0 && !mit->second.targets.empty()) {
+                        MorphMesh& mm = mit->second;
+                        auto oit = morph_weight_override.find(idx);
+                        const std::vector<float>& mw = (oit != morph_weight_override.end())
+                                                           ? oit->second : mm.default_weights;
+                        if (morph_gpu && morph_enabled && mm.gpu_ok) {
+                            for (size_t k = 0; k < mw.size() && k < 8; ++k) w8_primary[k] = mw[k];
+                        } else if (mm.owner_entity < 0) {
+                            mm.owner_entity = idx;
+                        }
+                        if (!(morph_gpu && morph_enabled && mm.gpu_ok)) {
+                            if (mm.owner_entity == idx) {
+                                if (mm.applied_weights != mw) (void)apply_morph(mesh_path_str, mw);
+                            } else if (!mm.warned_shared) {
+                                mm.warned_shared = true;
+                                std::print(stderr, "runtime: mesh '{}' 被多个实体共享，morph 只取首实体 entity={}\n",
+                                           mesh_path_str, mm.owner_entity);
+                            }
                         }
                     }
                 }
             }
-            mq_renderer_draw3d dr{};
-            dr.mesh = mesh_id;
-            dr.material = mat_index;
-            std::memcpy(dr.model, model_m, sizeof dr.model);
-            dr.skin = skin_index;
-            dr.flags |= 0x40000000;            /* draw.layer 是有效 culling mask（旧调用方无此位） */
-            if (mesh && mesh->frustum_culled) dr.flags |= 0x20000000;   /* gfx 主 pass 视锥剔除 */
-            dr.layer = -1;
-            if (const auto* m = as_component<render::MeshRenderer>(dmesh, mb->data()))
-                dr.layer = (int32_t)m->culling_mask;
-            dr.sort_key = (uint64_t)idx;
-            mq_renderer_draw3d_ext dext{};
-            dext.max_distance = mesh ? mesh->max_draw_distance : 0.0F;
-            dext.lod_fade = primary_lod_fade;
-            dext.shadow_mesh = shadow_mesh_id;
-            dext.cull_flags = (mesh && mesh->occluder ? 1 : 0) |
-                              (!mesh || mesh->occlusion_culled ? 2 : 0) |
-                              (mesh && mesh->cast_shadow == render::ShadowCastMode::Off ? 4 : 0);
-            push_draw(dr, w8, &dext);
-            /* LOD Dither Crossfade：过渡带内同时提交下一级渐入 draw（阴影仅用主级联避免重影） */
-            if (secondary_mesh_id >= 0 && secondary_lod_fade > 0.001F) {
-                mq_renderer_draw3d dr2 = dr;
-                dr2.mesh = secondary_mesh_id;
-                mq_renderer_draw3d_ext dext2 = dext;
-                dext2.lod_fade = secondary_lod_fade;
-                dext2.cull_flags |= 4;  /* 次级交叉淡入体不重复投阴影 */
-                push_draw(dr2, w8, &dext2);
+            if (secondary_src.gfx >= 0) {
+                if (secondary_src.uploaded) fill_uploaded_morph(secondary_src, w8_secondary);
+                else std::memcpy(w8_secondary, w8_primary, sizeof w8_secondary);
             }
+            /* 阴影低模沿用主 draw 的 model（gfx shadow pass 无独立 shadow model 字段）：
+             * 主/低模必须同用节点世界矩阵或同用蒙皮 identity 模型，否则低模会错位/双重变换。
+             * 蒙皮状态不一致时回退用主网格投阴影（视觉安全，牺牲一级低模阴影）。 */
+            if (shadow_mesh_id >= 0) {
+                const bool primary_identity = skinned_model_identity && primary_src.layout >= 2;
+                const bool shadow_identity = skinned_model_identity && shadow_src.gfx >= 0 &&
+                                             shadow_src.layout >= 2;
+                if (shadow_src.gfx < 0 || primary_identity != shadow_identity) {
+                    if (!gltf_warned.count("lod-shadow-skin:" + std::to_string(idx))) {
+                        gltf_warned.insert("lod-shadow-skin:" + std::to_string(idx));
+                        std::print(stderr,
+                                   "runtime: 节点 {} 的 LOD 阴影低模与主网格蒙皮状态不一致，回退主网格投阴影\n",
+                                   idx);
+                    }
+                    shadow_mesh_id = -1;
+                }
+            }
+            /* 统一提交主/次 LOD 来源：每个来源按自己的 submesh 表/材质出 draw；蒙皮来源用单位模型矩阵，
+             * 静态来源用节点世界矩阵。阴影低模由 dext.shadow_mesh 交给 gfx 处理。 */
+            auto emit_source = [&](const ExtractMeshSource& src, float fade, bool secondary_draw,
+                                   const float* weights8) {
+                if (src.gfx < 0) return;
+                mq_renderer_draw3d dr{};
+                dr.mesh = src.gfx;
+                dr.material = mat_index;
+                if (skinned_model_identity && src.layout >= 2) {
+                    m4_identity(dr.model);             /* 蒙皮网格忽略节点世界变换（glTF 规范） */
+                } else {
+                    std::memcpy(dr.model, wm, sizeof dr.model);
+                }
+                dr.skin = skin_index;
+                dr.flags |= 0x40000000;                /* draw.layer 是有效 culling mask */
+                if (mesh && mesh->frustum_culled) dr.flags |= 0x20000000;   /* gfx 主 pass 视锥剔除 */
+                dr.layer = -1;
+                if (const auto* m = as_component<render::MeshRenderer>(dmesh, mb->data()))
+                    dr.layer = (int32_t)m->culling_mask;
+                dr.sort_key = (uint64_t)idx;
+                mq_renderer_draw3d_ext dext{};
+                dext.max_distance = mesh ? mesh->max_draw_distance : 0.0F;
+                dext.lod_fade = fade;
+                dext.shadow_mesh = shadow_mesh_id;
+                dext.cull_flags = (mesh && mesh->occluder ? 1 : 0) |
+                                  (!mesh || mesh->occlusion_culled ? 2 : 0) |
+                                  (mesh && mesh->cast_shadow == render::ShadowCastMode::Off ? 4 : 0) |
+                                  (secondary_draw ? 4 : 0);   /* 次级交叉淡入体不重复投阴影 */
+                if (src.uploaded && !src.uploaded->submeshes.empty()) {
+                    /* 多材质 submesh：每条 submesh 一条 draw，submesh_first=i、count=1；material 取本帧
+                     * out_mats 下标（相同 (gfx mesh, 本地材质) 复用；先 push 再记下标，不持指针）。 */
+                    for (size_t si = 0; si < src.uploaded->submeshes.size(); ++si) {
+                        const UploadedSubmesh& sm = src.uploaded->submeshes[si];
+                        int32_t draw_mat = mat_index;
+                        if (sm.material >= 0 && (size_t)sm.material < src.uploaded->materials.size()) {
+                            const auto key = std::make_pair(src.gfx, sm.material);
+                            auto slot = batch_mat_slots.find(key);
+                            if (slot == batch_mat_slots.end()) {
+                                const int32_t idx_new = (int32_t)out_mats.size();
+                                out_mats.push_back(src.uploaded->materials[(size_t)sm.material]);
+                                slot = batch_mat_slots.emplace(key, idx_new).first;
+                            }
+                            draw_mat = slot->second;
+                        }
+                        mq_renderer_draw3d drs = dr;
+                        drs.material = draw_mat;
+                        drs.submesh_first = (int32_t)si;
+                        drs.submesh_count = 1;
+                        push_draw(drs, weights8, &dext);
+                    }
+                } else {
+                    push_draw(dr, weights8, &dext);
+                }
+            };
+            emit_source(primary_src, primary_lod_fade, false, w8_primary);
+            if (secondary_src.gfx >= 0)
+                emit_source(secondary_src, secondary_lod_fade, true, w8_secondary);
         }
     }
 

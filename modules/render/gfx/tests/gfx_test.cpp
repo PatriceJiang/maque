@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cstring>
 #include <cstddef>
+#include <cstdlib>
 
 static int g_failures = 0;
 #define CHECK(cond) do { if (!(cond)) { \
@@ -42,6 +43,14 @@ int main() {
     CHECK(api != nullptr);
     if (!api) return 1;
 
+    /* 阴影断言依赖默认开关：显式锁死，避免开发机上的 MAQUE_SHADOW=0 / CASCADES=2..4 让 gfx_test 假失败。 */
+#if defined(_WIN32)
+    _putenv_s("MAQUE_SHADOW", "1");
+    _putenv_s("MAQUE_SHADOW_CASCADES", "1");
+#else
+    setenv("MAQUE_SHADOW", "1", 1);
+    setenv("MAQUE_SHADOW_CASCADES", "1", 1);
+#endif
     const char* backend = nullptr;
     void* self = api->create(&backend);
     CHECK(self != nullptr);
@@ -507,6 +516,151 @@ int main() {
                         }
                         CHECK(left_red == 0);
                         CHECK(right_red > 0);
+                    }
+                    // 阴影 pass 也按 submesh 范围绘制：用有向光（flags bit0 = cast_shadow）触发深度 pass，
+                    // 断言 shadow_draws = 选中的范围数（1 个 submesh → 1；2 个 → 2；旧整网格 → 1；非法 → 0）。
+                    {
+                        mq_renderer_light L{};
+                        L.type = 0; L.dir[0] = -0.3F; L.dir[1] = -1.0F; L.dir[2] = -0.4F;
+                        L.color[0] = L.color[1] = L.color[2] = 1.0F;
+                        L.intensity = 1.0F; L.flags = 1; L.shadow_slot = 0;
+                        auto shadow_draws_for = [&](int32_t first, int32_t count) {
+                            mq_renderer_draw3d dr{};
+                            dr.mesh = rmesh; dr.material = 0;
+                            dr.model[0] = dr.model[5] = dr.model[10] = dr.model[15] = 1.0F;
+                            dr.submesh_first = first; dr.submesh_count = count;
+                            dr.layer = 0; dr.skin = -1;
+                            mq_renderer_frame3d fr{};
+                            fr.width = 320; fr.height = 240;
+                            fr.views = &v3; fr.view_count = 1;
+                            fr.lights = &L; fr.light_count = 1;
+                            fr.materials = &mat; fr.material_count = 1;
+                            fr.draws = &dr; fr.draw_count = 1;
+                            fr.out = cv.px.data(); fr.out_size = (uint32_t)cv.px.size();
+                            cv.clear();
+                            CHECK(api->render_frame3d(self, &fr) == 0);
+                            mq_renderer_cull_stats st{};
+                            st.struct_size = (uint32_t)sizeof st;
+                            CHECK(api->last_3d_stats(self, &st) == 0);
+                            return st.shadow_draws;
+                        };
+                        CHECK(shadow_draws_for(0, 1) == 1);
+                        CHECK(shadow_draws_for(1, 1) == 1);
+                        CHECK(shadow_draws_for(0, 2) == 2);
+                        CHECK(shadow_draws_for(0, 0) == 1);   // 旧整网格语义
+                        CHECK(shadow_draws_for(2, 1) == 0);   // 非法选择：主 pass 与阴影都跳过
+
+                        // 低模 shadow_mesh（无 submesh 表）：
+                        //   同 model 的多条 submesh draw → 整张低模只投一次（去重）；
+                        //   不同 model 的两个节点共用低模 → 各投一次（键含 model，不互吞）；
+                        //   主网格选择非法 → 主/阴影都跳过（不再回退整张低模）；旧 count=0 → 整张低模一次。
+                        mq_renderer_mesh_gpu lmd = rmd;
+                        lmd.submeshes = nullptr;
+                        lmd.submesh_count = 0;
+                        int32_t lmesh = -1;
+                        CHECK(api->create_mesh(self, &lmd, &lmesh) == 0);
+                        if (lmesh >= 0) {
+                            auto shadow_draws_custom = [&](const mq_renderer_draw3d* draws, uint32_t nd,
+                                                           const mq_renderer_draw3d_ext* exts) {
+                                mq_renderer_frame3d fr{};
+                                fr.width = 320; fr.height = 240;
+                                fr.views = &v3; fr.view_count = 1;
+                                fr.lights = &L; fr.light_count = 1;
+                                fr.materials = &mat; fr.material_count = 1;
+                                fr.draws = draws; fr.draw_count = nd;
+                                fr.draw_exts = exts; fr.draw_ext_count = exts ? nd : 0;
+                                fr.out = cv.px.data(); fr.out_size = (uint32_t)cv.px.size();
+                                cv.clear();
+                                CHECK(api->render_frame3d(self, &fr) == 0);
+                                mq_renderer_cull_stats st{};
+                                st.struct_size = (uint32_t)sizeof st;
+                                CHECK(api->last_3d_stats(self, &st) == 0);
+                                return st.shadow_draws;
+                            };
+                            mq_renderer_draw3d two[2] = {};
+                            mq_renderer_draw3d_ext two_ext[2] = {};
+                            for (int i = 0; i < 2; ++i) {
+                                two[i].mesh = rmesh; two[i].material = 0;
+                                two[i].model[0] = two[i].model[5] = two[i].model[10] = two[i].model[15] = 1.0F;
+                                two[i].submesh_first = i; two[i].submesh_count = 1;
+                                two[i].layer = 0; two[i].skin = -1;
+                                two_ext[i].shadow_mesh = lmesh;
+                                two_ext[i].cull_flags = 0;
+                            }
+                            CHECK(shadow_draws_custom(two, 2, two_ext) == 1);
+                            two[1].model[12] = 0.5F;
+                            CHECK(shadow_draws_custom(two, 2, two_ext) == 2);
+                            mq_renderer_draw3d invalid[1] = { two[0] };
+                            mq_renderer_draw3d_ext invalid_ext[1] = { two_ext[0] };
+                            invalid[0].submesh_first = 2; invalid[0].submesh_count = 1;
+                            CHECK(shadow_draws_custom(invalid, 1, invalid_ext) == 0);
+                            mq_renderer_draw3d legacy = two[0];
+                            legacy.submesh_first = 0; legacy.submesh_count = 0;
+                            CHECK(shadow_draws_custom(&legacy, 1, invalid_ext) == 1);
+
+                            // 低模自带 submesh 表但数量与主网格不一致（主 2 / 低模 1）：
+                            // 不能按主 submesh 下标错位映射；整张低模按 (smesh, model) 去重只投一次。
+                            // 旧逻辑会先映射低模 submesh 0、再对下标 1 回退整张低模 → 2，这里必须为 1。
+                            const mq_renderer_submesh one_sub[1] = { { 0, 6, 0 } };   // 低模整网格仅 1 个 submesh
+                            mq_renderer_mesh_gpu low1 = rmd;
+                            low1.submeshes = one_sub;
+                            low1.submesh_count = 1;
+                            int32_t lmesh_one = -1;
+                            CHECK(api->create_mesh(self, &low1, &lmesh_one) == 0);
+                            if (lmesh_one >= 0) {
+                                mq_renderer_draw3d mismatch[2] = {};
+                                mq_renderer_draw3d_ext mismatch_ext[2] = {};
+                                for (int i = 0; i < 2; ++i) {
+                                    mismatch[i].mesh = rmesh; mismatch[i].material = 0;
+                                    mismatch[i].model[0] = mismatch[i].model[5] = mismatch[i].model[10] =
+                                        mismatch[i].model[15] = 1.0F;
+                                    mismatch[i].submesh_first = i; mismatch[i].submesh_count = 1;
+                                    mismatch[i].layer = 0; mismatch[i].skin = -1;
+                                    mismatch_ext[i].shadow_mesh = lmesh_one;
+                                    mismatch_ext[i].cull_flags = 0;
+                                }
+                                CHECK(shadow_draws_custom(mismatch, 2, mismatch_ext) == 1);
+                                // 一次选两个主 submesh 同样回退整张低模，只投一次（不是 2 次）。
+                                mq_renderer_draw3d both[1] = { mismatch[0] };
+                                mq_renderer_draw3d_ext both_ext[1] = { mismatch_ext[0] };
+                                both[0].submesh_first = 0; both[0].submesh_count = 2;
+                                CHECK(shadow_draws_custom(both, 1, both_ext) == 1);
+                                api->destroy_mesh(self, lmesh_one);
+                            }
+
+                            // 低模 2 submesh 与主网格数量一致：按相同下标映射到低模各自范围（2 次而非整张 1 次）。
+                            mq_renderer_mesh_gpu low2 = rmd;
+                            low2.submeshes = subs;
+                            low2.submesh_count = 2;
+                            int32_t lmesh_two = -1;
+                            CHECK(api->create_mesh(self, &low2, &lmesh_two) == 0);
+                            if (lmesh_two >= 0) {
+                                mq_renderer_draw3d match[2] = {};
+                                mq_renderer_draw3d_ext match_ext[2] = {};
+                                for (int i = 0; i < 2; ++i) {
+                                    match[i].mesh = rmesh; match[i].material = 0;
+                                    match[i].model[0] = match[i].model[5] = match[i].model[10] =
+                                        match[i].model[15] = 1.0F;
+                                    match[i].submesh_first = i; match[i].submesh_count = 1;
+                                    match[i].layer = 0; match[i].skin = -1;
+                                    match_ext[i].shadow_mesh = lmesh_two;
+                                    match_ext[i].cull_flags = 0;
+                                }
+                                CHECK(shadow_draws_custom(match, 2, match_ext) == 2);
+                                // 兼容表下主网格选择非法仍跳过（不错误回退整张低模）。
+                                mq_renderer_draw3d bad_match[1] = { match[0] };
+                                mq_renderer_draw3d_ext bad_match_ext[1] = { match_ext[0] };
+                                bad_match[0].submesh_first = 2; bad_match[0].submesh_count = 1;
+                                CHECK(shadow_draws_custom(bad_match, 1, bad_match_ext) == 0);
+                                // 单条 draw 选中两个 submesh → 低模对应范围各画一次，共 2 次。
+                                mq_renderer_draw3d all_match[1] = { match[0] };
+                                mq_renderer_draw3d_ext all_match_ext[1] = { match_ext[0] };
+                                all_match[0].submesh_first = 0; all_match[0].submesh_count = 2;
+                                CHECK(shadow_draws_custom(all_match, 1, all_match_ext) == 2);
+                                api->destroy_mesh(self, lmesh_two);
+                            }
+                            api->destroy_mesh(self, lmesh);
+                        }
                     }
                     api->destroy_mesh(self, rmesh);
                 }

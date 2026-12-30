@@ -8439,8 +8439,10 @@ declare function particles3d_upload(id: number, data: Uint8Array | ArrayBuffer |
 declare function particles3d_count(id: number): number;
 /** 上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 "runtime://<句柄>" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放） */
 declare function mesh_upload(vertices: Uint8Array | ArrayBuffer | string, indices: Uint8Array | ArrayBuffer | string): Uint8Array;
-/** 批量上传多个网格与多个 PBR 材质（spec JSON：materials + meshes + submeshes）；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；支持每 submesh 不同材质（旧渲染器不支持时拒绝） */
-declare function mesh_upload_batch(vertices: Uint8Array | ArrayBuffer | string, indices: Uint8Array | ArrayBuffer | string, spec: Uint8Array | ArrayBuffer | string): Uint8Array;
+/** 批量上传多个网格/材质（spec JSON：vertex_layout + materials + meshes + submeshes + morph）；支持静态/蒙皮布局、GPU morph 增量、LOD 水平；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；morphs 可省略（旧 3 参调用兼容） */
+declare function mesh_upload_batch(vertices: Uint8Array | ArrayBuffer | string, indices: Uint8Array | ArrayBuffer | string, spec: Uint8Array | ArrayBuffer | string, morphs?: Uint8Array | ArrayBuffer | string): Uint8Array;
+/** 设置实体上批量上传网格的 morph 权重（1..8 个小端 f32；空 bytes 清除覆盖回默认）；返回 4 字节小端 int32（1=成功，0=实体不存在/无上传 morph/参数非法） */
+declare function mesh_morph_set(entity: number, weights: Uint8Array | ArrayBuffer | string): Uint8Array;
 /** 切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数） */
 declare function weather_set_preset(preset: number, transition: number): number;
 /** 设置昼夜时刻（0..24 小时） */
@@ -8471,6 +8473,8 @@ declare function render3d_stat(kind: string): number;
 declare function lod_get_active(id: number): number;
 /** 强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动） */
 declare function lod_set_force(id: number, level: number): number;
+/** 设置节点 render.LodGroup.levels[level].mesh_path（空串=回退该 level 的 geometry 图元；"runtime://<句柄>" 可动态绑定批量上传网格）；成功 1，无组件/level 越界 0 */
+declare function lod_set_mesh_path(id: number, level: number, mesh_path: string): number;
 
 /** 脚本生命周期与输入事件回调（schema/script.yaml callbacks） */
 interface MaqueScriptCallbacks {

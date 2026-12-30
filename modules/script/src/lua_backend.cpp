@@ -786,11 +786,18 @@ int trampoline(lua_State* L) {
         const void* bytes[16] = { nullptr };
         size_t sizes[16] = { 0 };
         int nnum = 0, nbytes = 0;
-        if ((size_t)argc < h->kinds.size()) {
-            lua_pushnil(L); lua_pushstring(L, "not enough arguments"); return 2;
-        }
         for (size_t i = 0; i < h->kinds.size(); ++i) {
-            if (h->kinds[i] == 'b') {
+            /* 'B' = 显式可选的尾部 bytes（schema args[].optional）：省略时占位 null/0 保持序号；
+             * 必填 'b' 与数字/字符串参数仍必须给全。 */
+            if (i >= (size_t)argc) {
+                if (h->kinds[i] != 'B') {
+                    lua_pushnil(L); lua_pushstring(L, "not enough arguments"); return 2;
+                }
+                bytes[nbytes] = nullptr;
+                sizes[nbytes++] = 0;
+                continue;
+            }
+            if (h->kinds[i] == 'b' || h->kinds[i] == 'B') {
                 if (lua_type(L, (int)i + 1) != LUA_TSTRING) {
                     lua_pushnil(L); lua_pushstring(L, "bytes argument must be a string"); return 2;
                 }

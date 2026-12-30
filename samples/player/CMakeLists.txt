@@ -290,6 +290,17 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
     set_tests_properties(submesh_materials_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
 endif()
 
+# 批量上传进阶端到端：蒙皮(layout2+skeleton) / morph(4th arg + mesh_morph_set) / LOD 低模与阴影。
+#   场景：scenes/submesh_advanced/{skin_morph.scn,lod.scn}；脚本内部再跑同目录 lod.scn。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
+    add_test(NAME submesh_advanced_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/submesh_advanced_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/submesh_advanced/skin_morph.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/submesh_advanced_e2e")
+    set_tests_properties(submesh_advanced_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+endif()
+
 # 运行时模型几何算子 showcase：bevel+cut/on/gear/shell/revolve/extrude2d/loft/sweep/mirror
 #   加载统计/桶与分组/5 个网格上传/像素结构/两次渲染一致。
 if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)

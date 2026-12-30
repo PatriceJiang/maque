@@ -1,0 +1,70 @@
+{
+  "title": "submesh_advanced_lod",
+  "script": "lod.js",
+  "width": 960,
+  "height": 540,
+  "views": 1,
+  "env_color": { "r": 0.24, "g": 0.26, "b": 0.32, "a": 1.0 },
+  "env_intensity": 0.65,
+  "env_sky_color": { "r": 0.55, "g": 0.58, "b": 0.66, "a": 1.0 },
+  "env_ground_color": { "r": 0.10, "g": 0.09, "b": 0.085, "a": 1.0 },
+  "env_highlight": 1.2,
+  "entities": [
+    {
+      "name": "camera",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 1.8, "z": 9.5 } } },
+        { "type": "render.Camera3D", "fov_y": 42.0, "near": 0.1, "far": 100.0,
+          "clear_mode": 1,
+          "clear_color": { "r": 0.06, "g": 0.07, "b": 0.10, "a": 1.0 },
+          "orbit_controls": false }
+      ]
+    },
+    {
+      "name": "sun",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "rotation": { "x": -1.2, "y": -0.2, "z": 0.0 } } },
+        { "type": "render.Light", "intensity": 1.8,
+          "shadow_cascades": 4, "shadow_distance": 30.0, "shadow_resolution": 1024,
+          "color": { "r": 1.0, "g": 0.97, "b": 0.92, "a": 1.0 } }
+      ]
+    },
+    {
+      "name": "ground",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": -1.0, "z": 0.0 },
+            "scale": { "x": 10.0, "y": 0.1, "z": 10.0 } } },
+        { "type": "render.MeshRenderer" },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.52, "g": 0.54, "b": 0.58, "a": 1.0 },
+          "metallic": 0.0, "roughness": 0.85 }
+      ]
+    },
+    {
+      "name": "lod_node",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 0.0, "z": 0.0 } } },
+        { "type": "render.MeshRenderer" },
+        { "type": "render.LodGroup",
+          "enabled": true,
+          "mode": 0,
+          "hysteresis": 0.05,
+          "crossfade_width": 0.0,
+          "shadow_lod_bias": 1,
+          "levels": [
+            { "mesh_path": "runtime://1", "max_distance": 1000.0 },
+            { "mesh_path": "runtime://2", "max_distance": 1000.0 },
+            { "mesh_path": "runtime://3", "max_distance": 1000.0 }
+          ] },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 1.0, "g": 0.0, "b": 1.0, "a": 1.0 },
+          "metallic": 0.0, "roughness": 0.5,
+          "shading_model": 2, "alpha_mode": 0, "side": 2 }
+      ]
+    }
+  ]
+}

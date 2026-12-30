@@ -538,6 +538,7 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_particles3d_count
         && a.host_mesh_upload
         && a.host_mesh_upload_batch
+        && a.host_mesh_morph_set
         && a.host_weather_set_preset
         && a.host_weather_set_time
         && a.host_weather_get_time
@@ -553,6 +554,7 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_render3d_stat
         && a.host_lod_get_active
         && a.host_lod_set_force
+        && a.host_lod_set_mesh_path
         && a.model_load
         && a.model_compile
         && a.model_instantiate
@@ -1002,6 +1004,7 @@ constexpr mq_script_api_v1 kApi = {
     &host::particles3d_count,
     &host::mesh_upload,
     &host::mesh_upload_batch,
+    &host::mesh_morph_set,
     &host::weather_set_preset,
     &host::weather_set_time,
     &host::weather_get_time,
@@ -1017,6 +1020,7 @@ constexpr mq_script_api_v1 kApi = {
     &host::render3d_stat,
     &host::lod_get_active,
     &host::lod_set_force,
+    &host::lod_set_mesh_path,
     &model::load,
     &model::compile,
     &model::instantiate,

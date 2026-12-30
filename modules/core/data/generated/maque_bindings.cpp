@@ -1345,9 +1345,14 @@ int b_host_mesh_upload(void* user, int na, const double* a, int nb, const void**
 }  /* kinds=bb */
 int b_host_mesh_upload_batch(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {
   if (!ret) return 1;
-  *ret = host::mesh_upload_batch(user, mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0}, mq_script_bytes_view{(1 < nb && b) ? b[1] : nullptr, (1 < nb && z) ? z[1] : 0}, mq_script_bytes_view{(2 < nb && b) ? b[2] : nullptr, (2 < nb && z) ? z[2] : 0});
+  *ret = host::mesh_upload_batch(user, mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0}, mq_script_bytes_view{(1 < nb && b) ? b[1] : nullptr, (1 < nb && z) ? z[1] : 0}, mq_script_bytes_view{(2 < nb && b) ? b[2] : nullptr, (2 < nb && z) ? z[2] : 0}, mq_script_bytes_view{(3 < nb && b) ? b[3] : nullptr, (3 < nb && z) ? z[3] : 0});
   return ret->size != 0 && !ret->data ? 1 : 0;
-}  /* kinds=bbb */
+}  /* kinds=bbbB */
+int b_host_mesh_morph_set(void* user, int na, const double* a, int nb, const void** b, const size_t* z, mq_script_bytes_result* ret) {
+  if (!ret) return 1;
+  *ret = host::mesh_morph_set(user, (float)(0 < na && a ? a[0] : 0.0), mq_script_bytes_view{(0 < nb && b) ? b[0] : nullptr, (0 < nb && z) ? z[0] : 0});
+  return ret->size != 0 && !ret->data ? 1 : 0;
+}  /* kinds=nb */
 int b_host_weather_set_preset(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::weather_set_preset(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
@@ -1392,6 +1397,9 @@ int b_host_lod_get_active(void* user, int argc, const double* a, double* ret) {
 }
 int b_host_lod_set_force(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::lod_set_force(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
+}
+int b_host_lod_set_mesh_path(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)host::lod_set_mesh_path(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (s ? s : "")); return 0;
 }
 int b_model_load(void* user, int na, const double* a, int ns, const char** s, double* ret) {
   *ret = (double)model::load(user, (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); return 0;
@@ -1871,7 +1879,8 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_bytes(vm, "particles3d_upload", "nb", b_host_particles3d_upload, ctx);
   mq_script_register_num(vm, "particles3d_count", b_host_particles3d_count, ctx);
   mq_script_register_bytes(vm, "mesh_upload", "bb", b_host_mesh_upload, ctx);
-  mq_script_register_bytes(vm, "mesh_upload_batch", "bbb", b_host_mesh_upload_batch, ctx);
+  mq_script_register_bytes(vm, "mesh_upload_batch", "bbbB", b_host_mesh_upload_batch, ctx);
+  mq_script_register_bytes(vm, "mesh_morph_set", "nb", b_host_mesh_morph_set, ctx);
   mq_script_register_num(vm, "weather_set_preset", b_host_weather_set_preset, ctx);
   mq_script_register_num(vm, "weather_set_time", b_host_weather_set_time, ctx);
   mq_script_register_num(vm, "weather_get_time", b_host_weather_get_time, ctx);
@@ -1887,6 +1896,7 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_str(vm, "render3d_stat", b_host_render3d_stat, ctx);
   mq_script_register_num(vm, "lod_get_active", b_host_lod_get_active, ctx);
   mq_script_register_num(vm, "lod_set_force", b_host_lod_set_force, ctx);
+  mq_script_register_mixed(vm, "lod_set_mesh_path", b_host_lod_set_mesh_path, ctx);
   mq_script_register_multi(vm, "model.load", "ss", b_model_load, ctx);
   mq_script_register_multi(vm, "model.compile", "sss", b_model_compile, ctx);
   mq_script_register_num(vm, "model.instantiate", b_model_instantiate, ctx);

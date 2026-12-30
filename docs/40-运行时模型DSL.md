@@ -364,5 +364,7 @@ thread/arc_tube/sheet/section/features/clearance/deform/remesh/repair/bisect/dec
 - 无独立 `.mqm` 资产缓存/热重载；每次 load 编译并上传（同场景内共享）。
 - 运行时模型节点不序列化进 `.scn`；快照/回放中只保留普通节点状态；重载/切场景需脚本重建。
 - 负缩放、逐面材质、逐实例参数化材质（除脚本改组件外）、材质共享实例、材质覆盖 API 未做。
+  引擎层已支持运行期上传网格的多材质 submesh（[docs/41](41-多材质submesh与批量网格上传.md)），
+  但 MQM 仍按 `(group, material)` 分桶、尚未把同组多材质桶合并成一个多 submesh 网格。
 - 贴图只支持路径引用（无内嵌图/运行时生成纹理）；`rendertexture://` 需先存在，模型材质不参与 RT 依赖图。
 - 自动平滑在 Windows/Linux/WASM 的三角函数末位可能有 ULP 差异；不要用模型生成的顶点/包围盒做跨平台逐位模拟真相。

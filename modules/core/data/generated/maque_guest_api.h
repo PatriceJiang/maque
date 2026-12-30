@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0xee20ffeeu
+#define MQ_SCRIPT_API_HASH 0xad0bc5e3u
 
 #ifdef __cplusplus
 extern "C" {
@@ -444,7 +444,8 @@ typedef struct mq_script_api_v1 {
     mq_script_bytes_result (*host_particles3d_upload)(void* ctx, float id, mq_script_bytes_view data);  /* 上传粒子数据（返回空 bytes；用 particles3d_count 查数量） */
     float (*host_particles3d_count)(void* ctx, float id);  /* 当前粒子数（-1=无 ParticleField3D） */
     mq_script_bytes_result (*host_mesh_upload)(void* ctx, mq_script_bytes_view vertices, mq_script_bytes_view indices);  /* 上传运行时程序化网格（顶点 48B/个：pos3+normal3+tangent4+uv2；索引 uint32 三角列表），返回 4 字节小端 int32 句柄（-1=失败）；把 MeshRenderer.mesh_path 设为 "runtime://<句柄>" 即可渲染（支持阴影/视锥剔除/拾取，切场景释放） */
-    mq_script_bytes_result (*host_mesh_upload_batch)(void* ctx, mq_script_bytes_view vertices, mq_script_bytes_view indices, mq_script_bytes_view spec);  /* 批量上传多个网格与多个 PBR 材质（spec JSON：materials + meshes + submeshes）；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；支持每 submesh 不同材质（旧渲染器不支持时拒绝） */
+    mq_script_bytes_result (*host_mesh_upload_batch)(void* ctx, mq_script_bytes_view vertices, mq_script_bytes_view indices, mq_script_bytes_view spec, mq_script_bytes_view morphs);  /* 批量上传多个网格/材质（spec JSON：vertex_layout + materials + meshes + submeshes + morph）；支持静态/蒙皮布局、GPU morph 增量、LOD 水平；返回 4*mesh_count 字节小端 int32 句柄数组，失败返回单个 -1；morphs 可省略（旧 3 参调用兼容） */
+    mq_script_bytes_result (*host_mesh_morph_set)(void* ctx, float entity, mq_script_bytes_view weights);  /* 设置实体上批量上传网格的 morph 权重（1..8 个小端 f32；空 bytes 清除覆盖回默认）；返回 4 字节小端 int32（1=成功，0=实体不存在/无上传 morph/参数非法） */
     float (*host_weather_set_preset)(void* ctx, float preset, float transition);  /* 切换天气预设（0=Clear 1=Cloudy 2=Overcast 3=Rain 4=Storm 5=Snow 6=Foggy；transition=过渡秒数） */
     float (*host_weather_set_time)(void* ctx, float hour);  /* 设置昼夜时刻（0..24 小时） */
     float (*host_weather_get_time)(void* ctx);  /* 获取当前昼夜时刻（0..24 小时） */
@@ -460,6 +461,7 @@ typedef struct mq_script_api_v1 {
     float (*host_render3d_stat)(void* ctx, const char* kind);  /* 查询上一帧 3D 剔除/CSM/Hi-Z/草地统计（total/rendered/layer/distance/frustum/small/occlusion/shadow_draws/shadow_culled/csm_cascades/hiz/grass_chunks_total/grass_chunks_vis/grass_blades/occluders） */
     float (*host_lod_get_active)(void* ctx, float id);  /* 查询节点 render.LodGroup 当前激活的 LOD 级（-1=被距离/尺寸剔除或无组件） */
     float (*host_lod_set_force)(void* ctx, float id, float level);  /* 强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动） */
+    float (*host_lod_set_mesh_path)(void* ctx, float id, float level, const char* mesh_path);  /* 设置节点 render.LodGroup.levels[level].mesh_path（空串=回退该 level 的 geometry 图元；"runtime://<句柄>" 可动态绑定批量上传网格）；成功 1，无组件/level 越界 0 */
     float (*model_load)(void* ctx, const char* path, const char* params);  /* 加载并编译 .mqm（相对当前脚本实例基准路径）；params 为参数覆盖 JSON 对象（空串 = 默认值）；返回模型句柄（>=1）或 -1 */
     float (*model_compile)(void* ctx, const char* source, const char* base_dir, const char* params);  /* 编译内联 MQM 源码；base_dir 为相对当前实例基准的贴图目录（空串 = 当前基准）；params 空串 = 默认值；返回模型句柄或 -1 */
     float (*model_instantiate)(void* ctx, float model, float parent, float x, float y, float z);  /* 实例化模型：parent < 0 挂到场景根，根节点局部位置 = (x,y,z)；返回根节点 id，失败 -1 */
