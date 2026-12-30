@@ -320,10 +320,9 @@ static void test_smoothing(void) {
 }
 
 static void test_errors(void) {
-    CompileError e = compile_err("version 1\na = box(1,1,1) | cut(box(0.5,0.5,0.5))\n");
-    CHECK(e.message.find("布尔") != std::string::npos, "cut targeted error");
-    CHECK(compile_err("version 1\nab = box(1,1,1) | bevel(vertical, 0.1)\n").message.find("bevel") != std::string::npos,
-          "bevel targeted error");
+    CHECK(!compile_err("version 1\na = box(1,1,1) | smooth_add(box(0.5,0.5,0.5), 0.1)\n").message.empty(),
+          "smooth_add still unsupported");
+    CHECK(!compile_err("version 1\na = box(1,1,1) | inset(0.1)\n").message.empty(), "inset still unsupported");
     CHECK(compile_err("version 1\nload(\"x.glb\")\n").message.find("自包含") != std::string::npos, "load targeted error");
     CHECK(compile_err("version 2\na = box(1,1,1)\n").message.find("版本") != std::string::npos, "version error");
     CHECK(compile_err("version 1\nmat(\"x\", color=\"#ff0000\")\nmat(\"x\", color=\"#00ff00\")\na = box(1,1,1) | mat(\"x\")\n").message.find("参数不同") != std::string::npos,

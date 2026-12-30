@@ -87,7 +87,7 @@ maque 的能力不是“同一成熟度”的。**稳定**在本指南里的定�
 | 脚本类型面 | 生成 `maque.d.ts`；`node_get_component` / `node_add_component` 返回类型化组件句柄；`scn.schema.json` | `modules/core/data/generated/`、`scenes/nature/meadow.js` |
 | 2D | Sprite、Layer/z 排序、Sprite 合批、字体、UI 控件、ListView、Mask、九宫格 | `scenes/ui*.scn`、`scenes/ui_list/`、`scenes/ui_patch/` |
 | 3D | Camera3D、MeshRenderer、PBR 材质（10 种 shading model）、多材质 submesh、程序化图元、运行期批量网格/材质上传、多光源、CSM 阴影、IBL / HDRI、glTF 直读、雾/色调映射、3D 粒子、LOD、多维剔除、动态天气、GPU 草地 | `scenes/pbr/`、`scenes/nature/`、`scenes/khronos/`、`scenes/submesh_materials/` |
-| 运行时模型 | MQM `.mqm` DSL（Sculta 风格：图元/变换/材质/分组枢轴/阵列/inst）→ 实体子树；`model.load/compile/instantiate/release` + 查询；`(group, material)` 网格桶 | `scenes/runtime_model/`、`docs/40`、`ctest -R 'model_dsl|runtime_model_e2e'` |
+| 运行时模型 | MQM `.mqm` DSL（Sculta 风格：图元/变换/材质/分组枢轴/阵列/inst + CSG/bevel/shell/extrude/放样/扫掠/旋转/齿轮/镜像对齐）→ 实体子树；`model.load/compile/instantiate/release` + 查询；`(group, material)` 网格桶 | `scenes/runtime_model/`（含 `geometry_showcase`）、`docs/40`、`ctest -R 'model_dsl|model_geometry|runtime_model_(geometry_)?e2e'` |
 | RenderTexture | 相机离屏纹理、同帧采样、脚本截图、逐目标 MSAA | `scenes/render_texture/` |
 | 2D 物理 | 默认自研确定性求解器（球/盒、静态/运动学/动态、接触、raycast）；Rapier 2D 可选扩展（旋转/力/关节/Area/CharacterBody/传感器/过滤） | `scenes/physics2d/`、`scenes/ball.scn` |
 | 3D 物理（可选） | 独立 `maque.physics3d` + Rapier3D（桌面 only）：Sphere/Cuboid/Capsule/Cylinder、力/冲量、射线、接触 | `scenes/physics3d/`、`ctest -R physics3d`（需 Rapier3D 构建） |
@@ -110,7 +110,7 @@ maque 的能力不是“同一成熟度”的。**稳定**在本指南里的定�
 | 场景级脚本的持久状态 | 热重载 = 新建 VM/模块代际，**脚本内变量不跨重载保留**；跨重载状态放组件字段、`global_*` 或 `storage`。 |
 | `global_*` | 当前是 **Engine 级全局表**，所有实例/包共享；包作用域隔离（P1）尚未落地。键名请自行加前缀。 |
 | 3D 拾取 | `scene_pick` / `scene_raycast` 用 **网格本地包围盒的 OBB**，不是三角形级；蒙皮/morph 用绑定姿态。 |
-| 运行时模型（`.mqm`） | 场景作用域句柄；不做 CSG/倒角/放样/镜像/导入；分组只有平移枢轴；无热重载/`.scn` 序列化；重 CAD 资产走 Sculta→GLB。详见 `docs/40`。 |
+| 运行时模型（`.mqm`） | 场景作用域句柄；几何算子为渲染级网格（CSG=BSP、bevel 仅单段等宽、带孔面/非凸局部选择器不支持、无精确 B-rep/变半径圆角）；分组只有平移枢轴；无热重载/`.scn` 序列化；重 CAD/精修资产走 Sculta→GLB。详见 `docs/40`。 |
 | glTF | 运行时直读覆盖核心 PBR + 动画/蒙皮/morph + 多数 KHR 扩展；**不支持 Draco / meshopt / WebP / AVIF / KTX2 块格式 / cubemap**。 |
 | 透明/玻璃 | transmission/volume/diffuse transmission 是**屏幕空间近似**，不是真实多次折射；不要把它当光学仿真。 |
 | RenderTexture | 固定 `RGBA8Unorm`、单层、单 mip；不能做 cubemap/array/深度纹理；后处理只作用于主输出。 |
@@ -1464,6 +1464,19 @@ node_set_local_rotation(barrel, -0.1, 0, 0);
 - **写法**：`box/cyl/cone/sphere/capsule/torus/pipe` 图元 + `move/rot/scale`（绕模型原点、管道顺序）+
   `array/radial/inst` + `mat()` 调色板 + `group(path, pivot="origin"|"base"|"center"|(x,y,z))`；
   `units("mm")` 写在最前；`param` 可由 `model.load(..., '{"k":...}')` 覆盖。
+- **几何构造**：直接图元 `extrude2d/revolve/loft/sweep/gear`；管道算子 `add/cut/intersect`、`bevel`、`shell`、
+  `extrude(faces,d)`、`mirror(x|y|z)`、`align(axis,min|center|max,v)`、`align_z0(v)`、`on(base,gap)`。
+  选择器可写裸符号（`all/sharp/vertical/horizontal/top_rim/bottom_rim/boundary/top/...`）或字符串；`"sharp:45"` 必须用字符串。
+  结果继承左侧的材质/分组/平滑；CSG 的右侧材质忽略。例：
+  ```text
+  bracket = box(2, 1.6, 1.0) | bevel(vertical, 0.08) | cut(cyl(0.35, 2.0), at=(0.45, 0, 0)) | mat("armor")
+  knob    = gear(12, module=0.2, h=0.4, bore=0.1) | on(bracket) | mat("brass")
+  cup     = cyl(0.8, 1.2, segs=32) | shell(0.1, open_top=true) | mat("lens")
+  ```
+- **几何限制**：`bevel` 目前仅 `segs=1` 等宽倒角，带孔面与非凸实体的非 `all` 选择器报错；`add/cut/intersect` 是 BSP
+  渲染级布尔（要求闭合输入，结果为空/输入非闭合报错；复杂输入有节点/三角形上限）；`shell` 假设内部空间足够；
+  `extrude(faces,d)` 距离必须 >0，多个相邻面独立挤出可能重叠；`loft` 点数相同直接连接、不同才按 `segs` 重采样
+  （`exact=true` 禁止重采样）；`revolve/sweep/gear` 为多边形/渐开线近似。需要精确 CAD/B-rep、变半径圆角或导出仍走 Sculta→GLB。
 - **材质**：`mat()` 是命名调色板（首次定义生效）；颜色/自发光按 sRGB 传入，内部转线性写入 `asset.PbrMaterial`。
   支持 `color/alpha/metallic/roughness/emissive/emissive_strength/double_sided/alpha_mode/alpha_cutoff/
   shading_model/clearcoat/transmission/ior/env_intensity/uv_scale/uv_offset` 及 base/normal/MR/AO/emissive 贴图路径
@@ -1478,10 +1491,12 @@ node_set_local_rotation(barrel, -0.1, 0, 0);
   或 `node_set_number(...,"asset.PbrMaterial","roughness",0.2)` 改材质（颜色用**线性**值）。
 - **生命周期**：句柄/上传网格随场景切换/重载释放（旧句柄失效且不复用）；场景重载会重新跑根脚本 `on_start`，在那里重新
   `load/instantiate`；模型不写入 `.scn`。`model.load` 每次编译新句柄；同一句柄多次 `instantiate` 共享网格、各自拥有材质组件。
-- **不做什么**：不做 CSG（`add/cut/intersect`）、`bevel/shell/extrude/revolve/loft/sweep/gear`、`mirror/align`、
-  `def`/宏/推导/导入/包含；这些交回离线 Sculta→GLB（docs/31）。不保证水密/流形；重叠部件是允许的。
-- **样例/验证**：`scenes/runtime_model/runtime_model.scn`（炮塔+贴图板条箱，参数覆盖/分组动画/重载）；
-  `ctest -R '^(model_dsl|runtime_model_e2e)$'`；单测覆盖参数、枢轴、`array/radial/inst`、自动平滑与错误路径。
+- **不做什么**：不做 `text3d/inset/subsurf/tube/thread/arc_tube`、smooth 布尔、网格修复/简化、`def`/宏/推导/导入/包含；
+  这些交回离线 Sculta→GLB（docs/31）。图元与几何算子通常输出闭合网格，但多部件/阵列组合不保证整体水密；重叠部件是允许的。
+- **样例/验证**：`scenes/runtime_model/runtime_model.scn`（炮塔+贴图板条箱，参数覆盖/分组动画/重载）与
+  `geometry_showcase.scn`（bevel+cut/on/gear/shell/revolve/extrude2d/loft/sweep/mirror 同屏渲染）；
+  `ctest -R '^(model_dsl|model_geometry|runtime_model_(geometry_)?e2e)$'`；单测覆盖参数、枢轴、`array/radial/inst`、
+  自动平滑、几何算子体积/闭合性/包围盒与错误路径。
 
 ### 9.12 多材质 submesh 与批量网格上传（`mesh_upload_batch`）
 
@@ -1527,7 +1542,9 @@ node_set_string(entity_find('prop'),   'render.MeshRenderer', 'mesh_path', 'runt
   `uv_scale`/`uv_offset`、`flat_shading` 以及 base/MR/normal/AO/emissive 五张标准贴图；
   贴图路径按场景 VFS 解析，缺图告警后继续。完整字段表、限制与 ABI 说明见 `docs/41`。
 - **注意**：批量上传材质是只读的（要逐实例改材质请用 `material:-1` 回退节点 `asset.PbrMaterial`）；
-  仅支持 48B 静态网格，不支持蒙皮/morph/LOD 低模；`.mesh.json`/glTF 的多材质仍走各自原路径；
+  批量材质默认单面（`side=front`，与节点 `asset.PbrMaterial` 默认 Double 不同），开放面片请写
+  `double_sided: true` 或 `side: "double"`；`transmission>0.001` 会自动按 glTF 近似转成 blend 并压低
+  opacity。仅支持 48B 静态网格，不支持蒙皮/morph/LOD 低模；`.mesh.json`/glTF 的多材质仍走各自原路径；
   MQM `.mqm` 仍按 `(group, material)` 分桶，不自动合并为一个多 submesh 网格。
 - **样例/验证**：`scenes/submesh_materials/`、`tests/submesh_materials_e2e.sh`；
   `ctest -R '^(mesh_upload|gfx|submesh_materials_e2e|procedural_mesh_e2e)$'`。

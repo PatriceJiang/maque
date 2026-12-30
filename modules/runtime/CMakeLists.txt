@@ -24,7 +24,10 @@ add_library(maque_runtime STATIC
     src/api/mesh.cpp src/api/model.cpp
     # 运行时模型（MQM v1，docs/40）：编译/几何构建（纯 CPU）+ 引擎侧装配
     src/model/model_runtime.cpp src/model/model_mesh.cpp src/model/model_dsl.cpp
+    src/model/model_poly.cpp src/model/model_geometry.cpp src/model/model_sweep.cpp
+    src/model/model_csg.cpp src/model/model_bevel.cpp src/model/model_shell.cpp
     src/model/model_types.h src/model/model_dsl.h src/model/model_mesh.h
+    src/model/model_poly.h src/model/model_geometry.h src/model/model_csg.h src/model/model_topology.h
     # 控制面（schema control_list 的 57 个方法）按域
     src/control/system.cpp src/control/scene.cpp src/control/world.cpp
     src/control/render.cpp src/control/storage.cpp src/control/audio.cpp
@@ -125,11 +128,33 @@ if(MAQUE_BUILD_TESTS)
     add_executable(maque_model_dsl_test
         tests/model_dsl_test.cpp
         src/model/model_dsl.cpp
-        src/model/model_mesh.cpp)
+        src/model/model_mesh.cpp
+        src/model/model_poly.cpp
+        src/model/model_geometry.cpp
+        src/model/model_sweep.cpp
+        src/model/model_csg.cpp
+        src/model/model_bevel.cpp
+        src/model/model_shell.cpp)
     target_include_directories(maque_model_dsl_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
     set_target_properties(maque_model_dsl_test PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
     add_test(NAME model_dsl COMMAND maque_model_dsl_test)
     maque_deploy_asan(maque_model_dsl_test)
+
+    # MQM 几何算子单测：mirror/align/on、extrude2d/revolve/gear、loft/sweep、CSG、bevel/shell/extrude(faces)。
+    add_executable(maque_model_geometry_test
+        tests/model_geometry_test.cpp
+        src/model/model_dsl.cpp
+        src/model/model_mesh.cpp
+        src/model/model_poly.cpp
+        src/model/model_geometry.cpp
+        src/model/model_sweep.cpp
+        src/model/model_csg.cpp
+        src/model/model_bevel.cpp
+        src/model/model_shell.cpp)
+    target_include_directories(maque_model_geometry_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    set_target_properties(maque_model_geometry_test PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
+    add_test(NAME model_geometry COMMAND maque_model_geometry_test)
+    maque_deploy_asan(maque_model_geometry_test)
 
     # GPU morph 增量打包单测（plans/28 §3.9）：32B/目标/顶点、target 主序、normal 缺失补 0、上限 8。
     add_executable(maque_morph_layout_test tests/morph_layout_test.cpp)

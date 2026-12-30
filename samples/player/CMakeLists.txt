@@ -290,6 +290,17 @@ if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
     set_tests_properties(submesh_materials_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
 endif()
 
+# 运行时模型几何算子 showcase：bevel+cut/on/gear/shell/revolve/extrude2d/loft/sweep/mirror
+#   加载统计/桶与分组/5 个网格上传/像素结构/两次渲染一致。
+if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
+    add_test(NAME runtime_model_geometry_e2e COMMAND "${MAQUE_BASH}"
+             "${CMAKE_SOURCE_DIR}/tests/runtime_model_geometry_e2e.sh"
+             $<TARGET_FILE:maque_player>
+             "${CMAKE_SOURCE_DIR}/scenes/runtime_model/geometry_showcase.scn"
+             "${CMAKE_CURRENT_BINARY_DIR}/runtime_model_geometry_e2e")
+    set_tests_properties(runtime_model_geometry_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+endif()
+
 # 场景雾 + 色调映射端到端（plans/27 M1-2/M1-3）：同一几何/相机，只改 scn.Scene.fog_* / tone_mapping。
 #   ① 距离=near 的球与无雾一致、距离=far 的球混入雾色（偏蓝）
 #   ② ACES vs Reinhard 亮度下降、None 比 ACES 更亮 ③ 两次渲染逐字节一致。

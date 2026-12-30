@@ -1,0 +1,49 @@
+# geometry_showcase.mqm — exercises MQM v1 geometry operators in one renderable model.
+# Y-up, meters, sRGB material colors. Layout: back row (bevel+cut bracket, gear, shell cup,
+# revolve accent) / front row (extrude2d plate with hole, loft, sweep arch, mirror wedge).
+version 1
+param accent = "#ff7a1a"
+
+mat("armor", color="#5b6673", metallic=0.85, roughness=0.38)
+mat("brass", color="#d9a441", metallic=0.90, roughness=0.30)
+mat("lens", color=accent, emissive=accent, emissive_strength=0.55, roughness=0.25)
+mat("teal", color="#2f9c95", metallic=0.20, roughness=0.50)
+mat("ivory", color="#e5dfd2", roughness=0.65)
+
+# ---- back row (z = -1.0) ----
+# bevel(vertical) + cut: chamfered bracket with a through hole.
+bracket = box(1.4, 1.2, 1.0, y0=0) | bevel(vertical, 0.10)
+          | cut(cyl(0.26, 2.0, segs=24), at=(0.28, 0, 0))
+          | move(-3.1, 0, -1.0) | mat("armor") | group("showcase")
+# on(): brass stud sits on bracket's top face.
+stud = cyl(0.16, 0.20, segs=16, y0=0) | move(-3.45, 0, -1.0) | on(bracket)
+       | mat("brass") | group("showcase")
+# gear: involute spur gear with bore, axis +Y.
+gear_1 = gear(12, module=0.18, h=0.42, bore=0.10, y0=0) | move(-1.0, 0, -1.0)
+         | mat("brass") | group("showcase")
+# shell(open_top): open-top cup.
+cup = cyl(0.62, 1.05, segs=32, y0=0) | shell(0.10, open_top=true) | move(1.65, 0, -1.0)
+      | mat("teal") | group("showcase")
+# revolve: solid accent vase/goblet.
+vase = revolve([(0,0),(0.60,0),(0.60,0.30),(0.42,0.30),(0.42,0.80),(0.60,0.95),
+                (0.60,1.20),(0.32,1.20),(0,1.20)], segs=32)
+       | move(2.95, 0, -1.0) | mat("lens") | group("showcase")
+
+# ---- front row (z = 1.1) ----
+# extrude2d: upright plate with an octagonal through-hole, grounded by align_z0.
+plate = extrude2d([(-0.75,-0.55),(0.75,-0.55),(0.75,0.55),(-0.75,0.55)], 0, 0.25,
+                  holes=[[(-0.30,0),(-0.212,0.212),(0,0.30),(0.212,0.212),(0.30,0),
+                          (0.212,-0.212),(0,-0.30),(-0.212,-0.212)]])
+        | align_z0(0) | move(-2.9, 0, 1.1) | mat("ivory") | group("showcase")
+# loft: three aligned octagonal sections -> tapered finial.
+loft_1 = loft([(0, [(0.55,0),(0.389,0.389),(0,0.55),(-0.389,0.389),(-0.55,0),(-0.389,-0.389),(0,-0.55),(0.389,-0.389)]),
+               (0.65, [(0.42,0),(0.297,0.297),(0,0.42),(-0.297,0.297),(-0.42,0),(-0.297,-0.297),(0,-0.42),(0.297,-0.297)]),
+               (1.30, [(0.30,0),(0.212,0.212),(0,0.30),(-0.212,0.212),(-0.30,0),(-0.212,-0.212),(0,-0.30),(0.212,-0.212)])], segs=24)
+         | move(-0.2, 0, 1.1) | smooth(60) | mat("armor") | group("showcase")
+# sweep: tapered/straight brass arch along a bent path.
+sweep_1 = sweep([(0.16,0),(0,0.16),(-0.16,0),(0,-0.16)],
+                [(-0.50,0,0),(-0.50,0.65,0),(-0.25,0.90,0),(0.25,0.90,0),(0.50,0.65,0),(0.50,0,0)])
+          | move(0.85, 0, 1.1) | mat("teal") | group("showcase")
+# extrude2d + bevel(all) + mirror(x): asymmetric wedge reflected about X.
+fin = extrude2d([(-0.50,0),(0.50,0),(0.50,1.0)], 0, 0.35) | bevel(all, 0.05)
+      | mirror(x) | align_z0(0) | move(2.55, 0, 1.1) | mat("ivory") | group("showcase")

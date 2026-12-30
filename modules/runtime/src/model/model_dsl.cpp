@@ -1,11 +1,15 @@
 /* MQM v1 DSL 编译器（纯 CPU）：词法/递归下降直接求值 → 网格桶 + 材质表。
  *
  * 设计目标是"够用的声明式运行时建模"：参数、图元、变换、材质调色板、分组枢轴、
- * 阵列/径向/inst 展开、自动平滑法线；CSG/倒角/放样等 CAD 算子明确报不支持。
+ * 阵列/径向/inst 展开、自动平滑法线，以及镜像/对齐/CSG/倒角/壳体/挤出/
+ * 旋转体/放样/扫掠/齿轮等几何算子；未实现的 CAD 算子仍给出明确诊断。
  * 详见 docs/40-运行时模型DSL.md 与 model_dsl.h。 */
 #include "model_dsl.h"
 
+#include "model_csg.h"
+#include "model_geometry.h"
 #include "model_mesh.h"
+#include "model_topology.h"
 
 #include <algorithm>
 #include <array>
@@ -420,6 +424,16 @@ bool valid_material_name(const std::string& s) {
     return true;
 }
 
+/* 选择器裸符号白名单：当标识符不是已定义变量时解析为字符串（如 bevel(vertical, 0.1)）。
+ * 函数调用（min(...)/max(...)）在 parse_primary 中优先匹配；同名变量优先于符号。 */
+bool is_selector_symbol(const std::string& n) {
+    static const std::unordered_set<std::string> kSelectorSymbols = {
+        "x", "y", "z", "min", "center", "max", "top", "bottom", "front", "back", "left", "right",
+        "sides", "all", "vertical", "horizontal", "sharp", "top_rim", "bottom_rim", "boundary",
+    };
+    return kSelectorSymbols.find(n) != kSelectorSymbols.end();
+}
+
 bool is_reserved_name(const std::string& n) {
     static const std::unordered_set<std::string> kReserved = {
         "box", "cyl", "cone", "sphere", "capsule", "torus", "pipe", "move", "rot", "scale",
@@ -427,16 +441,17 @@ bool is_reserved_name(const std::string& n) {
         "pi", "version", "param", "sqrt", "abs", "min", "max", "clamp", "pow", "floor", "ceil",
         "round", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "rad", "deg", "len", "sum",
         "lerp", "def", "del", "assert", "import", "include", "load", "add", "cut", "intersect",
+        "mirror", "align", "align_z0", "on", "bevel", "shell", "extrude", "extrude2d", "revolve",
+        "loft", "sweep", "gear",
     };
     return kReserved.find(n) != kReserved.end();
 }
 
 bool is_unsupported_name(const std::string& n) {
     static const std::unordered_set<std::string> kUnsupported = {
-        "add", "cut", "intersect", "smooth_add", "smooth_cut", "smooth_intersect",
-        "bevel", "shell", "inset", "subsurf", "extrude", "extrude2d", "revolve", "loft", "sweep",
-        "gear", "text3d", "tube", "thread", "arc_tube", "sheet", "mirror", "align", "align_z0",
-        "on", "section", "features", "clearance", "deform", "remesh", "repair", "bisect",
+        "smooth_add", "smooth_cut", "smooth_intersect",
+        "inset", "subsurf", "text3d", "tube", "thread", "arc_tube", "sheet",
+        "section", "features", "clearance", "deform", "remesh", "repair", "bisect",
         "decimate", "vcolor", "unwrap", "solidify", "map_surface", "decal_anchor", "intent",
         "load", "import", "include", "load_scene", "load_solid", "load_csv", "load_json",
         "def", "del", "assert", "rand", "range", "pattern_linear", "pattern_radial", "facets",
@@ -445,27 +460,28 @@ bool is_unsupported_name(const std::string& n) {
 }
 
 [[noreturn]] void fail_unsupported(const std::string& name, const Token& loc) {
-    if (name == "add" || name == "cut" || name == "intersect" || name == "smooth_add" ||
-        name == "smooth_cut" || name == "smooth_intersect") {
-        fail_at(loc.line, loc.col, "MQM v1 不支持布尔运算 '" + name +
-                                       "'（请改为多个分组/部件组合，或使用离线 Sculta→GLB 资产）");
+    if (name == "smooth_add" || name == "smooth_cut" || name == "smooth_intersect") {
+        fail_at(loc.line, loc.col, "MQM v1 暂不支持平滑布尔 '" + name +
+                                       "'（add/cut/intersect 已支持；smooth_* 尚未实现）");
     }
     if (name == "load" || name == "import" || name == "include" || name == "load_scene" ||
         name == "load_solid" || name == "load_csv" || name == "load_json") {
         fail_at(loc.line, loc.col, "MQM v1 不支持 '" + name + "'；一个 .mqm 文件必须自包含，贴图请写材质贴图字段");
     }
-    if (name == "bevel" || name == "shell" || name == "inset" || name == "subsurf" ||
-        name == "extrude" || name == "extrude2d" || name == "revolve" || name == "loft" ||
-        name == "sweep" || name == "gear" || name == "text3d" || name == "tube" ||
+    if (name == "inset" || name == "subsurf" || name == "text3d" || name == "tube" ||
         name == "thread" || name == "arc_tube" || name == "sheet") {
         fail_at(loc.line, loc.col, "MQM v1 不支持 CAD 算子 '" + name +
                                        "'；请用图元/分组/inst 组合，或使用离线 Sculta→GLB 资产");
     }
-    if (name == "mirror" || name == "align" || name == "align_z0" || name == "on" ||
-        name == "pattern_linear" || name == "pattern_radial") {
-        fail_at(loc.line, loc.col, "MQM v1 暂不支持 '" + name + "'；请用 move/rot/scale 或分组枢轴实现");
+    if (name == "pattern_linear" || name == "pattern_radial") {
+        fail_at(loc.line, loc.col, "MQM v1 暂不支持 '" + name + "'；请用 array/radial 或分组枢轴实现");
     }
     fail_at(loc.line, loc.col, "MQM v1 不支持 '" + name + "'");
+}
+
+[[noreturn]] void fail_geometry(const Token& loc, const char* op, const std::string& err) {
+    fail_at(loc.line, loc.col, std::string(op) + " 失败：" +
+                                   (err.empty() ? std::string("几何算法返回失败") : err));
 }
 
 Material default_material(const std::string& name) {
@@ -566,6 +582,9 @@ private:
     // --- primitives / ops ---
     Value primitive(const std::string& name, Args& args, const Token& loc);
     Value transform_op(const std::string& name, Args& args, const Token& loc);
+    Value geometry_op(const std::string& name, Args& args, const Token& loc);
+    Value direct_geometry_op(const std::string& name, Args& args, const Token& loc);
+    std::shared_ptr<MeshValue> resolve_mesh_arg(const Value& v, const Token& t, const char* what) const;
     Value array_op(Args& args, const Token& loc);
     Value radial_op(Args& args, const Token& loc);
     Value inst_op(Args& args, const Token& loc);
@@ -883,6 +902,172 @@ std::string value_string(const Value& v, const Token& t, const char* what) {
         fail_at(t.line, t.col, std::string(what) + " 需要字符串，实际是" + value_type_name(v.type));
     }
     return v.str;
+}
+
+// ---------------------------------------------------------------------------
+// 几何算子参数：轴/模式/平面选择器与 2D/3D 坐标列表
+// ---------------------------------------------------------------------------
+int parse_axis_symbol(const Value& v, const Token& t, const char* what) {
+    if (v.type != Value::Type::String) {
+        fail_at(t.line, t.col, std::string(what) + " 需要轴 x/y/z（字符串或裸符号 x/y/z），实际是" +
+                                       value_type_name(v.type));
+    }
+    const std::string s = lower_ascii(v.str);
+    if (s == "x") return 0;
+    if (s == "y") return 1;
+    if (s == "z") return 2;
+    fail_at(t.line, t.col, std::string(what) + " 只支持 x/y/z，实际 '" + v.str + "'");
+}
+
+int parse_align_mode_symbol(const Value& v, const Token& t, const char* what) {
+    if (v.type != Value::Type::String) {
+        fail_at(t.line, t.col, std::string(what) + " 需要 min/center/max（字符串或裸符号），实际是" +
+                                       value_type_name(v.type));
+    }
+    const std::string s = lower_ascii(v.str);
+    if (s == "min") return 0;
+    if (s == "center") return 1;
+    if (s == "max") return 2;
+    fail_at(t.line, t.col, std::string(what) + " 只支持 min/center/max，实际 '" + v.str + "'");
+}
+
+Plane2D parse_plane_symbol(const Value& v, const Token& t, const char* what) {
+    if (v.type != Value::Type::String) {
+        fail_at(t.line, t.col, std::string(what) + " 需要 \"xy\" / \"xz\" / \"yz\" 字符串，实际是" +
+                                       value_type_name(v.type));
+    }
+    const std::string s = lower_ascii(v.str);
+    if (s == "xy") return Plane2D::XY;
+    if (s == "xz") return Plane2D::XZ;
+    if (s == "yz") return Plane2D::YZ;
+    fail_at(t.line, t.col, std::string(what) + " 只支持 \"xy\" / \"xz\" / \"yz\"，实际 '" + v.str + "'");
+}
+
+std::vector<Vec2> as_vec2_list(const Value& v, const Token& t, const char* what) {
+    if (v.type != Value::Type::List) {
+        fail_at(t.line, t.col, std::string(what) + " 需要由 (u,v) 二元组组成的列表，实际是" +
+                                       value_type_name(v.type));
+    }
+    std::vector<Vec2> out;
+    out.reserve(v.list.size());
+    for (size_t i = 0; i < v.list.size(); ++i) {
+        const Value& e = v.list[i];
+        if (e.type != Value::Type::Tuple || e.tuple.size() != 2) {
+            fail_at(t.line, t.col, std::string(what) + " 的第 " + std::to_string(i + 1) +
+                                           " 项必须是 (u,v) 二元组");
+        }
+        if (!std::isfinite(e.tuple[0]) || !std::isfinite(e.tuple[1])) {
+            fail_at(t.line, t.col, std::string(what) + " 含 NaN/Inf");
+        }
+        out.push_back(Vec2{ (float)e.tuple[0], (float)e.tuple[1] });
+    }
+    return out;
+}
+
+std::vector<Vec3> as_vec3_list(const Value& v, const Token& t, const char* what) {
+    if (v.type != Value::Type::List) {
+        fail_at(t.line, t.col, std::string(what) + " 需要由 (x,y,z) 三元组组成的列表，实际是" +
+                                       value_type_name(v.type));
+    }
+    std::vector<Vec3> out;
+    out.reserve(v.list.size());
+    for (size_t i = 0; i < v.list.size(); ++i) {
+        const Value& e = v.list[i];
+        if (e.type != Value::Type::Tuple || e.tuple.size() != 3) {
+            fail_at(t.line, t.col, std::string(what) + " 的第 " + std::to_string(i + 1) +
+                                           " 项必须是 (x,y,z) 三元组");
+        }
+        if (!std::isfinite(e.tuple[0]) || !std::isfinite(e.tuple[1]) || !std::isfinite(e.tuple[2])) {
+            fail_at(t.line, t.col, std::string(what) + " 含 NaN/Inf");
+        }
+        out.push_back(Vec3{ (float)e.tuple[0], (float)e.tuple[1], (float)e.tuple[2] });
+    }
+    return out;
+}
+
+std::vector<std::vector<Vec2>> as_holes_list(const Value& v, const Token& t, const char* what) {
+    if (v.type != Value::Type::List) {
+        fail_at(t.line, t.col, std::string(what) +
+                                       " 需要由多个 2D 轮廓组成的列表（每个轮廓是 (u,v) 二元组列表），实际是" +
+                                       value_type_name(v.type));
+    }
+    std::vector<std::vector<Vec2>> out;
+    out.reserve(v.list.size());
+    for (size_t i = 0; i < v.list.size(); ++i) {
+        const std::string sub = std::string(what) + " 的第 " + std::to_string(i + 1) + " 个洞";
+        out.push_back(as_vec2_list(v.list[i], t, sub.c_str()));
+    }
+    return out;
+}
+
+std::vector<LoftSection> as_loft_sections(const Value& v, const Token& t) {
+    if (v.type != Value::Type::List) {
+        fail_at(t.line, t.col, "loft 的 sections 需要 [(y, profile), ...] 列表，实际是" +
+                                       std::string(value_type_name(v.type)));
+    }
+    std::vector<LoftSection> out;
+    out.reserve(v.list.size());
+    for (size_t i = 0; i < v.list.size(); ++i) {
+        const Value& sec = v.list[i];
+        const std::string idx = "loft 的 sections 第 " + std::to_string(i + 1) + " 项";
+        // `(y, profile)` 含非数字元素，解析为 2 元素列表；也接受 `[y, profile]`。
+        if (sec.type != Value::Type::List || sec.list.size() != 2) {
+            fail_at(t.line, t.col, idx + " 需要 (y, profile)：y 为数字，profile 为 (x,z) 二元组列表");
+        }
+        if (sec.list[0].type != Value::Type::Number || !std::isfinite(sec.list[0].num)) {
+            fail_at(t.line, t.col, idx + " 的 y 必须是有限数字，实际是" +
+                                           value_type_name(sec.list[0].type));
+        }
+        LoftSection s;
+        s.y = (float)sec.list[0].num;
+        s.profile = as_vec2_list(sec.list[1], t, (idx + " 的 profile").c_str());
+        out.push_back(std::move(s));
+    }
+    return out;
+}
+
+bool looks_like_at_value(const Value& v) {
+    if (v.type == Value::Type::Tuple) return v.tuple.size() == 3;
+    if (v.type != Value::Type::List || v.list.empty()) return false;
+    for (const Value& e : v.list) {
+        if (e.type != Value::Type::Tuple || e.tuple.size() != 3) return false;
+    }
+    return true;
+}
+
+/* at：单个 (x,y,z) 或 [(x,y,z), ...]；空列表拒绝；上限同 inst。 */
+std::vector<std::array<double, 3>> parse_at_triples(const Value& v, const Token& t, const char* what) {
+    std::vector<std::array<double, 3>> out;
+    auto push_one = [&](const Value& e) {
+        if (!std::isfinite(e.tuple[0]) || !std::isfinite(e.tuple[1]) || !std::isfinite(e.tuple[2])) {
+            fail_at(t.line, t.col, std::string(what) + " 含 NaN/Inf");
+        }
+        out.push_back({ e.tuple[0], e.tuple[1], e.tuple[2] });
+    };
+    if (v.type == Value::Type::Tuple) {
+        if (v.tuple.size() != 3) {
+            fail_at(t.line, t.col, std::string(what) + " 需要 (x,y,z) 三元组");
+        }
+        push_one(v);
+        return out;
+    }
+    if (v.type != Value::Type::List) {
+        fail_at(t.line, t.col, std::string(what) + " 需要 (x,y,z) 三元组或三元组列表，实际是" +
+                                       value_type_name(v.type));
+    }
+    if (v.list.empty()) fail_at(t.line, t.col, std::string(what) + " 不能为空列表");
+    if (v.list.size() > (size_t)kMqmMaxPlacements) {
+        fail_at(t.line, t.col, std::string(what) + " 的数量超过上限 " + std::to_string(kMqmMaxPlacements));
+    }
+    for (size_t i = 0; i < v.list.size(); ++i) {
+        const Value& e = v.list[i];
+        if (e.type != Value::Type::Tuple || e.tuple.size() != 3) {
+            fail_at(t.line, t.col, std::string(what) + " 的第 " + std::to_string(i + 1) +
+                                           " 项必须是 (x,y,z) 三元组");
+        }
+        push_one(e);
+    }
+    return out;
 }
 
 MatPatch build_mat_patch(const Args& args, const Token& loc) {
@@ -1351,23 +1536,31 @@ Value Compiler::parse_primary() {
         take();
         skip_newlines();
         if (at_punct(')')) err_here("空括号不是合法表达式");
-        const Token first_tok = peek();
         Value first = parse_expr();
         skip_newlines();
         if (at_punct(',')) {
-            std::vector<double> nums;
-            nums.push_back(as_number(first, first_tok, "元组元素"));
+            std::vector<Value> items;
+            items.push_back(std::move(first));
             while (at_punct(',')) {
                 take();
                 skip_newlines();
                 if (at_punct(')')) break;
-                const Token et = peek();
-                Value ev = parse_expr();
-                nums.push_back(as_number(ev, et, "元组元素"));
+                items.push_back(parse_expr());
                 skip_newlines();
             }
             expect_punct(')', "元组");
-            return Value::tuple_value(std::move(nums));
+            // 全数字 → 元组（坐标/at/rot）；含非数字（如 loft 的 (y, profile)）→ 2 元素列表。
+            bool all_numbers = true;
+            for (const Value& it : items) {
+                if (it.type != Value::Type::Number) { all_numbers = false; break; }
+            }
+            if (all_numbers) {
+                std::vector<double> nums;
+                nums.reserve(items.size());
+                for (const Value& it : items) nums.push_back(it.num);
+                return Value::tuple_value(std::move(nums));
+            }
+            return Value::list_value(std::move(items));
         }
         expect_punct(')', "括号");
         return first;
@@ -1407,6 +1600,7 @@ Value Compiler::parse_primary() {
         if (t.text == "pi") return Value::number(kPi);
         auto it = env_.find(t.text);
         if (it != env_.end()) return it->second;
+        if (is_selector_symbol(t.text)) return Value::string(t.text);
         if (is_unsupported_name(t.text)) {
             fail_at(t.line, t.col, "MQM v1 不支持 '" + t.text + "'");
         }
@@ -1759,6 +1953,402 @@ Value Compiler::transform_op(const std::string& name, Args& args, const Token& l
     return Value::mesh_value(copy);
 }
 
+std::shared_ptr<MeshValue> Compiler::resolve_mesh_arg(const Value& v, const Token& t, const char* what) const {
+    if (v.type == Value::Type::Mesh) {
+        if (!v.mesh) fail_at(t.line, t.col, std::string(what) + " 是空网格");
+        return v.mesh;
+    }
+    if (v.type == Value::Type::String) {
+        auto it = env_.find(v.str);
+        if (it == env_.end() || it->second.type != Value::Type::Mesh || !it->second.mesh) {
+            fail_at(t.line, t.col, std::string(what) + " 引用的变量 '" + v.str + "' 不是已定义的网格");
+        }
+        return it->second.mesh;
+    }
+    fail_at(t.line, t.col, std::string(what) + " 需要网格值或网格变量名，实际是" + value_type_name(v.type));
+}
+
+// ---------------------------------------------------------------------------
+// 几何算子（管道）：mirror / align / align_z0 / on / add / cut / intersect /
+//                    bevel / shell / extrude
+// 结果一律继承 lhs 的 material/group/smooth 元数据；B 的材质被忽略。
+// ---------------------------------------------------------------------------
+Value Compiler::geometry_op(const std::string& name, Args& args, const Token& loc) {
+    if (args.pos.empty() || args.pos[0].value.type != Value::Type::Mesh) {
+        fail_at(loc.line, loc.col, name + " 只能用于管道（例如 box(1,1,1) | " + name + "(...)）");
+    }
+    const std::shared_ptr<MeshValue> lhs = args.pos[0].value.mesh;
+    auto finish = [&](MeshData&& out) -> Value {
+        auto mv = std::make_shared<MeshValue>(*lhs);
+        mv->geo = std::move(out);
+        geometry_created_ = true;
+        return Value::mesh_value(mv);
+    };
+
+    if (name == "mirror") {
+        check_named(args, {}, loc, "mirror");
+        const ArgVal& axis_arg = pos_arg(args, 1, loc, "mirror");
+        no_extra_pos(args, 2, loc, "mirror");
+        const int axis = parse_axis_symbol(axis_arg.value, axis_arg.tok, "mirror 的 axis");
+        MeshData out;
+        std::string err;
+        if (!mesh_mirror(lhs->geo, axis, out, err)) fail_geometry(loc, "mirror", err);
+        return finish(std::move(out));
+    }
+    if (name == "align") {
+        check_named(args, {}, loc, "align");
+        const ArgVal& axis_arg = pos_arg(args, 1, loc, "align");
+        const ArgVal& mode_arg = pos_arg(args, 2, loc, "align");
+        const ArgVal& value_arg = pos_arg(args, 3, loc, "align");
+        no_extra_pos(args, 4, loc, "align");
+        const int axis = parse_axis_symbol(axis_arg.value, axis_arg.tok, "align 的 axis");
+        const int mode = parse_align_mode_symbol(mode_arg.value, mode_arg.tok, "align 的 mode");
+        const double value = as_number(value_arg.value, value_arg.tok, "align 的 value");
+        MeshData out;
+        std::string err;
+        if (!mesh_align(lhs->geo, axis, mode, (float)value, out, err)) fail_geometry(loc, "align", err);
+        return finish(std::move(out));
+    }
+    if (name == "align_z0") {
+        check_named(args, {}, loc, "align_z0");
+        const ArgVal& value_arg = pos_arg(args, 1, loc, "align_z0");
+        no_extra_pos(args, 2, loc, "align_z0");
+        const double value = as_number(value_arg.value, value_arg.tok, "align_z0 的 value");
+        MeshData out;
+        std::string err;
+        if (!mesh_align_min_y(lhs->geo, (float)value, out, err)) fail_geometry(loc, "align_z0", err);
+        return finish(std::move(out));
+    }
+    if (name == "on") {
+        check_named(args, { "gap" }, loc, "on");
+        const ArgVal& base_arg = pos_arg(args, 1, loc, "on");
+        const std::shared_ptr<MeshValue> base = resolve_mesh_arg(base_arg.value, base_arg.tok, "on 的 base");
+        double gap = 0.0;
+        if (args.pos.size() >= 3) {
+            if (args.named.count("gap")) {
+                fail_at(loc.line, loc.col, "on 的 gap 同时给了位置参数和关键字参数");
+            }
+            gap = as_number(args.pos[2].value, args.pos[2].tok, "on 的 gap");
+            no_extra_pos(args, 3, loc, "on");
+        } else if (auto git = args.named.find("gap"); git != args.named.end()) {
+            gap = as_number(git->second.value, git->second.tok, "on 的 gap");
+        }
+        MeshData out;
+        std::string err;
+        if (!mesh_on(lhs->geo, base->geo, (float)gap, out, err)) fail_geometry(loc, "on", err);
+        return finish(std::move(out));
+    }
+    if (name == "add" || name == "cut" || name == "intersect") {
+        check_named(args, { "at" }, loc, name.c_str());
+        const ArgVal& other_arg = pos_arg(args, 1, loc, name.c_str());
+        const std::string other_what = name + " 的 other";
+        const std::shared_ptr<MeshValue> other = resolve_mesh_arg(other_arg.value, other_arg.tok, other_what.c_str());
+        const std::string at_what = name + " 的 at";
+        std::vector<std::array<double, 3>> placements;
+        if (args.pos.size() >= 3) {
+            if (args.named.count("at")) {
+                fail_at(loc.line, loc.col, name + " 的 at 同时给了位置参数和关键字参数");
+            }
+            placements = parse_at_triples(args.pos[2].value, args.pos[2].tok, at_what.c_str());
+            no_extra_pos(args, 3, loc, name.c_str());
+        } else if (auto ait = args.named.find("at"); ait != args.named.end()) {
+            placements = parse_at_triples(ait->second.value, ait->second.tok, at_what.c_str());
+        } else {
+            placements.push_back({ 0.0, 0.0, 0.0 });
+        }
+        MeshData cur = lhs->geo;
+        for (const auto& p : placements) {
+            const MeshData placed = mesh_copy_transformed(
+                other->geo, mat_translate((float)p[0], (float)p[1], (float)p[2]));
+            MeshData next;
+            std::string err;
+            bool ok = false;
+            if (name == "add") ok = mesh_csg_union(cur, placed, next, err);
+            else if (name == "cut") ok = mesh_csg_subtract(cur, placed, next, err);
+            else ok = mesh_csg_intersect(cur, placed, next, err);
+            if (!ok) fail_geometry(loc, name.c_str(), err);
+            cur = std::move(next);
+        }
+        return finish(std::move(cur));
+    }
+    if (name == "bevel") {
+        check_named(args, { "segs" }, loc, "bevel");
+        const ArgVal& selector_arg = pos_arg(args, 1, loc, "bevel");
+        const ArgVal& width_arg = pos_arg(args, 2, loc, "bevel");
+        const std::string selector = as_string(selector_arg.value, selector_arg.tok, "bevel 的 selector");
+        const double width = as_number(width_arg.value, width_arg.tok, "bevel 的 width");
+        if (!(width > 0.0)) fail_at(width_arg.tok.line, width_arg.tok.col, "bevel 的 width 必须 > 0");
+        int segs = 1;
+        if (args.pos.size() >= 4) {
+            if (args.named.count("segs")) {
+                fail_at(loc.line, loc.col, "bevel 的 segs 同时给了位置参数和关键字参数");
+            }
+            segs = as_int(args.pos[3].value, args.pos[3].tok, "bevel 的 segs");
+            no_extra_pos(args, 4, loc, "bevel");
+        } else if (auto sit = args.named.find("segs"); sit != args.named.end()) {
+            segs = as_int(sit->second.value, sit->second.tok, "bevel 的 segs");
+        }
+        if (segs < 1) fail_at(loc.line, loc.col, "bevel 的 segs 必须 >= 1");
+        MeshData out;
+        std::string err;
+        if (!mesh_bevel(lhs->geo, selector, (float)width, segs, out, err)) fail_geometry(loc, "bevel", err);
+        return finish(std::move(out));
+    }
+    if (name == "shell") {
+        check_named(args, { "open_top" }, loc, "shell");
+        const ArgVal& thickness_arg = pos_arg(args, 1, loc, "shell");
+        const double thickness = as_number(thickness_arg.value, thickness_arg.tok, "shell 的 thickness");
+        if (!(thickness > 0.0)) {
+            fail_at(thickness_arg.tok.line, thickness_arg.tok.col, "shell 的 thickness 必须 > 0");
+        }
+        bool open_top = true;
+        if (args.pos.size() >= 3) {
+            if (args.named.count("open_top")) {
+                fail_at(loc.line, loc.col, "shell 的 open_top 同时给了位置参数和关键字参数");
+            }
+            open_top = as_bool(args.pos[2].value, args.pos[2].tok, "shell 的 open_top");
+            no_extra_pos(args, 3, loc, "shell");
+        } else if (auto oit = args.named.find("open_top"); oit != args.named.end()) {
+            open_top = as_bool(oit->second.value, oit->second.tok, "shell 的 open_top");
+        }
+        MeshData out;
+        std::string err;
+        if (!mesh_shell(lhs->geo, (float)thickness, open_top, out, err)) fail_geometry(loc, "shell", err);
+        return finish(std::move(out));
+    }
+    if (name == "extrude") {
+        check_named(args, {}, loc, "extrude");
+        const ArgVal& faces_arg = pos_arg(args, 1, loc, "extrude");
+        const ArgVal& distance_arg = pos_arg(args, 2, loc, "extrude");
+        no_extra_pos(args, 3, loc, "extrude");
+        const std::string faces = as_string(faces_arg.value, faces_arg.tok, "extrude 的 faces");
+        const double distance = as_number(distance_arg.value, distance_arg.tok, "extrude 的 distance");
+        MeshData out;
+        std::string err;
+        if (!mesh_extrude_faces(lhs->geo, faces, (float)distance, out, err)) {
+            fail_geometry(loc, "extrude", err);
+        }
+        return finish(std::move(out));
+    }
+    fail_at(loc.line, loc.col, "未知几何操作 '" + name + "'");
+}
+
+// ---------------------------------------------------------------------------
+// 直接几何图元（不要求管道，但可赋值后再参与管道）：
+//   extrude2d / revolve / loft / sweep / gear
+// 结果 material=-1、group=""、smooth=35；B 类元数据一律不继承。
+// ---------------------------------------------------------------------------
+Value Compiler::direct_geometry_op(const std::string& name, Args& args, const Token& loc) {
+    if (!args.pos.empty() && args.pos[0].value.type == Value::Type::Mesh) {
+        fail_at(loc.line, loc.col, "图元 '" + name + "' 只能直接调用，不能放在管道右侧");
+    }
+    auto maybe_named = [&](const char* k) -> const ArgVal* {
+        auto it = args.named.find(k);
+        return it == args.named.end() ? nullptr : &it->second;
+    };
+    auto read_opt_num = [&](size_t pos_index, const char* key, double def, const char* what) -> double {
+        const ArgVal* named = maybe_named(key);
+        if (pos_index < args.pos.size()) {
+            if (named) {
+                fail_at(loc.line, loc.col, name + " 的 " + what + " 同时给了位置参数和关键字参数");
+            }
+            return as_number(args.pos[pos_index].value, args.pos[pos_index].tok, what);
+        }
+        if (named) return as_number(named->value, named->tok, what);
+        return def;
+    };
+    auto read_opt_int = [&](size_t pos_index, const char* key, int def, const char* what) -> int {
+        const ArgVal* named = maybe_named(key);
+        if (pos_index < args.pos.size()) {
+            if (named) {
+                fail_at(loc.line, loc.col, name + " 的 " + what + " 同时给了位置参数和关键字参数");
+            }
+            return as_int(args.pos[pos_index].value, args.pos[pos_index].tok, what);
+        }
+        if (named) return as_int(named->value, named->tok, what);
+        return def;
+    };
+    auto read_opt_bool = [&](size_t pos_index, const char* key, bool def, const char* what) -> bool {
+        const ArgVal* named = maybe_named(key);
+        if (pos_index < args.pos.size()) {
+            if (named) {
+                fail_at(loc.line, loc.col, name + " 的 " + what + " 同时给了位置参数和关键字参数");
+            }
+            return as_bool(args.pos[pos_index].value, args.pos[pos_index].tok, what);
+        }
+        if (named) return as_bool(named->value, named->tok, what);
+        return def;
+    };
+    auto make_result = [&](MeshData&& geo) -> Value {
+        geometry_created_ = true;
+        auto mv = std::make_shared<MeshValue>();
+        mv->geo = std::move(geo);
+        return Value::mesh_value(mv);
+    };
+    /* at/y0 语义与其它图元一致：y0 把最低 Y 放到指定值并覆盖 at.y；at 做平移。
+     * 这里 at 也接受多个三元组：每个位置生成一份平移副本并合并（extrude2d/gear）。 */
+    auto apply_at = [&](const MeshData& base, const ArgVal* at_arg, const ArgVal* y0_arg,
+                        const char* what) -> MeshData {
+        const std::string at_what = std::string(what) + " 的 at";
+        std::vector<std::array<double, 3>> placements;
+        if (at_arg) placements = parse_at_triples(at_arg->value, at_arg->tok, at_what.c_str());
+        else placements.push_back({ 0.0, 0.0, 0.0 });
+        double y0_shift = 0.0;
+        bool have_y0 = false;
+        if (y0_arg) {
+            const std::string y0_what = std::string(what) + " 的 y0";
+            const double y0 = as_number(y0_arg->value, y0_arg->tok, y0_what.c_str());
+            const MeshBounds b = mesh_bounds(base);
+            y0_shift = y0 - (double)b.min[1];
+            have_y0 = true;
+        }
+        MeshData out;
+        for (const auto& p : placements) {
+            const double ty = have_y0 ? y0_shift : p[1];
+            mesh_append(out, base, mat_translate((float)p[0], (float)ty, (float)p[2]));
+        }
+        return out;
+    };
+
+    if (name == "extrude2d") {
+        check_named(args, { "d0", "d1", "holes", "plane", "at" }, loc, "extrude2d");
+        const ArgVal& profile_arg = pos_arg(args, 0, loc, "extrude2d");
+        const std::vector<Vec2> profile = as_vec2_list(profile_arg.value, profile_arg.tok, "extrude2d 的 profile");
+        if (args.pos.size() < 2 && args.named.count("d1") == 0) {
+            fail_at(loc.line, loc.col,
+                    "extrude2d 缺少挤出距离（需要 1 或 2 个数字，例如 extrude2d(profile, 2) 或 extrude2d(profile, 0, 2)）");
+        }
+        double d0 = 0.0;
+        double d1 = 0.0;
+        size_t next = 1;
+        if (args.pos.size() >= 2) {
+            if (args.named.count("d0") || args.named.count("d1")) {
+                fail_at(loc.line, loc.col, "extrude2d 的 d0/d1 同时给了位置参数和关键字参数");
+            }
+            if (args.pos.size() >= 3 && args.pos[2].value.type == Value::Type::Number) {
+                d0 = as_number(args.pos[1].value, args.pos[1].tok, "extrude2d 的 d0");
+                d1 = as_number(args.pos[2].value, args.pos[2].tok, "extrude2d 的 d1");
+                next = 3;
+            } else {
+                d0 = 0.0;
+                d1 = as_number(args.pos[1].value, args.pos[1].tok, "extrude2d 的 d1");
+                next = 2;
+            }
+        } else {
+            const ArgVal* n0 = maybe_named("d0");
+            const ArgVal* n1 = maybe_named("d1");
+            d0 = n0 ? as_number(n0->value, n0->tok, "extrude2d 的 d0") : 0.0;
+            d1 = as_number(n1->value, n1->tok, "extrude2d 的 d1");
+        }
+
+        std::vector<std::vector<Vec2>> holes;
+        bool have_holes = false;
+        bool have_plane = false;
+        Plane2D plane = Plane2D::XY;
+        const ArgVal* at_arg = nullptr;
+        auto set_holes = [&](const Value& v, const Token& t) {
+            if (have_holes) fail_at(t.line, t.col, "extrude2d 的 holes 重复指定");
+            holes = as_holes_list(v, t, "extrude2d 的 holes");
+            have_holes = true;
+        };
+        auto set_plane = [&](const Value& v, const Token& t) {
+            if (have_plane) fail_at(t.line, t.col, "extrude2d 的 plane 重复指定");
+            plane = parse_plane_symbol(v, t, "extrude2d 的 plane");
+            have_plane = true;
+        };
+        auto set_at = [&](const ArgVal& a) {
+            if (at_arg) fail_at(a.tok.line, a.tok.col, "extrude2d 的 at 重复指定");
+            at_arg = &a;
+        };
+        // 位置参数（距离之后）：holes / plane / at 按值的形态识别，顺序不限。
+        for (size_t i = next; i < args.pos.size(); ++i) {
+            const ArgVal& a = args.pos[i];
+            if (a.value.type == Value::Type::String) {
+                set_plane(a.value, a.tok);
+            } else if (looks_like_at_value(a.value)) {
+                set_at(a);
+            } else if (a.value.type == Value::Type::List) {
+                set_holes(a.value, a.tok);
+            } else {
+                fail_at(a.tok.line, a.tok.col,
+                        "extrude2d 的位置参数应为 holes=[...]、plane=\"xy\" 或 at=(x,y,z)");
+            }
+        }
+        if (auto it = args.named.find("holes"); it != args.named.end()) {
+            set_holes(it->second.value, it->second.tok);
+        }
+        if (auto it = args.named.find("plane"); it != args.named.end()) {
+            set_plane(it->second.value, it->second.tok);
+        }
+        if (auto it = args.named.find("at"); it != args.named.end()) {
+            set_at(it->second);
+        }
+        MeshData base;
+        std::string err;
+        if (!mesh_extrude2d(profile, holes, (float)d0, (float)d1, plane, base, err)) {
+            fail_geometry(loc, "extrude2d", err);
+        }
+        return make_result(apply_at(base, at_arg, nullptr, "extrude2d"));
+    }
+    if (name == "revolve") {
+        check_named(args, { "segs" }, loc, "revolve");
+        const ArgVal& profile_arg = pos_arg(args, 0, loc, "revolve");
+        const std::vector<Vec2> profile = as_vec2_list(profile_arg.value, profile_arg.tok, "revolve 的 profile");
+        const int segs = read_opt_int(1, "segs", 32, "revolve 的 segs");
+        no_extra_pos(args, 2, loc, "revolve");
+        MeshData out;
+        std::string err;
+        if (!mesh_revolve(profile, segs, out, err)) fail_geometry(loc, "revolve", err);
+        return make_result(std::move(out));
+    }
+    if (name == "loft") {
+        check_named(args, { "segs", "exact" }, loc, "loft");
+        const ArgVal& sections_arg = pos_arg(args, 0, loc, "loft");
+        const std::vector<LoftSection> sections = as_loft_sections(sections_arg.value, sections_arg.tok);
+        const int segs = read_opt_int(1, "segs", 24, "loft 的 segs");
+        const bool exact = read_opt_bool(2, "exact", false, "loft 的 exact");
+        no_extra_pos(args, 3, loc, "loft");
+        MeshData out;
+        std::string err;
+        if (!mesh_loft(sections, segs, exact, out, err)) fail_geometry(loc, "loft", err);
+        return make_result(std::move(out));
+    }
+    if (name == "sweep") {
+        check_named(args, { "scale_end", "twist", "closed" }, loc, "sweep");
+        const ArgVal& profile_arg = pos_arg(args, 0, loc, "sweep");
+        const ArgVal& path_arg = pos_arg(args, 1, loc, "sweep");
+        const std::vector<Vec2> profile = as_vec2_list(profile_arg.value, profile_arg.tok, "sweep 的 profile");
+        const std::vector<Vec3> path = as_vec3_list(path_arg.value, path_arg.tok, "sweep 的 path");
+        const double scale_end = read_opt_num(2, "scale_end", 1.0, "sweep 的 scale_end");
+        const double twist = read_opt_num(3, "twist", 0.0, "sweep 的 twist");
+        const bool closed = read_opt_bool(4, "closed", false, "sweep 的 closed");
+        no_extra_pos(args, 5, loc, "sweep");
+        MeshData out;
+        std::string err;
+        if (!mesh_sweep(profile, path, (float)scale_end, (float)twist, closed, out, err)) {
+            fail_geometry(loc, "sweep", err);
+        }
+        return make_result(std::move(out));
+    }
+    if (name == "gear") {
+        check_named(args, { "module", "h", "pressure_angle", "bore", "at", "y0" }, loc, "gear");
+        const ArgVal& teeth_arg = pos_arg(args, 0, loc, "gear");
+        const int teeth = as_int(teeth_arg.value, teeth_arg.tok, "gear 的 teeth");
+        const double module = read_opt_num(1, "module", 1.0, "gear 的 module");
+        const double h = read_opt_num(2, "h", 1.0, "gear 的 h");
+        const double pressure_angle = read_opt_num(3, "pressure_angle", 20.0, "gear 的 pressure_angle");
+        const double bore = read_opt_num(4, "bore", 0.0, "gear 的 bore");
+        no_extra_pos(args, 5, loc, "gear");
+        MeshData base;
+        std::string err;
+        if (!mesh_gear(teeth, (float)module, (float)h, (float)pressure_angle, (float)bore, base, err)) {
+            fail_geometry(loc, "gear", err);
+        }
+        return make_result(apply_at(base, maybe_named("at"), maybe_named("y0"), "gear"));
+    }
+    fail_at(loc.line, loc.col, "未知几何图元 '" + name + "'");
+}
+
 Value Compiler::array_op(Args& args, const Token& loc) {
     if (args.pos.empty() || args.pos[0].value.type != Value::Type::Mesh) {
         fail_at(loc.line, loc.col, "array 只能用于管道（例如 box(...) | array(3, (1,0,0))）");
@@ -1949,7 +2539,14 @@ Value Compiler::call_function(const std::string& name, Args& args, const Token& 
         name == "torus" || name == "pipe") {
         return primitive(name, args, loc);
     }
+    if (name == "extrude2d" || name == "revolve" || name == "loft" || name == "sweep" || name == "gear") {
+        return direct_geometry_op(name, args, loc);
+    }
     if (name == "move" || name == "rot" || name == "scale") return transform_op(name, args, loc);
+    if (name == "mirror" || name == "align" || name == "align_z0" || name == "on" || name == "add" ||
+        name == "cut" || name == "intersect" || name == "bevel" || name == "shell" || name == "extrude") {
+        return geometry_op(name, args, loc);
+    }
     if (name == "array") return array_op(args, loc);
     if (name == "radial") return radial_op(args, loc);
     if (name == "inst") return inst_op(args, loc);
