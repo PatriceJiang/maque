@@ -87,6 +87,7 @@ maque 的能力不是“同一成熟度”的。**稳定**在本指南里的定�
 | 脚本类型面 | 生成 `maque.d.ts`；`node_get_component` / `node_add_component` 返回类型化组件句柄；`scn.schema.json` | `modules/core/data/generated/`、`scenes/nature/meadow.js` |
 | 2D | Sprite、Layer/z 排序、Sprite 合批、字体、UI 控件、ListView、Mask、九宫格 | `scenes/ui*.scn`、`scenes/ui_list/`、`scenes/ui_patch/` |
 | 3D | Camera3D、MeshRenderer、PBR 材质（10 种 shading model）、程序化图元、多光源、CSM 阴影、IBL / HDRI、glTF 直读、雾/色调映射、3D 粒子、LOD、多维剔除、动态天气、GPU 草地 | `scenes/pbr/`、`scenes/nature/`、`scenes/khronos/` |
+| 运行时模型 | MQM `.mqm` DSL（Sculta 风格：图元/变换/材质/分组枢轴/阵列/inst）→ 实体子树；`model.load/compile/instantiate/release` + 查询；`(group, material)` 网格桶 | `scenes/runtime_model/`、`docs/40`、`ctest -R 'model_dsl|runtime_model_e2e'` |
 | RenderTexture | 相机离屏纹理、同帧采样、脚本截图、逐目标 MSAA | `scenes/render_texture/` |
 | 2D 物理 | 默认自研确定性求解器（球/盒、静态/运动学/动态、接触、raycast）；Rapier 2D 可选扩展（旋转/力/关节/Area/CharacterBody/传感器/过滤） | `scenes/physics2d/`、`scenes/ball.scn` |
 | 3D 物理（可选） | 独立 `maque.physics3d` + Rapier3D（桌面 only）：Sphere/Cuboid/Capsule/Cylinder、力/冲量、射线、接触 | `scenes/physics3d/`、`ctest -R physics3d`（需 Rapier3D 构建） |
@@ -109,6 +110,7 @@ maque 的能力不是“同一成熟度”的。**稳定**在本指南里的定�
 | 场景级脚本的持久状态 | 热重载 = 新建 VM/模块代际，**脚本内变量不跨重载保留**；跨重载状态放组件字段、`global_*` 或 `storage`。 |
 | `global_*` | 当前是 **Engine 级全局表**，所有实例/包共享；包作用域隔离（P1）尚未落地。键名请自行加前缀。 |
 | 3D 拾取 | `scene_pick` / `scene_raycast` 用 **网格本地包围盒的 OBB**，不是三角形级；蒙皮/morph 用绑定姿态。 |
+| 运行时模型（`.mqm`） | 场景作用域句柄；不做 CSG/倒角/放样/镜像/导入；分组只有平移枢轴；无热重载/`.scn` 序列化；重 CAD 资产走 Sculta→GLB。详见 `docs/40`。 |
 | glTF | 运行时直读覆盖核心 PBR + 动画/蒙皮/morph + 多数 KHR 扩展；**不支持 Draco / meshopt / WebP / AVIF / KTX2 块格式 / cubemap**。 |
 | 透明/玻璃 | transmission/volume/diffuse transmission 是**屏幕空间近似**，不是真实多次折射；不要把它当光学仿真。 |
 | RenderTexture | 固定 `RGBA8Unorm`、单层、单 mip；不能做 cubemap/array/深度纹理；后处理只作用于主输出。 |
@@ -1430,6 +1432,56 @@ camera_capture(cam, 'out/minimap.png'); // 当前帧渲染后落盘（冷路径�
 - 色彩/风/阴影字段：`base_color` / `tip_color` / `dry_color` / `subsurface_color` / `subsurface_strength`、
   `wind_strength`、`cast_shadow` / `receive_shadow`、`culling_mask`；`MAQUE_GRASS=0` A/B；统计见 `render3d_stat("grass_*")`。
 - 草地不参与物理/拾取/碰撞，是纯视觉；大面积性能先调 `max_blades` / `area_size` / `max_distance`。
+
+### 9.11 运行时模型 DSL（`.mqm` / `model.*`）
+
+需要**运行时按参数构造**轻量 3D 道具（炮塔、箱子、拾取物、模块化部件）时，用 MQM 文本而不是手写顶点。
+它借鉴 Sculta 的声明式语法，但采用 maque 原生约定（Y-up、米、sRGB 材质颜色、分组平移枢轴），**不是** `.sculta` 兼容格式。
+
+```text
+# models/turret.mqm
+version 1
+param barrel_len = 1.4
+param accent = "#ff7a1a"
+mat("armor", color="#5b6673", metallic=0.85, roughness=0.38)
+mat("accent", color=accent, emissive=accent, emissive_strength=0.15)
+base = box(1.6, 0.14, 1.2, y0=0) | mat("armor") | group("base")
+barrel = cyl(0.105, barrel_len, segs=24) | rot(90, 0, 0) | move(0, 1.06, 0.28 + barrel_len / 2)
+  | mat("armor") | group("yaw/barrel", pivot=(0, 1.06, 0.28))
+```
+
+```js
+// on_start：加载 → 实例化；yaw/barrel 是普通节点，可绕枢轴动画
+const h = model.load("models/turret.mqm", '{"accent":"#22ccff"}');
+if (h < 0) { log(model.last_error()); return; }
+const root = model.instantiate(h, -1, -1.5, 0.0, 0.0);   // parent=-1=场景根；root 本地位置 (x,y,z)
+const yaw = model.instance_group(root, "yaw");
+const barrel = model.instance_group(root, "yaw/barrel");
+node_set_local_rotation(yaw, 0, Math.sin(director_frame() * 0.1) * 0.4, 0);
+node_set_local_rotation(barrel, -0.1, 0, 0);
+```
+
+- **写法**：`box/cyl/cone/sphere/capsule/torus/pipe` 图元 + `move/rot/scale`（绕模型原点、管道顺序）+
+  `array/radial/inst` + `mat()` 调色板 + `group(path, pivot="origin"|"base"|"center"|(x,y,z))`；
+  `units("mm")` 写在最前；`param` 可由 `model.load(..., '{"k":...}')` 覆盖。
+- **材质**：`mat()` 是命名调色板（首次定义生效）；颜色/自发光按 sRGB 传入，内部转线性写入 `asset.PbrMaterial`。
+  支持 `color/alpha/metallic/roughness/emissive/emissive_strength/double_sided/alpha_mode/alpha_cutoff/
+  shading_model/clearcoat/transmission/ior/env_intensity/uv_scale/uv_offset` 及 base/normal/MR/AO/emissive 贴图路径
+  （相对 `.mqm` 目录）；默认单面（`side=Front`），开放面片要 `double_sided=true`。
+- **分组与桶**：同一 `(group, material)` 的几何合并成一个网格桶/叶节点（节点名=材质名）；分组段名与同级材质名不能重复。
+  分组节点只有**平移枢轴**：DSL 烘焙的旋转不会变成节点 rest rotation；需要独立动画的子装配请单独分组。
+- **运行时 API**（`model` 命名空间，完整表见 `docs/40 §5`）：
+  `load/compile` 得句柄；`instantiate(handle,parent,x,y,z)` 得 root 实体；
+  `part_count/part_name/part_material/part_index/material_count/material_name` 查编译产物；
+  `instance_part_count/instance_part/instance_group/instance_root/instance_model` 查实例节点树；
+  `release` 仅在没有存活实例 root 时成功；`valid`/`last_error` 做诊断。叶节点可直接用 `node_get_component(...,"asset.PbrMaterial")`
+  或 `node_set_number(...,"asset.PbrMaterial","roughness",0.2)` 改材质（颜色用**线性**值）。
+- **生命周期**：句柄/上传网格随场景切换/重载释放（旧句柄失效且不复用）；场景重载会重新跑根脚本 `on_start`，在那里重新
+  `load/instantiate`；模型不写入 `.scn`。`model.load` 每次编译新句柄；同一句柄多次 `instantiate` 共享网格、各自拥有材质组件。
+- **不做什么**：不做 CSG（`add/cut/intersect`）、`bevel/shell/extrude/revolve/loft/sweep/gear`、`mirror/align`、
+  `def`/宏/推导/导入/包含；这些交回离线 Sculta→GLB（docs/31）。不保证水密/流形；重叠部件是允许的。
+- **样例/验证**：`scenes/runtime_model/runtime_model.scn`（炮塔+贴图板条箱，参数覆盖/分组动画/重载）；
+  `ctest -R '^(model_dsl|runtime_model_e2e)$'`；单测覆盖参数、枢轴、`array/radial/inst`、自动平滑与错误路径。
 
 ---
 

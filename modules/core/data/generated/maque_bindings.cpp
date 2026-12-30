@@ -1388,6 +1388,57 @@ int b_host_lod_get_active(void* user, int argc, const double* a, double* ret) {
 int b_host_lod_set_force(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::lod_set_force(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
 }
+int b_model_load(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)model::load(user, (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : "")); return 0;
+}  /* kinds=ss */
+int b_model_compile(void* user, int na, const double* a, int ns, const char** s, double* ret) {
+  *ret = (double)model::compile(user, (0 < ns && s && s[0] ? s[0] : ""), (1 < ns && s && s[1] ? s[1] : ""), (2 < ns && s && s[2] ? s[2] : "")); return 0;
+}  /* kinds=sss */
+int b_model_instantiate(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)model::instantiate(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0), (float)(2 < argc && a ? a[2] : 0.0), (float)(3 < argc && a ? a[3] : 0.0), (float)(4 < argc && a ? a[4] : 0.0)); return 0;
+}
+int b_model_release(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)model::release(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_model_valid(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)model::valid(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_model_last_error(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = model::last_error(user); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
+}
+int b_model_part_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)model::part_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_model_part_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = model::part_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
+}
+int b_model_part_material(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = model::part_material(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
+}
+int b_model_part_index(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)model::part_index(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
+}
+int b_model_material_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)model::material_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_model_material_name(void* user, int argc, const double* a, char* ret, int cap) {
+  const char* r = model::material_name(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); std::snprintf(ret, (size_t)cap, "%s", r ? r : ""); return 0;
+}
+int b_model_instance_part_count(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)model::instance_part_count(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_model_instance_part(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)model::instance_part(user, (float)(0 < argc && a ? a[0] : 0.0), (float)(1 < argc && a ? a[1] : 0.0)); return 0;
+}
+int b_model_instance_group(void* user, int argc, const double* a, const char* s, double* ret) {
+  *ret = (double)model::instance_group(user, (float)(0 < argc && a ? a[0] : 0.0), (s ? s : "")); return 0;
+}
+int b_model_instance_root(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)model::instance_root(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_model_instance_model(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)model::instance_model(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
 } // namespace
 
 extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
@@ -1830,4 +1881,21 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_str(vm, "render3d_stat", b_host_render3d_stat, ctx);
   mq_script_register_num(vm, "lod_get_active", b_host_lod_get_active, ctx);
   mq_script_register_num(vm, "lod_set_force", b_host_lod_set_force, ctx);
+  mq_script_register_multi(vm, "model.load", "ss", b_model_load, ctx);
+  mq_script_register_multi(vm, "model.compile", "sss", b_model_compile, ctx);
+  mq_script_register_num(vm, "model.instantiate", b_model_instantiate, ctx);
+  mq_script_register_num(vm, "model.release", b_model_release, ctx);
+  mq_script_register_num(vm, "model.valid", b_model_valid, ctx);
+  mq_script_register_ret_str(vm, "model.last_error", b_model_last_error, ctx);
+  mq_script_register_num(vm, "model.part_count", b_model_part_count, ctx);
+  mq_script_register_ret_str(vm, "model.part_name", b_model_part_name, ctx);
+  mq_script_register_ret_str(vm, "model.part_material", b_model_part_material, ctx);
+  mq_script_register_mixed(vm, "model.part_index", b_model_part_index, ctx);
+  mq_script_register_num(vm, "model.material_count", b_model_material_count, ctx);
+  mq_script_register_ret_str(vm, "model.material_name", b_model_material_name, ctx);
+  mq_script_register_num(vm, "model.instance_part_count", b_model_instance_part_count, ctx);
+  mq_script_register_num(vm, "model.instance_part", b_model_instance_part, ctx);
+  mq_script_register_mixed(vm, "model.instance_group", b_model_instance_group, ctx);
+  mq_script_register_num(vm, "model.instance_root", b_model_instance_root, ctx);
+  mq_script_register_num(vm, "model.instance_model", b_model_instance_model, ctx);
 }

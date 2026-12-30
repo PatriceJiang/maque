@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **439** 个 · 控制面方法 **66** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
+统计：脚本 API **456** 个 · 控制面方法 **66** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -482,6 +482,28 @@
 | `render3d_stat` | kind: string | float | ctx · 查询上一帧 3D 剔除/CSM/Hi-Z/草地统计（total/rendered/layer/distance/frustum/small/occlusion/shadow_draws/shadow_culled/csm_cascades/hiz/grass_chunks_total/grass_chunks_vis/grass_blades/occluders） |
 | `lod_get_active` | id: float | float | ctx · 查询节点 render.LodGroup 当前激活的 LOD 级（-1=被距离/尺寸剔除或无组件） |
 | `lod_set_force` | id: float, level: float | float | ctx · 强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动） |
+
+### model · `runtime/model.yaml`
+
+| 函数 | 参数 | 返回 | 说明 |
+|------|------|------|------|
+| `model.load` | path: string, params: string | float | ctx · 加载并编译 .mqm（相对当前脚本实例基准路径）；params 为参数覆盖 JSON 对象（空串 = 默认值）；返回模型句柄（>=1）或 -1 |
+| `model.compile` | source: string, base_dir: string, params: string | float | ctx · 编译内联 MQM 源码；base_dir 为相对当前实例基准的贴图目录（空串 = 当前基准）；params 空串 = 默认值；返回模型句柄或 -1 |
+| `model.instantiate` | model: float, parent: float, x: float, y: float, z: float | float | ctx · 实例化模型：parent < 0 挂到场景根，根节点局部位置 = (x,y,z)；返回根节点 id，失败 -1 |
+| `model.release` | model: float | float | ctx · 释放模型句柄并销毁其运行时网格；仅当没有存活实例时成功（1/0） |
+| `model.valid` | model: float | float | ctx · 模型句柄是否有效（切场景/重载后旧句柄失效） |
+| `model.last_error` | — | string | ctx · 最近一次模型操作的错误文本（空串 = 无错误）；编译错误格式 path:line:col: message |
+| `model.part_count` | model: float | float | ctx · 网格桶（叶渲染节点）数量 |
+| `model.part_name` | model: float, index: float | string | ctx · 第 index 个网格桶的逻辑名（group/material 或 material）；越界返回空串 |
+| `model.part_material` | model: float, index: float | string | ctx · 第 index 个网格桶使用的材质名；越界返回空串 |
+| `model.part_index` | model: float, name: string | float | ctx · 按网格桶逻辑名精确查找下标；找不到返回 -1 |
+| `model.material_count` | model: float | float | ctx · 调色板材质数量（含未被网格桶引用的定义） |
+| `model.material_name` | model: float, index: float | string | ctx · 第 index 个调色板材质名；越界返回空串 |
+| `model.instance_part_count` | root: float | float | ctx · 模型实例的叶节点数量；root 不是存活模型根时返回 0 |
+| `model.instance_part` | root: float, index: float | float | ctx · 模型实例第 index 个叶节点 id；无效/越界返回 -1 |
+| `model.instance_group` | root: float, path: string | float | ctx · 按分组路径取分组节点 id（如 "yaw/barrel"；空串 = 根节点）；缺失返回 -1 |
+| `model.instance_root` | entity: float | float | ctx · 任意模型节点（根/分组/叶）所属实例的根节点 id；不属于或根已销毁返回 -1 |
+| `model.instance_model` | root: float | float | ctx · 任意模型节点所属实例的模型句柄；无则返回 -1 |
 
 ## 2. 控制面方法（control_list，AI/MCP）
 

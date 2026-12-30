@@ -2369,6 +2369,43 @@ declare namespace math {
   function saturate(x: number): number;
 }
 
+declare namespace model {
+  /** 加载并编译 .mqm（相对当前脚本实例基准路径）；params 为参数覆盖 JSON 对象（空串 = 默认值）；返回模型句柄（>=1）或 -1 */
+  function load(path: string, params: string): number;
+  /** 编译内联 MQM 源码；base_dir 为相对当前实例基准的贴图目录（空串 = 当前基准）；params 空串 = 默认值；返回模型句柄或 -1 */
+  function compile(source: string, base_dir: string, params: string): number;
+  /** 实例化模型：parent < 0 挂到场景根，根节点局部位置 = (x,y,z)；返回根节点 id，失败 -1 */
+  function instantiate(model: number, parent: number, x: number, y: number, z: number): number;
+  /** 释放模型句柄并销毁其运行时网格；仅当没有存活实例时成功（1/0） */
+  function release(model: number): number;
+  /** 模型句柄是否有效（切场景/重载后旧句柄失效） */
+  function valid(model: number): number;
+  /** 最近一次模型操作的错误文本（空串 = 无错误）；编译错误格式 path:line:col: message */
+  function last_error(): string;
+  /** 网格桶（叶渲染节点）数量 */
+  function part_count(model: number): number;
+  /** 第 index 个网格桶的逻辑名（group/material 或 material）；越界返回空串 */
+  function part_name(model: number, index: number): string;
+  /** 第 index 个网格桶使用的材质名；越界返回空串 */
+  function part_material(model: number, index: number): string;
+  /** 按网格桶逻辑名精确查找下标；找不到返回 -1 */
+  function part_index(model: number, name: string): number;
+  /** 调色板材质数量（含未被网格桶引用的定义） */
+  function material_count(model: number): number;
+  /** 第 index 个调色板材质名；越界返回空串 */
+  function material_name(model: number, index: number): string;
+  /** 模型实例的叶节点数量；root 不是存活模型根时返回 0 */
+  function instance_part_count(root: number): number;
+  /** 模型实例第 index 个叶节点 id；无效/越界返回 -1 */
+  function instance_part(root: number, index: number): number;
+  /** 按分组路径取分组节点 id（如 "yaw/barrel"；空串 = 根节点）；缺失返回 -1 */
+  function instance_group(root: number, path: string): number;
+  /** 任意模型节点（根/分组/叶）所属实例的根节点 id；不属于或根已销毁返回 -1 */
+  function instance_root(entity: number): number;
+  /** 任意模型节点所属实例的模型句柄；无则返回 -1 */
+  function instance_model(root: number): number;
+}
+
 declare namespace nav {
   enum NavAgentState {
     Idle = 0,

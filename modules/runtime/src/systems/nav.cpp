@@ -76,6 +76,7 @@ void Engine::clear_asset_caches() {
     const size_t nec = env_cube_cache.size();
     const size_t ng = gclips.size(), ns = skeletons.size(), nmo = morph_meshes.size();
     const size_t ngl = gltf_models.size(), nu = uploaded_meshes.size();
+    const size_t nmodel = model_registry.size();   /* MQM 运行时模型（句柄/实例随场景失效） */
     if (rapi && rself) {
         if (rapi->destroy_texture) {
             for (auto& [k, id] : tex_cache) if (id >= 0) rapi->destroy_texture(rself, id);
@@ -115,6 +116,12 @@ void Engine::clear_asset_caches() {
     primitive_meshes.clear();
     /* 运行时上传网格句柄随场景失效（next_uploaded_mesh 不回退 → 旧 "runtime://N" 不会别名）。 */
     uploaded_meshes.clear();
+    /* MQM 运行时模型：句柄/实例/节点归属随场景失效（next_model_handle 不回退 → 旧句柄不会别名）。
+     * 模型的 GPU 网格就在 uploaded_meshes 里，上面已统一销毁；这里只清 CPU 侧登记。 */
+    model_registry.clear();
+    model_instances.clear();
+    model_entity_root.clear();
+    model_last_error.clear();
     particle_fields.clear();
     systems.particles3d.clear();
     systems.particle3d_accum.clear();
@@ -138,10 +145,18 @@ void Engine::clear_asset_caches() {
     gltf_warned.clear();
     gltf_frame_info = false;
     gltf_anim_info = false;
-    if (nt + nm + ne + nec + ng + ns + nmo + ngl + nu > 0)
-        std::print("runtime: asset caches cleared on scene switch ({} textures, {} meshes, {} env, {} env_cube, "
-                   "{} clips, {} skeletons, {} morph, {} gltf, {} uploaded)\n",
-                   nt, nm, ne, nec, ng, ns, nmo, ngl, nu);
+    if (nt + nm + ne + nec + ng + ns + nmo + ngl + nu + nmodel > 0) {
+        /* 旧的 "N uploaded)" 结尾是既有 e2e 的日志契约；无模型时保持原格式，有模型才追加 models。 */
+        if (nmodel > 0) {
+            std::print("runtime: asset caches cleared on scene switch ({} textures, {} meshes, {} env, {} env_cube, "
+                       "{} clips, {} skeletons, {} morph, {} gltf, {} uploaded, {} models)\n",
+                       nt, nm, ne, nec, ng, ns, nmo, ngl, nu, nmodel);
+        } else {
+            std::print("runtime: asset caches cleared on scene switch ({} textures, {} meshes, {} env, {} env_cube, "
+                       "{} clips, {} skeletons, {} morph, {} gltf, {} uploaded)\n",
+                       nt, nm, ne, nec, ng, ns, nmo, ngl, nu);
+        }
+    }
 }
 
 void Engine::preload_scene_assets() {

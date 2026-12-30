@@ -461,3 +461,23 @@ namespace host {
   float lod_get_active(void* ctx, float id);
   float lod_set_force(void* ctx, float id, float level);
 }
+
+namespace model {
+  float load(void* ctx, const char* path, const char* params);
+  float compile(void* ctx, const char* source, const char* base_dir, const char* params);
+  float instantiate(void* ctx, float model, float parent, float x, float y, float z);
+  float release(void* ctx, float model);
+  float valid(void* ctx, float model);
+  const char* last_error(void* ctx);
+  float part_count(void* ctx, float model);
+  const char* part_name(void* ctx, float model, float index);
+  const char* part_material(void* ctx, float model, float index);
+  float part_index(void* ctx, float model, const char* name);
+  float material_count(void* ctx, float model);
+  const char* material_name(void* ctx, float model, float index);
+  float instance_part_count(void* ctx, float root);
+  float instance_part(void* ctx, float root, float index);
+  float instance_group(void* ctx, float root, const char* path);
+  float instance_root(void* ctx, float entity);
+  float instance_model(void* ctx, float root);
+}

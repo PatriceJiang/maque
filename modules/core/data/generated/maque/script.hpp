@@ -1566,6 +1566,68 @@ public:
         }
     } host{*this};
 
+    struct ModelApi {
+        Context& c;
+        float load(std::string_view path, std::string_view params) const {
+            const std::string _s0(path);
+            const std::string _s1(params);
+            return c.api_ptr()->model_load(c.host_ctx(), _s0.c_str(), _s1.c_str());
+        }
+        float compile(std::string_view source, std::string_view base_dir, std::string_view params) const {
+            const std::string _s0(source);
+            const std::string _s1(base_dir);
+            const std::string _s2(params);
+            return c.api_ptr()->model_compile(c.host_ctx(), _s0.c_str(), _s1.c_str(), _s2.c_str());
+        }
+        float instantiate(float model, float parent, float x, float y, float z) const {
+            return c.api_ptr()->model_instantiate(c.host_ctx(), model, parent, x, y, z);
+        }
+        float release(float model) const {
+            return c.api_ptr()->model_release(c.host_ctx(), model);
+        }
+        float valid(float model) const {
+            return c.api_ptr()->model_valid(c.host_ctx(), model);
+        }
+        std::string last_error() const {
+            return ::maque::detail::to_string(c.api_ptr()->model_last_error(c.host_ctx()));
+        }
+        float part_count(float model) const {
+            return c.api_ptr()->model_part_count(c.host_ctx(), model);
+        }
+        std::string part_name(float model, float index) const {
+            return ::maque::detail::to_string(c.api_ptr()->model_part_name(c.host_ctx(), model, index));
+        }
+        std::string part_material(float model, float index) const {
+            return ::maque::detail::to_string(c.api_ptr()->model_part_material(c.host_ctx(), model, index));
+        }
+        float part_index(float model, std::string_view name) const {
+            const std::string _s0(name);
+            return c.api_ptr()->model_part_index(c.host_ctx(), model, _s0.c_str());
+        }
+        float material_count(float model) const {
+            return c.api_ptr()->model_material_count(c.host_ctx(), model);
+        }
+        std::string material_name(float model, float index) const {
+            return ::maque::detail::to_string(c.api_ptr()->model_material_name(c.host_ctx(), model, index));
+        }
+        float instance_part_count(float root) const {
+            return c.api_ptr()->model_instance_part_count(c.host_ctx(), root);
+        }
+        float instance_part(float root, float index) const {
+            return c.api_ptr()->model_instance_part(c.host_ctx(), root, index);
+        }
+        float instance_group(float root, std::string_view path) const {
+            const std::string _s0(path);
+            return c.api_ptr()->model_instance_group(c.host_ctx(), root, _s0.c_str());
+        }
+        float instance_root(float entity) const {
+            return c.api_ptr()->model_instance_root(c.host_ctx(), entity);
+        }
+        float instance_model(float root) const {
+            return c.api_ptr()->model_instance_model(c.host_ctx(), root);
+        }
+    } model{*this};
+
 };
 
 /* Script：回调基类；回调参数统一用 double（与总线的 double 载荷一致）。 */

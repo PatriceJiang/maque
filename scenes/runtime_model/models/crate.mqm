@@ -1,0 +1,46 @@
+# crate.mqm — supply crate with a hinged lid, textured paint and status glow.
+version 1
+
+param body_w = 1.20
+param body_h = 0.68
+param body_d = 0.82
+param paint = "#4b5a3e"
+
+# paint is tinted white over a neutral panel texture (path is relative to this file).
+mat("paint", color=paint, roughness=0.62, base_color_texture="textures/crate_panel.png")
+mat("trim",  color="#20242a", metallic=0.65, roughness=0.45)
+mat("brass", color="#c9973f", metallic=0.90, roughness=0.30)
+mat("glow",  color="#48e0ff", emissive="#2fb8ff", emissive_strength=2.0, roughness=0.35)
+
+body = box(body_w, body_h, body_d, y0=0)
+  | mat("paint")
+  | group("body")
+
+band = box(body_w + 0.04, 0.06, body_d + 0.04, at=(0, 0.08, 0))
+  | mat("trim")
+  | group("body")
+
+ribs = box(0.045, body_h - 0.18, 0.022, at=(-body_w / 2 + 0.16, body_h / 2, body_d / 2 + 0.012))
+  | array(4, ((body_w - 0.32) / 3, 0, 0))
+  | mat("trim")
+  | group("body")
+
+status = box(body_w * 0.42, 0.035, 0.02, at=(0, body_h * 0.55, body_d / 2 + 0.006))
+  | mat("glow")
+  | group("body")
+
+# lid pivots at the back top edge; negative X rotation lifts the front.
+lid = box(body_w + 0.04, 0.09, body_d + 0.04, at=(0, body_h + 0.045, 0))
+  | mat("paint")
+  | group("lid", pivot=(0, body_h, -(body_d / 2 + 0.02)))
+
+lid_strip = box(body_w * 0.72, 0.02, 0.10, at=(0, body_h + 0.10, body_d / 2 - 0.04))
+  | mat("trim")
+  | group("lid")
+
+# two brass latches on the front face
+_latch = box(0.10, 0.15, 0.045, y0=body_h - 0.05)
+  | mat("brass")
+inst(_latch,
+  at=[(-body_w * 0.28, 0, body_d / 2 + 0.022), (body_w * 0.28, 0, body_d / 2 + 0.022)],
+  group="body")

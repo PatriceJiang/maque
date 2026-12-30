@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0x9c9db5d8u
+#define MQ_SCRIPT_API_HASH 0x2fc36a39u
 
 #ifdef __cplusplus
 extern "C" {
@@ -459,6 +459,23 @@ typedef struct mq_script_api_v1 {
     float (*host_render3d_stat)(void* ctx, const char* kind);  /* 查询上一帧 3D 剔除/CSM/Hi-Z/草地统计（total/rendered/layer/distance/frustum/small/occlusion/shadow_draws/shadow_culled/csm_cascades/hiz/grass_chunks_total/grass_chunks_vis/grass_blades/occluders） */
     float (*host_lod_get_active)(void* ctx, float id);  /* 查询节点 render.LodGroup 当前激活的 LOD 级（-1=被距离/尺寸剔除或无组件） */
     float (*host_lod_set_force)(void* ctx, float id, float level);  /* 强制锁定节点 render.LodGroup 的 LOD 级（-1=恢复自动） */
+    float (*model_load)(void* ctx, const char* path, const char* params);  /* 加载并编译 .mqm（相对当前脚本实例基准路径）；params 为参数覆盖 JSON 对象（空串 = 默认值）；返回模型句柄（>=1）或 -1 */
+    float (*model_compile)(void* ctx, const char* source, const char* base_dir, const char* params);  /* 编译内联 MQM 源码；base_dir 为相对当前实例基准的贴图目录（空串 = 当前基准）；params 空串 = 默认值；返回模型句柄或 -1 */
+    float (*model_instantiate)(void* ctx, float model, float parent, float x, float y, float z);  /* 实例化模型：parent < 0 挂到场景根，根节点局部位置 = (x,y,z)；返回根节点 id，失败 -1 */
+    float (*model_release)(void* ctx, float model);  /* 释放模型句柄并销毁其运行时网格；仅当没有存活实例时成功（1/0） */
+    float (*model_valid)(void* ctx, float model);  /* 模型句柄是否有效（切场景/重载后旧句柄失效） */
+    const char* (*model_last_error)(void* ctx);  /* 最近一次模型操作的错误文本（空串 = 无错误）；编译错误格式 path:line:col: message */
+    float (*model_part_count)(void* ctx, float model);  /* 网格桶（叶渲染节点）数量 */
+    const char* (*model_part_name)(void* ctx, float model, float index);  /* 第 index 个网格桶的逻辑名（group/material 或 material）；越界返回空串 */
+    const char* (*model_part_material)(void* ctx, float model, float index);  /* 第 index 个网格桶使用的材质名；越界返回空串 */
+    float (*model_part_index)(void* ctx, float model, const char* name);  /* 按网格桶逻辑名精确查找下标；找不到返回 -1 */
+    float (*model_material_count)(void* ctx, float model);  /* 调色板材质数量（含未被网格桶引用的定义） */
+    const char* (*model_material_name)(void* ctx, float model, float index);  /* 第 index 个调色板材质名；越界返回空串 */
+    float (*model_instance_part_count)(void* ctx, float root);  /* 模型实例的叶节点数量；root 不是存活模型根时返回 0 */
+    float (*model_instance_part)(void* ctx, float root, float index);  /* 模型实例第 index 个叶节点 id；无效/越界返回 -1 */
+    float (*model_instance_group)(void* ctx, float root, const char* path);  /* 按分组路径取分组节点 id（如 "yaw/barrel"；空串 = 根节点）；缺失返回 -1 */
+    float (*model_instance_root)(void* ctx, float entity);  /* 任意模型节点（根/分组/叶）所属实例的根节点 id；不属于或根已销毁返回 -1 */
+    float (*model_instance_model)(void* ctx, float root);  /* 任意模型节点所属实例的模型句柄；无则返回 -1 */
 } mq_script_api_v1;
 
 /* 引擎侧聚合初始化（maque_guest_api_gen.cpp）；进程级常量。 */

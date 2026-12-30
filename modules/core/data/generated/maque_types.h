@@ -221,6 +221,10 @@ static_assert(sizeof(Transform3D) == 36, "Transform3D must be 36 bytes");
 
 } // namespace math
 
+namespace model {
+
+} // namespace model
+
 namespace module {
 
 } // namespace module

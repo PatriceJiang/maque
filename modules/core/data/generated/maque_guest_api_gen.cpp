@@ -551,7 +551,24 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_terrain_height_at
         && a.host_render3d_stat
         && a.host_lod_get_active
-        && a.host_lod_set_force;
+        && a.host_lod_set_force
+        && a.model_load
+        && a.model_compile
+        && a.model_instantiate
+        && a.model_release
+        && a.model_valid
+        && a.model_last_error
+        && a.model_part_count
+        && a.model_part_name
+        && a.model_part_material
+        && a.model_part_index
+        && a.model_material_count
+        && a.model_material_name
+        && a.model_instance_part_count
+        && a.model_instance_part
+        && a.model_instance_group
+        && a.model_instance_root
+        && a.model_instance_model;
 }
 
 constexpr mq_script_api_v1 kApi = {
@@ -998,6 +1015,23 @@ constexpr mq_script_api_v1 kApi = {
     &host::render3d_stat,
     &host::lod_get_active,
     &host::lod_set_force,
+    &model::load,
+    &model::compile,
+    &model::instantiate,
+    &model::release,
+    &model::valid,
+    &model::last_error,
+    &model::part_count,
+    &model::part_name,
+    &model::part_material,
+    &model::part_index,
+    &model::material_count,
+    &model::material_name,
+    &model::instance_part_count,
+    &model::instance_part,
+    &model::instance_group,
+    &model::instance_root,
+    &model::instance_model,
 };
 
 static_assert(api_all_set(kApi), "maque: API table has a null entry (schema/parser drift)");

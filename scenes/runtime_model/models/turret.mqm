@@ -1,0 +1,82 @@
+# turret.mqm — Y-up runtime prop: swept base, yaw ring, pitched barrel.
+# Coordinates are metres; colors are display sRGB. Groups are animatable pivots.
+version 1
+
+param barrel_len = 1.40
+param accent = "#ff7a1a"
+param segments = 24
+
+# ---- palette (first definition wins; later mat("name") references it) ----
+mat("armor",   color="#5b6673", metallic=0.85, roughness=0.38)
+mat("gunmetal", color="#23262c", metallic=0.55, roughness=0.52)
+mat("brass",   color="#c9973f", metallic=0.90, roughness=0.30)
+mat("lens",    color="#ffb020", emissive="#ff7a10", emissive_strength=2.5, roughness=0.25)
+mat("accent",  color=accent, metallic=0.15, roughness=0.50, emissive=accent, emissive_strength=0.15)
+
+# ---- static base ----
+base_plate = box(1.60, 0.14, 1.20, y0=0)
+  | mat("gunmetal")
+  | group("base")
+
+pedestal = cyl(0.46, 0.46, segs=segments, y0=0.14)
+  | mat("armor")
+  | group("base")
+
+# six brass rim studs around Y at height 0.50
+bolts = cyl(0.032, 0.05, segs=8, y0=0.50)
+  | radial(6, 0.50, axis="y")
+  | mat("brass")
+  | group("base")
+
+# four corner rivets via inst (expanded at build time)
+_rivet = sphere(0.035, segs=12, rings=6, y0=0.14)
+  | mat("brass")
+inst(_rivet,
+  at=[(-0.68, 0, -0.48), (0.68, 0, -0.48), (-0.68, 0, 0.48), (0.68, 0, 0.48)],
+  group="base")
+
+# ---- yaw assembly: pivot at the bottom of its housing ----
+yaw_housing = cyl(0.44, 0.26, segs=segments, y0=0.60)
+  | mat("armor")
+  | group("yaw", pivot="base")
+
+yaw_cap = box(0.78, 0.10, 0.62, at=(0, 0.72, 0))
+  | mat("armor")
+  | group("yaw")
+
+# four rails along +X (array total includes the original)
+rails = box(0.06, 0.05, 0.42, at=(0.30, 0.98, 0.02))
+  | array(4, (0.08, 0, 0))
+  | mat("gunmetal")
+  | group("yaw")
+
+sensor = box(0.30, 0.18, 0.36, at=(0, 0.95, 0.12))
+  | mat("gunmetal")
+  | group("yaw")
+
+lens = box(0.16, 0.08, 0.06, at=(0, 0.95, 0.32))
+  | mat("lens")
+  | group("yaw")
+
+accent_plate = box(0.34, 0.06, 0.04, at=(0, 0.72, 0.44))
+  | mat("accent")
+  | group("yaw")
+
+# ---- barrel: hinge at the breech, extends +Z from y=1.06 ----
+barrel = cyl(0.105, barrel_len, segs=segments)
+  | rot(90, 0, 0)
+  | move(0, 1.06, 0.28 + barrel_len / 2)
+  | mat("gunmetal")
+  | group("yaw/barrel", pivot=(0, 1.06, 0.28))
+
+brake = cyl(0.20, 0.08, segs=segments)
+  | rot(90, 0, 0)
+  | move(0, 1.06, 0.28 + barrel_len + 0.07)
+  | mat("gunmetal")
+  | group("yaw/barrel")
+
+muzzle = cyl(0.17, 0.06, segs=segments)
+  | rot(90, 0, 0)
+  | move(0, 1.06, 0.28 + barrel_len + 0.15)
+  | mat("accent")
+  | group("yaw/barrel")

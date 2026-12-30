@@ -16,11 +16,15 @@ add_library(maque_runtime STATIC
     src/engine/config.h
     src/state/anim_state.h src/state/systems_state.h src/state/physics_state.h
     src/state/script_state.h src/state/assets_state.h src/state/render_state.h
+    src/state/model_state.h
     # 宿主 API（schema api_list 的 310 个实现）按前缀分域
     src/api/system.cpp src/api/node.cpp src/api/ui.cpp src/api/scene.cpp
     src/api/spine.cpp src/api/dragonbones.cpp src/api/imgui.cpp src/api/physics.cpp src/api/physics3d.cpp src/api/nav.cpp
     src/api/audio.cpp src/api/storage.cpp src/api/message.cpp src/api/particles.cpp src/api/nature.cpp
-    src/api/mesh.cpp
+    src/api/mesh.cpp src/api/model.cpp
+    # 运行时模型（MQM v1，docs/40）：编译/几何构建（纯 CPU）+ 引擎侧装配
+    src/model/model_runtime.cpp src/model/model_mesh.cpp src/model/model_dsl.cpp
+    src/model/model_types.h src/model/model_dsl.h src/model/model_mesh.h
     # 控制面（schema control_list 的 57 个方法）按域
     src/control/system.cpp src/control/scene.cpp src/control/world.cpp
     src/control/render.cpp src/control/storage.cpp src/control/audio.cpp
@@ -116,6 +120,16 @@ if(MAQUE_BUILD_TESTS)
     set_target_properties(maque_mesh_upload_test PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
     add_test(NAME mesh_upload COMMAND maque_mesh_upload_test)
     maque_deploy_asan(maque_mesh_upload_test)
+
+    # MQM v1 运行时模型 DSL 单测（docs/40）：解析/参数/材质/枢轴/阵列/平滑/错误路径；纯 CPU。
+    add_executable(maque_model_dsl_test
+        tests/model_dsl_test.cpp
+        src/model/model_dsl.cpp
+        src/model/model_mesh.cpp)
+    target_include_directories(maque_model_dsl_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    set_target_properties(maque_model_dsl_test PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
+    add_test(NAME model_dsl COMMAND maque_model_dsl_test)
+    maque_deploy_asan(maque_model_dsl_test)
 
     # GPU morph 增量打包单测（plans/28 §3.9）：32B/目标/顶点、target 主序、normal 缺失补 0、上限 8。
     add_executable(maque_morph_layout_test tests/morph_layout_test.cpp)

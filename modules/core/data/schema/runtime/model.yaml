@@ -1,0 +1,40 @@
+# model —— modules/runtime
+# MQM v1 运行时模型（docs/40）：.mqm 编译为「调色板 + 分组树 + 网格桶」，脚本实例化为节点树。
+# 句柄是**场景作用域**（切场景/重载后失效，不序列化）；模型实例的叶节点为 MeshRenderer + PbrMaterial。
+- namespace: model
+  version: 1
+  api_list:
+    - { fn: load, ctx: true, args: [ { name: path, type: string }, { name: params, type: string } ], returns: float,
+        doc: "加载并编译 .mqm（相对当前脚本实例基准路径）；params 为参数覆盖 JSON 对象（空串 = 默认值）；返回模型句柄（>=1）或 -1" }
+    - { fn: compile, ctx: true, args: [ { name: source, type: string }, { name: base_dir, type: string }, { name: params, type: string } ], returns: float,
+        doc: "编译内联 MQM 源码；base_dir 为相对当前实例基准的贴图目录（空串 = 当前基准）；params 空串 = 默认值；返回模型句柄或 -1" }
+    - { fn: instantiate, ctx: true, args: [ { name: model, type: float }, { name: parent, type: float }, { name: x, type: float }, { name: y, type: float }, { name: z, type: float } ], returns: float,
+        doc: "实例化模型：parent < 0 挂到场景根，根节点局部位置 = (x,y,z)；返回根节点 id，失败 -1" }
+    - { fn: release, ctx: true, args: [ { name: model, type: float } ], returns: float,
+        doc: "释放模型句柄并销毁其运行时网格；仅当没有存活实例时成功（1/0）" }
+    - { fn: valid, ctx: true, args: [ { name: model, type: float } ], returns: float,
+        doc: "模型句柄是否有效（切场景/重载后旧句柄失效）" }
+    - { fn: last_error, ctx: true, returns: string,
+        doc: "最近一次模型操作的错误文本（空串 = 无错误）；编译错误格式 path:line:col: message" }
+    - { fn: part_count, ctx: true, args: [ { name: model, type: float } ], returns: float,
+        doc: "网格桶（叶渲染节点）数量" }
+    - { fn: part_name, ctx: true, args: [ { name: model, type: float }, { name: index, type: float } ], returns: string,
+        doc: "第 index 个网格桶的逻辑名（group/material 或 material）；越界返回空串" }
+    - { fn: part_material, ctx: true, args: [ { name: model, type: float }, { name: index, type: float } ], returns: string,
+        doc: "第 index 个网格桶使用的材质名；越界返回空串" }
+    - { fn: part_index, ctx: true, args: [ { name: model, type: float }, { name: name, type: string } ], returns: float,
+        doc: "按网格桶逻辑名精确查找下标；找不到返回 -1" }
+    - { fn: material_count, ctx: true, args: [ { name: model, type: float } ], returns: float,
+        doc: "调色板材质数量（含未被网格桶引用的定义）" }
+    - { fn: material_name, ctx: true, args: [ { name: model, type: float }, { name: index, type: float } ], returns: string,
+        doc: "第 index 个调色板材质名；越界返回空串" }
+    - { fn: instance_part_count, ctx: true, args: [ { name: root, type: float } ], returns: float,
+        doc: "模型实例的叶节点数量；root 不是存活模型根时返回 0" }
+    - { fn: instance_part, ctx: true, args: [ { name: root, type: float }, { name: index, type: float } ], returns: float,
+        doc: "模型实例第 index 个叶节点 id；无效/越界返回 -1" }
+    - { fn: instance_group, ctx: true, args: [ { name: root, type: float }, { name: path, type: string } ], returns: float,
+        doc: "按分组路径取分组节点 id（如 \"yaw/barrel\"；空串 = 根节点）；缺失返回 -1" }
+    - { fn: instance_root, ctx: true, args: [ { name: entity, type: float } ], returns: float,
+        doc: "任意模型节点（根/分组/叶）所属实例的根节点 id；不属于或根已销毁返回 -1" }
+    - { fn: instance_model, ctx: true, args: [ { name: root, type: float } ], returns: float,
+        doc: "任意模型节点所属实例的模型句柄；无则返回 -1" }

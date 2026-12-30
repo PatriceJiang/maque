@@ -44,6 +44,7 @@
     - runtime/runtime.yaml
     - runtime/host.yaml
     - runtime/host_scene.yaml
+    - runtime/model.yaml
     - control.yaml
     - observability/obs.yaml
     - ui/canvas.yaml

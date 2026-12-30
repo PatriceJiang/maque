@@ -12,6 +12,7 @@
 #include "state/script_state.h"
 #include "state/assets_state.h"
 #include "state/render_state.h"
+#include "state/model_state.h"
 
 namespace maque::rt {
 
@@ -44,6 +45,8 @@ struct Engine {
     using MeshStats                = maque::rt::MeshStats;
     using MeshBounds               = maque::rt::MeshBounds;
     using UploadedMesh             = maque::rt::UploadedMesh;
+    using ModelRuntime             = maque::rt::ModelRuntime;
+    using ModelInstanceRuntime     = maque::rt::ModelInstanceRuntime;
     using GltfGpuModel             = maque::rt::GltfGpuModel;
     using GltfEntityState          = maque::rt::GltfEntityState;
     using LoadedShaderPass         = maque::rt::LoadedShaderPass;
@@ -323,6 +326,13 @@ struct Engine {
     std::unordered_map<std::string, int32_t>      mesh_cache;
     std::unordered_map<int32_t, MeshStats>        mesh_stats;
     std::unordered_map<std::string, MeshBounds>   mesh_bounds;
+    /* MQM v1 运行时模型（model.* 脚本 API）：句柄表、实例表与节点归属；切场景一起清空。
+     * 模型不序列化；句柄单调不回退（旧句柄切场景后失效且不会别名到新模型）。 */
+    std::unordered_map<int32_t, ModelRuntime>         model_registry;
+    int32_t                                           next_model_handle = 1;
+    std::unordered_map<int32_t, ModelInstanceRuntime> model_instances;      /* 根实体 id → 实例 */
+    std::unordered_map<int32_t, int32_t>              model_entity_root;     /* 模型任意节点 id → 根实体 id */
+    std::string                                       model_last_error;
     std::unordered_map<std::string, GltfGpuModel> gltf_models;
     std::unordered_map<int, GltfEntityState>      gltf_states;
     bool                                          gltf_dynamic = false;
@@ -639,6 +649,15 @@ struct Engine {
                                 const uint8_t* indices, size_t index_bytes);
     /* "runtime://<handle>" → gfx 网格句柄（句柄不存在/非法返回 -1）。 */
     int32_t resolve_runtime_mesh(const std::string& path) const;
+    /* MQM v1 运行时模型（docs/40）：加载/内联编译注册、事务式实例化、无存活实例时释放。
+     * 成功清空 model_last_error/error；失败写入两者并 stderr 打一行。 */
+    int32_t model_load_from_file(const std::string& path, const std::string& params, std::string& error);
+    int32_t model_compile_source(const std::string& source, const std::string& name,
+                                 const std::string& base_dir_arg, const std::string& params,
+                                 std::string& error);
+    int32_t model_instantiate(int32_t handle, int32_t parent, float x, float y, float z,
+                              std::string& error);
+    bool model_release(int32_t handle, std::string& error);
     int  load_texture_srgb(const std::string& path);
     int  load_texture_mips(const std::string& path);
     bool load_material(const std::string& ref, scn::SpriteMaterial& out);
