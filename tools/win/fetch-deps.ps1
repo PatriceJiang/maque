@@ -263,6 +263,14 @@ function Invoke-Build($lib) {
                 '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL',
                 "-DCMAKE_INSTALL_PREFIX=$($Dist -replace '\\','/')",
                 "-DCMAKE_PREFIX_PATH=$($Dist -replace '\\','/')")
+    # 未加载 vcvars 时 CMake 可能只拿到裸 `rc`（vs_link 的 `--rc=rc`），而 clang-cl 所在目录
+    # 又不在 PATH 上（例如 CI 把它装在 RUNNER_TEMP）→ try_compile 报
+    # “RC Pass 1 ... no such file or directory”。直接用 clang-cl 同目录的 llvm-rc / llvm-mt。
+    $llvmBin = Split-Path (Resolve-Path $ClangCl).Path
+    $llvmRc = Join-Path $llvmBin 'llvm-rc.exe'
+    $llvmMt = Join-Path $llvmBin 'llvm-mt.exe'
+    if (Test-Path $llvmRc) { $common += "-DCMAKE_RC_COMPILER=$($llvmRc -replace '\\','/')" }
+    if (Test-Path $llvmMt) { $common += "-DCMAKE_MT=$($llvmMt -replace '\\','/')" }
 
     $t0 = Get-Date
     "=== configure $($lib.Name) $(Get-Date -Format o) ===" | Set-Content -Path $log -Encoding UTF8

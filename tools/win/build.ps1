@@ -90,6 +90,13 @@ $cmakeArgs = @(
     "-DCMAKE_MAKE_PROGRAM=$ninja",
     "-DMAQUE_SANITIZE=$Sanitize"
 )
+# clang-cl 不在 PATH 上时（-ClangCl 指向自定义 LLVM，如 CI 的 RUNNER_TEMP），CMake 会退化成
+# 裸 `rc`；try_compile 以 `--rc=rc`（no such file or directory）失败。显式指定同目录工具。
+$llvmBin = Split-Path $clangCl
+$llvmRc = Join-Path $llvmBin 'llvm-rc.exe'
+$llvmMt = Join-Path $llvmBin 'llvm-mt.exe'
+if (Test-Path $llvmRc) { $cmakeArgs += "-DCMAKE_RC_COMPILER=$($llvmRc -replace '\\','/')" }
+if (Test-Path $llvmMt) { $cmakeArgs += "-DCMAKE_MT=$($llvmMt -replace '\\','/')" }
 
 if (-not $NoConfigure) {
     Write-Host "`n[1/3] 配置…" -ForegroundColor Cyan
