@@ -17,8 +17,29 @@ extern "C" int mq_control_Input_inject(void* u, const mq_json* params, char* out
     ev.key = (uint32_t)mq_json_num(mq_json_get(params, "key"), 0);
     ev.x = (float)mq_json_num(mq_json_get(params, "x"), 0);
     ev.y = (float)mq_json_num(mq_json_get(params, "y"), 0);
+    ev.dx = (float)mq_json_num(mq_json_get(params, "dx"), 0);
+    ev.dy = (float)mq_json_num(mq_json_get(params, "dy"), 0);
     mq_input_inject(e->input, &ev);
     std::snprintf(out, cap, "{\"ok\":true,\"injected\":\"%s\"}", mq_json_str(mq_json_get(params, "type"), "?"));
+    return 0;
+}
+
+extern "C" int mq_control_Input_pointer_lock_status(void* u, const mq_json* params, char* out, size_t cap) {
+    (void)params;
+    auto* e = (Engine*)u;
+    std::snprintf(out, cap, "{\"locked\":%s,\"requested\":%s}",
+                  e->pointer_locked ? "true" : "false",
+                  e->pointer_lock_requested ? "true" : "false");
+    return 0;
+}
+
+extern "C" int mq_control_Input_set_pointer_lock(void* u, const mq_json* params, char* out, size_t cap) {
+    auto* e = (Engine*)u;
+    const bool want = mq_json_num(mq_json_get(params, "locked"), 0.0) != 0.0;
+    e->set_pointer_lock(want);
+    std::snprintf(out, cap, "{\"ok\":true,\"locked\":%s,\"requested\":%s}",
+                  e->pointer_locked ? "true" : "false",
+                  e->pointer_lock_requested ? "true" : "false");
     return 0;
 }
 

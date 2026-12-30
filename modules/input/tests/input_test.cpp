@@ -232,6 +232,83 @@ int main() {
     mq_input_destroy(i4);
     mq_input_destroy(i3);
 
+    // ---------- 4) 鼠标锁定 + 帧内累计相对位移 + 回放等价 ----------
+    {
+        mq_input* ml = mq_input_create();
+        CHECK(mq_input_pointer_locked(ml) == 0);
+        float dx = 99.0F, dy = 99.0F;
+        mq_input_pointer_delta(ml, 0, &dx, &dy);
+        CHECK(dx == 0.0F && dy == 0.0F);
+
+        // 锁定模式下同帧多次相对移动累计求和，且不按绝对坐标差分
+        mq_input_record_begin(ml);
+        mq_platform_pointer_event p1{};
+        p1.type = MQ_PLATFORM_POINTER_MOVE; p1.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
+        p1.x = 100; p1.y = 100; p1.dx = 10.0F; p1.dy = -4.0F;
+        mq_platform_pointer_event p2{};
+        p2.type = MQ_PLATFORM_POINTER_MOVE; p2.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
+        p2.x = 100; p2.y = 100; p2.dx = 5.0F; p2.dy = 6.0F;
+        mq_platform_pointer_event p3{};
+        p3.type = MQ_PLATFORM_POINTER_MOVE; p3.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
+        p3.x = 220; p3.y = 180; p3.dx = 0.0F; p3.dy = 0.0F;   // 锁定时绝不把 220-100 当成 dx
+        mq_platform_pointer_event arr[3] = { p1, p2, p3 };
+        mq_input_frame fr{};
+        fr.pointers = arr; fr.pointer_cap = 3; fr.pointer_count = 3;
+        fr.pointer_locked = 1;
+
+        mq_input_begin_frame(ml, &fr, 0);
+        CHECK(mq_input_pointer_locked(ml) == 1);
+        mq_input_dispatch(ml);
+        mq_input_pointer_delta(ml, 0, &dx, &dy);
+        CHECK(dx == 15.0F && dy == 2.0F);
+        mq_input_end_frame(ml, 0);
+
+        // 下一帧无移动 → delta 清零
+        mq_input_frame empty{};
+        empty.pointer_locked = 1;
+        mq_input_begin_frame(ml, &empty, 1);
+        mq_input_dispatch(ml);
+        mq_input_pointer_delta(ml, 0, &dx, &dy);
+        CHECK(dx == 0.0F && dy == 0.0F);
+        mq_input_end_frame(ml, 1);
+        mq_input_record_end(ml);
+
+        // JSON 录制 → 回放：锁定下的相对位移逐帧一致
+        const char* rec_json = mq_input_log_json(ml);
+        mq_input* rp = mq_input_create();
+        CHECK(mq_input_log_load_json(rp, rec_json) == 0);
+        mq_input_set_pointer_lock(rp, 1);
+        mq_input_begin_frame(rp, nullptr, 0);
+        CHECK(mq_input_pointer_locked(rp) == 1);              // 回放期间保持逻辑锁定态
+        mq_input_dispatch(rp);
+        mq_input_pointer_delta(rp, 0, &dx, &dy);
+        CHECK(dx == 15.0F && dy == 2.0F);
+        mq_input_end_frame(rp, 0);
+        mq_input_destroy(rp);
+
+        // 自由模式下无显式 dx/dy 的连续注入事件自动补算差分
+        mq_input_set_pointer_lock(ml, 0);
+        mq_input_begin_frame(ml, nullptr, 2);
+        mq_input_event u1 = ev(MQ_INPUT_POINTER_MOVE, 10, 10);
+        mq_input_event u2 = ev(MQ_INPUT_POINTER_MOVE, 30, 25);
+        mq_input_inject(ml, &u1);
+        mq_input_inject(ml, &u2);
+        mq_input_dispatch(ml);
+        mq_input_pointer_delta(ml, 0, &dx, &dy);
+        // u1 相对上一帧位置(220,180) 或仅测下一帧：先建干净基线再测差分
+        mq_input_end_frame(ml, 2);
+
+        mq_input_begin_frame(ml, nullptr, 3);
+        mq_input_event u3 = ev(MQ_INPUT_POINTER_MOVE, 42, 20);
+        mq_input_inject(ml, &u3);
+        mq_input_dispatch(ml);
+        mq_input_pointer_delta(ml, 0, &dx, &dy);
+        CHECK(dx == 12.0F && dy == -5.0F);
+        mq_input_end_frame(ml, 3);
+
+        mq_input_destroy(ml);
+    }
+
     if (g_failures == 0) { std::print("input_test: all checks passed\n"); return 0; }
     std::print("input_test: {} failure(s)\n", g_failures);
     return 1;

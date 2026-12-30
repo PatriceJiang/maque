@@ -327,6 +327,8 @@ bool ensure_shadow_resources(Device* dv, int32_t resolution) {
     if (dv->shadowTex && dv->shadowView && dv->shadowRes == res) return true;
     for (auto& vc : dv->camViews) {
         if (vc.camBg) { wgpuBindGroupRelease(vc.camBg); vc.camBg = nullptr; }
+        if (vc.camBgAux) { wgpuBindGroupRelease(vc.camBgAux); vc.camBgAux = nullptr; }
+        vc.camBgAuxScene = nullptr;
     }
     for (int ci = 0; ci < 4; ++ci) {
         if (dv->shadowLayerView[ci]) { wgpuTextureViewRelease(dv->shadowLayerView[ci]); dv->shadowLayerView[ci] = nullptr; }
@@ -536,7 +538,10 @@ void ensure_3d_pipelines(Device* dv, WGPUTextureFormat format, bool msaa4) {
         WGPUDepthStencilState sky_ds = WGPU_DEPTH_STENCIL_STATE_INIT;
         sky_ds.format = WGPUTextureFormat_Depth32Float;
         sky_ds.depthWriteEnabled = WGPUOptionalBool_False;
-        sky_ds.depthCompare = WGPUCompareFunction_Always;
+        /* Sky is drawn after opaque geometry at z=1: pass only where depth is
+         * still cleared (LessEqual), skip pixels already covered. */
+        sky_ds.depthCompare = dv->cfg.sky_early_z ? WGPUCompareFunction_LessEqual
+                                                  : WGPUCompareFunction_Always;
         WGPUColorTargetState sky_ct = WGPU_COLOR_TARGET_STATE_INIT;
         sky_ct.format = format; sky_ct.writeMask = WGPUColorWriteMask_All; sky_ct.blend = nullptr;
         WGPUVertexState sky_vs = WGPU_VERTEX_STATE_INIT;

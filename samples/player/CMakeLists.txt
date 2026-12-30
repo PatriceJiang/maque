@@ -303,6 +303,14 @@ add_test(NAME gamepad_e2e COMMAND "${MAQUE_BASH}" "${CMAKE_SOURCE_DIR}/tests/gam
          "${CMAKE_CURRENT_BINARY_DIR}/gamepad_e2e")
 set_tests_properties(gamepad_e2e PROPERTIES SKIP_RETURN_CODE 77)
 
+# 鼠标锁定 / 相对鼠标位移（docs/19）：input_set_pointer_lock / input_pointer_locked / input_dx / input_dy、
+# 锁定期间阻断 UI 命中、F4 选项面板暂停与恢复、控制面 Input.pointer_lock_status / Input.set_pointer_lock / Input.inject(dx,dy)。
+add_test(NAME pointer_lock_e2e COMMAND "${MAQUE_BASH}" "${CMAKE_SOURCE_DIR}/tests/pointer_lock_e2e.sh"
+         $<TARGET_FILE:maque_player>
+         "${CMAKE_SOURCE_DIR}/scenes/input/pointer_lock.scn"
+         "${CMAKE_CURRENT_BINARY_DIR}/pointer_lock_e2e")
+set_tests_properties(pointer_lock_e2e PROPERTIES SKIP_RETURN_CODE 77)
+
 # 主相机 Orbit 开关（plans/36）：orbit_controls=false 时 MAQUE_ORBIT 不得改写相机。
 if(MAQUE_BUILD_TESTS AND TARGET maque_gfx)
     add_test(NAME orbit_toggle_e2e COMMAND "${MAQUE_BASH}"

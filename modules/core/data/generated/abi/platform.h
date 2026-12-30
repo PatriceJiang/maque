@@ -132,6 +132,7 @@ typedef struct mq_input_frame {
     uint32_t gamepad_connected;   /* bit i = pad i 已连接 */
     float gamepad_axis[24];
     uint32_t gamepad_buttons[4];   /* 每 pad 的按钮位掩码（mq_gamepad_button） */
+    int pointer_locked;   /* 当前窗口是否处于鼠标锁定/相对鼠标模式（1=锁定 0=自由） */
 } mq_input_frame;
 
 typedef struct mq_platform_native_window {
@@ -198,6 +199,10 @@ void mq_platform_inject_pointer(mq_platform* p, const mq_platform_pointer_event*
 void mq_platform_inject_key(mq_platform* p, const mq_platform_key_event* ev);
 void mq_platform_set_title(mq_platform* p, const char* title);
 void mq_platform_request_quit(mq_platform* p);
+/* 开关鼠标锁定（相对鼠标模式，SDL_SetRelativeMouseMode）：隐藏光标并输出连续相对位移 dx/dy；0=成功，空句柄/失焦/驱动不支持非 0（headless dummy 仍维护逻辑态便于 CI） */
+int32_t mq_platform_set_pointer_lock(mq_platform* p, int32_t locked);
+/* 查询当前平台是否处于鼠标锁定/相对鼠标模式（1=锁定 0=自由） */
+int32_t mq_platform_pointer_locked(mq_platform* p);
 
 #ifdef __cplusplus
 }

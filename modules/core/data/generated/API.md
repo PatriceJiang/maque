@@ -3,7 +3,7 @@
 > ⚠️ 本文件由 `modules/core/data/parser.js` 从 `schema/`（**唯一真相**）生成，**请勿手工编辑**。
 > 重新生成：`cmake --build build --target maque_codegen`，再运行 `tools/gen_api_docs.sh` 同步到 `docs/api/`。
 
-统计：脚本 API **435** 个 · 控制面方法 **64** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
+统计：脚本 API **439** 个 · 控制面方法 **66** 个 · 事件回调 **12** 个 · 模块 C ABI **29** 个 · 插件接口 **1** 个。
 
 ## 目录
 
@@ -81,6 +81,8 @@
 | `entity_valid` | id: float | float | ctx · id 是否仍有效（id 单调递增、永不复用） |
 | `input_x` | — | float | ctx |
 | `input_y` | — | float | ctx |
+| `input_dx` | — | float | ctx · 鼠标/指针相对水平位移（右正；在 on_pointer_move 回调内为当前事件 dx，在 update 内为本帧累计 dx；锁定与自由模式均可用） |
+| `input_dy` | — | float | ctx · 鼠标/指针相对垂直位移（世界坐标上正；在 on_pointer_move 回调内为当前事件 dy，在 update 内为本帧累计 dy；锁定与自由模式均可用） |
 | `input_target` | — | float | ctx |
 | `input_down` | — | float | ctx |
 | `input_key` | code: float | float | ctx |
@@ -91,6 +93,8 @@
 | `input_gamepad_connected` | — | float | ctx · 已连接手柄数（0 = 无） |
 | `input_focus` | — | float | ctx |
 | `input_set_focus` | id: float | void | ctx |
+| `input_set_pointer_lock` | locked: float | float | ctx · 开关鼠标锁定（相对鼠标模式：隐藏光标并捕获连续相对位移，供 FPS/3D 视角使用）；返回当前锁定态（1=已锁定 0=未锁定） |
+| `input_pointer_locked` | — | float | ctx · 查询当前是否处于鼠标锁定状态（1=已锁定 0=自由；失焦/切场景/F4 选项面板打开时自动解除或暂停） |
 | `ui_hit` | — | float | ctx |
 | `ui_hover` | — | float | ctx |
 | `ui_pressed` | id: float | float | ctx |
@@ -539,7 +543,9 @@ JSON-RPC（`{"jsonrpc":"2.0","id":N,"method":"<方法>","params":{…}}`）；
 | `Input.sim_status` | — | — |
 | `Input.sim_events` | — | — |
 | `Input.sim_stop` | — | — |
-| `Input.inject` | type: float, x: float, y: float, button: float, key: float | number, number, number, number, number |
+| `Input.inject` | type: float, x: float, y: float, dx: float, dy: float, button: float, key: float | number, number, number, number, number, number, number |
+| `Input.pointer_lock_status` | — | — |
+| `Input.set_pointer_lock` | locked: bool | boolean |
 | `Perf.get` | — | — |
 | `Perf.profile_status` | — | — |
 | `Perf.profile_start` | freq: float, callgraph: string, label: string, dir: string, frames: float | number, string, string, string, number |
@@ -846,7 +852,7 @@ JSON-RPC（`{"jsonrpc":"2.0","id":N,"method":"<方法>","params":{…}}`）；
 
 - `mq_platform_pointer_event`：pointer_id: uint32_t, type: uint32_t, pointer_type: uint32_t, button: uint32_t, x: float, y: float, dx: float, dy: float, pressure: float, scroll_x: float, scroll_y: float, modifiers: uint32_t
 - `mq_platform_key_event`：key: uint32_t, scancode: uint32_t, modifiers: uint32_t, repeat: uint32_t, down: uint32_t, text: char[16]
-- `mq_input_frame`：quit: int, focused: int, mouse_x: float, mouse_y: float, mouse_down: int, pointers: mq_platform_pointer_event*, pointer_count: uint32_t, pointer_cap: uint32_t, keys: mq_platform_key_event*, key_count: uint32_t, key_cap: uint32_t, resized: int, width: int, height: int, gamepad_count: uint32_t, gamepad_connected: uint32_t, gamepad_axis: float[24], gamepad_buttons: uint32_t[4]
+- `mq_input_frame`：quit: int, focused: int, mouse_x: float, mouse_y: float, mouse_down: int, pointers: mq_platform_pointer_event*, pointer_count: uint32_t, pointer_cap: uint32_t, keys: mq_platform_key_event*, key_count: uint32_t, key_cap: uint32_t, resized: int, width: int, height: int, gamepad_count: uint32_t, gamepad_connected: uint32_t, gamepad_axis: float[24], gamepad_buttons: uint32_t[4], pointer_locked: int
 - `mq_platform_native_window`：kind: int32_t, display: void*, handle: void*, extra: void*
 
 | 函数 | 返回 | 参数 |
@@ -880,6 +886,8 @@ JSON-RPC（`{"jsonrpc":"2.0","id":N,"method":"<方法>","params":{…}}`）；
 | `mq_platform_inject_key` | void | p: mq_platform*, ev: const mq_platform_key_event* |
 | `mq_platform_set_title` | void | p: mq_platform*, title: const char* |
 | `mq_platform_request_quit` | void | p: mq_platform* |
+| `mq_platform_set_pointer_lock` | int32_t | p: mq_platform*, locked: int32_t |
+| `mq_platform_pointer_locked` | int32_t | p: mq_platform* |
 
 ### persist — `maque.persist` v1
 
@@ -1542,6 +1550,9 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_input_log_load_json` | int | in: mq_input*, json: const char* |
 | `mq_input_log_set_meta` | void | in: mq_input*, key: const char*, value: const char* |
 | `mq_input_log_get_meta` | const char* | in: mq_input*, key: const char* |
+| `mq_input_pointer_delta` | void | in: mq_input*, pointer_id: uint32_t, dx: float*, dy: float* |
+| `mq_input_pointer_locked` | int | in: mq_input* |
+| `mq_input_set_pointer_lock` | void | in: mq_input*, locked: int |
 
 ### sim — `maque.sim` v1
 
@@ -1609,6 +1620,9 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_host_checksum` | uint64_t | s: mq_host_scene* |
 | `mq_host_should_quit` | int | s: mq_host_scene* |
 | `mq_host_control` | const char* | s: mq_host_scene*, request: const char* |
+| `mq_host_push_pointer_delta` | void | s: mq_host_scene*, dx: float, dy: float |
+| `mq_host_pointer_locked` | int | s: mq_host_scene* |
+| `mq_host_set_pointer_lock` | void | s: mq_host_scene*, locked: int |
 
 ### control — `maque.control` v1
 

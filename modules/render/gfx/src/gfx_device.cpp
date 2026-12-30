@@ -35,6 +35,14 @@ GfxConfig GfxConfig::from_env() {
     c.trace_startup = nz("MAQUE_TRACE_STARTUP");
     c.trace_gpu_alloc = nz("MAQUE_TRACE_GPU_ALLOC");
     if (const char* e = std::getenv("MAQUE_WGPU_BACKEND"); e && *e) c.wgpu_backend = e;
+    if (const char* e = std::getenv("MAQUE_PRESENT_MODE"); e && *e) {
+        if (std::strcmp(e, "fifo") == 0 || std::strcmp(e, "mailbox") == 0 ||
+            std::strcmp(e, "immediate") == 0 || std::strcmp(e, "auto") == 0)
+            c.present_mode = e;
+    }
+    if (const char* e = std::getenv("MAQUE_VSYNC"); e && *e) {
+        c.present_mode = (e[0] == '0' || e[0] == 'o' || e[0] == 'O') ? "immediate" : "fifo";
+    }
     if (const char* info = std::getenv("MAQUE_RENDER3D_INFO"); info && *info) {
         c.render3d_info = std::strcmp(info, "0") != 0;
         c.render3d_info_one = (info[0] == '1');
@@ -83,6 +91,9 @@ GfxConfig GfxConfig::from_env() {
     }
     c.cull_info = std::getenv("MAQUE_CULL_INFO") != nullptr;
     c.grass = default_on("MAQUE_GRASS");
+    c.sky_early_z = default_on("MAQUE_SKY_EARLYZ");
+    c.skip_3d_clear = default_on("MAQUE_SKIP_3D_CLEAR");
+    c.refraction_cache = default_on("MAQUE_REFRACTION_CACHE");
     return c;
 }
 
@@ -580,6 +591,10 @@ void destroy_device(Device* dv) {
     dv->mainDrawSlots.clear();
     for (auto& vc : dv->camViews) Device::releaseViewCam(vc);
     dv->camViews.clear();
+    if (dv->refractionView) wgpuTextureViewRelease(dv->refractionView);
+    if (dv->refractionTex) wgpuTextureRelease(dv->refractionTex);
+    dv->refractionView = nullptr;
+    dv->refractionTex = nullptr;
     if (dv->shadowCamBg) wgpuBindGroupRelease(dv->shadowCamBg);
     for (int ci = 0; ci < 4; ++ci) {
         if (dv->shadowCascadeCamBg[ci]) wgpuBindGroupRelease(dv->shadowCascadeCamBg[ci]);
@@ -702,6 +717,26 @@ void release_surface_frame(Device* dv) {
 
 static bool configure_surface(Device* dv, int32_t w, int32_t h) {
     if (!dv->surface || w <= 0 || h <= 0) return false;
+    WGPUPresentMode want = WGPUPresentMode_Fifo;
+    WGPUPresentMode fallback = WGPUPresentMode_Fifo;
+    if (dv->cfg.present_mode == "auto" || dv->cfg.present_mode == "mailbox")
+        want = WGPUPresentMode_Mailbox;
+    else if (dv->cfg.present_mode == "immediate") want = WGPUPresentMode_Immediate;
+    /* auto (default): tear-free non-blocking mailbox, fall back to Fifo.
+     * The engine already paces fixed steps on the wall clock; keep Fifo only
+     * as a compatibility fallback when mailbox is unavailable. */
+    WGPUSurfaceCapabilities caps = WGPU_SURFACE_CAPABILITIES_INIT;
+    if (wgpuSurfaceGetCapabilities(dv->surface, dv->adapter, &caps) == WGPUStatus_Success) {
+        auto has = [&](WGPUPresentMode m) {
+            for (size_t i = 0; i < caps.presentModeCount; ++i)
+                if (caps.presentModes[i] == m) return true;
+            return false;
+        };
+        if (!has(want)) want = has(fallback) ? fallback : WGPUPresentMode_Fifo;
+        wgpuSurfaceCapabilitiesFreeMembers(caps);
+    } else {
+        want = WGPUPresentMode_Fifo;
+    }
     WGPUSurfaceConfiguration cfg = WGPU_SURFACE_CONFIGURATION_INIT;
     cfg.device = dv->device;
     cfg.format = dv->surfaceFormat;
@@ -709,7 +744,7 @@ static bool configure_surface(Device* dv, int32_t w, int32_t h) {
                 (dv->surfaceCopySrc ? WGPUTextureUsage_CopySrc : WGPUTextureUsage_None);
     cfg.width = (uint32_t)w;
     cfg.height = (uint32_t)h;
-    cfg.presentMode = WGPUPresentMode_Fifo;
+    cfg.presentMode = want;
     cfg.alphaMode = dv->surfaceAlphaMode;
     wgpuSurfaceConfigure(dv->surface, &cfg);
     dv->surfaceWidth = w;

@@ -19,6 +19,7 @@
  *   Spineboy → Separator → Goblins → Raptor → Tank → Coin → MixAndMatch → Batching → Sequence → IK
  *   → Physics →（回到 Spineboy）；两个官方 C++ 入口 demo（glfw / sdl）接在 Physics 之后便于一次点完。
  */
+/// <reference path="../../modules/core/data/generated/maque.d.ts" />
 
 const DEMO_DIR = env('SPINE_DEMO_DIR') || 'samples/spine/';
 

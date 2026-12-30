@@ -8,7 +8,7 @@
 #include "abi/script.h"
 
 #define MQ_SCRIPT_API_VERSION 1u
-#define MQ_SCRIPT_API_HASH 0xea9bec97u
+#define MQ_SCRIPT_API_HASH 0x9c9db5d8u
 
 #ifdef __cplusplus
 extern "C" {
@@ -58,6 +58,8 @@ typedef struct mq_script_api_v1 {
     float (*host_entity_valid)(void* ctx, float id);  /* id 是否仍有效（id 单调递增、永不复用） */
     float (*host_input_x)(void* ctx);
     float (*host_input_y)(void* ctx);
+    float (*host_input_dx)(void* ctx);  /* 鼠标/指针相对水平位移（右正；在 on_pointer_move 回调内为当前事件 dx，在 update 内为本帧累计 dx；锁定与自由模式均可用） */
+    float (*host_input_dy)(void* ctx);  /* 鼠标/指针相对垂直位移（世界坐标上正；在 on_pointer_move 回调内为当前事件 dy，在 update 内为本帧累计 dy；锁定与自由模式均可用） */
     float (*host_input_target)(void* ctx);
     float (*host_input_down)(void* ctx);
     float (*host_input_key)(void* ctx, float code);
@@ -68,6 +70,8 @@ typedef struct mq_script_api_v1 {
     float (*host_input_gamepad_connected)(void* ctx);  /* 已连接手柄数（0 = 无） */
     float (*host_input_focus)(void* ctx);
     void (*host_input_set_focus)(void* ctx, float id);
+    float (*host_input_set_pointer_lock)(void* ctx, float locked);  /* 开关鼠标锁定（相对鼠标模式：隐藏光标并捕获连续相对位移，供 FPS/3D 视角使用）；返回当前锁定态（1=已锁定 0=未锁定） */
+    float (*host_input_pointer_locked)(void* ctx);  /* 查询当前是否处于鼠标锁定状态（1=已锁定 0=自由；失焦/切场景/F4 选项面板打开时自动解除或暂停） */
     float (*host_ui_hit)(void* ctx);
     float (*host_ui_hover)(void* ctx);
     float (*host_ui_pressed)(void* ctx, float id);

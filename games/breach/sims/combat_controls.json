@@ -1,0 +1,24 @@
+{
+  "name": "combat_controls",
+  "space": "window",
+  "events": [
+    { "frame": 20, "type": "key_down", "key": 87 },
+    { "frame": 32, "type": "key_down", "key": 65 },
+    { "frame": 42, "type": "key_down", "key": 2 },
+    { "frame": 45, "type": "key_up", "key": 2 },
+    { "frame": 50, "type": "key_up", "key": 65 },
+    { "frame": 55, "type": "pointer_down", "x": 640, "y": 360, "button": 0 },
+    { "frame": 78, "type": "pointer_up", "x": 640, "y": 360, "button": 0 },
+    { "frame": 84, "type": "key_down", "key": 50 },
+    { "frame": 87, "type": "key_up", "key": 50 },
+    { "frame": 110, "type": "pointer_down", "x": 640, "y": 360, "button": 0 },
+    { "frame": 116, "type": "pointer_up", "x": 640, "y": 360, "button": 0 },
+    { "frame": 124, "type": "key_down", "key": 82 },
+    { "frame": 127, "type": "key_up", "key": 82 },
+    { "frame": 135, "type": "key_up", "key": 87 },
+    { "frame": 150, "type": "key_down", "key": 1 },
+    { "frame": 153, "type": "key_up", "key": 1 },
+    { "frame": 175, "type": "key_down", "key": 1 },
+    { "frame": 178, "type": "key_up", "key": 1 }
+  ]
+}

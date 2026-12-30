@@ -51,9 +51,10 @@ static void sim_pointer_at(mq_platform_pointer_event* ptrs, uint32_t& count, uin
         if (count >= cap) break;
         int type = -1;
         const std::string k(kind);
+        const bool is_rel = (k == "rel");
         if (k == "down") type = MQ_PLATFORM_POINTER_DOWN;
         else if (k == "up") type = MQ_PLATFORM_POINTER_UP;
-        else if (k == "move") type = MQ_PLATFORM_POINTER_MOVE;
+        else if (k == "move" || is_rel) type = MQ_PLATFORM_POINTER_MOVE;
         else if (k == "wheel") type = MQ_PLATFORM_POINTER_WHEEL;
         if (type < 0) continue;
         mq_platform_pointer_event& e = ptrs[count++];
@@ -61,7 +62,8 @@ static void sim_pointer_at(mq_platform_pointer_event* ptrs, uint32_t& count, uin
         e.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
         e.type = (uint32_t)type;
         e.button = (uint32_t)button;
-        e.x = x; e.y = y;
+        if (is_rel) { e.dx = x; e.dy = y; }
+        else { e.x = x; e.y = y; }
     }
 }
 
@@ -237,6 +239,13 @@ void Engine::step_frame(bool render_frame) {
         mq_platform_pump(platform);
         /* 无窗口也要 poll：手柄状态与设备队列不依赖窗口（headless 的 CI 用手柄模拟量）。 */
         mq_platform_poll(platform, &iframe);
+        /* 外部解锁同步（如桌面失焦 SDL_WINDOWEVENT_FOCUS_LOST 解除相对鼠标模式）：
+         * 清掉脚本请求，避免下一帧强行抢焦点；脚本通过 input_pointer_locked()==0 感知并自行重锁。 */
+        if (pointer_locked && !iframe.pointer_locked) {
+            pointer_locked = false;
+            pointer_lock_requested = false;
+            if (input) mq_input_set_pointer_lock(input, 0);
+        }
         /* 窗口 resize/最大化 → 自动重建渲染目标（FBO）。必须在 canvas_resolve / 渲染之前：
          * 画布映射、文本栅格化倍率（ss）、视图几何都读 TW/ss（下一段代码）。 */
         if (window) sync_window_size(iframe.width, iframe.height);
@@ -245,8 +254,10 @@ void Engine::step_frame(bool render_frame) {
         sim_pointer_at(iframe.pointers, iframe.pointer_count, iframe.pointer_cap, frame, cfg.sim_pointer_at);
         sim_touch_at(iframe.pointers, iframe.pointer_count, iframe.pointer_cap, frame, cfg.sim_touch_at);
         /* ImGui 先吃**窗口像素**事件（它工作在窗口空间）；之后才把同一批转成世界坐标。
-         * 顺序不能反：转成世界坐标后就没有原始窗口坐标了。 */
-        imgui_input_feed(iframe.pointers, iframe.pointer_count, iframe.keys, iframe.key_count);
+         * 顺序不能反：转成世界坐标后就没有原始窗口坐标了。
+         * 鼠标锁定期间不把相对鼠标位移/点击喂给 ImGui（防止 F2 stats 叠加层截走 FPS 输入）。 */
+        if (pointer_locked) imgui_input_feed(nullptr, 0, iframe.keys, iframe.key_count);
+        else imgui_input_feed(iframe.pointers, iframe.pointer_count, iframe.keys, iframe.key_count);
         /* 设备事件：窗口像素 → 世界坐标（只在此处转换一次；引擎内部一律世界坐标） */
         for (uint32_t i = 0; i < iframe.pointer_count; ++i)
             device_event_to_world(*this, &iframe.pointers[i]);
@@ -406,6 +417,9 @@ void Engine::step_frame(bool render_frame) {
         }
         iframe.key_count = out;
     }
+    /* F4 引擎选项面板打开时暂停鼠标锁定（释放光标操作面板），关闭后恢复锁定意图。 */
+    sync_pointer_lock();
+    iframe.pointer_locked = pointer_locked ? 1 : 0;
     /* ImGui：开始一帧（**必须在脚本 update 之前** —— 脚本里要调 imgui_begin/控件/imgui_end）。
      * 指针已在上面逐事件喂给 ImGui；这里 NewFrame 后得到本帧 WantCaptureMouse。 */
     imgui_frame_begin(1.0F / 60.0F);
@@ -413,7 +427,7 @@ void Engine::step_frame(bool render_frame) {
      * 注：sim 注入走 input 模块内部路径，不受这里影响（CI 仍能驱动玩法）。 */
     /* 指针只让 ImGui **真正命中窗口**的区域被捕获：面板外的空白区域仍交给场景/UI。
      * 判断用本帧 NewFrame 的 WantCaptureMouse（pointer 已在上面逐事件喂给 ImGui）。 */
-    const bool imgui_pointer_capture = imgui_on && imgui_inited && mq_imgui_want_mouse();
+    const bool imgui_pointer_capture = !pointer_locked && imgui_on && imgui_inited && mq_imgui_want_mouse();
     /* ImGui 捕获时仅屏蔽 DOWN/MOVE/WHEEL，放行 UP/CANCEL 事件，防止拖进面板或切焦点后按键/拖拽卡死。 */
     if (imgui_pointer_capture) {
         uint32_t kept = 0;
@@ -438,8 +452,8 @@ void Engine::step_frame(bool render_frame) {
      *   滚轮     = 推拉 */
     /* 主相机 render.Camera3D.orbit_controls=false：指针只给脚本，不改写相机（跟车相机）。
      * 关掉时清拖拽状态，避免重新打开后接着上一次的半截拖拽。 */
-    if (!orbit_controls) { orbit_dragging = false; orbit_panning = false; }
-    if (has_3d && orbit_controls && !imgui_pointer_capture) {
+    if (!orbit_controls || pointer_locked) { orbit_dragging = false; orbit_panning = false; }
+    if (has_3d && orbit_controls && !imgui_pointer_capture && !pointer_locked) {
         for (uint32_t i = 0; i < iframe.pointer_count; ++i) {
             const mq_platform_pointer_event& pe = iframe.pointers[i];
             if (pe.pointer_type == MQ_PLATFORM_POINTER_TOUCH) {

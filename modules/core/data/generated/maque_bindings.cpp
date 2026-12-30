@@ -129,6 +129,12 @@ int b_host_input_x(void* user, int argc, const double* a, double* ret) {
 int b_host_input_y(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::input_y(user); return 0;
 }
+int b_host_input_dx(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::input_dx(user); return 0;
+}
+int b_host_input_dy(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::input_dy(user); return 0;
+}
 int b_host_input_target(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::input_target(user); return 0;
 }
@@ -158,6 +164,12 @@ int b_host_input_focus(void* user, int argc, const double* a, double* ret) {
 }
 int b_host_input_set_focus(void* user, int argc, const double* a, double* ret) {
   host::input_set_focus(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_host_input_set_pointer_lock(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::input_set_pointer_lock(user, (float)(0 < argc && a ? a[0] : 0.0)); return 0;
+}
+int b_host_input_pointer_locked(void* user, int argc, const double* a, double* ret) {
+  *ret = (double)host::input_pointer_locked(user); return 0;
 }
 int b_host_ui_hit(void* user, int argc, const double* a, double* ret) {
   *ret = (double)host::ui_hit(user); return 0;
@@ -1417,6 +1429,8 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "entity_valid", b_host_entity_valid, ctx);
   mq_script_register_num(vm, "input_x", b_host_input_x, ctx);
   mq_script_register_num(vm, "input_y", b_host_input_y, ctx);
+  mq_script_register_num(vm, "input_dx", b_host_input_dx, ctx);
+  mq_script_register_num(vm, "input_dy", b_host_input_dy, ctx);
   mq_script_register_num(vm, "input_target", b_host_input_target, ctx);
   mq_script_register_num(vm, "input_down", b_host_input_down, ctx);
   mq_script_register_num(vm, "input_key", b_host_input_key, ctx);
@@ -1427,6 +1441,8 @@ extern "C" void mq_bind_generated(mq_script_vm* vm, void* ctx) {
   mq_script_register_num(vm, "input_gamepad_connected", b_host_input_gamepad_connected, ctx);
   mq_script_register_num(vm, "input_focus", b_host_input_focus, ctx);
   mq_script_register_num(vm, "input_set_focus", b_host_input_set_focus, ctx);
+  mq_script_register_num(vm, "input_set_pointer_lock", b_host_input_set_pointer_lock, ctx);
+  mq_script_register_num(vm, "input_pointer_locked", b_host_input_pointer_locked, ctx);
   mq_script_register_num(vm, "ui_hit", b_host_ui_hit, ctx);
   mq_script_register_num(vm, "ui_hover", b_host_ui_hover, ctx);
   mq_script_register_num(vm, "ui_pressed", b_host_ui_pressed, ctx);

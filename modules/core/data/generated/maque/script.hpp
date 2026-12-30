@@ -223,6 +223,12 @@ public:
         float input_y() const {
             return c.api_ptr()->host_input_y(c.host_ctx());
         }
+        float input_dx() const {
+            return c.api_ptr()->host_input_dx(c.host_ctx());
+        }
+        float input_dy() const {
+            return c.api_ptr()->host_input_dy(c.host_ctx());
+        }
         float input_target() const {
             return c.api_ptr()->host_input_target(c.host_ctx());
         }
@@ -252,6 +258,12 @@ public:
         }
         void input_set_focus(float id) const {
             c.api_ptr()->host_input_set_focus(c.host_ctx(), id);
+        }
+        float input_set_pointer_lock(float locked) const {
+            return c.api_ptr()->host_input_set_pointer_lock(c.host_ctx(), locked);
+        }
+        float input_pointer_locked() const {
+            return c.api_ptr()->host_input_pointer_locked(c.host_ctx());
         }
         float ui_hit() const {
             return c.api_ptr()->host_ui_hit(c.host_ctx());

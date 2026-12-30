@@ -99,6 +99,8 @@ int runtime_hit_test(void* user, const mq_input_event* ev, mq_input_target* out)
      * 注入/模拟事件按世界坐标给出）→ 这里直接按世界矩形命中（不再二次映射）。 */
     auto* eng = (Engine*)user;
     out->entity = -1; out->handle = (uint32_t)-1;
+    /* 鼠标锁定时光标已隐藏且绝对坐标无意义，跳过 2D UI 命中以免误触/悬停按钮。 */
+    if (eng->pointer_locked || (eng->input && mq_input_pointer_locked(eng->input))) return 0;
     if (!eng->scene || !eng->scene->count()) return 0;
     return ui_hit_entity(*eng, ev->x, ev->y, out) >= 0 ? 1 : 0;
 }
@@ -224,7 +226,13 @@ int runtime_input_handler(void* user, const mq_input_event* ev, mq_input_target*
     auto* eng = (Engine*)user;
     /* 引擎内部一律**世界坐标**：设备事件在平台边界转换（见 step_frame），
      * 注入/模拟事件（mq_input_inject）按世界坐标给出 —— 命中测试、组件语义、脚本回调一致。 */
+    struct EvGuard {
+        Engine* eng;
+        const mq_input_event* prev;
+        ~EvGuard() { eng->ev = prev; }
+    } ev_guard{ eng, eng->ev };
     eng->ev = ev;
+    eng->last_ev_target = ev->target;
     /* 修饰键状态（shader 图 keys.y = Shift；事件带的是事件发生后的修饰键位）。 */
     if (ev->type == MQ_INPUT_KEY_DOWN || ev->type == MQ_INPUT_KEY_UP)
         eng->shift_down = (ev->modifiers & MQ_PLATFORM_MOD_SHIFT) != 0;

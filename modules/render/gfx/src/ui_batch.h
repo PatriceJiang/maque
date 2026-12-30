@@ -110,13 +110,18 @@ private:
     bool order_unsafe(int tx0, int ty0, int tx1, int ty1, uint32_t rank, const float* clip) const;
     void stamp(int tx0, int ty0, int tx1, int ty1, uint32_t rank);
     int rank_of(const BatchKey& key) const;
+    /* 末尾追加一个活跃桶（复用 seg_ 高水位槽位里 insts 的容量）；返回其 rank。 */
+    int new_bucket(const BatchKey& key);
     void flush_segment();
     void add_painter(const BatchInstance& inst, const BatchKey& key);
     void reset_grid();
 
     std::vector<BatchDraw> draws_;
     std::vector<BatchInstance> insts_;
+    /* 活跃桶 = seg_[0, active_)；active_ 之外的高水位槽位保留 insts 容量供后续段/帧复用
+     *（flush_segment 只清 insts、不销毁 Bucket，因此不再每段重新 malloc/free）。 */
     std::vector<Bucket> seg_;
+    size_t active_ = 0;
     UiBatchStats stats_;
 
     bool grouping_ = false;     /* 当前图层是否按状态分组 */

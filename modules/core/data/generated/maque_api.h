@@ -59,6 +59,8 @@ namespace host {
   float entity_valid(void* ctx, float id);
   float input_x(void* ctx);
   float input_y(void* ctx);
+  float input_dx(void* ctx);
+  float input_dy(void* ctx);
   float input_target(void* ctx);
   float input_down(void* ctx);
   float input_key(void* ctx, float code);
@@ -69,6 +71,8 @@ namespace host {
   float input_gamepad_connected(void* ctx);
   float input_focus(void* ctx);
   void input_set_focus(void* ctx, float id);
+  float input_set_pointer_lock(void* ctx, float locked);
+  float input_pointer_locked(void* ctx);
   float ui_hit(void* ctx);
   float ui_hover(void* ctx);
   float ui_pressed(void* ctx, float id);

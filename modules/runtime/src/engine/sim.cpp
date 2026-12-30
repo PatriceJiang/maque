@@ -91,16 +91,27 @@ void Engine::sim_feed(uint64_t frame) {
             }
             /* 坐标空间：window（窗口像素）→ 世界坐标（含 y 翻转与方向量翻转）；world 直接用 */
             if (se.space == MQ_SIM_SPACE_WINDOW) {
-                /* 与 device_event_to_world 统一：HiDPI 窗口逻辑像素先乘 drawable/window 缩放比。 */
+                /* 与 device_event_to_world 统一：HiDPI 窗口逻辑像素先乘 drawable/window 缩放比，
+                 * 位移量 dx/dy 按画布缩放换算到世界/设计单位并翻转 y 轴。 */
+                float sx = 1.0F, sy = 1.0F;
                 if (canvas_use_dpi && platform && window) {
                     int32_t lw = 0, lh = 0, dw = 0, dh = 0;
                     mq_platform_window_size(platform, &lw, &lh);
                     mq_platform_drawable_size(platform, &dw, &dh);
-                    if (lw > 0 && dw > 0) { ev.x *= (float)dw / (float)lw; ev.dx *= (float)dw / (float)lw; }
-                    if (lh > 0 && dh > 0) { ev.y *= (float)dh / (float)lh; ev.dy *= (float)dh / (float)lh; }
+                    if (lw > 0 && dw > 0) sx = (float)dw / (float)lw;
+                    if (lh > 0 && dh > 0) sy = (float)dh / (float)lh;
                 }
+                ev.x *= sx;
+                ev.y *= sy;
                 window_to_world(*this, &ev.x, &ev.y);
-                ev.dy = -ev.dy; ev.scroll_y = -ev.scroll_y;
+                if (se.kind == MQ_SIM_POINTER_MOVE) {
+                    ev.dx = canvas.scale_x > 0.0F ? ev.dx * sx / canvas.scale_x : ev.dx * sx;
+                    ev.dy = canvas.scale_y > 0.0F ? -ev.dy * sy / canvas.scale_y : -ev.dy * sy;
+                } else {
+                    ev.dx *= sx;
+                    ev.dy = -ev.dy * sy;
+                }
+                ev.scroll_y = -ev.scroll_y;
             }
             if (trace_hits)
                 std::print("[sim] frame={} kind={} -> input type={} pos=({:.1f},{:.1f})\n",

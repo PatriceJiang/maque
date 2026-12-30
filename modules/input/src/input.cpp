@@ -48,6 +48,7 @@ struct mq_input {
 
     /* 状态 */
     std::unordered_map<uint32_t, std::pair<float, float>> pos;
+    std::unordered_map<uint32_t, std::pair<float, float>> delta;   // 本帧累计相对位移（begin_frame 清零）
     std::unordered_set<uint32_t> pointers_down;
     std::unordered_set<uint32_t> keys_down;
     std::unordered_map<uint32_t, int> capture;    // pointer_id → entity
@@ -55,6 +56,7 @@ struct mq_input {
     int  quit = 0;
     int  hover = -1;
     int  last_consumed = 0;
+    int  pointer_locked = 0;
 
     /* 手柄（plans/36）：平台每帧写入 mq_input_frame；输入模块只读（模拟量是状态，不是事件）。 */
     uint32_t gamepad_count = 0;
@@ -189,6 +191,7 @@ void mq_input_begin_frame(mq_input* in, const mq_input_frame* frame, uint64_t fr
     if (!in) return;
     in->frame_index = frame_index;
     in->events.clear();
+    in->delta.clear();
 
     /* 手柄状态：平台每帧写一份；frame 为空（回放/headless 无窗口）时清零，
      * 保持"读不到设备 = 所有轴 0"的确定性语义。 */
@@ -197,6 +200,7 @@ void mq_input_begin_frame(mq_input* in, const mq_input_frame* frame, uint64_t fr
         in->gamepad_connected = frame->gamepad_connected;
         std::memcpy(in->gamepad_axis, frame->gamepad_axis, sizeof in->gamepad_axis);
         std::memcpy(in->gamepad_buttons, frame->gamepad_buttons, sizeof in->gamepad_buttons);
+        if (!in->replaying) in->pointer_locked = frame->pointer_locked ? 1 : 0;
     } else {
         in->gamepad_count = 0;
         in->gamepad_connected = 0;
@@ -228,6 +232,16 @@ void mq_input_begin_frame(mq_input* in, const mq_input_frame* frame, uint64_t fr
 
 /* 单条事件：命中测试 → 捕获/目标/冒泡分发 → 状态更新（docs/19 §4/§5）。 */
 static void dispatch_one(mq_input* in, mq_input_event ev) {
+    /* 自由模式下若注入事件未显式提供 dx/dy，用相邻位置补算相对位移（回放/模拟器统一体验）；
+     * 锁定模式下绝不拿绝对坐标差分，只信任事件自带的 dx/dy。 */
+    if (ev.type == MQ_INPUT_POINTER_MOVE && !in->pointer_locked &&
+        ev.dx == 0.0F && ev.dy == 0.0F) {
+        auto pit = in->pos.find(ev.pointer_id);
+        if (pit != in->pos.end()) {
+            ev.dx = ev.x - pit->second.first;
+            ev.dy = ev.y - pit->second.second;
+        }
+    }
     mq_input_target t{};
     t.entity = -1; t.handle = (uint32_t)-1;
 
@@ -313,6 +327,8 @@ static void dispatch_one(mq_input* in, mq_input_event ev) {
             break;
         }
         case MQ_INPUT_POINTER_MOVE:
+            in->delta[ev.pointer_id].first += ev.dx;
+            in->delta[ev.pointer_id].second += ev.dy;
             in->pos[ev.pointer_id] = { ev.x, ev.y };
             break;
         case MQ_INPUT_KEY_DOWN: in->keys_down.insert(ev.key); break;
@@ -353,6 +369,19 @@ void mq_input_pointer_pos(mq_input* in, uint32_t pointer_id, float* x, float* y)
     if (!in) return;
     auto it = in->pos.find(pointer_id);
     if (it != in->pos.end()) { if (x) *x = it->second.first; if (y) *y = it->second.second; }
+}
+
+void mq_input_pointer_delta(mq_input* in, uint32_t pointer_id, float* dx, float* dy) {
+    if (dx) *dx = 0; if (dy) *dy = 0;
+    if (!in) return;
+    auto it = in->delta.find(pointer_id);
+    if (it != in->delta.end()) { if (dx) *dx = it->second.first; if (dy) *dy = it->second.second; }
+}
+
+int mq_input_pointer_locked(mq_input* in) { return in ? in->pointer_locked : 0; }
+
+void mq_input_set_pointer_lock(mq_input* in, int locked) {
+    if (in) in->pointer_locked = locked ? 1 : 0;
 }
 
 int mq_input_pointer_down(mq_input* in, uint32_t pointer_id) {

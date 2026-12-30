@@ -165,6 +165,9 @@ struct Engine {
     float               mouse_x = 0, mouse_y = 0;
     float               wheel_dx = 0, wheel_dy = 0;
     const mq_input_event* ev = nullptr;
+    int                 last_ev_target = -1;
+    bool                pointer_lock_requested = false;
+    bool                pointer_locked = false;
     mq_canvas_metrics   canvas{};
     float               canvas_safe[4] = { 0, 0, 0, 0 };
     int                 canvas_entity = -1;
@@ -596,6 +599,8 @@ struct Engine {
     float imgui_safe_top() const;
     void imgui_resolve_metrics();
     void imgui_fake_input(mq_platform_pointer_event* ptrs, uint32_t& count, uint32_t cap);
+    void set_pointer_lock(bool on);
+    void sync_pointer_lock();
     void text_setup();
     void text_flush(std::vector<mq_renderer_item>& out);
     mq_font* text_font_for(const std::string& path);

@@ -2,6 +2,7 @@
  *
  * 从 runtime.cpp 拆出（plans/25 第 1 阶段，纯搬运）：实现与顺序不变。 */
 #include "../runtime_engine.h"
+#include "../render/font_page.h"
 
 
 namespace maque::rt {
@@ -257,6 +258,8 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
     if (!cfg.title.empty()) win_title = cfg.title;
     platform = mq_platform_create(win_title.c_str(), win_w, win_h);
     window = mq_platform_has_window(platform) != 0;
+    /* 若首次 load_scene_into 的 on_start 里请求了鼠标锁定，建窗后立即落地到平台。 */
+    sync_pointer_lock();
     g_startup.mark("platform create");
     /* 默认 800x650 是按 1080p/96dpi 参考屏定的：4K 屏（或 X11 下没有 OS 缩放的 4K）上只占
      * 屏幕 ~20%，看起来"窗口特别小"。首次建窗后（无 MAQUE_WINDOW / 非最大化）按**逻辑屏幕**
@@ -337,6 +340,7 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
     mq_input_set_hit_test(input, runtime_hit_test, this);
     mq_input_set_parent_fn(input, runtime_parent, this);
     mq_input_add_handler(input, runtime_input_handler, this);
+    mq_input_set_pointer_lock(input, pointer_locked ? 1 : 0);
     if (cfg.trace_hits) trace_hits = true;
     if (cfg.keep_open) keep_open = true;
     if (!cfg.shot.empty()) shot_path = cfg.shot;
@@ -382,6 +386,7 @@ bool Engine::load_scene_into(const std::string& scn_path) {
     auto smark = [first_load](const char* name) { if (first_load) g_startup.mark(name); };
     /* 切到不同场景时复位轨道相机（同路径 reload 保留用户当前视角/平移）。 */
     if (scn_path != scn_full_path) {
+        set_pointer_lock(false);
         orbit_enabled = false;
         orbit_dragging = false;
         orbit_panning = false;
@@ -707,6 +712,7 @@ void Engine::teardown() {
     if (font && !default_freed) mq_font_destroy(font);
     font = nullptr;
     font_atlases.clear();
+    font_page_reset(this);
     if (g_crash_fd >= 0) { maque::compat::close_fd(g_crash_fd); g_crash_fd = -1; g_crash_len = 0; }
     mq_nav_destroy(nav); nav = nullptr;
     mq_physics_destroy(physics); physics = nullptr;
@@ -719,6 +725,7 @@ void Engine::teardown() {
     destroy_shader_graphs();             // 多通道 shader 图（阶段句柄 + 中间缓冲纹理）
     audio_teardown();                    // 先停设备/join 回调，再拆平台（SDL）
     if (rapi && rself) { rapi->destroy(rself); rself = nullptr; }
+    set_pointer_lock(false);
     mq_platform_destroy(platform); platform = nullptr;
 #if !defined(MQ_RENDERER_STATIC_NULL) && !defined(MQ_RENDERER_STATIC_GFX)
     mq_host_destroy(host);

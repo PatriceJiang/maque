@@ -226,4 +226,37 @@ void Engine::window_event_hooks() {
     }
 }
 
+/* ---- 鼠标锁定（相对鼠标模式，docs/19）------------------------------------
+ *   · pointer_lock_requested = 脚本/控制面意图；
+ *   · pointer_locked         = 当前实际生效态（F4 引擎选项面板打开时临时暂停，关掉后自动恢复）；
+ *   · 真实窗口失焦/驱动拒绝时清掉请求并同步输入模块，避免与 OS 争夺光标。 */
+void Engine::sync_pointer_lock() {
+    const bool want = pointer_lock_requested && !opt_panel;
+    if (platform) {
+        const bool cur = mq_platform_pointer_locked(platform) != 0;
+        if (want != cur) {
+            const int32_t rc = mq_platform_set_pointer_lock(platform, want ? 1 : 0);
+            pointer_locked = mq_platform_pointer_locked(platform) != 0;
+            if (want && rc != 0 && !pointer_locked) {
+                pointer_lock_requested = false;
+            }
+        } else {
+            pointer_locked = cur;
+        }
+    } else {
+        pointer_locked = want;
+    }
+    if (pointer_locked) {
+        hover = -1;
+        orbit_dragging = false;
+        orbit_panning = false;
+    }
+    if (input) mq_input_set_pointer_lock(input, pointer_locked ? 1 : 0);
+}
+
+void Engine::set_pointer_lock(bool on) {
+    pointer_lock_requested = on;
+    sync_pointer_lock();
+}
+
 }  // namespace maque::rt

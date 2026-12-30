@@ -6,7 +6,7 @@ set_target_properties(maque_web PROPERTIES
     CXX_STANDARD_REQUIRED ON
     SUFFIX ".mjs")
 
-set(MAQUE_WEB_EXPORTS "['_mq_host_scene_create','_mq_host_scene_destroy','_mq_host_step','_mq_host_tick','_mq_host_size','_mq_host_push_pointer','_mq_host_push_key','_mq_host_frame','_mq_host_checksum','_mq_host_should_quit','_mq_host_control','_malloc','_free']")
+set(MAQUE_WEB_EXPORTS "['_mq_host_scene_create','_mq_host_scene_destroy','_mq_host_step','_mq_host_tick','_mq_host_size','_mq_host_push_pointer','_mq_host_push_pointer_delta','_mq_host_pointer_locked','_mq_host_set_pointer_lock','_mq_host_push_key','_mq_host_frame','_mq_host_checksum','_mq_host_should_quit','_mq_host_control','_malloc','_free']")
 set(MAQUE_WEB_RUNTIME_METHODS "['FS','UTF8ToString','stringToUTF8','HEAPU8']")
 
 target_link_options(maque_web PRIVATE

@@ -7,7 +7,9 @@ struct SkyVOut {
 @vertex fn vs_sky(@builtin(vertex_index) i: u32) -> SkyVOut {
   var pos = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
   var o: SkyVOut;
-  o.p = vec4f(pos[i], 0.0, 1.0);
+  /* Far depth so the sky can be drawn after opaque geometry with early-Z:
+   * only pixels not covered by opaque/grass pay the procedural-cloud cost. */
+  o.p = vec4f(pos[i], 1.0, 1.0);
   o.ndc = pos[i];
   return o;
 }

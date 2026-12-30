@@ -1,5 +1,6 @@
 /* maque::gfx 3D 视锥剔除、材质/相机 uniform、阴影/主 pass、粒子批与 frame3d 编排 */
 #include "gfx_internal.h"
+#include "gfx_profile.h"
 
 namespace maque::gfx {
 
@@ -827,18 +828,69 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                           f->view_count == 1 && dv->whiteTexView;
         WGPUTexture scene_tex = nullptr;
         WGPUTextureView scene_view = nullptr;
+        bool refraction_cached = false;
         if (refraction) {
-            WGPUTextureDescriptor sctd = WGPU_TEXTURE_DESCRIPTOR_INIT;
-            sctd.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
-            sctd.dimension = WGPUTextureDimension_2D;
-            sctd.size = WGPUExtent3D{ (uint32_t)f->width, (uint32_t)f->height, 1 };
-            sctd.format = target_format;
-            sctd.mipLevelCount = 1; sctd.sampleCount = 1;
-            scene_tex = wgpuDeviceCreateTexture(dv->device, &sctd);
-            if (scene_tex) scene_view = wgpuTextureCreateView(scene_tex, nullptr);
-            if (!scene_view) {
-                if (scene_tex) { wgpuTextureRelease(scene_tex); scene_tex = nullptr; }
-                refraction = false;
+            if (!dv->cfg.refraction_cache) {
+                WGPUTextureDescriptor sctd = WGPU_TEXTURE_DESCRIPTOR_INIT;
+                sctd.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
+                sctd.dimension = WGPUTextureDimension_2D;
+                sctd.size = WGPUExtent3D{ (uint32_t)f->width, (uint32_t)f->height, 1 };
+                sctd.format = target_format;
+                sctd.mipLevelCount = 1; sctd.sampleCount = 1;
+                scene_tex = wgpuDeviceCreateTexture(dv->device, &sctd);
+                if (scene_tex) scene_view = wgpuTextureCreateView(scene_tex, nullptr);
+                if (!scene_view) {
+                    if (scene_tex) { wgpuTextureRelease(scene_tex); scene_tex = nullptr; }
+                    refraction = false;
+                }
+            } else if (!dv->refractionTex || dv->refractionW != f->width ||
+                dv->refractionH != f->height || dv->refractionFormat != target_format) {
+                /* Rebuild the cached scene-color copy target. Drop camera bind
+                 * groups that reference the old view first. */
+                for (auto& vc : dv->camViews) {
+                    if (vc.camBgAux) {
+                        wgpuBindGroupRelease(vc.camBgAux);
+                        vc.camBgAux = nullptr;
+                    }
+                    vc.camBgAuxScene = nullptr;
+                    vc.camBgAuxEnv0 = vc.camBgAuxEnv1 = vc.camBgAuxEnv2 = vc.camBgAuxEnv3 = -1;
+                    vc.camBgAuxShadow = false;
+                }
+                if (dv->refractionView) {
+                    wgpuTextureViewRelease(dv->refractionView);
+                    dv->refractionView = nullptr;
+                }
+                if (dv->refractionTex) {
+                    wgpuTextureRelease(dv->refractionTex);
+                    dv->refractionTex = nullptr;
+                }
+                WGPUTextureDescriptor sctd = WGPU_TEXTURE_DESCRIPTOR_INIT;
+                sctd.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
+                sctd.dimension = WGPUTextureDimension_2D;
+                sctd.size = WGPUExtent3D{ (uint32_t)f->width, (uint32_t)f->height, 1 };
+                sctd.format = target_format;
+                sctd.mipLevelCount = 1; sctd.sampleCount = 1;
+                dv->refractionTex = wgpuDeviceCreateTexture(dv->device, &sctd);
+                if (dv->refractionTex)
+                    dv->refractionView = wgpuTextureCreateView(dv->refractionTex, nullptr);
+                if (!dv->refractionView) {
+                    if (dv->refractionTex) {
+                        wgpuTextureRelease(dv->refractionTex);
+                        dv->refractionTex = nullptr;
+                    }
+                    dv->refractionW = dv->refractionH = 0;
+                    dv->refractionFormat = WGPUTextureFormat_Undefined;
+                    refraction = false;
+                } else {
+                    dv->refractionW = f->width;
+                    dv->refractionH = f->height;
+                    dv->refractionFormat = target_format;
+                }
+            }
+            if (refraction && dv->cfg.refraction_cache) {
+                scene_tex = dv->refractionTex;
+                scene_view = dv->refractionView;
+                refraction_cached = true;
             }
         }
         static constexpr size_t kCamUniformFloats = 332;
@@ -978,14 +1030,24 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             const int32_t env1 = f->env.env_cubemap;
             const int32_t env2 = f->env.env_irradiance_texture;
             const int32_t env3 = f->env.env_cubemap_irradiance;
-            /* 只缓存“白底”主 pass 的 bind group；refraction 的 scene-color 绑定随 pass 变化，
-             * 保持每次新建（调用方负责 release）。 */
-            const bool cacheable = (scene_col == nullptr || scene_col == dv->whiteTexView);
-            if (cacheable && vcs.camBg && vcs.camBgScene == scene_col && vcs.camBgEnv0 == env0 &&
-                vcs.camBgEnv1 == env1 && vcs.camBgEnv2 == env2 && vcs.camBgEnv3 == env3 &&
-                vcs.camBgShadow == shadow_ready)
-                return vcs.camBg;
-            if (cacheable && vcs.camBg) { wgpuBindGroupRelease(vcs.camBg); vcs.camBg = nullptr; }
+            /* Cache both the opaque-pass camera bind group and the refraction
+             * pass-B variant. The latter is only cacheable while the scene-color
+             * target is the persistent Device::refractionView. */
+            const bool is_scene = (scene_col != nullptr && scene_col != dv->whiteTexView);
+            const bool cacheable = !is_scene ||
+                (dv->refractionView && scene_col == dv->refractionView);
+            WGPUBindGroup* cbg = is_scene ? &vcs.camBgAux : &vcs.camBg;
+            WGPUTextureView* cbgScene = is_scene ? &vcs.camBgAuxScene : &vcs.camBgScene;
+            int32_t* cbgEnv[4] = { is_scene ? &vcs.camBgAuxEnv0 : &vcs.camBgEnv0,
+                                   is_scene ? &vcs.camBgAuxEnv1 : &vcs.camBgEnv1,
+                                   is_scene ? &vcs.camBgAuxEnv2 : &vcs.camBgEnv2,
+                                   is_scene ? &vcs.camBgAuxEnv3 : &vcs.camBgEnv3 };
+            bool* cbgShadow = is_scene ? &vcs.camBgAuxShadow : &vcs.camBgShadow;
+            if (cacheable && *cbg && *cbgScene == scene_col && *cbgEnv[0] == env0 &&
+                *cbgEnv[1] == env1 && *cbgEnv[2] == env2 && *cbgEnv[3] == env3 &&
+                *cbgShadow == shadow_ready)
+                return *cbg;
+            if (cacheable && *cbg) { wgpuBindGroupRelease(*cbg); *cbg = nullptr; }
             WGPUBindGroupEntry cbe[9] = {};
             cbe[0].binding = 0; cbe[0].buffer = cbuf; cbe[0].size = sizeof cam;
             /* 主 pass 采样阴影图；阴影未启用时绑 1×1 dummy depth（z=0 → shader 不采样）。
@@ -1022,10 +1084,10 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             cbgd.layout = dv->p3dCamBgl; cbgd.entryCount = 9; cbgd.entries = cbe;
             WGPUBindGroup bg = wgpuDeviceCreateBindGroup(dv->device, &cbgd);
             if (!cacheable) return bg;
-            vcs.camBg = bg;
-            vcs.camBgScene = scene_col;
-            vcs.camBgEnv0 = env0; vcs.camBgEnv1 = env1; vcs.camBgEnv2 = env2; vcs.camBgEnv3 = env3;
-            vcs.camBgShadow = shadow_ready;
+            *cbg = bg;
+            *cbgScene = scene_col;
+            *cbgEnv[0] = env0; *cbgEnv[1] = env1; *cbgEnv[2] = env2; *cbgEnv[3] = env3;
+            *cbgShadow = shadow_ready;
             return bg;
         };
         WGPUBindGroup camBg = make_cam_bg(dv->whiteTexView);
@@ -1046,6 +1108,7 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
          * 每级联使用独立 shadowCascadeCamBuf[ci]（把本级联 vp 写入 light_vp 槽），
          * group0 绑 dummyDepthView 避免同纹理读写，每 draw 的 shadowDrawSlots 跨级联只上传一次！ */
         if (shadow_ready && vi == 0) {
+            GfxProfScope prof_shadow(PROF_3D_SHADOW);
             std::vector<uint8_t> shadow_slot_ready(f->draw_count, 0);
             const bool shadow_cull = dv->cfg.cull && dv->cfg.cull_shadow && csm_plan.count > 1;
             for (int ci = 0; ci < csm_plan.count; ++ci) {
@@ -1154,7 +1217,12 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
         /* 诊断输出（与 tests/cull_e2e.sh 的 `gfx: culled draws N/M` 正则保持 100% 兼容） */
         const uint32_t main_culled = vstats.distance_culled + vstats.frustum_culled +
                                      vstats.small_culled + vstats.occlusion_culled;
-        if (vi == 0) dv->last3dStats = vstats;
+        if (vi == 0) {
+            dv->last3dStats = vstats;
+            prof().shadow_draws += vstats.shadow_draws;
+            prof().shadow_culled += vstats.shadow_culled;
+            prof().main_draws += vstats.rendered_draws;
+        }
         if ((main_culled > 0 || vstats.shadow_culled > 0) && dv->cfg.cull_info) {
             static uint64_t cull_frame = 0;
             if ((cull_frame++ % 60) == 0)
@@ -1342,18 +1410,22 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                 si = sj;
             }
         };
+        GfxProfScope prof_main(PROF_3D_MAIN);
         if (!refraction) {
             /* 旧路径：单 pass，opaque → blend（不透明先画；透明按"相机→物体"远→近，不写深度、混合管线）。 */
             WGPURenderPassEncoder pass = wgpuCommandEncoderBeginRenderPass(enc, &rpd);
             apply_viewport(pass);
             draw_view_clear(pass);
             wgpuRenderPassEncoderSetBindGroup(pass, 0, camBg, 0, nullptr);
-            draw_sky(pass);
+            if (!dv->cfg.sky_early_z) draw_sky(pass);
             for (const mq_renderer_draw3d* dpp : opaque_list) draw_one(pass, dpp, /*allow_two_pass=*/true);
             if (render_mode == 0 && f->grass_field_count > 0) {
                 const int gfi = (dv->p3dFormatIndex >= 0 && dv->p3dFormatIndex < 2) ? dv->p3dFormatIndex : 0;
                 draw_grass_main(dv, pass, f, v, gfi, msaa > 1);
             }
+            /* Fullscreen sky after opaque+grass: early-Z rejects covered pixels,
+             * so procedural clouds are only shaded where actually visible. */
+            if (dv->cfg.sky_early_z) draw_sky(pass);
             for (const mq_renderer_draw3d* dpp : blend_list) draw_one(pass, dpp, /*allow_two_pass=*/true);
             draw_particles(pass);
             wgpuRenderPassEncoderEnd(pass);
@@ -1364,12 +1436,13 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             apply_viewport(passA);
             draw_view_clear(passA);
             wgpuRenderPassEncoderSetBindGroup(passA, 0, camBg, 0, nullptr);
-            draw_sky(passA);
+            if (!dv->cfg.sky_early_z) draw_sky(passA);
             for (const mq_renderer_draw3d* dpp : opaque_list) draw_one(passA, dpp, /*allow_two_pass=*/true);
             if (render_mode == 0 && f->grass_field_count > 0) {
                 const int gfi = (dv->p3dFormatIndex >= 0 && dv->p3dFormatIndex < 2) ? dv->p3dFormatIndex : 0;
                 draw_grass_main(dv, passA, f, v, gfi, msaa > 1);
             }
+            if (dv->cfg.sky_early_z) draw_sky(passA);   /* still before the scene-color copy */
             wgpuRenderPassEncoderEnd(passA);
             wgpuRenderPassEncoderRelease(passA);
             WGPUTexelCopyTextureInfo csrc = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
@@ -1390,11 +1463,12 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             draw_particles(passB);
             wgpuRenderPassEncoderEnd(passB);
             wgpuRenderPassEncoderRelease(passB);
-            if (camBgB) tmp_bgs.push_back(camBgB);
+            if (camBgB && (!refraction_cached || scene_view != dv->refractionView))
+                tmp_bgs.push_back(camBgB);
         }
 
-        if (scene_view) tmp_scene_views.push_back(scene_view);
-        if (scene_tex) tmp_scene_texs.push_back(scene_tex);
+        if (scene_view && !refraction_cached) tmp_scene_views.push_back(scene_view);
+        if (scene_tex && !refraction_cached) tmp_scene_texs.push_back(scene_tex);
 
         /* ---- GPU Hi-Z 深度金字塔构建（主视图结束后，供下一帧 Temporal Hi-Z 遮挡剔除）---- */
         if (vi == 0 && allow_scene_copy && f->grass_field_count > 0 && render_mode == 0) {
@@ -1406,6 +1480,7 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             }
         }
     }
+    GfxProfScope prof_submit(PROF_3D_SUBMIT);
     WGPUCommandBuffer cb = wgpuCommandEncoderFinish(enc, nullptr);
     wgpuQueueSubmit(dv->queue, 1, &cb);
     wgpuCommandBufferRelease(cb);
@@ -1449,8 +1524,25 @@ static int32_t render_3d_layer(Device* dv, WGPUTexture target, WGPUTextureFormat
         }
     }
     if (has3d) {
-        if (!target_initialized) {
+        /* A single full-target view with clear_mode<=1 overwrites every pixel
+         * inside the 3D pass itself (uniform clear quad, or MSAA clear+resolve).
+         * The pre-pass clear_texture would be a second encoder + submit + full
+         * screen clear, so skip it for that common case. Partial views, depth/
+         * none clear modes and shader-pass backgrounds keep the explicit clear. */
+        bool full_target_clear = false;
+        if (!target_initialized && dv->cfg.skip_3d_clear &&
+            f->view_count == 1 && dv->p3dShader && dv->p3dPl) {
+            const mq_renderer_view3d& v0 = f->views[0];
+            full_target_clear =
+                v0.clear_mode <= 1 &&
+                v0.viewport[0] <= 0.5F && v0.viewport[1] <= 0.5F &&
+                v0.viewport[2] >= (float)f->width - 0.5F &&
+                v0.viewport[3] >= (float)f->height - 0.5F &&
+                view_clear_pipeline(dv, format, true, false) != nullptr;
+        }
+        if (!target_initialized && !full_target_clear) {
             const float black[4] = { 0.0F, 0.0F, 0.0F, 1.0F };
+            GfxProfScope prof_clear(PROF_3D_CLEAR);
             if (clear_texture(dv, target, black) != 0) return -2;
         }
         const int32_t rc = render_3d_only(dv, target, format, f, allow_scene_copy);
@@ -1465,8 +1557,13 @@ static int32_t render_scene_to_target(Device* dv, WGPUTexture target, WGPUTextur
     const bool has3d = f->view_count > 0 && f->views != nullptr;
     const bool has_passes = (f->pass_count > 0 && f->passes != nullptr) ||
                             (f->graph_pass_count > 0 && f->graph_passes != nullptr);
-    const int32_t rc = render_3d_layer(dv, target, format, f, allow_scene_copy);
+    int32_t rc;
+    {
+        GfxProfScope prof_3d(PROF_LAYER_3D);
+        rc = render_3d_layer(dv, target, format, f, allow_scene_copy);
+    }
     if (rc != 0) return rc;
+    GfxProfScope prof_2d(PROF_LAYER_2D);
     return render_2d_layer(dv, target, format, f, !(has3d || has_passes));
 }
 
@@ -1517,6 +1614,8 @@ static int32_t render_frame_to_target(Device* dv, WGPUTexture target, WGPUTextur
 
 /* 一帧：out 非空 → 离屏回读（--shot/CI）；空 → 直接呈现。 */
 int32_t r_render_frame3d(void* self, const mq_renderer_frame3d* f) {
+    GfxProfFrame prof_frame;
+    GfxProfScope prof_frame_scope(PROF_FRAME3D);
     auto* dv = (Device*)self;
     if (!dv || !f) return -1;
     if (f->width <= 0 || f->height <= 0) return -2;

@@ -112,6 +112,12 @@ const char* mq_input_log_json(mq_input* in);
 int mq_input_log_load_json(mq_input* in, const char* json);
 void mq_input_log_set_meta(mq_input* in, const char* key, const char* value);
 const char* mq_input_log_get_meta(mq_input* in, const char* key);
+/* 读取本帧该指针的累计相对位移（世界坐标，右正上正；每帧 begin_frame 清零） */
+void mq_input_pointer_delta(mq_input* in, uint32_t pointer_id, float* dx, float* dy);
+/* 查询当前是否处于鼠标锁定/相对鼠标模式（1=锁定 0=自由） */
+int mq_input_pointer_locked(mq_input* in);
+/* 同步输入系统的鼠标锁定状态（供 runtime/回放保持帧内与平台一致） */
+void mq_input_set_pointer_lock(mq_input* in, int locked);
 
 #ifdef __cplusplus
 }

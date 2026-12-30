@@ -1,7 +1,31 @@
 /* maque::gfx 2D 实例化图元、网格、UiBatcher 合批与 Alpha Mask 合成 */
 #include "gfx_internal.h"
+#include "gfx_profile.h"
 
 namespace maque::gfx {
+
+namespace {
+
+/* 2D 成帧的 CPU 暂存：跨帧复用 order / 实例 / 合批器桶的堆容量，避免每帧重新分配
+ *（breach 每帧 ~2000 图元：order 8KB、item_insts 163KB、item_keys 49KB、桶实例 163KB）。
+ * 用 thread_local + in_use 守卫：不同线程互不干扰；若同线程发生递归（当前路径不会，
+ * 属防御），内层退回栈上独立暂存，不破坏外层状态。begin() 每次重置全部逻辑状态。 */
+struct Render2DScratch {
+    UiBatcher batcher;
+    std::vector<uint32_t> order;
+    std::vector<uint32_t> morder;
+    std::vector<GpuInst> item_insts;
+    std::vector<BatchKey> item_keys;
+    std::vector<int32_t> mesh_tex;
+    std::vector<MeshVertex> mverts;
+    std::vector<uint32_t> midx;
+    std::vector<uint32_t> vbase;
+    std::vector<uint32_t> ibase;
+    std::vector<uint8_t> mvalid;
+    bool in_use = false;
+};
+
+}  // namespace
 
 
 /* 重叠判定的外扩量（设计单位）：snap 把四边形吸附到整数**目标**像素，位移 < 1 目标像素，
@@ -101,41 +125,64 @@ int32_t render_impl(void* self, int32_t TW, int32_t TH,
         def.vw = (float)TW; def.vh = (float)TH;
         views = &def; nviews = 1;
     }
+    auto prof_t = std::chrono::steady_clock::now();
+    auto prof_mark = [&](int slot) {
+        if (!prof().on) return;
+        const auto now = std::chrono::steady_clock::now();
+        prof().add(slot, std::chrono::duration<double, std::milli>(now - prof_t).count());
+        prof_t = now;
+    };
+    static thread_local Render2DScratch tls_scratch;
+    Render2DScratch local_scratch;          /* 仅同线程递归时使用；正常路径不触碰其容量 */
+    Render2DScratch& sc = tls_scratch.in_use ? local_scratch : tls_scratch;
+    sc.in_use = true;
+    struct ScratchRelease {
+        Render2DScratch* s;
+        ~ScratchRelease() { if (s) s->in_use = false; }
+    } scratch_release{ &sc };
 
-    /* 稳定排序：layer → z → 原始下标（禁地址/哈希序，docs/10 D4、docs/13 §分层）。 */
-    std::vector<uint32_t> order(count);
+    /* 排序：layer → z → 原始下标（禁地址/哈希序，docs/10 D4、docs/13 §分层）。
+     * 比较器包含原始下标 → 严格全序，不存在相等元素；std::sort 与 stable_sort 的结果
+     * 逐元素相同，同时省去稳定排序的临时缓冲分配。 */
+    std::vector<uint32_t>& order = sc.order;
+    order.resize(count);
     for (uint32_t i = 0; i < count; ++i) order[i] = i;
-    std::stable_sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) {
+    std::sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) {
         const mq_renderer_item& ia = items[a];
         const mq_renderer_item& ib = items[b];
         if (ia.layer != ib.layer) return ia.layer < ib.layer;
         if (ia.z != ib.z) return ia.z < ib.z;
         return a < b;
     });
-    std::vector<uint32_t> morder(mesh_count);
+    std::vector<uint32_t>& morder = sc.morder;
+    morder.resize(mesh_count);
     for (uint32_t i = 0; i < mesh_count; ++i) morder[i] = i;
-    std::stable_sort(morder.begin(), morder.end(), [&](uint32_t a, uint32_t b) {
+    std::sort(morder.begin(), morder.end(), [&](uint32_t a, uint32_t b) {
         const mq_renderer_mesh& ia = meshes[a];
         const mq_renderer_mesh& ib = meshes[b];
         if (ia.layer != ib.layer) return ia.layer < ib.layer;
         if (ia.z != ib.z) return ia.z < ib.z;
         return a < b;
     });
+    prof_mark(PROF_UI_SORT);
 
     /* ---- 2D 图元 → 64B 实例，交给 UiBatcher 合批（ui_batch.h）----
      * 旧实现只合并"相邻 + 同贴图 + 同采样"的图元；UI（layer=1）是"控件矩形(solid) + 字形(图集)"
      * 交替出现 → 状态一切换就断批，一个 HUD 有多少控件就有多少次 drawcall。UiBatcher 在
      * **不改变像素结果**的前提下把 UI 层按状态分组（顺序安全规则见 ui_batch.h 顶部）。 */
     const float bleed = ui_batch_bleed(views, nviews);
-    std::vector<GpuInst> item_insts(count);
-    std::vector<BatchKey> item_keys(count);
+    std::vector<GpuInst>& item_insts = sc.item_insts;
+    std::vector<BatchKey>& item_keys = sc.item_keys;
+    item_insts.resize(count);
+    item_keys.resize(count);
     float bb_x0 = 0.0F, bb_y0 = 0.0F, bb_x1 = 0.0F, bb_y1 = 0.0F;
     bool bb_any = false;
     uint32_t atlas_items = 0;                 /* 诊断：被并进 UI 图集的图元数 */
     /* 网格图元（spine / ImGui / 任意 mesh）的页纹理**不参与自动合图**（明确约定）：
      * mesh 命令直接绑源纹理；即便某个 2D 图元引用了同一张贴图也不打包，
      * 避免把骨骼/UI 面板的整页大图吸进 2D 图集、挤掉真正的小图。 */
-    std::vector<int32_t> mesh_tex;
+    std::vector<int32_t>& mesh_tex = sc.mesh_tex;
+    mesh_tex.clear();
     mesh_tex.reserve(mesh_count);
     for (uint32_t i = 0; i < mesh_count; ++i)
         if (meshes[i].texture >= 0) mesh_tex.push_back(meshes[i].texture);
@@ -164,9 +211,11 @@ int32_t render_impl(void* self, int32_t TW, int32_t TH,
         /* ---- UI 动态合图：UI 层里的"UI 图片"贴图并进预分配的 1024² 图集 ----
          * 字体图集不满足 ui_atlas_src（走 create_texture）→ 文字仍用字体自己的图集，
          * 两个图集完全分开。UV 是归一化的，映射到图集内容矩形（含 1px 外扩边）。 */
-        if (has_tex && dv->uiAtlas.enabled() && !mesh_uses_tex(s.texture)) {
+        if (has_tex && dv->uiAtlas.enabled()) {
             const Texture* src_tex = dv->textures[(size_t)s.texture];
-            if (src_tex->ui_atlas_src && !src_tex->cube && !src_tex->render_target) {
+            /* 先判最廉价的标志位（字体图集恒为 false）→ 跳过 mesh_uses_tex 的二分查找。 */
+            if (src_tex->ui_atlas_src && !src_tex->cube && !src_tex->render_target &&
+                !mesh_uses_tex(s.texture)) {
                 if (const AtlasRegion* reg = ui_atlas_region(dv, s.texture)) {
                     const float A = (float)dv->uiAtlas.size();
                     const float sw = (float)src_tex->width, sh = (float)src_tex->height;
@@ -193,8 +242,9 @@ int32_t render_impl(void* self, int32_t TW, int32_t TH,
             if (y1 > bb_y1) bb_y1 = y1;
         }
     }
+    prof_mark(PROF_UI_ITEMS);
     flush_ui_atlas_copies(dv);                /* 新打包的拷贝先于渲染提交（usage 不冲突） */
-    UiBatcher batcher;
+    UiBatcher& batcher = sc.batcher;
     batcher.begin(bb_x0, bb_y0, bb_x1, bb_y1, bleed);
 
     /* 合并两条有序序列 → 一条绘制命令序列（网格插在它该在的位置）。 */
@@ -234,17 +284,25 @@ int32_t render_impl(void* self, int32_t TW, int32_t TH,
         }
     }
     batcher.end();
+    prof_mark(PROF_UI_BATCH);
     const std::vector<GpuInst>& insts = batcher.instances();
     const std::vector<BatchDraw>& cmds = batcher.draws();
     dv->last2dBatches = (uint32_t)cmds.size();   /* 统计口径 = 真实 drawcall（不是图元数） */
     trace_ui_batch(batcher, dv, atlas_items);
+    prof_mark(PROF_UI_PREP);
 
     /* ---- 网格几何：所有网格的顶点**交错**打进一个顶点缓冲 + 一个索引缓冲，
      *      每个批次用 (vbase, ibase, base_vertex) 定位 —— 避免逐批创建 GPU 缓冲。 ---- */
-    std::vector<MeshVertex> mverts;
-    std::vector<uint32_t> midx;
-    std::vector<uint32_t> vbase(mesh_count, 0), ibase(mesh_count, 0);
-    std::vector<uint8_t> mvalid(mesh_count, 0);
+    std::vector<MeshVertex>& mverts = sc.mverts;
+    std::vector<uint32_t>& midx = sc.midx;
+    std::vector<uint32_t>& vbase = sc.vbase;
+    std::vector<uint32_t>& ibase = sc.ibase;
+    std::vector<uint8_t>& mvalid = sc.mvalid;
+    mverts.clear();
+    midx.clear();
+    vbase.assign(mesh_count, 0);
+    ibase.assign(mesh_count, 0);
+    mvalid.assign(mesh_count, 0);
     for (uint32_t k = 0; k < mesh_count; ++k) {
         const mq_renderer_mesh& m = meshes[k];
         if (!m.vertices || !m.indices || m.vertex_count == 0 || m.index_count == 0) continue;
@@ -324,6 +382,7 @@ int32_t render_impl(void* self, int32_t TW, int32_t TH,
         wgpuQueueWriteBuffer(dv->queue, mibuf, 0, midx.data(), ibd.size);
     }
 
+    prof_mark(PROF_UI_BUFFER);
     WGPUCommandEncoder enc = wgpuDeviceCreateCommandEncoder(dv->device, nullptr);
     /* **一个视图一个 render pass**：所有绘制命令（图元 + 网格）都在同一 pass 内完成。
      * 旧实现是"每条命令一个 pass"（all.scn 有 331 条命令 → 331 次 Begin/EndRenderPass
@@ -523,6 +582,7 @@ int32_t render_impl(void* self, int32_t TW, int32_t TH,
         wgpuBufferRelease(ubuf);
     }
 
+    prof_mark(PROF_UI_ENCODE);
     /* 离屏路径：编码回读拷贝（必须在 finish 之前）；直呈路径跳过（present 由 ABI 的 present 完成）。 */
     const uint32_t bytes_per_row = TW * 4;
     const uint32_t padded = (bytes_per_row + 255u) & ~255u;
@@ -539,6 +599,7 @@ int32_t render_impl(void* self, int32_t TW, int32_t TH,
     }
     WGPUCommandBuffer cmd = wgpuCommandEncoderFinish(enc, nullptr);
     wgpuQueueSubmit(dv->queue, 1, &cmd);
+    prof_mark(PROF_UI_SUBMIT);
     wgpuCommandBufferRelease(cmd); wgpuCommandEncoderRelease(enc);
 
     int32_t rc = 0;
@@ -563,6 +624,7 @@ int32_t render_impl(void* self, int32_t TW, int32_t TH,
     if (ibuf) wgpuBufferRelease(ibuf);
     wgpuTextureViewRelease(view);
     if (!target) wgpuTextureRelease(tex);   /* 外部 target（swapchain 纹理）归调用方所有 */
+    prof_mark(PROF_UI_RELEASE);
     return rc;
 }
 

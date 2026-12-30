@@ -129,6 +129,8 @@
           # 4 × 6 轴（-1..1；扳机 0..1），布局 pad * MQ_GAMEPAD_AXIS_COUNT + axis
           - { name: gamepad_axis, type: "float[24]" }
           - { name: gamepad_buttons, type: "uint32_t[4]", doc: "每 pad 的按钮位掩码（mq_gamepad_button）" }
+          # ---- 鼠标锁定（尾部追加；旧调用方零初始化 = 自由模式）----
+          - { name: pointer_locked, type: "int", doc: "当前窗口是否处于鼠标锁定/相对鼠标模式（1=锁定 0=自由）" }
       # 原生窗口句柄（plans/18-pbr-3d.md §2.4）：renderer 用它建 wgpu surface 直接呈现。
       # kind: 0=none 1=win32 2=xlib 3=wayland 4=android；display/handle 含义随 kind。
       - name: mq_platform_native_window
@@ -228,3 +230,9 @@
       - { fn: mq_platform_inject_key, returns: "void", args: [ { name: p, type: "mq_platform*" }, { name: ev, type: "const mq_platform_key_event*" } ] }
       - { fn: mq_platform_set_title, returns: "void", args: [ { name: p, type: "mq_platform*" }, { name: title, type: "const char*" } ] }
       - { fn: mq_platform_request_quit, returns: "void", args: [ { name: p, type: "mq_platform*" } ] }
+      - { fn: mq_platform_set_pointer_lock, returns: "int32_t",
+          args: [ { name: p, type: "mq_platform*" }, { name: locked, type: "int32_t" } ],
+          doc: "开关鼠标锁定（相对鼠标模式，SDL_SetRelativeMouseMode）：隐藏光标并输出连续相对位移 dx/dy；0=成功，空句柄/失焦/驱动不支持非 0（headless dummy 仍维护逻辑态便于 CI）" }
+      - { fn: mq_platform_pointer_locked, returns: "int32_t",
+          args: [ { name: p, type: "mq_platform*" } ],
+          doc: "查询当前平台是否处于鼠标锁定/相对鼠标模式（1=锁定 0=自由）" }

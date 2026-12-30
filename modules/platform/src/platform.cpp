@@ -127,6 +127,7 @@ struct mq_platform {
     int         mouse_down = 0;
     int         focused = 1;
     int         resized = 0;
+    int         pointer_locked = 0;      /* 鼠标锁定 / 相对鼠标模式（1=锁定 0=自由） */
     /* 进程自省（docs/29 Tracy 基础数据）：CPU% 需要"上次采样"做差分。 */
     uint64_t    ps_prev_cpu_100ns = 0;   /* 上次累计 CPU 时间（100ns 单位，Windows/POSIX 统一折算） */
     uint64_t    ps_prev_wall_ns = 0;     /* 上次采样墙钟（ns） */
@@ -431,8 +432,18 @@ void queue_pointer(mq_platform* p, const mq_platform_pointer_event& in) {
     mq_platform::PEv q{};
     q.ev = in;
     if (in.type == MQ_PLATFORM_POINTER_MOVE) {
-        q.ev.dx = p->have_last ? in.x - p->last_x : 0.0F;
-        q.ev.dy = p->have_last ? in.y - p->last_y : 0.0F;
+        if (p->pointer_locked) {
+            /* 鼠标锁定（相对模式）：信任事件自带的相对位移（SDL xrel/yrel 或注入的 dx/dy），
+             * 绝不用绝对坐标差分（锁定时系统会把光标钳制或重置到窗口中心）。 */
+            q.ev.dx = in.dx;
+            q.ev.dy = in.dy;
+        } else if (in.dx != 0.0F || in.dy != 0.0F) {
+            q.ev.dx = in.dx;
+            q.ev.dy = in.dy;
+        } else {
+            q.ev.dx = p->have_last ? in.x - p->last_x : 0.0F;
+            q.ev.dy = p->have_last ? in.y - p->last_y : 0.0F;
+        }
         p->last_x = in.x; p->last_y = in.y; p->have_last = 1;
         p->mouse_x = in.x; p->mouse_y = in.y;
     } else if (in.type == MQ_PLATFORM_POINTER_DOWN || in.type == MQ_PLATFORM_POINTER_UP) {
@@ -635,6 +646,10 @@ void mq_platform_destroy(mq_platform* p) {
 #if defined(__ANDROID__)
     if (p->android_window) { ANativeWindow_release(p->android_window); p->android_window = nullptr; }
 #endif
+    if (p->pointer_locked && mq_platform_has_window(p)) {
+        SDL_SetRelativeMouseMode(SDL_FALSE);
+    }
+    p->pointer_locked = 0;
     if (p->window) SDL_StopTextInput();
     for (int i = 0; i < 4; ++i) gamepad_clear_slot(p, i);
     if (p->gamepad_ok) SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
@@ -914,6 +929,11 @@ void mq_platform_pump(mq_platform* p) {
                 else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
                     p->focused = 0;
                     p->mouse_down = 0;
+                    if (p->pointer_locked) {
+                        if (mq_platform_has_window(p)) SDL_SetRelativeMouseMode(SDL_FALSE);
+                        p->pointer_locked = 0;
+                        p->have_last = 0;
+                    }
                 }
                 break;
             case SDL_MOUSEMOTION: {
@@ -921,6 +941,12 @@ void mq_platform_pump(mq_platform* p) {
                 ev.pointer_id = 0; ev.type = MQ_PLATFORM_POINTER_MOVE;
                 ev.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
                 ev.x = (float)e.motion.x; ev.y = (float)e.motion.y;
+                if (p->pointer_locked) {
+                    /* 相对模式下过滤 SDL 内部 warp 产生的 0 位移事件，直接消费原始 xrel/yrel。 */
+                    if (e.motion.xrel == 0 && e.motion.yrel == 0) break;
+                    ev.dx = (float)e.motion.xrel;
+                    ev.dy = (float)e.motion.yrel;
+                }
                 queue_pointer(p, ev);
                 break;
             }
@@ -1059,6 +1085,7 @@ uint32_t mq_platform_poll(mq_platform* p, mq_input_frame* out) {
     out->mouse_down = p->mouse_down;
     out->mouse_x = p->mouse_x; out->mouse_y = p->mouse_y;
     out->width = p->w; out->height = p->h;
+    out->pointer_locked = p->pointer_locked;
     p->resized = 0;
     return total;
 }
@@ -1108,6 +1135,36 @@ void mq_platform_set_title(mq_platform* p, const char* title) {
 }
 
 void mq_platform_request_quit(mq_platform* p) { if (p) p->quit = 1; }
+
+/* 开关鼠标锁定（相对鼠标模式）：真实窗口走 SDL_SetRelativeMouseMode；
+ * headless / dummy 维护逻辑态，保证 CI 与回放路径一致。 */
+int32_t mq_platform_set_pointer_lock(mq_platform* p, int32_t locked) {
+    if (!p) return 1;
+    const int want = locked ? 1 : 0;
+    if (mq_platform_has_window(p)) {
+        if (want && !p->focused) return 3;
+        if (want == p->pointer_locked) return 0;
+        if (SDL_SetRelativeMouseMode(want ? SDL_TRUE : SDL_FALSE) != 0) {
+            p->pointer_locked = SDL_GetRelativeMouseMode() == SDL_TRUE ? 1 : 0;
+            return 2;
+        }
+        if (want) {
+            /* 清掉进入相对模式瞬间 SDL 可能残留的 warp 跳变位移。 */
+            int rx = 0, ry = 0;
+            (void)SDL_GetRelativeMouseState(&rx, &ry);
+        }
+        p->pointer_locked = want;
+        p->have_last = 0;
+        return 0;
+    }
+    if (want != p->pointer_locked) p->have_last = 0;
+    p->pointer_locked = want;
+    return 0;
+}
+
+int32_t mq_platform_pointer_locked(mq_platform* p) {
+    return p ? p->pointer_locked : 0;
+}
 
 /* ---- 进程/工具（docs/29 Tracy）--------------------------------------------
  * ① spawn_detached：F3 启动 Tracy profiler GUI —— 子进程与引擎**无生命周期绑定**，

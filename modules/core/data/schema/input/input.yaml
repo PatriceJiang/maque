@@ -120,3 +120,12 @@
       - { fn: mq_input_log_load_json, returns: "int", args: [ { name: in, type: "mq_input*" }, { name: json, type: "const char*" } ] }
       - { fn: mq_input_log_set_meta, returns: "void", args: [ { name: in, type: "mq_input*" }, { name: key, type: "const char*" }, { name: value, type: "const char*" } ] }
       - { fn: mq_input_log_get_meta, returns: "const char*", args: [ { name: in, type: "mq_input*" }, { name: key, type: "const char*" } ] }
+      - { fn: mq_input_pointer_delta, returns: "void",
+          args: [ { name: in, type: "mq_input*" }, { name: pointer_id, type: "uint32_t" }, { name: dx, type: "float*" }, { name: dy, type: "float*" } ],
+          doc: "读取本帧该指针的累计相对位移（世界坐标，右正上正；每帧 begin_frame 清零）" }
+      - { fn: mq_input_pointer_locked, returns: "int",
+          args: [ { name: in, type: "mq_input*" } ],
+          doc: "查询当前是否处于鼠标锁定/相对鼠标模式（1=锁定 0=自由）" }
+      - { fn: mq_input_set_pointer_lock, returns: "void",
+          args: [ { name: in, type: "mq_input*" }, { name: locked, type: "int" } ],
+          doc: "同步输入系统的鼠标锁定状态（供 runtime/回放保持帧内与平台一致）" }

@@ -81,3 +81,17 @@ if(NOT DEFINED MAQUE_BUILD_TESTS OR MAQUE_BUILD_TESTS)
     add_test(NAME codegen_drift
              COMMAND maque_codegen_test --suite drift --data-dir "${_maque_data_dir}")
 endif()
+
+# Build-time generator: clang-cl + MSVC STL + ASan registers the compiler-emitted
+# local constexpr string globals of std::filesystem inline functions as external
+# globals; lld then folds two different literals ('.' narrow/wide) and ASan aborts
+# the build on ODR / bogus global-buffer-overflow before the generator can run.
+# The whole codegen subproject runs at build time, so disable ASan for it on
+# Windows/clang-cl while keeping sanitizers on the engine/runtime targets.
+if(MSVC AND MAQUE_SANITIZE MATCHES "address")
+    foreach(_maque_cg_target IN ITEMS maque_codegen_lib maque_codegen_tool maque_codegen_test)
+        if(TARGET ${_maque_cg_target})
+            target_compile_options(${_maque_cg_target} PRIVATE -fno-sanitize=address)
+        endif()
+    endforeach()
+endif()

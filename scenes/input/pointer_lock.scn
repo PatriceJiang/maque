@@ -1,0 +1,16 @@
+{
+  "title": "pointer_lock",
+  "width": 320,
+  "height": 240,
+  "views": 1,
+  "script": "pointer_lock.js",
+  "entities": [
+    {
+      "name": "FullBtn",
+      "components": [
+        { "type": "scene.Transform2D", "position": { "x": 0, "y": 0 } },
+        { "type": "scn.Button", "x": 0, "y": 0, "width": 320, "height": 240, "z": 10 }
+      ]
+    }
+  ]
+}

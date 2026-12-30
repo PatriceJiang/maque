@@ -2,11 +2,150 @@
  *
  * 从 runtime.cpp 拆出（plans/25 第 1 阶段 S7，纯搬运）：实现与顺序不变。 */
 #include "../runtime_engine.h"
+#include "font_page.h"
+
+#include <algorithm>
+#include <cmath>
+#include <string>
+#include <vector>
 
 namespace maque::rt {
 
+namespace {
+
+/* Shared font page (R1): per-size atlases are mirrored into one runtime-owned page per
+ * font. All glyph pixels are copied verbatim from mq_font_atlas and the text module
+ * still owns rasterization/layout; this is only a texture-state coalescing cache. */
+
+uint32_t font_order_index(const Engine& eng, const mq_font* f) {
+    for (size_t i = 0; i < eng.fonts.size(); ++i)
+        if (eng.fonts[i].font == f) return (uint32_t)i;
+    return 0xFFFFFFFFu;
+}
+
+void log_font_page_disabled_once(FontPageSet& set) {
+    if (set.enabled || set.disabled_warned) return;
+    set.disabled_warned = true;
+    std::print("runtime: font page disabled (MAQUE_FONT_PAGE=0); using per-size font textures\n");
+}
+
+/* Create (or rebuild after page growth/generation change) the single GPU page texture.
+ * Page pixels are produced after all pending labels have been laid out, so UVs at
+ * text_flush always refer to these final dimensions. */
+int ensure_font_page_texture(Engine& eng, FontPage& page) {
+    if (!eng.rapi || !eng.rself) return -1;
+    const uint32_t h = page.used_h ? page.used_h : 1u;
+    if (page.texture >= 0 && page.tex_revision == page.revision &&
+        page.tex_w == page.w && page.tex_h == h)
+        return page.texture;
+    if (page.rgba.size() < (size_t)page.w * (size_t)h * 4u) return -1;
+    const int tex = eng.rapi->create_texture(eng.rself, page.rgba.data(),
+                                              (int32_t)page.w, (int32_t)h);
+    if (tex < 0) return -1;
+    if (page.texture >= 0) eng.retired_textures.push_back(page.texture);
+    page.texture = tex;
+    page.tex_w = page.w;
+    page.tex_h = h;
+    page.tex_revision = page.revision;
+    return tex;
+}
+
+/* Copy newly appended glyphs of one (font, rounded ppem) into the shared page.
+ * The text-module Atlas is append-only: earlier glyphs never move, so the runtime
+ * map (font, size, source ax/ay) -> page (x,y) stays valid across atlas growth. */
+bool sync_font_page_size(FontPage& page, const mq_font* font, float size) {
+    if (!font) return false;
+    const float sz = size > 0.0F ? size : 16.0F;
+    const uint32_t size_q = (uint32_t)std::llround((double)sz);
+    FontPageSizeSync& ss = page.sync[size_q];
+    if (ss.overflow) return false;
+    mq_font* mf = const_cast<mq_font*>(font);
+    const uint32_t count = mq_font_glyph_count(mf, sz);
+    if (count < ss.copied) {                       /* defensive: atlas shrank/rebuilt */
+        font_page_forget_size(page, size_q);
+        ss.copied = 0;
+    }
+    if (count <= ss.copied) {
+        ss.generation = mq_font_atlas_generation(mf, sz);
+        return true;
+    }
+    uint32_t aw = 0, ah = 0;
+    const int r0 = mq_font_atlas(mf, sz, nullptr, 0, &aw, &ah);
+    if ((r0 != MQ_TEXT_ERR_CAP && r0 != MQ_TEXT_OK) || aw == 0 || ah == 0) return false;
+    std::vector<uint8_t> rgba((size_t)aw * (size_t)ah * 4u);
+    if (mq_font_atlas(mf, sz, rgba.data(), rgba.size(), &aw, &ah) != MQ_TEXT_OK) return false;
+
+    for (uint32_t i = ss.copied; i < count; ++i) {
+        mq_text_glyph g{};
+        if (mq_font_glyph_at(mf, sz, i, &g) != MQ_TEXT_OK) return false;
+        if (g.w <= 0.0F || g.h <= 0.0F) { ss.copied = i + 1; continue; }
+        const int gw = (int)std::llround((double)g.w);
+        const int gh = (int)std::llround((double)g.h);
+        uint32_t px = 0, py = 0;
+        if (!font_page_add_glyph(page, size_q, rgba.data(), aw, ah,
+                                 g.ax, g.ay, gw, gh, &px, &py)) {
+            ss.overflow = true;                     /* this size uses per-size textures from now on */
+            if (!page.overflow_warned) {
+                page.overflow_warned = true;
+                std::print(stderr,
+                           "runtime: shared font page full at size {:.1f} (page {}x{} of {}); "
+                           "using per-size textures\n",
+                           (double)sz, page.w, page.used_h, page.max_h);
+            }
+            return false;
+        }
+        page.glyphs[font_page_glyph_key(sz, g.ax, g.ay)] = FontPageGlyphPos{ px, py };
+        ss.copied = i + 1;
+    }
+    ss.generation = mq_font_atlas_generation(mf, sz);
+    return true;
+}
+
+/* Inspector compatibility (Font.info/glyphs/atlas): keep one FontAtlas metadata entry
+ * per page-handled size. The text module still owns the per-size glyph list and RGBA,
+ * so Font.glyphs/Font.atlas keep working unchanged; only `texture/w/h` describe the
+ * shared page. If the size also needs a real per-size texture (overflow fallback),
+ * demote the metadata entry so glyph_texture() manages it normally. */
+void update_font_page_meta(Engine& eng, const mq_font* font, float size, const FontPage& page) {
+    if (!font) return;
+    const uint32_t gen = mq_font_atlas_generation(const_cast<mq_font*>(font), size);
+    for (auto& a : eng.font_atlases) {
+        if (a.font != font || a.size != size) continue;
+        if (a.page_shared) {
+            a.texture = page.texture;
+            a.w = page.tex_w;
+            a.h = page.tex_h;
+            a.generation = gen;
+        }
+        return;                       /* existing old-path entry wins; do not duplicate the size */
+    }
+    eng.font_atlases.push_back(FontAtlas{ font, size, page.texture, page.tex_w, page.tex_h, gen, true });
+}
+
+void demote_font_page_meta(Engine& eng, const mq_font* font, float size) {
+    for (auto& a : eng.font_atlases) {
+        if (a.font != font || a.size != size || !a.page_shared) continue;
+        a.page_shared = false;
+        a.texture = -1;
+        a.w = 0;
+        a.h = 0;
+        a.generation = 0;
+        return;
+    }
+}
+
+}
+
 void Engine::text_setup() {
     if (font) return;
+    /* Engine-scoped shared page state: a fresh engine (or a reused address) must not
+     * inherit stale glyph mappings/texture ids from a previous run. */
+    font_page_reset(this);
+    {
+        FontPageSet& fps = font_page_set_for(this);
+        (void)font_page_parse_env(fps);
+        log_font_page_disabled_once(fps);
+    }
     if (!cfg.font.empty()) {
         font = mq_font_load_file(cfg.font.c_str());
         if (font) font_path = cfg.font;
@@ -69,11 +208,16 @@ void Engine::text_setup() {
  * 字形位图缓存按 (font,size) 存、不记录 raster_scale，必须整体丢弃重载；
  * 旧 GPU 纹理延迟一帧释放，避免本帧图元仍引用旧 id。 */
 void Engine::invalidate_text_fonts() {
+    {
+        FontPageSet& fps = font_page_set_for(this);
+        font_page_retire_textures(fps, retired_textures);
+        font_page_reset(this);
+    }
     for (auto& fe : fonts) if (fe.font) mq_font_destroy(fe.font);
     fonts.clear();
     font = nullptr;
     font_path.clear();
-    for (auto& a : font_atlases) if (a.texture >= 0) retired_textures.push_back(a.texture);
+    for (auto& a : font_atlases) if (a.texture >= 0 && !a.page_shared) retired_textures.push_back(a.texture);
     font_atlases.clear();
     text_layout_cache.clear();
     pending_quads.clear();
@@ -118,7 +262,7 @@ int Engine::glyph_texture(const mq_font* f, float size) {
     if (!f || !rapi || !rself) return -1;
     const uint32_t gen = mq_font_atlas_generation(const_cast<mq_font*>(f), sz);
     for (auto& a : font_atlases) {
-        if (a.font != f || a.size != sz) continue;
+        if (a.font != f || a.size != sz || a.page_shared) continue;
         if (a.generation == gen && a.texture >= 0) return a.texture;      /* 未变化 → 复用 */
         uint32_t w = 0, h = 0;
         if (mq_font_atlas(const_cast<mq_font*>(f), sz, nullptr, 0, &w, &h) != MQ_TEXT_ERR_CAP) return a.texture;
@@ -412,13 +556,65 @@ void Engine::extract_text(Engine& eng, int idx, SceneNode& e, const mq_type_desc
  * 必须在**所有**标签排版完成后调用（否则 UV 指向的图集尺寸会过期）。 */
 void Engine::text_flush(std::vector<mq_renderer_item>& out) {
     if (pending_quads.empty()) return;
+    FontPageSet& fps = font_page_set_for(this);
+    const bool page_enabled = font_page_parse_env(fps);
+    log_font_page_disabled_once(fps);
+    struct PageKey { const mq_font* font; float size; uint32_t order; };
+    std::vector<PageKey> page_keys;
+
+    /* 共享字形页阶段 1：按 (字体注册顺序, 字号) 的确定顺序同步新增字形。
+     * 必须先把本帧所有待提交字号的新字形都复制进页，再创建/重建页纹理并算 UV，
+     * 否则先处理的字体会引用旧页高 → UV 过期。 */
+    if (page_enabled) {
+        page_keys.reserve(16);
+        for (const PendingQuad& q : pending_quads) {
+            if (!q.font) continue;
+            page_keys.push_back({ q.font, q.size, font_order_index(*this, q.font) });
+        }
+        std::sort(page_keys.begin(), page_keys.end(), [](const PageKey& a, const PageKey& b) {
+            if (a.order != b.order) return a.order < b.order;
+            if (a.size != b.size) return a.size < b.size;
+            return false;
+        });
+        page_keys.erase(std::unique(page_keys.begin(), page_keys.end(), [](const PageKey& a, const PageKey& b) {
+            return a.font == b.font && a.size == b.size;
+        }), page_keys.end());
+        for (const PageKey& k : page_keys) {
+            FontPage& page = font_page_ensure(fps, k.font);
+            (void)sync_font_page_size(page, k.font, k.size);
+        }
+    }
+
+    /* 阶段 2：能映射到共享页的字形走页纹理；其余（MAQUE_FONT_PAGE=0、页满、同步失败、
+     * 或页建立前就已缓存的极端情况）逐字形回退到旧的 (字体,字号) 纹理 → 不丢字。 */
     for (const PendingQuad& q : pending_quads) {
-        const int tex = glyph_texture(q.font, q.size);
-        if (tex < 0) continue;
-        /* 取该 (字体,字号) 的图集尺寸（= 纹理尺寸）→ 按最终尺寸换算 UV */
+        int tex = -1;
         uint32_t aw = 1, ah = 1;
-        for (const auto& a : font_atlases)
-            if (a.font == q.font && a.size == q.size) { aw = a.w ? a.w : 1; ah = a.h ? a.h : 1; break; }
+        int ux = q.ax, uy = q.ay;
+        bool mapped = false;
+        if (page_enabled) {
+            if (FontPage* page = font_page_find(fps, q.font)) {
+                if (const FontPageGlyphPos* loc = font_page_lookup(*page, q.size, q.ax, q.ay)) {
+                    const int ptex = ensure_font_page_texture(*this, *page);
+                    if (ptex >= 0) {
+                        tex = ptex;
+                        aw = page->tex_w ? page->tex_w : 1;
+                        ah = page->tex_h ? page->tex_h : 1;
+                        ux = (int)loc->x;
+                        uy = (int)loc->y;
+                        mapped = true;
+                    }
+                }
+            }
+        }
+        if (!mapped) {
+            demote_font_page_meta(*this, q.font, q.size);   /* overflow fallback: register real atlas entry */
+            tex = glyph_texture(q.font, q.size);
+            if (tex < 0) continue;
+            /* 取该 (字体,字号) 的图集尺寸（= 纹理尺寸）→ 按最终尺寸换算 UV */
+            for (const auto& a : font_atlases)
+                if (a.font == q.font && a.size == q.size) { aw = a.w ? a.w : 1; ah = a.h ? a.h : 1; break; }
+        }
         mq_renderer_item it{};
         it.x = q.x; it.y = q.y;
         it.half_w = q.half_w; it.half_h = q.half_h;
@@ -428,15 +624,21 @@ void Engine::text_flush(std::vector<mq_renderer_item>& out) {
         it.snap = q.snap;                                       /* 未旋转 → 左上角吸附整数像素 */
         it.r = q.r; it.g = q.g; it.b = q.b; it.a = q.a;
         it.texture = tex;
-        it.uv0 = (float)q.ax / (float)aw;
-        it.uv1 = (float)q.ay / (float)ah;
-        it.uv2 = (float)(q.ax + q.tw) / (float)aw;
-        it.uv3 = (float)(q.ay + q.th) / (float)ah;
+        it.uv0 = (float)ux / (float)aw;
+        it.uv1 = (float)uy / (float)ah;
+        it.uv2 = (float)(ux + q.tw) / (float)aw;
+        it.uv3 = (float)(uy + q.th) / (float)ah;
         it.layer = 1; it.z = q.z;
         it.clip_x = q.clip_x; it.clip_y = q.clip_y;
         it.clip_w = q.clip_w; it.clip_h = q.clip_h;
         it.mask = q.mask;
         out.push_back(it);
+    }
+    if (page_enabled) {
+        for (const PageKey& k : page_keys) {
+            FontPage* page = font_page_find(fps, k.font);
+            if (page) update_font_page_meta(*this, k.font, k.size, *page);
+        }
     }
     int traced = 0;
     if (cfg.trace_text) {
@@ -444,26 +646,52 @@ void Engine::text_flush(std::vector<mq_renderer_item>& out) {
         if (tq.tw <= 0 || traced >= 80) continue;
         ++traced;
         uint32_t tw_ = 1, th_ = 1;
-        for (const auto& fa : font_atlases)
-            if (fa.font == tq.font && fa.size == tq.size) { tw_ = fa.w; th_ = fa.h; break; }
+        int ax_ = tq.ax, ay_ = tq.ay;
+        bool mapped_trace = false;
+        if (page_enabled) {
+            if (FontPage* p = font_page_find(fps, tq.font)) {
+                if (const FontPageGlyphPos* l = font_page_lookup(*p, tq.size, tq.ax, tq.ay)) {
+                    mapped_trace = true;
+                    tw_ = p->tex_w; th_ = p->tex_h;
+                    ax_ = (int)l->x; ay_ = (int)l->y;
+                }
+            }
+        }
+        if (!mapped_trace)
+            for (const auto& fa : font_atlases)
+                if (fa.font == tq.font && fa.size == tq.size) { tw_ = fa.w; th_ = fa.h; break; }
         /* 纹理实际尺寸 vs 图集当前尺寸：不一致 → UV 会指向纹理之外（表现为字形错乱） */
         uint32_t aw_now = 0, ah_now = 0;
         mq_font_atlas(const_cast<mq_font*>(tq.font), tq.size, nullptr, 0, &aw_now, &ah_now);
         std::print("[text]   quad U+{:04X} 纹理={}x{} 图集现={}x{} texel=({},{}) {}x{} uv=({:.4f},{:.4f},{:.4f},{:.4f})\n",
-                   tq.cp, tw_, th_, aw_now, ah_now, tq.ax, tq.ay, tq.tw, tq.th,
-                   (double)tq.ax / tw_, (double)tq.ay / th_,
-                   (double)(tq.ax + tq.tw) / tw_, (double)(tq.ay + tq.th) / th_);
+                   tq.cp, tw_, th_, aw_now, ah_now, ax_, ay_, tq.tw, tq.th,
+                   (double)ax_ / tw_, (double)ay_ / th_,
+                   (double)(ax_ + tq.tw) / tw_, (double)(ay_ + tq.th) / th_);
       }
     }
     if (cfg.trace_text) {
         const PendingQuad& q0 = pending_quads.front();
         uint32_t aw0 = 1, ah0 = 1;
-        for (const auto& a : font_atlases)
-            if (a.font == q0.font && a.size == q0.size) { aw0 = a.w; ah0 = a.h; break; }
+        int ax0 = q0.ax, ay0 = q0.ay;
+        bool mapped0 = false;
+        if (page_enabled) {
+            if (FontPage* p = font_page_find(fps, q0.font)) {
+                if (const FontPageGlyphPos* l = font_page_lookup(*p, q0.size, q0.ax, q0.ay)) {
+                    mapped0 = true;
+                    aw0 = p->tex_w; ah0 = p->tex_h;
+                    ax0 = (int)l->x; ay0 = (int)l->y;
+                }
+            }
+        }
+        if (!mapped0)
+            for (const auto& a : font_atlases)
+                if (a.font == q0.font && a.size == q0.size) { aw0 = a.w; ah0 = a.h; break; }
         std::print("[text]   flush {} quad(s) 图集={}x{} 首个 texel=({},{}) {}x{} → uv=({:.4f},{:.4f},{:.4f},{:.4f})\n",
-                   pending_quads.size(), aw0, ah0, q0.ax, q0.ay, q0.tw, q0.th,
-                   (double)q0.ax / aw0, (double)q0.ay / ah0,
-                   (double)(q0.ax + q0.tw) / aw0, (double)(q0.ay + q0.th) / ah0);
+                   pending_quads.size(), aw0, ah0, ax0, ay0, q0.tw, q0.th,
+                   (double)ax0 / aw0, (double)ay0 / ah0,
+                   (double)(ax0 + q0.tw) / aw0, (double)(ay0 + q0.th) / ah0);
+        const uint64_t page_bytes = font_page_memory_bytes(this);
+        if (page_bytes) std::print("[text]   shared font page cpu_bytes={}\n", page_bytes);
     }
     pending_quads.clear();
 }

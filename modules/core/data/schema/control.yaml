@@ -10,7 +10,7 @@
   control_mutating: [ Scene.set, Scene.spawn, Scene.destroy, Scene.expand_prefabs, Scene.bake, Scene.save, Scene.emit,
                       Scene.instantiate, Scene.unload_instance, Scene.reload_instance, Scene.bake_instances,
                       Runtime.step, Director.pause, Director.resume, World.restore,
-                      Replay.seek, Input.sim_load, Input.sim_stop, Input.inject,
+                      Replay.seek, Input.sim_load, Input.sim_stop, Input.inject, Input.set_pointer_lock,
                       Reload.script, Reload.scene, Reload.files,
                       Storage.put, Storage.remove,
                       Audio.play, Audio.stop, Audio.set_master, Audio.set_bus, Capture.camera_save,
@@ -106,8 +106,13 @@
     - { method: Input.sim_events, args: [] }
     - { method: Input.sim_stop,   args: []  }
     - { method: Input.inject, args: [ { name: type, type: float  }, { name: x, type: float },
-                                      { name: y, type: float }, { name: button, type: float },
+                                      { name: y, type: float }, { name: dx, type: float },
+                                      { name: dy, type: float }, { name: button, type: float },
                                       { name: key, type: float } ] }
+    - { method: Input.pointer_lock_status, args: [],
+        summary: "查询鼠标锁定状态（{locked, requested}）" }
+    - { method: Input.set_pointer_lock, args: [ { name: locked, type: bool } ],
+        summary: "开关鼠标锁定（变更类：只读会话拒绝；返回 {ok, locked, requested}）" }
     # ---- 性能与日志（A2）----
     - { method: Perf.get, args: [] }
     # ---- Linux 采样剖析（perf，docs/35）：非 Linux/未编入时 supported=false，方法仍存在 ----

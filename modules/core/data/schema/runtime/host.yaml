@@ -36,6 +36,8 @@
     # 输入（docs/19）：脚本读"事件发生时"的状态，不读设备（确定性/回放友好）
     - { fn: input_x,       ctx: true, returns: float }
     - { fn: input_y,       ctx: true, returns: float }
+    - { fn: input_dx,      ctx: true, returns: float, doc: "鼠标/指针相对水平位移（右正；在 on_pointer_move 回调内为当前事件 dx，在 update 内为本帧累计 dx；锁定与自由模式均可用）" }
+    - { fn: input_dy,      ctx: true, returns: float, doc: "鼠标/指针相对垂直位移（世界坐标上正；在 on_pointer_move 回调内为当前事件 dy，在 update 内为本帧累计 dy；锁定与自由模式均可用）" }
     - { fn: input_target,  ctx: true, returns: float }     # 命中实体（-1 = 未命中）
     - { fn: input_down,    ctx: true, returns: float }     # 左键/指针是否按住
     - { fn: input_key,     ctx: true, args: [ { name: code, type: float } ], returns: float }
@@ -51,6 +53,10 @@
     - { fn: input_gamepad_connected, ctx: true, returns: float, doc: "已连接手柄数（0 = 无）" }
     - { fn: input_focus,   ctx: true, returns: float }
     - { fn: input_set_focus, ctx: true, args: [ { name: id, type: float } ] }
+    - { fn: input_set_pointer_lock, ctx: true, args: [ { name: locked, type: float } ], returns: float,
+        doc: "开关鼠标锁定（相对鼠标模式：隐藏光标并捕获连续相对位移，供 FPS/3D 视角使用）；返回当前锁定态（1=已锁定 0=未锁定）" }
+    - { fn: input_pointer_locked, ctx: true, returns: float,
+        doc: "查询当前是否处于鼠标锁定状态（1=已锁定 0=自由；失焦/切场景/F4 选项面板打开时自动解除或暂停）" }
     # UI（docs/19 §4/§8、components/04）：命中/悬停查询（引擎按 role，不认具体组件）
     - { fn: ui_hit,        ctx: true, returns: float }     # 当前指针下最上层可交互控件
     - { fn: ui_hover,      ctx: true, returns: float }     # 上一帧悬停控件

@@ -16,6 +16,11 @@ SCENE="$2"
 WORK="$3"
 
 export MAQUE_HEADLESS=1                   # 纯离屏：不需要显示/窗口
+# Font page (runtime shared glyph page) collapses every font size into one texture
+# state; disable it here so this test keeps covering UiBatcher grouping/order-safety
+# independently of that optimization. Font-page pixel parity is covered with the
+# page enabled by label_*_e2e and the breach A/B (MAQUE_FONT_PAGE=0 fallback).
+export MAQUE_FONT_PAGE=0
 rm -rf "$WORK"; mkdir -p "$WORK"
 
 fail() { echo "ui_batch_e2e: FAIL $*" >&2; exit 1; }

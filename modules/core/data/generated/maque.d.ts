@@ -7846,6 +7846,10 @@ declare function entity_find(name: string): number;
 declare function entity_valid(id: number): number;
 declare function input_x(): number;
 declare function input_y(): number;
+/** 鼠标/指针相对水平位移（右正；在 on_pointer_move 回调内为当前事件 dx，在 update 内为本帧累计 dx；锁定与自由模式均可用） */
+declare function input_dx(): number;
+/** 鼠标/指针相对垂直位移（世界坐标上正；在 on_pointer_move 回调内为当前事件 dy，在 update 内为本帧累计 dy；锁定与自由模式均可用） */
+declare function input_dy(): number;
 declare function input_target(): number;
 declare function input_down(): number;
 declare function input_key(code: number): number;
@@ -7860,6 +7864,10 @@ declare function input_gamepad_buttons(pad: number): number;
 declare function input_gamepad_connected(): number;
 declare function input_focus(): number;
 declare function input_set_focus(id: number): void;
+/** 开关鼠标锁定（相对鼠标模式：隐藏光标并捕获连续相对位移，供 FPS/3D 视角使用）；返回当前锁定态（1=已锁定 0=未锁定） */
+declare function input_set_pointer_lock(locked: number): number;
+/** 查询当前是否处于鼠标锁定状态（1=已锁定 0=自由；失焦/切场景/F4 选项面板打开时自动解除或暂停） */
+declare function input_pointer_locked(): number;
 declare function ui_hit(): number;
 declare function ui_hover(): number;
 declare function ui_pressed(id: number): number;

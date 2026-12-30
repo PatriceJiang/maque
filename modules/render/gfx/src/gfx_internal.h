@@ -68,6 +68,9 @@ struct GfxConfig {
     bool        trace_startup = false;      /* MAQUE_TRACE_STARTUP */
     bool        trace_gpu_alloc = false;    /* MAQUE_TRACE_GPU_ALLOC */
     std::string wgpu_backend;               /* MAQUE_WGPU_BACKEND */
+    /* MAQUE_PRESENT_MODE=auto(默认，Mailbox→Fifo)|fifo|mailbox|immediate；
+     * MAQUE_VSYNC=0 -> immediate（显式无同步，可能撕裂），=1 -> fifo。 */
+    std::string present_mode = "auto";
     bool        render3d_info = false;      /* MAQUE_RENDER3D_INFO != '0' */
     bool        render3d_info_one = false;  /* MAQUE_RENDER3D_INFO[0] == '1' */
     bool        ui_atlas = true;            /* MAQUE_UI_ATLAS (0/off 关闭) */
@@ -91,6 +94,9 @@ struct GfxConfig {
     float       small_cull_px = 0.0F;       /* MAQUE_SMALL_CULL_PX (>0 全局覆盖) */
     bool        cull_info = false;          /* MAQUE_CULL_INFO */
     bool        grass = true;               /* MAQUE_GRASS (0/off 关闭草地渲染) */
+    bool        sky_early_z = true;         /* MAQUE_SKY_EARLYZ (0 = 旧：先画天空/Always) */
+    bool        skip_3d_clear = true;       /* MAQUE_SKIP_3D_CLEAR (0 = 旧：发车前清屏) */
+    bool        refraction_cache = true;    /* MAQUE_REFRACTION_CACHE (0 = 旧：逐帧建 scene color) */
 
     static GfxConfig from_env();
 };
@@ -255,19 +261,34 @@ struct Device {
         WGPUTextureView camBgScene = nullptr;
         int32_t camBgEnv0 = -1, camBgEnv1 = -1, camBgEnv2 = -1, camBgEnv3 = -1;
         bool camBgShadow = false;
+        /* Second cached camera bind group for the refraction scene-color
+         * texture (pass B). Kept separate from the opaque pass cache. */
+        WGPUBindGroup camBgAux = nullptr;
+        WGPUTextureView camBgAuxScene = nullptr;
+        int32_t camBgAuxEnv0 = -1, camBgAuxEnv1 = -1, camBgAuxEnv2 = -1, camBgAuxEnv3 = -1;
+        bool camBgAuxShadow = false;
         WGPUBuffer clearBuf = nullptr;
         WGPUBindGroup clearBg = nullptr;
     };
     static void releaseViewCam(ViewCamSlot& s) {
         if (s.camBg) { wgpuBindGroupRelease(s.camBg); s.camBg = nullptr; }
+        if (s.camBgAux) { wgpuBindGroupRelease(s.camBgAux); s.camBgAux = nullptr; }
         if (s.camBuf) { wgpuBufferRelease(s.camBuf); s.camBuf = nullptr; }
         if (s.clearBg) { wgpuBindGroupRelease(s.clearBg); s.clearBg = nullptr; }
         if (s.clearBuf) { wgpuBufferRelease(s.clearBuf); s.clearBuf = nullptr; }
         s.camBgScene = nullptr;
         s.camBgEnv0 = s.camBgEnv1 = s.camBgEnv2 = s.camBgEnv3 = -1;
         s.camBgShadow = false;
+        s.camBgAuxScene = nullptr;
+        s.camBgAuxEnv0 = s.camBgAuxEnv1 = s.camBgAuxEnv2 = s.camBgAuxEnv3 = -1;
+        s.camBgAuxShadow = false;
     }
     std::vector<ViewCamSlot> camViews;
+    /* Refraction scene-color copy target, reused across frames (owned). */
+    WGPUTexture refractionTex = nullptr;
+    WGPUTextureView refractionView = nullptr;
+    int32_t refractionW = 0, refractionH = 0;
+    WGPUTextureFormat refractionFormat = WGPUTextureFormat_Undefined;
     /* 2D view-clear 复用槽 */
     WGPUBuffer viewClearBuf = nullptr;
     WGPUBindGroup viewClearBg = nullptr;

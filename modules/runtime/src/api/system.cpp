@@ -128,9 +128,25 @@ float input_x(void* ctx) { return ((Engine*)ctx)->mouse_x; }
 
 float input_y(void* ctx) { return ((Engine*)ctx)->mouse_y; }
 
+float input_dx(void* ctx) {
+    auto* e = (Engine*)ctx;
+    if (e->ev && e->ev->type == MQ_INPUT_POINTER_MOVE) return e->ev->dx;
+    float dx = 0.0F, dy = 0.0F;
+    if (e->input) mq_input_pointer_delta(e->input, 0, &dx, &dy);
+    return dx;
+}
+
+float input_dy(void* ctx) {
+    auto* e = (Engine*)ctx;
+    if (e->ev && e->ev->type == MQ_INPUT_POINTER_MOVE) return e->ev->dy;
+    float dx = 0.0F, dy = 0.0F;
+    if (e->input) mq_input_pointer_delta(e->input, 0, &dx, &dy);
+    return dy;
+}
+
 float input_target(void* ctx) {
     auto* e = (Engine*)ctx;
-    return e->ev ? (float)e->ev->target : -1.0F;
+    return (float)(e->ev ? e->ev->target : e->last_ev_target);
 }
 
 float input_down(void* ctx) {
@@ -172,5 +188,16 @@ float input_gamepad_connected(void* ctx) {
 float input_focus(void* ctx) { return (float)mq_input_focus(((Engine*)ctx)->input); }
 
 void  input_set_focus(void* ctx, float id) { mq_input_set_focus(((Engine*)ctx)->input, (int)id); }
+
+float input_set_pointer_lock(void* ctx, float locked) {
+    auto* e = (Engine*)ctx;
+    e->set_pointer_lock(locked != 0.0F);
+    return e->pointer_locked ? 1.0F : 0.0F;
+}
+
+float input_pointer_locked(void* ctx) {
+    auto* e = (Engine*)ctx;
+    return e->pointer_locked ? 1.0F : 0.0F;
+}
 
 }  // namespace host

@@ -6,6 +6,7 @@ struct mq_platform {
     int width = 0;
     int height = 0;
     int quit = 0;
+    int pointer_locked = 0;
     float safe[4] = { 0, 0, 0, 0 };
 };
 
@@ -33,7 +34,10 @@ uint32_t mq_platform_poll(mq_platform* p, mq_input_frame* out) {
     out->keys = keys;
     out->pointer_cap = pointer_cap;
     out->key_cap = key_cap;
-    if (p) out->quit = p->quit;
+    if (p) {
+        out->quit = p->quit;
+        out->pointer_locked = p->pointer_locked;
+    }
     return 0;
 }
 
@@ -87,5 +91,13 @@ void mq_platform_inject_pointer(mq_platform*, const mq_platform_pointer_event*) 
 void mq_platform_inject_key(mq_platform*, const mq_platform_key_event*) {}
 void mq_platform_set_title(mq_platform*, const char*) {}
 void mq_platform_request_quit(mq_platform* p) { if (p) p->quit = 1; }
+int32_t mq_platform_set_pointer_lock(mq_platform* p, int32_t locked) {
+    if (!p) return 1;
+    p->pointer_locked = locked ? 1 : 0;
+    return 0;
+}
+int32_t mq_platform_pointer_locked(mq_platform* p) {
+    return p ? p->pointer_locked : 0;
+}
 
 } // extern "C"

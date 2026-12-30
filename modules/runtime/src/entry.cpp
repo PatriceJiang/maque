@@ -259,4 +259,25 @@ extern "C" const char* mq_host_control(mq_host_scene* s, const char* request) {
     return s->response.c_str();
 }
 
+extern "C" void mq_host_push_pointer_delta(mq_host_scene* s, float dx, float dy) {
+    if (!s || !s->eng || !s->eng->input) return;
+    mq_input_event ev{};
+    ev.type = MQ_INPUT_POINTER_MOVE;
+    ev.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
+    ev.x = s->eng->mouse_x;
+    ev.y = s->eng->mouse_y;
+    ev.dx = dx;
+    ev.dy = dy;
+    mq_input_inject(s->eng->input, &ev);
+}
+
+extern "C" int mq_host_pointer_locked(mq_host_scene* s) {
+    return (s && s->eng && s->eng->pointer_locked) ? 1 : 0;
+}
+
+extern "C" void mq_host_set_pointer_lock(mq_host_scene* s, int locked) {
+    if (!s || !s->eng) return;
+    s->eng->set_pointer_lock(locked != 0);
+}
+
 extern "C" int mq_run_scene(const char* scn_path) { return mq_run_scene_ex(scn_path, nullptr); }

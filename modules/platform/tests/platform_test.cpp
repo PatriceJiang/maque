@@ -120,6 +120,45 @@ int main() {
     CHECK(n == 5);                       // 消费总数
     CHECK(fr.f.pointer_count == 2);      // 写入受容量限制
 
+    // ---- 鼠标锁定（相对鼠标模式）：状态切换 + 相对位移保留 + 解锁复位 ----
+    {
+        CHECK(mq_platform_pointer_locked(nullptr) == 0);
+        CHECK(mq_platform_set_pointer_lock(nullptr, 1) != 0);
+        CHECK(mq_platform_pointer_locked(p) == 0);
+        CHECK(mq_platform_set_pointer_lock(p, 1) == 0);
+        CHECK(mq_platform_pointer_locked(p) == 1);
+
+        // 锁定时坐标钳制在同一点，但相对位移 dx/dy 必须原样保留（绝不能按 x - last_x 覆盖成 0）
+        mq_platform_pointer_event rel1{};
+        rel1.type = MQ_PLATFORM_POINTER_MOVE; rel1.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
+        rel1.x = 160; rel1.y = 120; rel1.dx = 12.0F; rel1.dy = -7.0F;
+        mq_platform_inject_pointer(p, &rel1);
+        mq_platform_pointer_event rel2{};
+        rel2.type = MQ_PLATFORM_POINTER_MOVE; rel2.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
+        rel2.x = 160; rel2.y = 120; rel2.dx = -5.0F; rel2.dy = 3.0F;
+        mq_platform_inject_pointer(p, &rel2);
+
+        fr.reset();
+        mq_platform_poll(p, &fr.f);
+        CHECK(fr.f.pointer_locked == 1);
+        CHECK(fr.f.pointer_count == 2);
+        CHECK(fr.ptrs[0].dx == 12.0F && fr.ptrs[0].dy == -7.0F);
+        CHECK(fr.ptrs[1].dx == -5.0F && fr.ptrs[1].dy == 3.0F);
+
+        // 解锁后恢复自由模式，且首个移动不产生跨屏跳变 delta
+        CHECK(mq_platform_set_pointer_lock(p, 0) == 0);
+        CHECK(mq_platform_pointer_locked(p) == 0);
+        mq_platform_pointer_event after{};
+        after.type = MQ_PLATFORM_POINTER_MOVE; after.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
+        after.x = 50; after.y = 60;
+        mq_platform_inject_pointer(p, &after);
+        fr.reset();
+        mq_platform_poll(p, &fr.f);
+        CHECK(fr.f.pointer_locked == 0);
+        CHECK(fr.f.pointer_count == 1);
+        CHECK(fr.ptrs[0].dx == 0.0F && fr.ptrs[0].dy == 0.0F);
+    }
+
     // ---- 退出请求 ----
     mq_platform_request_quit(p);
     fr.reset();

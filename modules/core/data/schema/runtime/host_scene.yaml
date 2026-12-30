@@ -33,3 +33,12 @@
       - { fn: mq_host_checksum, returns: "uint64_t", args: [ { name: s, type: "mq_host_scene*" } ] }
       - { fn: mq_host_should_quit, returns: "int", args: [ { name: s, type: "mq_host_scene*" } ] }
       - { fn: mq_host_control, returns: "const char*", args: [ { name: s, type: "mq_host_scene*" }, { name: request, type: "const char*" } ] }
+      - { fn: mq_host_push_pointer_delta, returns: "void",
+          args: [ { name: s, type: "mq_host_scene*" }, { name: dx, type: "float" }, { name: dy, type: "float" } ],
+          doc: "注入相对鼠标位移（指针锁定 / 浏览器 movementX/Y；世界坐标右正上正）" }
+      - { fn: mq_host_pointer_locked, returns: "int",
+          args: [ { name: s, type: "mq_host_scene*" } ],
+          doc: "查询场景是否请求/处于鼠标锁定状态（1=锁定 0=自由；嵌入宿主/浏览器据此同步 Pointer Lock）" }
+      - { fn: mq_host_set_pointer_lock, returns: "void",
+          args: [ { name: s, type: "mq_host_scene*" }, { name: locked, type: "int" } ],
+          doc: "由嵌入宿主/浏览器同步鼠标锁定态（如浏览器 Esc / pointerlockchange 退出锁定）" }

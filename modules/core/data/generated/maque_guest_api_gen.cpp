@@ -151,6 +151,8 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_entity_valid
         && a.host_input_x
         && a.host_input_y
+        && a.host_input_dx
+        && a.host_input_dy
         && a.host_input_target
         && a.host_input_down
         && a.host_input_key
@@ -161,6 +163,8 @@ constexpr bool api_all_set(const mq_script_api_v1& a) {
         && a.host_input_gamepad_connected
         && a.host_input_focus
         && a.host_input_set_focus
+        && a.host_input_set_pointer_lock
+        && a.host_input_pointer_locked
         && a.host_ui_hit
         && a.host_ui_hover
         && a.host_ui_pressed
@@ -593,6 +597,8 @@ constexpr mq_script_api_v1 kApi = {
     &host::entity_valid,
     &host::input_x,
     &host::input_y,
+    &host::input_dx,
+    &host::input_dy,
     &host::input_target,
     &host::input_down,
     &host::input_key,
@@ -603,6 +609,8 @@ constexpr mq_script_api_v1 kApi = {
     &host::input_gamepad_connected,
     &host::input_focus,
     &host::input_set_focus,
+    &host::input_set_pointer_lock,
+    &host::input_pointer_locked,
     &host::ui_hit,
     &host::ui_hover,
     &host::ui_pressed,

@@ -1,0 +1,8 @@
+{
+  "name": "menu_start",
+  "space": "window",
+  "events": [
+    { "frame": 20, "type": "key_down", "key": 3 },
+    { "frame": 24, "type": "key_up", "key": 3 }
+  ]
+}

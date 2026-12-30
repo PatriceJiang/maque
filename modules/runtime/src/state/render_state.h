@@ -11,7 +11,17 @@ struct ImguiFakePointer { int frame; float x, y; int type; };
 
 /* 文本字体与两阶段字形管线（docs/13 §字形管线） */
 struct FontEntry { std::string path; mq_font* font; };
-struct FontAtlas { const mq_font* font; float size; int texture; uint32_t w, h, generation; };
+struct FontAtlas {
+    const mq_font* font;
+    float size;
+    int texture;
+    uint32_t w, h, generation;
+    /* R1 shared font page: this entry is inspector metadata for a size whose glyphs
+     * live in the runtime page (texture/w/h describe the page, not a per-size texture).
+     * glyph_texture() must ignore these; overflow fallback demotes the entry to a real
+     * per-size texture entry. */
+    bool page_shared = false;
+};
 
 /* 文本排版缓存：静态文本跳过每帧重复 HarfBuzz shaping（消除 2~19 次/帧/标签开销）。 */
 struct TextCacheKey {

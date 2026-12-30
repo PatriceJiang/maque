@@ -1,0 +1,56 @@
+gfx: wgpu backend=vulkan（实例 387 ms + 适配器 6 ms）
+runtime: renderer 'D:/Github/maque/build-win-release/maque_gfx.dll' backend='NVIDIA GeForce RTX 2060 SUPER'
+runtime: audio null (MAQUE_AUDIO=off/null) backend rate=48000 ch=2
+runtime: package 'game.breach@1.0.0' (root 'D:/Github/maque/games/breach', scene '')
+runtime: instantiated 28 root entities
+runtime: window 1280x720 (world 1280x720, scale 1.00x)
+runtime: scene 'games\breach\arena.scn' title='NEON BREACH // SOLAR SPIRE' script='scripts/game.js' scripts=0 1280x720 views=1
+runtime: package script VM ready (one js VM per engine)
+runtime: module scripts for instance 0 (1 module instance(s), package 'game.breach@1.0.0')
+runtime: 3d scene cams=1 meshes=23 lights=3 cube_mesh=0
+runtime: gltf assets skins=0 clips=0 morph_meshes=0 runtime_gltf=23 names=28
+runtime: spine instances=0
+runtime: dragonbones instances=0
+runtime: text font 'scenes\fonts\AlibabaPuHuiTi-3-55-Regular.ttf'
+runtime: storage mode='mem' root='mem' ns='default/main'
+[game] breach ready wave=1 best=0 bot=1 seed=20261229 god=0 lock=0 weather=CLEAR time=09:00
+platform: SDL video driver='windows'
+runtime: renderer caps tex=32768 lights=8 target_fmt=0 depth_fmt=0 direct_present=0 hdr=0
+runtime: direct present attach_window kind=1 size=1280x720 rc=0（wgpu swapchain）
+runtime: platform window=1 input=on
+runtime: engine options (env) mode=rendered 3d=on 2d=on msaa=scene rt_msaa=scene sun=on intensity=1.10 cam=scene
+runtime: engine option post=off effects=- exposure=1.00 tonemap=none scope=3d
+runtime: env PMREM 'assets/sky/day_ibl.hdr' 512x256 → 10 mips (GGX) + irradiance 64x32 (288.0 ms)
+[stats] frame=0 fps=0.0 total=485.3ms logic=26.2 render=459.2 present=0.0 draws=71 ui_draws=4 3d_draws=67 tris=39792 verts=115348 vram_bytes=125312892 target=1280x720 imgui=0
+[game] wave start wave=1 name=初次接触 total=7
+[stats] frame=30 fps=86.4 total=35.9ms logic=2.4 render=33.5 present=0.0 draws=78 ui_draws=4 3d_draws=74 tris=42262 verts=122810 vram_bytes=161715496 target=1280x720 imgui=0
+runtime: primitive geometry=5 size=(1.000,0.035,1.000) seg=(32,16,8) verts=561 tris=1024 -> mesh=42
+runtime: primitive geometry=0 size=(0.085,0.085,0.012) seg=(32,16,8) verts=24 tris=12 -> mesh=50
+runtime: primitive geometry=0 size=(0.140,0.042,0.012) seg=(32,16,8) verts=24 tris=12 -> mesh=51
+runtime: primitive geometry=0 size=(1.000,1.000,1.000) seg=(32,16,8) verts=24 tris=12 -> mesh=52
+[gfx_trace] frames=60 (avg ms/frame) frame3d=13.14 layer3d=3.38 layer2d=0.73 3d.shadow=0.35 3d.main=0.86 3d.submit=1.30 ui.prep=0.00 ui.buffers=0.08 ui.encode=0.06 ui.submit=0.11 ui.release=0.00 ui.sort=0.12 ui.items=0.06 ui.batch=0.21 3d.clear=0.01 shadow_draws=2e+02 shadow_culled=2e+01 main_draws=6e+01
+[stats] frame=60 fps=85.7 total=17.7ms logic=1.7 render=16.0 present=0.0 draws=96 ui_draws=4 3d_draws=92 tris=48334 verts=138403 vram_bytes=183553636 target=1280x720 imgui=0
+[stats] frame=90 fps=61.2 total=17.8ms logic=0.9 render=17.0 present=0.0 draws=110 ui_draws=4 3d_draws=106 tris=53232 verts=153135 vram_bytes=183553636 target=1280x720 imgui=0
+[gfx_trace] frames=120 (avg ms/frame) frame3d=15.28 layer3d=2.17 layer2d=0.54 3d.shadow=0.43 3d.main=0.28 3d.submit=1.37 ui.prep=0.00 ui.buffers=0.08 ui.encode=0.05 ui.submit=0.11 ui.release=0.00 ui.sort=0.11 ui.items=0.06 ui.batch=0.15 shadow_draws=3e+02 shadow_culled=3e+01 main_draws=6e+01
+[stats] frame=120 fps=63.7 total=16.7ms logic=1.2 render=15.5 present=0.0 draws=114 ui_draws=4 3d_draws=110 tris=52336 verts=152830 vram_bytes=189247076 target=1280x720 imgui=0
+[stats] frame=150 fps=68.7 total=16.8ms logic=1.3 render=15.5 present=0.0 draws=102 ui_draws=4 3d_draws=98 tris=51412 verts=147579 vram_bytes=205195712 target=1280x720 imgui=0
+[game] breach status frame=180 t=3.00 phase=combat wave=1 hp=100 sh=60 enemies=5 score=275 yaw=-0.653 lock=0 hash=9e7646d8
+[gfx_trace] frames=180 (avg ms/frame) frame3d=13.96 layer3d=2.57 layer2d=0.73 3d.shadow=0.55 3d.main=0.43 3d.submit=1.46 ui.prep=0.00 ui.buffers=0.11 ui.encode=0.06 ui.submit=0.14 ui.release=0.00 ui.sort=0.13 ui.items=0.09 ui.batch=0.20 shadow_draws=3e+02 shadow_culled=2e+01 main_draws=7e+01
+[stats] frame=180 fps=60.8 total=16.5ms logic=1.2 render=15.2 present=0.0 draws=102 ui_draws=4 3d_draws=98 tris=51470 verts=147695 vram_bytes=205195712 target=1280x720 imgui=0
+[stats] frame=210 fps=63.0 total=16.2ms logic=1.2 render=15.0 present=0.0 draws=120 ui_draws=4 3d_draws=116 tris=56482 verts=162655 vram_bytes=205195712 target=1280x720 imgui=0
+[gfx_trace] frames=240 (avg ms/frame) frame3d=15.21 layer3d=2.28 layer2d=0.54 3d.shadow=0.51 3d.main=0.41 3d.submit=1.27 ui.prep=0.00 ui.buffers=0.07 ui.encode=0.07 ui.submit=0.10 ui.release=0.00 ui.sort=0.11 ui.items=0.05 ui.batch=0.14 shadow_draws=3e+02 shadow_culled=4e+01 main_draws=8e+01
+[stats] frame=240 fps=62.0 total=16.7ms logic=1.1 render=15.6 present=0.0 draws=113 ui_draws=4 3d_draws=109 tris=53748 verts=156814 vram_bytes=205195712 target=1280x720 imgui=0
+[stats] frame=270 fps=60.4 total=16.5ms logic=1.1 render=15.4 present=0.0 draws=103 ui_draws=4 3d_draws=99 tris=51764 verts=150930 vram_bytes=205195712 target=1280x720 imgui=0
+[gfx_trace] frames=300 (avg ms/frame) frame3d=15.02 layer3d=2.28 layer2d=0.63 3d.shadow=0.52 3d.main=0.33 3d.submit=1.34 ui.prep=0.00 ui.buffers=0.08 ui.encode=0.05 ui.submit=0.13 ui.release=0.00 ui.sort=0.15 ui.items=0.06 ui.batch=0.16 shadow_draws=3e+02 shadow_culled=2e+01 main_draws=6e+01
+[stats] frame=300 fps=63.0 total=16.8ms logic=1.5 render=15.3 present=0.0 draws=119 ui_draws=4 3d_draws=115 tris=57694 verts=166239 vram_bytes=205195712 target=1280x720 imgui=0
+[stats] frame=330 fps=62.2 total=16.4ms logic=1.1 render=15.3 present=0.0 draws=103 ui_draws=4 3d_draws=99 tris=51826 verts=151054 vram_bytes=205195712 target=1280x720 imgui=0
+[game] wave clear wave=1 score=2386 hp=100 sh=60
+[game] breach status frame=360 t=6.00 phase=intermission wave=1 hp=100 sh=60 enemies=0 score=2386 yaw=-0.572 lock=0 hash=f81b9c4f
+[gfx_trace] frames=360 (avg ms/frame) frame3d=15.15 layer3d=2.32 layer2d=0.58 3d.shadow=0.61 3d.main=0.35 3d.submit=1.28 ui.prep=0.00 ui.buffers=0.08 ui.encode=0.07 ui.submit=0.10 ui.release=0.00 ui.sort=0.13 ui.items=0.05 ui.batch=0.15 shadow_draws=3e+02 shadow_culled=2e+01 main_draws=6e+01
+[stats] frame=360 fps=60.9 total=16.3ms logic=1.4 render=14.9 present=0.0 draws=88 ui_draws=4 3d_draws=84 tris=47570 verts=137606 vram_bytes=205289920 target=1280x720 imgui=0
+[stats] frame=390 fps=61.0 total=16.6ms logic=1.0 render=15.7 present=0.0 draws=79 ui_draws=4 3d_draws=75 tris=44424 verts=128294 vram_bytes=205289920 target=1280x720 imgui=0
+[gfx_trace] frames=420 (avg ms/frame) frame3d=15.35 layer3d=1.27 layer2d=0.55 3d.shadow=0.21 3d.main=0.11 3d.submit=0.87 ui.prep=0.00 ui.buffers=0.08 ui.encode=0.05 ui.submit=0.09 ui.release=0.00 ui.sort=0.13 ui.items=0.05 ui.batch=0.15 shadow_draws=2e+02 shadow_culled=1e+01 main_draws=4e+01
+[stats] frame=420 fps=61.4 total=16.7ms logic=1.0 render=15.6 present=0.0 draws=76 ui_draws=4 3d_draws=72 tris=42992 verts=124068 vram_bytes=205289920 target=1280x720 imgui=0
+[stats] frame=450 fps=60.6 total=16.8ms logic=1.0 render=15.8 present=0.0 draws=75 ui_draws=4 3d_draws=71 tris=42968 verts=124020 vram_bytes=205289920 target=1280x720 imgui=0
+[gfx_trace] frames=480 (avg ms/frame) frame3d=15.36 layer3d=1.14 layer2d=0.55 3d.shadow=0.20 3d.main=0.09 3d.submit=0.78 ui.prep=0.00 ui.buffers=0.08 ui.encode=0.05 ui.submit=0.08 ui.release=0.00 ui.sort=0.13 ui.items=0.05 ui.batch=0.16 shadow_draws=2e+02 shadow_culled=2e+01 main_draws=3e+01
+runtime: 'arena.scn' exited after 480 frames (quit=0) world_trail=0x38784fd043148de5

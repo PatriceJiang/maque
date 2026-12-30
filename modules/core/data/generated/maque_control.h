@@ -118,8 +118,12 @@ int mq_control_Input_sim_status(void* user, const mq_json* params, char* out, si
 int mq_control_Input_sim_events(void* user, const mq_json* params, char* out, size_t out_cap);
 /* Input.sim_stop() */
 int mq_control_Input_sim_stop(void* user, const mq_json* params, char* out, size_t out_cap);
-/* Input.inject(type: float, x: float, y: float, button: float, key: float) */
+/* Input.inject(type: float, x: float, y: float, dx: float, dy: float, button: float, key: float) */
 int mq_control_Input_inject(void* user, const mq_json* params, char* out, size_t out_cap);
+/* Input.pointer_lock_status() */
+int mq_control_Input_pointer_lock_status(void* user, const mq_json* params, char* out, size_t out_cap);
+/* Input.set_pointer_lock(locked: bool) */
+int mq_control_Input_set_pointer_lock(void* user, const mq_json* params, char* out, size_t out_cap);
 /* Perf.get() */
 int mq_control_Perf_get(void* user, const mq_json* params, char* out, size_t out_cap);
 /* Perf.profile_status() */

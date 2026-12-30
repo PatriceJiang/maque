@@ -1,0 +1,953 @@
+{
+  "title": "NEON BREACH // MENU",
+  "script": "scripts/menu.js",
+  "width": 1280,
+  "height": 720,
+  "views": 1,
+  "seed": 2026,
+  "tone_mapping": 4,
+  "msaa_samples": 4,
+  "env_color": {
+    "r": 0.24,
+    "g": 0.34,
+    "b": 0.48,
+    "a": 1
+  },
+  "env_intensity": 0.42,
+  "env_sky_color": {
+    "r": 0.42,
+    "g": 0.64,
+    "b": 0.94,
+    "a": 1
+  },
+  "env_ground_color": {
+    "r": 0.16,
+    "g": 0.17,
+    "b": 0.19,
+    "a": 1
+  },
+  "env_highlight": 1.1,
+  "env_texture": "assets/sky/day_ibl.hdr",
+  "env_background": false,
+  "entities": [
+    {
+      "name": "cam",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": -3,
+              "y": 4.35,
+              "z": 16.65
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.Camera3D",
+          "active": true,
+          "priority": 0,
+          "fov_y": 58,
+          "near": 0.06,
+          "far": 420,
+          "clear_mode": 0,
+          "clear_color": {
+            "r": 0.36,
+            "g": 0.56,
+            "b": 0.82,
+            "a": 1
+          },
+          "exposure": 1.08,
+          "orbit_controls": false,
+          "occlusion_culling": false
+        }
+      ]
+    },
+    {
+      "name": "weather",
+      "components": [
+        {
+          "type": "render.Weather",
+          "enabled": true,
+          "preset": 0,
+          "time_of_day": 9,
+          "time_speed": 0,
+          "sun_azimuth": 44,
+          "auto_sun_light": true,
+          "procedural_sky": true,
+          "cloud_coverage": 0.36,
+          "cloud_density": 1,
+          "cloud_speed": 1.2,
+          "cloud_altitude": 115,
+          "wind_direction": {
+            "x": 0.88,
+            "y": 0.47
+          },
+          "wind_speed": 3.6,
+          "wind_gust_strength": 0.7,
+          "wind_gust_frequency": 0.45,
+          "wind_turbulence": 0.5,
+          "fog_height": 1.5,
+          "fog_height_falloff": 0.06,
+          "fog_inscatter": 0.65
+        }
+      ]
+    },
+    {
+      "name": "sun",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "rotation": {
+              "x": -0.72,
+              "y": 0.58,
+              "z": 0
+            }
+          }
+        },
+        {
+          "type": "render.Light",
+          "intensity": 2.85,
+          "color": {
+            "r": 1,
+            "g": 0.96,
+            "b": 0.9,
+            "a": 1
+          },
+          "shadow_mode": 2,
+          "shadow_distance": 68,
+          "shadow_cascades": 4,
+          "shadow_resolution": 1024,
+          "shadow_split_lambda": 0.65,
+          "shadow_cascade_blend": 0.15,
+          "shadow_normal_bias": 0.025,
+          "shadow_fade_distance": 0.16
+        }
+      ]
+    },
+    {
+      "name": "sky_fill",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "rotation": {
+              "x": -0.45,
+              "y": -2.4,
+              "z": 0
+            }
+          }
+        },
+        {
+          "type": "render.Light",
+          "intensity": 0.22,
+          "color": {
+            "r": 0.58,
+            "g": 0.76,
+            "b": 1,
+            "a": 1
+          },
+          "shadow_mode": 0
+        }
+      ]
+    },
+    {
+      "name": "core_light",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 0,
+              "y": 4.55,
+              "z": 0
+            }
+          }
+        },
+        {
+          "type": "render.Light",
+        "type": 1,
+          "intensity": 2.2,
+          "range": 14,
+          "shadow_mode": 0,
+          "color": {
+            "r": 1,
+            "g": 0.68,
+            "b": 0.28,
+            "a": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "arena_floor",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_floor.glb",
+          "cast_shadow": 0,
+          "receive_shadow": true,
+          "frustum_culled": false,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "arena_wall",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_wall.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": false,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "arena_skyline",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_skyline.glb",
+          "cast_shadow": 0,
+          "receive_shadow": false,
+          "frustum_culled": false,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "arena_core_base",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_core_base.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "core_heart",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 0,
+              "y": 4.55,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.35,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_core_orb.glb",
+          "cast_shadow": 0,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "core_ring_a",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 0,
+              "y": 4.55,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0.52,
+              "y": 0.35,
+              "z": 0.3
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_core_ring.glb",
+          "cast_shadow": 0,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "core_ring_b",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 0,
+              "y": 4.55,
+              "z": 0
+            },
+            "rotation": {
+              "x": -0.38,
+              "y": -0.55,
+              "z": -0.42
+            },
+            "scale": {
+              "x": 0.8,
+              "y": 0.8,
+              "z": 0.8
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_core_ring.glb",
+          "cast_shadow": 0,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "shield_l",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": -2.6,
+              "y": 0,
+              "z": 8
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_shield_frame.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "shield_r",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 2.6,
+              "y": 0,
+              "z": 8
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_shield_frame.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "barricade_fl",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": -7.2,
+              "y": 0,
+              "z": 5.4
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_barricade.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "barricade_fr",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 7.2,
+              "y": 0,
+              "z": 5.4
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_barricade.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "barricade_sl",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": -10.2,
+              "y": 0,
+              "z": -1.4
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1.5707963267948966,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_barricade.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "barricade_sr",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 10.2,
+              "y": 0,
+              "z": -1.4
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1.5707963267948966,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_barricade.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "crate_l",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": -6.4,
+              "y": 0,
+              "z": -7.6
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_crate.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "crate_r",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 6.4,
+              "y": 0,
+              "z": -7.6
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_crate.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "pylon_0",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 16.214,
+              "y": 0,
+              "z": 6.716
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1.1781,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_pylon.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "pylon_1",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 6.716,
+              "y": 0,
+              "z": 16.214
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.3927,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_pylon.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "pylon_2",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": -6.716,
+              "y": 0,
+              "z": 16.214
+            },
+            "rotation": {
+              "x": 0,
+              "y": -0.3927,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_pylon.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "pylon_3",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": -16.214,
+              "y": 0,
+              "z": 6.716
+            },
+            "rotation": {
+              "x": 0,
+              "y": -1.1781,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_pylon.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "pylon_4",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": -16.214,
+              "y": 0,
+              "z": -6.716
+            },
+            "rotation": {
+              "x": 0,
+              "y": -1.9635,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_pylon.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "pylon_5",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": -6.716,
+              "y": 0,
+              "z": -16.214
+            },
+            "rotation": {
+              "x": 0,
+              "y": -2.7489,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_pylon.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "pylon_6",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 6.716,
+              "y": 0,
+              "z": -16.214
+            },
+            "rotation": {
+              "x": 0,
+              "y": 2.7489,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_pylon.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    },
+    {
+      "name": "pylon_7",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": {
+              "x": 16.214,
+              "y": 0,
+              "z": -6.716
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1.9635,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          }
+        },
+        {
+          "type": "render.MeshRenderer",
+          "mesh_path": "assets/models/arena_pylon.glb",
+          "cast_shadow": 1,
+          "receive_shadow": true,
+          "frustum_culled": true,
+          "occlusion_culled": true
+        }
+      ]
+    }
+  ]
+}

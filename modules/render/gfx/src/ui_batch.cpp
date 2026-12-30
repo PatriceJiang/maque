@@ -8,7 +8,7 @@
 namespace maque::gfx {
 namespace {
 
-constexpr float kTile = 8.0F;      /* 设计单位 / 格；更粗 = 更保守（只少合批，不改结果） */
+constexpr float kTile = 16.0F;     /* 设计单位 / 格；更粗 = 更保守（只少合批，不改结果） */
 constexpr int kMaxSide = 512;      /* 最多 512×512 格（1MB uint32） */
 constexpr uint32_t kRankMask = 0x7FFFu;
 constexpr uint32_t kMultiClipBit = 0x8000u;   /* 该格曾被不同 clip 覆写 → 不可仅凭最高 rank 的 clip 放行 */
@@ -35,8 +35,13 @@ bool UiBatcher::item_bounds(const BatchInstance& inst, float& x0, float& y0, flo
     if (!std::isfinite(inst.pos[0]) || !std::isfinite(inst.pos[1]) ||
         !std::isfinite(inst.rot) || !std::isfinite(hw) || !std::isfinite(hh))
         return false;
-    const float c = std::abs(std::cos(inst.rot));
-    const float s = std::abs(std::sin(inst.rot));
+    /* 绝大多数图元（矩形/字形）rot 恰为 0：直接取 (1,0)，省掉两次 libm 三角函数。
+     * 仅对精确 0 走快路径（-0.0F == 0.0F 也成立，cos/sin 结果同为 1/0），其余保持原式计算。 */
+    float c = 1.0F, s = 0.0F;
+    if (inst.rot != 0.0F) {
+        c = std::abs(std::cos(inst.rot));
+        s = std::abs(std::sin(inst.rot));
+    }
     const float ex = hw * c + hh * s + bleed;
     const float ey = hw * s + hh * c + bleed;
     x0 = inst.pos[0] - ex; x1 = inst.pos[0] + ex;
@@ -54,7 +59,9 @@ bool UiBatcher::item_bounds(const BatchInstance& inst, float& x0, float& y0, flo
 void UiBatcher::begin(float min_x, float min_y, float max_x, float max_y, float bleed) {
     draws_.clear();
     insts_.clear();
-    seg_.clear();
+    /* 只清活跃桶的实例、保留 Bucket 与 insts 容量（跨段/跨帧复用）；不销毁 seg_ 槽位。 */
+    for (size_t i = 0; i < active_; ++i) seg_[i].insts.clear();
+    active_ = 0;
     stats_ = {};
     grouping_ = false;
     open_ = false;
@@ -101,17 +108,20 @@ void UiBatcher::add_item(const BatchInstance& inst, const BatchKey& key) {
     if (!grouping_) { add_painter(inst, key); return; }
 
     int rank = rank_of(key);
+    bool newest = false;
     if (rank < 0) {
-        rank = (int)seg_.size();
-        seg_.push_back(Bucket{ key, {} });
+        rank = new_bucket(key);
+        newest = true;                  /* 新桶排位最大 → 不存在排位更高的更早图元 */
+    } else {
+        newest = (rank == (int)active_ - 1);
     }
     int tx0 = 0, ty0 = 0, tx1 = 0, ty1 = 0;
     if (!tiles_for(inst, key.clip, tx0, ty0, tx1, ty1)) {
         float x0, y0, x1, y1;
         if (!item_bounds(inst, x0, y0, x1, y1, bleed_, key.clip)) {
             /* 退化图元：不覆盖像素，对顺序没有影响 → 直接入组。 */
-            if (!seg_[rank].insts.empty()) ++stats_.merges;
-            seg_[rank].insts.push_back(inst);
+            if (!seg_[(size_t)rank].insts.empty()) ++stats_.merges;
+            seg_[(size_t)rank].insts.push_back(inst);
             return;
         }
         /* 有面积却落在 begin() 的预扫描 bbox 外 → 无法做重叠判定。放弃本帧分组，
@@ -121,12 +131,13 @@ void UiBatcher::add_item(const BatchInstance& inst, const BatchKey& key) {
         add_painter(inst, key);
         return;
     }
-    if (order_unsafe(tx0, ty0, tx1, ty1, (uint32_t)rank, key.clip)) {
+    /* 当前排位已是最高（新桶 / 末尾桶）：网格里不可能出现 rank > 当前排位的图元，
+     * 分组顺序必然安全，直接跳过整张网格的扫描（顺序安全语义与旧实现完全一致）。 */
+    if (!newest && order_unsafe(tx0, ty0, tx1, ty1, (uint32_t)rank, key.clip)) {
         /* 分组会把当前图元画到某个更早图元之前，而二者包围盒相交 → 切段。 */
         flush_segment();
         ++stats_.segments;
-        rank = (int)seg_.size();
-        seg_.push_back(Bucket{ key, {} });
+        rank = new_bucket(key);         /* 切段后新桶即最高排位 */
     }
     const bool merge = !seg_[(size_t)rank].insts.empty();
     stamp(tx0, ty0, tx1, ty1, (uint32_t)rank);
@@ -137,6 +148,17 @@ void UiBatcher::add_item(const BatchInstance& inst, const BatchKey& key) {
     if (ty1 > bk.ty1) bk.ty1 = ty1;
     seg_[(size_t)rank].insts.push_back(inst);
     if (merge) ++stats_.merges;
+}
+
+int UiBatcher::new_bucket(const BatchKey& key) {
+    const int rank = (int)active_;
+    if (active_ == seg_.size()) seg_.emplace_back();
+    Bucket& b = seg_[(size_t)rank];
+    b.key = key;
+    b.insts.clear();                    /* 复用槽位：清元素、保留容量 */
+    b.tx0 = 1 << 30; b.ty0 = 1 << 30; b.tx1 = -1; b.ty1 = -1;
+    ++active_;
+    return rank;
 }
 
 void UiBatcher::add_mesh(uint32_t mesh_index, int32_t texture) {
@@ -154,7 +176,8 @@ void UiBatcher::add_mesh(uint32_t mesh_index, int32_t texture) {
 }
 
 void UiBatcher::flush_segment() {
-    for (Bucket& b : seg_) {
+    for (size_t i = 0; i < active_; ++i) {
+        Bucket& b = seg_[i];
         if (b.insts.empty()) continue;
         BatchDraw d{};
         std::memset(&d, 0, sizeof d);
@@ -165,7 +188,8 @@ void UiBatcher::flush_segment() {
         insts_.insert(insts_.end(), b.insts.begin(), b.insts.end());
         draws_.push_back(d);
     }
-    seg_.clear();
+    for (size_t i = 0; i < active_; ++i) seg_[i].insts.clear();   /* 保留桶容量，不销毁槽位 */
+    active_ = 0;
     reset_grid();
     open_ = false;
 }
@@ -193,7 +217,8 @@ void UiBatcher::add_painter(const BatchInstance& inst, const BatchKey& key) {
 }
 
 int UiBatcher::rank_of(const BatchKey& key) const {
-    for (size_t i = 0; i < seg_.size(); ++i)
+    if (active_ > 0 && seg_[active_ - 1].key == key) return (int)(active_ - 1);
+    for (size_t i = 0; i + 1 < active_; ++i)
         if (seg_[i].key == key) return (int)i;
     return -1;
 }
@@ -231,11 +256,11 @@ bool UiBatcher::order_unsafe(int tx0, int ty0, int tx1, int ty1, uint32_t rank,
              * 若该格曾被不同 clip 覆写（kMultiClipBit），精确核查所有排位 > rank 且覆盖此格的桶，
              * 既防漏检早先相交遮挡，又避免不相交 reverse 条带在边界格被误切段。 */
             if ((cell & kMultiClipBit) == 0) {
-                if (other < seg_.size() && !clip_rects_overlap(clip, seg_[other].key.clip)) continue;
+                if (other < active_ && !clip_rects_overlap(clip, seg_[other].key.clip)) continue;
                 return true;
             }
             bool conflict = false;
-            for (size_t r = (size_t)rank + 1; r < seg_.size(); ++r) {
+            for (size_t r = (size_t)rank + 1; r < active_; ++r) {
                 const Bucket& b = seg_[r];
                 if (x < b.tx0 || x > b.tx1 || y < b.ty0 || y > b.ty1) continue;
                 if (clip_rects_overlap(clip, b.key.clip)) { conflict = true; break; }
@@ -259,7 +284,7 @@ void UiBatcher::stamp(int tx0, int ty0, int tx1, int ty1, uint32_t rank) {
             } else {
                 const uint32_t prev = cell & kRankMask;
                 uint32_t multi = cell & kMultiClipBit;
-                if (!multi && prev < seg_.size() && rank < seg_.size() &&
+                if (!multi && prev < active_ && rank < active_ &&
                     std::memcmp(seg_[prev].key.clip, seg_[rank].key.clip, 4 * sizeof(float)) != 0) {
                     multi = kMultiClipBit;
                 }

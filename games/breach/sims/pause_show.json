@@ -1,0 +1,8 @@
+{
+  "name": "pause_show",
+  "space": "window",
+  "events": [
+    { "frame": 100, "type": "key_down", "key": 1 },
+    { "frame": 104, "type": "key_up", "key": 1 }
+  ]
+}

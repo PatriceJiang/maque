@@ -44,6 +44,12 @@ uint64_t mq_host_frame(mq_host_scene* s);
 uint64_t mq_host_checksum(mq_host_scene* s);
 int mq_host_should_quit(mq_host_scene* s);
 const char* mq_host_control(mq_host_scene* s, const char* request);
+/* 注入相对鼠标位移（指针锁定 / 浏览器 movementX/Y；世界坐标右正上正） */
+void mq_host_push_pointer_delta(mq_host_scene* s, float dx, float dy);
+/* 查询场景是否请求/处于鼠标锁定状态（1=锁定 0=自由；嵌入宿主/浏览器据此同步 Pointer Lock） */
+int mq_host_pointer_locked(mq_host_scene* s);
+/* 由嵌入宿主/浏览器同步鼠标锁定态（如浏览器 Esc / pointerlockchange 退出锁定） */
+void mq_host_set_pointer_lock(mq_host_scene* s, int locked);
 
 #ifdef __cplusplus
 }
