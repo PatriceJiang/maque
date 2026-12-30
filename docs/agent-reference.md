@@ -86,6 +86,11 @@ ctest --test-dir build-win --timeout 120 --output-on-failure
 
 - **切勿加载 `vcvars64.bat`**：它会把 PATH 指向 VS 自带的 clang-cl 19.x，并让 CMake 的
   `Detecting CXX compiler ABI info` **永久挂起**（已实测）。CMake 会自行定位 MSVC/Windows SDK。
+- **Clang 版本下限**：VS 2026（MSVC 14.52）的 STL 要求 Clang ≥ 22，否则 `yvals_core.h` 报
+  `error STL1000: Unexpected compiler version, expected Clang 22 or newer`（`clang-cl 20.1.8`
+  在 `windows-2025` runner 上构建 harfbuzz 时即踩到）。CI 固定安装 LLVM 22.1.8，并通过
+  `-ClangCl <path>` 传给 `build.ps1` 与 `fetch-deps.ps1`；本机装了多个 LLVM 时同样显式指定，
+  不要只依赖 PATH / 默认探测。
 - **wgpu-native**：Windows 用官方 `wgpu-windows-x86_64-msvc-release.zip` 里的
   `wgpu_native.dll` + `wgpu_native.lib`（放到 `third_party/wgpu-native/lib/`，二者不入库）。
   仓库现有 `webgpu.h` 与 v29.0.1.1 发行包逐字节等价（仅行尾不同），故无需替换头文件；

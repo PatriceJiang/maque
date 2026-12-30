@@ -7,7 +7,9 @@
 # Linux : GCC 14 + Ninja（C++23 <std::print> 需要 GCC >= 14；ubuntu-24.04 的默认 g++ 是 13，
 #         所以 apt 显式安装 g++-14。若以后 libstdc++ 14 缺特性，可把 runs-on 换成 ubuntu-26.04
 #         用其默认 GCC 15 —— 本机 Linux 侧的完整构建即 GCC 15.2。）
-# Windows: clang-cl + Ninja（tools/win/build.ps1，Release、不开 ASan）
+# Windows: clang-cl + Ninja（tools/win/build.ps1，Release、不开 ASan）。
+#          runner 自带的 LLVM 20.1.8 低于其 MSVC 14.52 STL 要求的 Clang 22（STL1000），
+#          C++ 依赖（harfbuzz）和主工程都会编译失败 → 显式安装并固定 LLVM 22.1.8。
 #
 # 两个平台的 wgpu-native 二进制 SDK 都不入库（.gitignore），由本文件从官方 release 取，
 # 版本必须与 third_party/wgpu-native/include/webgpu/webgpu.h 对齐（当前 v29.0.1.1）。
@@ -29,6 +31,7 @@ permissions:
 
 env:
   WGPU_NATIVE_TAG: v29.0.1.1
+  LLVM_VERSION: 22.1.8
 
 jobs:
   # ---------------------------------------------------------------- Linux
@@ -177,6 +180,32 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install LLVM/clang-cl (pinned)
+        env:
+          LLVM_SHA256: 16e5709785fef73c854646241c4a92c5cd574318d1b33c63330dd7721903e55c
+        run: |
+          $llvmDir = Join-Path $env:RUNNER_TEMP "llvm-$env:LLVM_VERSION"
+          $clangCl = Join-Path $llvmDir 'bin\clang-cl.exe'
+          if (-not (Test-Path $clangCl)) {
+            $url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-$env:LLVM_VERSION/LLVM-$env:LLVM_VERSION-win64.exe"
+            $exe = Join-Path $env:RUNNER_TEMP "LLVM-$env:LLVM_VERSION-win64.exe"
+            curl.exe -fsSL --retry 3 --retry-delay 2 $url -o $exe
+            if ($LASTEXITCODE -ne 0) { throw "LLVM download failed (exit $LASTEXITCODE)" }
+            $hash = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
+            if ($hash -ne $env:LLVM_SHA256) {
+              throw "LLVM installer sha256 mismatch: expected $env:LLVM_SHA256, got $hash"
+            }
+            # NSIS: /S 静默安装；/D= 必须放最后且不能带引号（RUNNER_TEMP 路径无空格）。
+            $p = Start-Process -FilePath $exe -ArgumentList "/S /D=$llvmDir" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "LLVM installer failed (exit $($p.ExitCode))" }
+          }
+          if (-not (Test-Path $clangCl)) { throw "clang-cl not found after LLVM install: $clangCl" }
+          $version = (& $clangCl --version | Select-Object -First 1).Trim()
+          Write-Host $version
+          if ($version -notmatch 'clang version 22\.') { throw "unexpected clang-cl version: $version" }
+          # 后续步骤通过 MAQUE_CLANG_CL 复用同一份编译器，不再依赖 runner 预装的 LLVM。
+          "MAQUE_CLANG_CL=$clangCl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       # 第三方原生依赖（SDL2/curl/lws/zlib/zstd/freetype）由脚本从源码构建，
       # 耗时且只与脚本自身版本相关 → 按脚本内容哈希缓存 .deps/dist 与下载缓存。
       - name: Cache prebuilt third-party dependencies
@@ -189,10 +218,8 @@ jobs:
 
       - name: Fetch/build third-party dependencies
         run: |
-          $clang = 'C:\Program Files\LLVM\bin\clang-cl.exe'
-          if (-not (Test-Path $clang)) {
-            $clang = (Get-Command clang-cl -ErrorAction Stop).Source
-          }
+          $clang = $env:MAQUE_CLANG_CL
+          if (-not $clang -or -not (Test-Path $clang)) { throw "MAQUE_CLANG_CL is not set (did the LLVM install step run?)" }
           $ninja = (Get-Command ninja -ErrorAction SilentlyContinue).Source
           if (-not $ninja) {
             choco install ninja -y --no-progress
@@ -202,8 +229,8 @@ jobs:
           Write-Host "clang-cl: $clang"
           Write-Host "ninja   : $ninja"
           powershell -NoProfile -ExecutionPolicy Bypass -File tools\win\fetch-deps.ps1 -ClangCl $clang -Ninja $ninja -SkipSelfCheck
-          # fetch-deps.ps1 reports per-library failures only in its summary and still
-          # exits 0 — completeness is asserted (with logs) by the next step.
+          # fetch-deps.ps1 exits non-zero when a library fails; the next step still asserts
+          # the resulting dist (and prints every log) so a partial build cannot slip through.
           if ($LASTEXITCODE -ne 0) { throw "fetch-deps.ps1 failed (exit $LASTEXITCODE)" }
 
       - name: Verify third-party dependencies
@@ -263,7 +290,7 @@ jobs:
 
       - name: Configure + build (clang-cl + Ninja, Release, no sanitizer)
         # MAQUE_BUILD_TESTS defaults to ON, so every test target is compiled too.
-        run: tools\win\build.ps1 -BuildType Release -Sanitize ''
+        run: tools\win\build.ps1 -BuildType Release -NoSanitize -ClangCl $env:MAQUE_CLANG_CL
 
       - name: Verify build outputs
         run: |

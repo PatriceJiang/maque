@@ -125,7 +125,10 @@ $Libraries = @(
        Stamp = 'lib\libcurl.lib' }
     @{ Name = 'sdl2'; Url = 'https://codeload.github.com/libsdl-org/SDL/tar.gz/refs/tags/release-2.32.10'
        File = 'SDL-release-2.32.10.tar.gz'; Dir = 'SDL-release-2.32.10'; Sub = ''
-       Args = @('-DSDL_SHARED=ON', '-DSDL_STATIC=ON', '-DSDL_TEST=OFF', '-DSDL_TESTS=OFF',
+       # 只建静态库（主工程用 SDL2-static-full.lib = SDL2-static + SDL2main）。
+       # 不建 SDL2.dll：SDL 共享库自带 _DllMainCRTStartup，不会拉入 MSVC CRT 启动对象，
+       # Clang 22 下只发 /DEFAULTLIB:msvcrt.lib、拿不到 ucrt.lib，链接时报 strlen/wcslen 未定义。
+       Args = @('-DSDL_SHARED=OFF', '-DSDL_STATIC=ON', '-DSDL_TEST=OFF', '-DSDL_TESTS=OFF',
                 '-DSDL_DISABLE_INSTALL_DOCS=ON')
        Stamp = 'lib\SDL2-static.lib' }
     @{ Name = 'lws'; Url = 'https://codeload.github.com/warmcat/libwebsockets/tar.gz/refs/tags/v4.4.5'
@@ -256,14 +259,17 @@ function Invoke-Build($lib) {
     & cmake -S $src -B $bdir @common @($lib.Args) *>&1 | Tee-Object -FilePath $log -Append | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  FAIL configure rc=$LASTEXITCODE  (log: $log)"
-        Get-Content $log -Tail 25 | ForEach-Object { "   | $_" }
+        # 注意：这里的日志必须走 Write-Host。若直接输出到成功流，Invoke-Build 的返回值会变成
+        # 「状态字符串 + 日志行」的数组，调用方 $results[...] 变为 System.Object[]，
+        # 末尾的 fail(*) 检测就识别不到失败（CI 上曾因此跳过失败、直到下一步才发现缺 harfbuzz.lib）。
+        Get-Content $log -Tail 25 | ForEach-Object { Write-Host "   | $_" }
         return "fail(configure rc=$LASTEXITCODE)"
     }
     "=== build $($lib.Name) ===" | Add-Content -Path $log
     & cmake --build $bdir --parallel *>&1 | Tee-Object -FilePath $log -Append | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  FAIL build rc=$LASTEXITCODE  (log: $log)"
-        Get-Content $log -Tail 25 | ForEach-Object { "   | $_" }
+        Get-Content $log -Tail 25 | ForEach-Object { Write-Host "   | $_" }
         return "fail(build rc=$LASTEXITCODE)"
     }
     "=== install $($lib.Name) ===" | Add-Content -Path $log
@@ -858,8 +864,10 @@ Write-Output ""
 Write-Output "下一步：cmake -S `"$Repo`" -B build -G Ninja -DMAQUE_WINDOWS_DEPS=ON -DCMAKE_BUILD_TYPE=Debug"
 
 $failed = $false
-foreach ($value in $results.Values) {
-    if ([string]$value -like 'fail(*)') { $failed = $true; break }
+foreach ($key in $results.Keys) {
+    $value = [string]$results[$key]
+    # warn(no stamp) 意味着构建/安装「成功」但产物缺标记，同样不能以 0 退出。
+    if ($value -like 'fail(*)' -or $value -like 'warn(*)') { $failed = $true }
 }
 if ($selfOk -eq $false) { $failed = $true }
 if ($failed) { exit 1 }

@@ -36,6 +36,8 @@ param(
     [switch]   $RunTests,
     [switch]   $NoConfigure,
     [switch]   $NoBuild,
+    # 显式指定 clang-cl 路径（CI 用它固定 LLVM 版本；留空则自动探测 Program Files\LLVM）。
+    [string]   $ClangCl = '',
     [string[]] $CTestArgs  = @('--output-on-failure')
 )
 
@@ -51,10 +53,15 @@ function Find-Tool([string]$name, [string[]]$candidates) {
     throw "找不到 $name（试过：$($candidates -join ', ')）"
 }
 
-$clangCl = Find-Tool 'clang-cl' @(
-    "$env:ProgramFiles\LLVM\bin\clang-cl.exe",
-    "${env:ProgramFiles(x86)}\LLVM\bin\clang-cl.exe"
-)
+$clangCl = if ($ClangCl) {
+    if (-not (Test-Path $ClangCl)) { throw "找不到 clang-cl：$ClangCl" }
+    (Resolve-Path $ClangCl).Path
+} else {
+    Find-Tool 'clang-cl' @(
+        "$env:ProgramFiles\LLVM\bin\clang-cl.exe",
+        "${env:ProgramFiles(x86)}\LLVM\bin\clang-cl.exe"
+    )
+}
 $ninja = Find-Tool 'ninja' @(
     "$env:ProgramFiles\CMake\bin\ninja.exe",
     "$env:LOCALAPPDATA\Microsoft\WinGet\Links\ninja.exe"
