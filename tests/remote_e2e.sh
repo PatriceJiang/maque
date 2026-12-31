@@ -72,5 +72,11 @@ grep -q "local override active" "$WORK/override.log" || fail "本地覆盖未遮
 MAQUE_MAX_FRAMES=1 timeout 60 "$PLAYER" "$BASE/nope.scn" > "$WORK/404.log" 2>&1 || true
 grep -q "cannot read scene" "$WORK/404.log" || fail "远程 404 未报错（应为 cannot read scene）"
 
+# ---- ⑤ 远程 ESM 包场景：探测 maque.package.json 并走单 VM 模块加载 ----
+MAQUE_MAX_FRAMES=10 timeout 60 "$PLAYER" "$BASE/td/menu.scn" > "$WORK/esm.log" 2>&1 || true
+grep -q "runtime: package 'td@" "$WORK/esm.log" || fail "远程 ESM 包未探测到 maque.package.json"
+grep -q "runtime: module scripts for instance 0" "$WORK/esm.log" || fail "远程 ESM 包未走模块加载路径"
+! grep -q "SyntaxError" "$WORK/esm.log" || fail "远程 ESM 包脚本出现 SyntaxError"
+
 TRAIL_REMOTE=${TRAIL_REMOTE#world_trail=}
 echo "remote_e2e: ok (trail=$TRAIL_REMOTE frames=$FRAMES)"
