@@ -1,0 +1,115 @@
+{
+  "title": "Chengdu J-20 Black Eagle - MQM Showcase",
+  "script": "j20.js",
+  "width": 1600,
+  "height": 1000,
+  "views": 1,
+  "seed": 2011,
+  "tone_mapping": 4,
+  "msaa_samples": 4,
+  "env_color": { "r": 0.125, "g": 0.155, "b": 0.215, "a": 1.0 },
+  "env_intensity": 0.58,
+  "env_sky_color": { "r": 0.38, "g": 0.46, "b": 0.62, "a": 1.0 },
+  "env_ground_color": { "r": 0.055, "g": 0.052, "b": 0.050, "a": 1.0 },
+  "env_highlight": 1.35,
+  "env_rotation": 25.0,
+  "entities": [
+    {
+      "name": "camera",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 10.8, "y": 5.9, "z": 18.5 } } },
+        { "type": "render.Camera3D", "active": true, "fov_y": 33.0,
+          "near": 0.1, "far": 400.0, "clear_mode": 1,
+          "clear_color": { "r": 0.050, "g": 0.064, "b": 0.088, "a": 1.0 },
+          "exposure": 1.0, "orbit_controls": false, "occlusion_culling": false }
+      ]
+    },
+    {
+      "name": "key_light",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "rotation": { "x": -0.78, "y": 0.48, "z": 0.0 } } },
+        { "type": "render.Light", "type": 0, "intensity": 2.9,
+          "color": { "r": 1.0, "g": 0.98, "b": 0.955, "a": 1.0 },
+          "shadow_mode": 2, "shadow_distance": 60.0, "shadow_resolution": 2048,
+          "shadow_cascades": 4, "shadow_split_lambda": 0.65, "shadow_cascade_blend": 0.15,
+          "shadow_normal_bias": 0.018, "shadow_fade_distance": 0.12, "priority": 10 }
+      ]
+    },
+    {
+      "name": "fill_light",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "rotation": { "x": -0.28, "y": -0.95, "z": 0.0 } } },
+        { "type": "render.Light", "type": 0, "intensity": 1.50,
+          "color": { "r": 0.64, "g": 0.76, "b": 1.0, "a": 1.0 },
+          "shadow_mode": 0, "priority": 5 }
+      ]
+    },
+    {
+      "name": "rim_light",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "rotation": { "x": -0.34, "y": 2.58, "z": 0.0 } } },
+        { "type": "render.Light", "type": 0, "intensity": 1.35,
+          "color": { "r": 1.0, "g": 0.74, "b": 0.52, "a": 1.0 },
+          "shadow_mode": 0, "priority": 6 }
+      ]
+    },
+    {
+      "name": "port_fill",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "rotation": { "x": -0.50, "y": -0.90, "z": 0.0 } } },
+        { "type": "render.Light", "type": 0, "intensity": 0.50,
+          "color": { "r": 0.66, "g": 0.78, "b": 1.0, "a": 1.0 },
+          "shadow_mode": 0, "priority": 4 }
+      ]
+    },
+    {
+      "name": "ground",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": -0.06, "z": 0.0 },
+            "scale": { "x": 1250.0, "y": 0.1, "z": 1250.0 } } },
+        { "type": "render.MeshRenderer", "cast_shadow": 0, "receive_shadow": true },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.050, "g": 0.056, "b": 0.068, "a": 1.0 },
+          "metallic": 0.22, "roughness": 0.40 }
+      ]
+    },
+    {
+      "name": "pad",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": -0.0125, "z": 0.0 },
+            "scale": { "x": 1.0, "y": 1.0, "z": 1.0 } } },
+        { "type": "render.MeshRenderer", "geometry": 3,
+          "geometry_size": { "x": 12.8, "y": 0.035, "z": 12.8 },
+          "geometry_segments": { "x": 96.0, "y": 2.0, "z": 8.0 },
+          "cast_shadow": 0, "receive_shadow": true },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.026, "g": 0.030, "b": 0.038, "a": 1.0 },
+          "metallic": 0.35, "roughness": 0.30 }
+      ]
+    },
+    {
+      "name": "pad_ring",
+      "components": [
+        { "type": "scene.Transform3D", "local": {
+            "position": { "x": 0.0, "y": 0.006, "z": 0.0 },
+            "rotation": { "x": 1.5708, "y": 0.0, "z": 0.0 } } },
+        { "type": "render.MeshRenderer", "geometry": 5,
+          "geometry_size": { "x": 13.05, "y": 0.022, "z": 1.0 },
+          "geometry_segments": { "x": 128.0, "y": 8.0, "z": 8.0 },
+          "cast_shadow": 0, "receive_shadow": false },
+        { "type": "asset.PbrMaterial",
+          "base_color": { "r": 0.10, "g": 0.16, "b": 0.24, "a": 1.0 },
+          "emissive": { "r": 0.12, "g": 0.34, "b": 0.62, "a": 1.0 },
+          "emissive_intensity": 1.5,
+          "metallic": 0.2, "roughness": 0.28 }
+      ]
+    }
+  ]
+}
