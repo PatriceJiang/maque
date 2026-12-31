@@ -389,6 +389,14 @@ void ensure_3d_pipelines(Device* dv, WGPUTextureFormat format, bool msaa4) {
         }
         return;
     }
+    if (!dv->dummyInstBuf) {
+        static bool warned_inst_dummy = false;
+        if (!warned_inst_dummy) {
+            warned_inst_dummy = true;
+            std::print(stderr, "gfx: 96B 实例占位 buffer 创建失败 → 3D 跳过本帧（group1 binding25 无合法绑定）\n");
+        }
+        return;
+    }
     int fi = -1;
     for (int i = 0; i < dv->p3dFormatCount; ++i)
         if (dv->p3dFormats[i] == format) { fi = i; break; }
@@ -497,7 +505,7 @@ void ensure_3d_pipelines(Device* dv, WGPUTextureFormat format, bool msaa4) {
              * 采样纹理总数：group1 17 + group0 shadow/env/irradiance 3 = 20。
              * WebGPU 默认 maxSampledTexturesPerShaderStage=16，gfx 创建 device 时向适配器请求其上限
              * （桌面 GPU 通常 ≥128）；低于 20 的后端会在 bind group 校验时报错。 */
-            WGPUBindGroupLayoutEntry e[25] = {};
+            WGPUBindGroupLayoutEntry e[26] = {};
             e[0].binding = 0; e[0].visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment;
             e[0].buffer.type = WGPUBufferBindingType_Uniform; e[0].buffer.minBindingSize = 384;
             for (int ti = 1; ti <= 22; ++ti) {
@@ -519,7 +527,12 @@ void ensure_3d_pipelines(Device* dv, WGPUTextureFormat format, bool msaa4) {
             e[24].binding = 24; e[24].visibility = WGPUShaderStage_Vertex;
             e[24].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
             e[24].buffer.minBindingSize = 32;
-            WGPUBindGroupLayoutDescriptor bd = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT; bd.entryCount = 25; bd.entries = e;
+            /* binding25：通用 3D GPU Instancing 实例数组（InstanceData = 96B/实例）。Vertex 阶段只读；
+             * 非合批 draw 绑设备级 96B 占位（dr.scatter.w == 0 时 shader 不读）。 */
+            e[25].binding = 25; e[25].visibility = WGPUShaderStage_Vertex;
+            e[25].buffer.type = WGPUBufferBindingType_ReadOnlyStorage;
+            e[25].buffer.minBindingSize = sizeof(Device::InstanceData3D);
+            WGPUBindGroupLayoutDescriptor bd = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT; bd.entryCount = 26; bd.entries = e;
             dv->p3dDrawBgl = wgpuDeviceCreateBindGroupLayout(dv->device, &bd);
         }
         WGPUBindGroupLayout bl[2] = { dv->p3dCamBgl, dv->p3dDrawBgl };

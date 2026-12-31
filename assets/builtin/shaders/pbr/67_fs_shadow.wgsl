@@ -4,7 +4,7 @@
   surface_alpha_test(s);
   let factor = shadow_factor(s.w, s.n, 1.0);
   let a = clamp((1.0 - factor) * s.alpha, 0.0, 1.0);
-  return output_direct(dr.base_color.rgb, a);
+  return output_direct(in.inst_base.rgb, a);
 }
 
 /* 阴影深度 pass 的 fragment：只做 alpha mask 镂空（无颜色输出；配合 vs_shadow / vs_shadow1 的 ShadowVOut）。
@@ -14,7 +14,7 @@
   let uv0 = uv_base(in.uv);
   let uv1 = uv_base(in.uv1);
   let uv = select(uv0, uv1, ((flags2_bits() >> u32(4)) & 1) != 0);
-  let a = clamp(dr.base_color.a * in.color.a * dr.opacity
+  let a = clamp(in.inst_alpha * in.color.a * dr.opacity
                 * textureSample(albedo_tex, albedo_smp, uv).a, 0.0, 1.0);
   if (i32(dr.alpha.y + 0.5) == 1 && a < dr.alpha.x) {
     discard;

@@ -100,8 +100,8 @@ fn surface_common(in: VOut, front_facing: bool) -> Surface {
   let uv_n = uv_pick(nuv0, nuv1, 3);
   let alb_s = textureSample(albedo_tex, albedo_smp, uv_base);
   /* glTF COLOR_0：顶点色 ⊗ baseColor（layout0 的 vs 输出 (1,1,1,1)，旧场景不变） */
-  s.base = dr.base_color.rgb * alb_s.rgb * in.color.rgb;
-  s.alpha_mask = clamp(dr.base_color.a * in.color.a * alb_s.a, 0.0, 1.0);
+  s.base = in.inst_base.rgb * alb_s.rgb * in.color.rgb;
+  s.alpha_mask = clamp(in.inst_base.a * in.color.a * alb_s.a, 0.0, 1.0);
   s.alpha = clamp(s.alpha_mask * dr.opacity, 0.0, 1.0);
   /* 有效透射率：transmissionFactor（gfx 复用 Draw.phys2.w）× transmissionTexture.R
    * （flags2 bit23 presence；glTF 的 transmissionTexture 用 TEXCOORD_0，故用原始 in.uv）。
@@ -166,7 +166,7 @@ fn surface_common(in: VOut, front_facing: bool) -> Surface {
   /* glTF occlusionTexture.strength 语义 = mix(1, tex.r, strength)，不是 tex.r × strength */
   let ao_s = textureSample(ao_tex, albedo_smp, uv_ao).r;
   s.ao = clamp(1.0 + dr.mrp.w * (ao_s - 1.0), 0.0, 1.0);
-  s.emissive = dr.emissive.rgb * dr.emissive.w * textureSample(emissive_tex, albedo_smp, uv_em).rgb;
+  s.emissive = in.inst_emissive.rgb * in.inst_emissive.w * textureSample(emissive_tex, albedo_smp, uv_em).rgb;
 
   var n_geo = surface_geo_normal(in.n, front_facing);
   if ((flags2_bits() & 1) != 0) {

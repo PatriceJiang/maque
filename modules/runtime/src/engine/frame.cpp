@@ -951,7 +951,13 @@ void Engine::step_frame(bool render_frame) {
         if (rc == 0 && MQ_RENDERER_HAS(rapi, last_3d_stats)) {
             mq_renderer_cull_stats st{};
             st.struct_size = (uint32_t)sizeof(st);
-            if (rapi->last_3d_stats(rself, &st) == 0) last_3d_stats = st;
+            if (rapi->last_3d_stats(rself, &st) == 0) {
+                last_3d_stats = st;
+                /* 实际发出的 3D drawcall（含自动 GPU Instancing 合批与剔除后的结果） */
+                stat_3d_calls = (int)st.rendered_draws
+                              + (int)particle_systems3d.size()
+                              + (int)grass_fields3d.size() * 3;
+            }
         }
         if (rc == 0 && present_frame) {
             if (rapi->present) rapi->present(rself);

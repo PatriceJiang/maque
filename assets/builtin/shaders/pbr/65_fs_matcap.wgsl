@@ -7,7 +7,7 @@
     let nv = view_normal(s.n);
     let uv = clamp(vec2f(nv.x, -nv.y) * 0.5 + vec2f(0.5), vec2f(0.001), vec2f(0.999));
     let mc = textureSample(matcap_tex, albedo_smp, uv).rgb;
-    color = mc * dr.base_color.rgb;
+    color = mc * in.inst_base.rgb;
   }
   return final_lit(color, s.alpha, in.w);
 }

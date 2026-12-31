@@ -132,6 +132,16 @@ struct MorphDelta {
 };
 @group(1) @binding(24) var<storage, read> morph_deltas: array<MorphDelta>;
 
+// 通用 3D GPU Instancing 缓冲（binding 25；只读 storage，Vertex 阶段；每实例 96B）：
+// 非合批 draw（dr.scatter.w < 0.5）绑 96B 占位 buffer、继续走 dr.model/dr.base_color/dr.emissive；
+// 自动合批 draw（dr.scatter.w > 0.5）按 @builtin(instance_index) 读取每实例 model / base_color / emissive。
+struct InstanceData {
+  model: mat4x4f,
+  base_color: vec4f,
+  emissive: vec4f,
+};
+@group(1) @binding(25) var<storage, read> instances: array<InstanceData>;
+
 struct VOut {
   @builtin(position) p: vec4f,
   @location(0) n: vec3f,
@@ -140,4 +150,7 @@ struct VOut {
   // 布局 v1（COLOR_0/TEXCOORD_1）用：layout0 的 vs 写 (1,1,1,1)/0，逐项乘法/选择不改变旧行为
   @location(3) color: vec4f,
   @location(4) uv1: vec2f,
+  // GPU Instancing 逐实例颜色与自发光（非合批 draw 直接传 dr.base_color / dr.emissive）
+  @location(5) inst_base: vec4f,
+  @location(6) inst_emissive: vec4f,
 };

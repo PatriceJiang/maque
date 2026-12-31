@@ -8,7 +8,21 @@ struct ShadowVOut {
   @location(0) uv: vec2f,
   @location(1) uv1: vec2f,
   @location(2) color: vec4f,
+  @location(3) inst_alpha: f32,
 };
+
+fn inst_model(ii: u32) -> mat4x4f {
+  if (dr.scatter.w > 0.5) { return instances[ii].model; }
+  return dr.model;
+}
+fn inst_base_color(ii: u32) -> vec4f {
+  if (dr.scatter.w > 0.5) { return instances[ii].base_color; }
+  return dr.base_color;
+}
+fn inst_emissive_color(ii: u32) -> vec4f {
+  if (dr.scatter.w > 0.5) { return instances[ii].emissive; }
+  return dr.emissive;
+}
 
 /* 蒙皮矩阵：4 关节 × 权重线性混合（JOINTS_0/WEIGHTS_0，权重已归一化）。
  * palette[j] = world(joint_j) * inverse_bind_j（CPU 每帧算，列主序 mat4）。 */
@@ -80,49 +94,57 @@ fn morph_apply(vi: u32, p: vec3f, n: vec3f) -> MorphRes {
 }
 
 // 布局 0（旧 48B：pos3|normal3|tangent4(未用)|uv2）
-@vertex fn vs_shadow(@builtin(vertex_index) vi: u32, @location(0) pos: vec3f, @location(2) uv: vec2f) -> ShadowVOut {
+@vertex fn vs_shadow(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32,
+                     @location(0) pos: vec3f, @location(2) uv: vec2f) -> ShadowVOut {
   var o: ShadowVOut;
-  o.p = cam.light_vp * dr.model * vec4f(morph_position(vi, pos), 1.0);
+  o.p = cam.light_vp * inst_model(ii) * vec4f(morph_position(vi, pos), 1.0);
   o.uv = uv;
   o.uv1 = vec2f(0.0);
   o.color = vec4f(1.0);
+  o.inst_alpha = inst_base_color(ii).a;
   return o;
 }
 
 // 布局 1（56B）：阴影里需要 color/uv1 才能正确 alpha-mask（顶点色 alpha / TEXCOORD_1 贴图）
-@vertex fn vs_shadow1(@builtin(vertex_index) vi: u32, @location(0) pos: vec3f, @location(1) color: vec4f,
+@vertex fn vs_shadow1(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32,
+                      @location(0) pos: vec3f, @location(1) color: vec4f,
                       @location(2) uv: vec2f, @location(3) uv1: vec2f) -> ShadowVOut {
   var o: ShadowVOut;
-  o.p = cam.light_vp * dr.model * vec4f(morph_position(vi, pos), 1.0);
+  o.p = cam.light_vp * inst_model(ii) * vec4f(morph_position(vi, pos), 1.0);
   o.uv = uv;
   o.uv1 = uv1;
   o.color = color;
+  o.inst_alpha = inst_base_color(ii).a;
   return o;
 }
 
 // 布局 2 阴影（72B）：pos@0 + uv@40 + joints u16x4@48 / weights f32x4@56
-@vertex fn vs_shadow_skin(@builtin(vertex_index) vi: u32, @location(0) pos: vec3f, @location(2) uv: vec2f,
+@vertex fn vs_shadow_skin(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32,
+                          @location(0) pos: vec3f, @location(2) uv: vec2f,
                           @location(5) joints: vec4u, @location(6) weights: vec4f) -> ShadowVOut {
   var o: ShadowVOut;
   let skin = skin_matrix(joints, weights);
-  o.p = cam.light_vp * dr.model * (skin * vec4f(morph_position(vi, pos), 1.0));
+  o.p = cam.light_vp * inst_model(ii) * (skin * vec4f(morph_position(vi, pos), 1.0));
   o.uv = uv;
   o.uv1 = vec2f(0.0);
   o.color = vec4f(1.0);
+  o.inst_alpha = inst_base_color(ii).a;
   return o;
 }
 
 // 布局 3 阴影（80B）：+color@24/uv1@48 + joints u16x4@56 / weights f32x4@64
-@vertex fn vs_shadow1_skin(@builtin(vertex_index) vi: u32, @location(0) pos: vec3f,
+@vertex fn vs_shadow1_skin(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32,
+                           @location(0) pos: vec3f,
                            @location(1) color: vec4f,
                            @location(2) uv: vec2f, @location(3) uv1: vec2f,
                            @location(5) joints: vec4u, @location(6) weights: vec4f) -> ShadowVOut {
   var o: ShadowVOut;
   let skin = skin_matrix(joints, weights);
-  o.p = cam.light_vp * dr.model * (skin * vec4f(morph_position(vi, pos), 1.0));
+  o.p = cam.light_vp * inst_model(ii) * (skin * vec4f(morph_position(vi, pos), 1.0));
   o.uv = uv;
   o.uv1 = uv1;
   o.color = color;
+  o.inst_alpha = inst_base_color(ii).a;
   return o;
 }
 
@@ -146,11 +168,11 @@ struct VSCommon {
   world: vec3f,
 };
 
-fn vs_common(pos: vec3f, nrm: vec3f) -> VSCommon {
-  let wp = dr.model * vec4f(pos, 1.0);
-  var nn = model_normal_matrix(dr.model) * nrm;
+fn vs_common(pos: vec3f, nrm: vec3f, model: mat4x4f) -> VSCommon {
+  let wp = model * vec4f(pos, 1.0);
+  var nn = model_normal_matrix(model) * nrm;
   if (dot(nn, nn) < 1e-20) {                 /* 退化（零缩放）时退回模型矩阵并靠 normalize 防御 */
-    nn = (dr.model * vec4f(nrm, 0.0)).xyz;
+    nn = (model * vec4f(nrm, 0.0)).xyz;
   }
   var o: VSCommon;
   o.clip = cam.vp * wp;
@@ -162,8 +184,8 @@ fn vs_common(pos: vec3f, nrm: vec3f) -> VSCommon {
 /* 蒙皮版：wp = model * (skin * pos)（蒙皮网格的节点变换 = identity，model 仍乘上以支持整体摆位）。
  * 法线用 skin 的 3×3 线性部分近似 —— 关节逆绑定以旋转为主时正确；非均匀缩放/剪切下不是严格
  * 逆转置（本批 glTF 资产无此情形）。 */
-fn vs_common_skin(pos: vec3f, nrm: vec3f, skin: mat4x4f) -> VSCommon {
-  let ms = dr.model * skin;
+fn vs_common_skin(pos: vec3f, nrm: vec3f, skin: mat4x4f, model: mat4x4f) -> VSCommon {
+  let ms = model * skin;
   let wp = ms * vec4f(pos, 1.0);
   /* 法线必须同时经过 dr.model * skin 的逆转置（此前漏乘 dr.model，旋转蒙皮实体光照方向全错）。 */
   var nn = model_normal_matrix(ms) * nrm;
@@ -178,10 +200,11 @@ fn vs_common_skin(pos: vec3f, nrm: vec3f, skin: mat4x4f) -> VSCommon {
 }
 
 // 布局 0
-@vertex fn vs(@builtin(vertex_index) vi: u32, @location(0) pos: vec3f, @location(1) nrm: vec3f,
+@vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32,
+              @location(0) pos: vec3f, @location(1) nrm: vec3f,
               @location(2) uv: vec2f) -> VOut {
   let m = morph_apply(vi, pos, nrm);
-  let c = vs_common(m.pos, m.nrm);
+  let c = vs_common(m.pos, m.nrm, inst_model(ii));
   var o: VOut;
   o.p = c.clip;
   o.n = c.nrm;
@@ -189,14 +212,17 @@ fn vs_common_skin(pos: vec3f, nrm: vec3f, skin: mat4x4f) -> VSCommon {
   o.uv = uv;
   o.color = vec4f(1.0);
   o.uv1 = vec2f(0.0);
+  o.inst_base = inst_base_color(ii);
+  o.inst_emissive = inst_emissive_color(ii);
   return o;
 }
 
 // 布局 1（glTF COLOR_0 / TEXCOORD_1）
-@vertex fn vs1(@builtin(vertex_index) vi: u32, @location(0) pos: vec3f, @location(1) nrm: vec3f,
+@vertex fn vs1(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32,
+               @location(0) pos: vec3f, @location(1) nrm: vec3f,
                @location(2) uv: vec2f, @location(3) color: vec4f, @location(4) uv1: vec2f) -> VOut {
   let m = morph_apply(vi, pos, nrm);
-  let c = vs_common(m.pos, m.nrm);
+  let c = vs_common(m.pos, m.nrm, inst_model(ii));
   var o: VOut;
   o.p = c.clip;
   o.n = c.nrm;
@@ -204,15 +230,18 @@ fn vs_common_skin(pos: vec3f, nrm: vec3f, skin: mat4x4f) -> VSCommon {
   o.uv = uv;
   o.color = color;
   o.uv1 = uv1;
+  o.inst_base = inst_base_color(ii);
+  o.inst_emissive = inst_emissive_color(ii);
   return o;
 }
 
 // 布局 2（72B = 48B + joints/weights）：蒙皮
-@vertex fn vs_skin(@builtin(vertex_index) vi: u32, @location(0) pos: vec3f, @location(1) nrm: vec3f,
+@vertex fn vs_skin(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32,
+                   @location(0) pos: vec3f, @location(1) nrm: vec3f,
                    @location(2) uv: vec2f,
                    @location(5) joints: vec4u, @location(6) weights: vec4f) -> VOut {
   let m = morph_apply(vi, pos, nrm);
-  let c = vs_common_skin(m.pos, m.nrm, skin_matrix(joints, weights));
+  let c = vs_common_skin(m.pos, m.nrm, skin_matrix(joints, weights), inst_model(ii));
   var o: VOut;
   o.p = c.clip;
   o.n = c.nrm;
@@ -220,16 +249,19 @@ fn vs_common_skin(pos: vec3f, nrm: vec3f, skin: mat4x4f) -> VSCommon {
   o.uv = uv;
   o.color = vec4f(1.0);
   o.uv1 = vec2f(0.0);
+  o.inst_base = inst_base_color(ii);
+  o.inst_emissive = inst_emissive_color(ii);
   return o;
 }
 
 // 布局 3（80B = 56B + joints/weights）：蒙皮 + COLOR_0/TEXCOORD_1
-@vertex fn vs1_skin(@builtin(vertex_index) vi: u32, @location(0) pos: vec3f, @location(1) nrm: vec3f,
+@vertex fn vs1_skin(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32,
+                    @location(0) pos: vec3f, @location(1) nrm: vec3f,
                     @location(2) uv: vec2f,
                     @location(3) color: vec4f, @location(4) uv1: vec2f,
                     @location(5) joints: vec4u, @location(6) weights: vec4f) -> VOut {
   let m = morph_apply(vi, pos, nrm);
-  let c = vs_common_skin(m.pos, m.nrm, skin_matrix(joints, weights));
+  let c = vs_common_skin(m.pos, m.nrm, skin_matrix(joints, weights), inst_model(ii));
   var o: VOut;
   o.p = c.clip;
   o.n = c.nrm;
@@ -237,5 +269,7 @@ fn vs_common_skin(pos: vec3f, nrm: vec3f, skin: mat4x4f) -> VSCommon {
   o.uv = uv;
   o.color = color;
   o.uv1 = uv1;
+  o.inst_base = inst_base_color(ii);
+  o.inst_emissive = inst_emissive_color(ii);
   return o;
 }

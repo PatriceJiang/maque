@@ -114,6 +114,7 @@ struct GfxConfig {
     bool        sky_early_z = true;         /* MAQUE_SKY_EARLYZ (0 = 旧：先画天空/Always) */
     bool        skip_3d_clear = true;       /* MAQUE_SKIP_3D_CLEAR (0 = 旧：发车前清屏) */
     bool        refraction_cache = true;    /* MAQUE_REFRACTION_CACHE (0 = 旧：逐帧建 scene color) */
+    bool        instancing_3d = true;       /* MAQUE_3D_INSTANCING (0 = 禁用 3D 自动合批) */
 
     static GfxConfig from_env();
 };
@@ -332,6 +333,19 @@ struct Device {
     }
     std::vector<DrawSlot> shadowDrawSlots;
     std::vector<DrawSlot> mainDrawSlots;
+
+    /* ---- 通用 3D GPU Instancing 资源（group1 binding25） ---- */
+    struct InstanceData3D {
+        float model[16];
+        float base_color[4];
+        float emissive[4];
+    };
+    static_assert(sizeof(InstanceData3D) == 96, "InstanceData3D 必须与 WGSL InstanceData (96B) 一致");
+    WGPUBuffer dummyInstBuf = nullptr;
+    WGPUBuffer instBuf3d = nullptr;
+    uint64_t   instBuf3dCap = 0;
+    WGPUBuffer shadowInstBuf3d = nullptr;
+    uint64_t   shadowInstBuf3dCap = 0;
 
     int32_t depthCreates = 0, msaaCreates = 0;
     WGPUTexture depthTex = nullptr;

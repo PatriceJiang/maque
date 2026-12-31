@@ -3,10 +3,10 @@
 @fragment fn fs_debug_solid(in: VOut, @builtin(front_facing) ff: bool) -> @location(0) vec4f {
   let n = normalize(select(in.n, -in.n, !ff));
   let ndl = abs(dot(n, normalize(vec3f(0.35, 0.85, 0.40))));
-  let base = dr.base_color.rgb * in.color.rgb;
+  let base = in.inst_base.rgb * in.color.rgb;
   return tone_output(base * (0.30 + 0.70 * ndl), 1.0);
 }
 
 @fragment fn fs_debug_wireframe(in: VOut, @builtin(front_facing) ff: bool) -> @location(0) vec4f {
-  return output_direct(dr.base_color.rgb * in.color.rgb, 1.0);
+  return output_direct(in.inst_base.rgb * in.color.rgb, 1.0);
 }

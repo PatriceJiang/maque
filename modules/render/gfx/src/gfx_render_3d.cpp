@@ -225,9 +225,9 @@ static WGPUSampler material_sampler(Device* dv, const mq_renderer_pbr_material* 
     return dv ? dv->sampler : nullptr;
 }
 
-static void fill_material_bind_entries(Device* dv, WGPUBindGroupEntry (&e)[25], WGPUBuffer buf, size_t buf_size,
+static void fill_material_bind_entries(Device* dv, WGPUBindGroupEntry (&e)[26], WGPUBuffer buf, size_t buf_size,
                                        const mq_renderer_pbr_material* mat, WGPUBuffer skin_buf,
-                                       WGPUBuffer morph_buf) {
+                                       WGPUBuffer morph_buf, WGPUBuffer inst_buf) {
     const WGPUTextureView white = dv->whiteTexView;
     const WGPUTextureView neutral = dv->neutralNormalView ? dv->neutralNormalView : dv->whiteTexView;
     std::memset(e, 0, sizeof(e));
@@ -281,6 +281,10 @@ static void fill_material_bind_entries(Device* dv, WGPUBindGroupEntry (&e)[25], 
     e[24].binding = 24;
     e[24].buffer = morph_buf ? morph_buf : dv->dummyMorphBuf;
     e[24].size = WGPU_WHOLE_SIZE;
+    /* 通用 3D GPU Instancing 实例数组（binding 25，只读 storage，Vertex 阶段） */
+    e[25].binding = 25;
+    e[25].buffer = inst_buf ? inst_buf : dv->dummyInstBuf;
+    e[25].size = WGPU_WHOLE_SIZE;
 }
 
 /* 蒙皮调色板（group1 binding23）：joint_count 个列主序 mat4 的只读 storage buffer。
@@ -328,7 +332,8 @@ static bool frame_morph(const mq_renderer_frame3d* f, size_t di, const MeshGpu* 
 /* draw 槽位 key：只包含 bind group 依赖的材质贴图句柄 + 蒙皮关节数 + morph buffer
  *（模型矩阵/颜色/权重等只写 uniform）。morph buffer 必须混入：否则跨帧/换场景后会绑到
  * 上一个 draw 的网格增量（同材质不同网格的 morph 会串）。 */
-static uint64_t draw_slot_key(const Device* dv, const mq_renderer_pbr_material* mat, uint32_t joints, WGPUBuffer morph) {
+static uint64_t draw_slot_key(const Device* dv, const mq_renderer_pbr_material* mat, uint32_t joints,
+                              WGPUBuffer morph, WGPUBuffer inst_buf) {
     uint64_t h = 1469598103934665603ull;
     auto mix = [&](uint64_t v) { h ^= v; h *= 1099511628211ull; };
     auto mix_tex = [&](int32_t id) {
@@ -350,6 +355,7 @@ static uint64_t draw_slot_key(const Device* dv, const mq_renderer_pbr_material* 
     }
     mix(joints);
     mix((uint64_t)(uintptr_t)morph);
+    mix((uint64_t)(uintptr_t)inst_buf);
     return h;
 }
 
@@ -362,11 +368,11 @@ static void trim_draw_slots(std::vector<Device::DrawSlot>& slots, size_t n) {
 static Device::DrawSlot& ensure_draw_slot(Device* dv, std::vector<Device::DrawSlot>& slots, size_t idx,
                                           const mq_renderer_pbr_material* mat, const void* uniform,
                                           size_t uniform_size, const mq_renderer_skin* skin,
-                                          WGPUBuffer morph_buf) {
+                                          WGPUBuffer morph_buf, WGPUBuffer inst_buf = nullptr) {
     if (slots.size() <= idx) slots.resize(idx + 1);
     Device::DrawSlot& s = slots[idx];
     const uint32_t joints = skin ? skin->joint_count : 0;
-    const uint64_t key = draw_slot_key(dv, mat, joints, morph_buf);
+    const uint64_t key = draw_slot_key(dv, mat, joints, morph_buf, inst_buf);
     const bool reuse = s.bg && s.ub && s.key == key &&
                        (!skin || (s.skin && s.skinBytes >= (uint64_t)joints * 64u));
     if (!reuse) {
@@ -382,16 +388,118 @@ static Device::DrawSlot& ensure_draw_slot(Device* dv, std::vector<Device::DrawSl
             s.skin = wgpuDeviceCreateBuffer(dv->device, &sbd);
             s.skinBytes = (uint32_t)((uint64_t)joints * 64u);
         }
-        WGPUBindGroupEntry e[25] = {};
-        fill_material_bind_entries(dv, e, s.ub, uniform_size, mat, s.skin, morph_buf);
+        WGPUBindGroupEntry e[26] = {};
+        fill_material_bind_entries(dv, e, s.ub, uniform_size, mat, s.skin, morph_buf, inst_buf);
         WGPUBindGroupDescriptor bgd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-        bgd.layout = dv->p3dDrawBgl; bgd.entryCount = 25; bgd.entries = e;
+        bgd.layout = dv->p3dDrawBgl; bgd.entryCount = 26; bgd.entries = e;
         s.bg = wgpuDeviceCreateBindGroup(dv->device, &bgd);
         s.key = key;
     }
     if (s.ub && uniform) wgpuQueueWriteBuffer(dv->queue, s.ub, 0, uniform, uniform_size);
     if (s.skin && skin) wgpuQueueWriteBuffer(dv->queue, s.skin, 0, skin->palette, (size_t)joints * 64u);
     return s;
+}
+
+/* 确保 3D GPU Instancing 存储缓冲容量足够（2 倍增长，跨帧复用）。 */
+static WGPUBuffer ensure_inst_buffer_3d(Device* dv, WGPUBuffer& buf, uint64_t& cap, size_t count) {
+    if (count == 0) return nullptr;
+    const uint64_t need = (uint64_t)count * sizeof(Device::InstanceData3D);
+    if (!buf || cap < need) {
+        if (buf) { wgpuBufferRelease(buf); buf = nullptr; }
+        uint64_t next = std::max<uint64_t>(cap ? cap * 2u : 4096u, need);
+        next = (next + 255u) & ~255ull;
+        WGPUBufferDescriptor bd = WGPU_BUFFER_DESCRIPTOR_INIT;
+        bd.usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst;
+        bd.size = next;
+        buf = wgpuDeviceCreateBuffer(dv->device, &bd);
+        cap = buf ? next : 0;
+    }
+    return buf;
+}
+
+/* 判断一条材质除 base_color / emissive 外的所有共享状态哈希（相同则可合进同一 GPU Instancing 批次）。
+ * 逐实例变化量：model(mat4)、base_color(vec4)、emissive(rgb + intensity)。 */
+static uint64_t material_batch_key(const Device* dv, const mq_renderer_pbr_material* mat,
+                                   int render_mode, bool mirrored, int layout, bool use_wire) {
+    uint64_t h = 1469598103934665603ull;
+    auto mix = [&](uint64_t v) { h ^= v; h *= 1099511628211ull; };
+    auto mix_f = [&](float v) {
+        uint32_t u = 0;
+        std::memcpy(&u, &v, 4);
+        if (u == 0x80000000u) u = 0;
+        mix(u);
+    };
+    mix((uint64_t)(render_mode & 0xF));
+    mix(mirrored ? 1u : 0u);
+    mix((uint64_t)(layout & 0xF));
+    mix(use_wire ? 1u : 0u);
+    mix(draw_slot_key(dv, mat, 0, nullptr, nullptr));
+    if (!mat) return h;
+    mix((uint32_t)mat->shading_model);
+    mix((uint32_t)mat->side);
+    mix((uint32_t)mat->alpha_mode);
+    mix((uint32_t)mat->flags);
+    mix((uint32_t)mat->flags2);
+    mix((uint32_t)mat->depth_packing);
+    mix((uint32_t)mat->toon_steps);
+    mix_f(mat->metallic);
+    mix_f(mat->roughness);
+    mix_f(mat->normal_scale);
+    mix_f(mat->normal_scale_y);
+    mix_f(mat->occlusion_strength);
+    mix_f(mat->alpha_cutoff);
+    mix_f(mat->opacity);
+    mix_f(mat->clearcoat);
+    mix_f(mat->clearcoat_roughness);
+    mix_f(mat->clearcoat_normal_scale);
+    mix_f(mat->dispersion);
+    mix_f(mat->volume_thickness);
+    mix_f(mat->specular_intensity);
+    mix_f(mat->ior);
+    mix_f(mat->shininess);
+    mix_f(mat->env_intensity);
+    mix_f(mat->sheen);
+    mix_f(mat->sheen_roughness);
+    mix_f(mat->iridescence);
+    mix_f(mat->iridescence_ior);
+    mix_f(mat->iridescence_thickness_min);
+    mix_f(mat->iridescence_thickness_max);
+    mix_f(mat->anisotropy);
+    mix_f(mat->anisotropy_rotation);
+    mix_f(mat->uv_rotation);
+    mix_f(mat->normal_uv_rotation);
+    mix_f(mat->diffuse_transmission_factor);
+    mix_f(mat->attenuation_distance);
+    for (float v : mat->specular) mix_f(v);
+    for (float v : mat->sheen_color) mix_f(v);
+    for (float v : mat->uv_scale) mix_f(v);
+    for (float v : mat->uv_offset) mix_f(v);
+    for (float v : mat->normal_uv_scale) mix_f(v);
+    for (float v : mat->normal_uv_offset) mix_f(v);
+    for (float v : mat->diffuse_transmission_color) mix_f(v);
+    for (float v : mat->attenuation_color) mix_f(v);
+    for (float v : mat->multiscatter_color) mix_f(v);
+    return h;
+}
+
+static Device::InstanceData3D make_instance_data(const float model[16], const mq_renderer_pbr_material* mat,
+                                                 int render_mode) {
+    Device::InstanceData3D inst{};
+    std::memcpy(inst.model, model, sizeof inst.model);
+    if (mat) {
+        inst.base_color[0] = mat->base_color[0];
+        inst.base_color[1] = mat->base_color[1];
+        inst.base_color[2] = mat->base_color[2];
+        inst.base_color[3] = (render_mode == 1 || render_mode == 2) ? 1.0F : mat->base_color[3];
+        inst.emissive[0] = mat->emissive[0];
+        inst.emissive[1] = mat->emissive[1];
+        inst.emissive[2] = mat->emissive[2];
+        inst.emissive[3] = mat->emissive_intensity;
+    } else {
+        inst.base_color[0] = inst.base_color[1] = inst.base_color[2] = inst.base_color[3] = 1.0F;
+        inst.emissive[3] = 1.0F;
+    }
+    return inst;
 }
 
 /* 粒子纹理 bind group（group1）：按 (纹理句柄, view, sampler) 缓存。
@@ -1147,7 +1255,6 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
          * group0 绑 dummyDepthView 避免同纹理读写，每 draw 的 shadowDrawSlots 跨级联只上传一次！ */
         if (shadow_ready && vi == 0) {
             GfxProfScope prof_shadow(PROF_3D_SHADOW);
-            std::vector<uint8_t> shadow_slot_ready(f->draw_count, 0);
             /* 换了 shadow mesh 且低模没有兼容 submesh 表时，整张低模每级联只投一次（避免同一节点的
              * 多个材质重复画）。去重键 = (shadow mesh, model, skin)：不同节点/变换/蒙皮姿态共用同一
              * 低模时不能互相吞阴影（蒙皮 draw 的 model 恒为 identity，必须靠 skin 调色板区分）。 */
@@ -1158,9 +1265,145 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             };
             std::vector<ShadowWholeDrawn> shadow_whole_drawn;
             const bool shadow_cull = dv->cfg.cull && dv->cfg.cull_shadow && csm_plan.count > 1;
+            /* 阴影 Pass 自动 GPU Instancing：同级联内不透明非蒙皮非 morph 的同网格投射体合为单次 DrawIndexed。 */
+            struct ShadowInstBatch {
+                int32_t smesh = -1;
+                WGPURenderPipeline spipe = nullptr;
+                IndexRangeList ranges{};
+                std::vector<uint32_t> draws;
+            };
+            std::vector<Device::InstanceData3D> shadow_inst_all;
+            std::vector<std::vector<ShadowInstBatch>> shadow_batches_per_c(csm_plan.count);
+            std::vector<std::vector<uint32_t>> shadow_single_per_c(csm_plan.count);
+            std::vector<std::vector<IndexRangeList>> shadow_single_ranges(csm_plan.count);
+            std::vector<std::vector<int32_t>> shadow_single_mesh(csm_plan.count);
+            std::vector<std::vector<WGPURenderPipeline>> shadow_single_pipe(csm_plan.count);
+            const bool use_shadow_inst = dv->cfg.instancing_3d;
             for (int ci = 0; ci < csm_plan.count; ++ci) {
                 if (!dv->shadowLayerView[ci]) continue;
                 shadow_whole_drawn.clear();
+                std::unordered_map<uint64_t, size_t> sbatch_map;
+                for (uint32_t di = 0; di < f->draw_count; ++di) {
+                    const mq_renderer_draw3d& d = f->draws[di];
+                    const uint32_t draw_mask = (d.flags & 0x40000000) ? (uint32_t)d.layer : 0xFFFFFFFFu;
+                    if ((draw_mask & (uint32_t)v.layer_mask) == 0) continue;
+                    const mq_renderer_draw3d_ext* ext = has_exts ? &f->draw_exts[di] : nullptr;
+                    if (ext && (ext->cull_flags & 4)) continue;
+                    const mq_renderer_pbr_material* smat =
+                        (f->materials && d.material >= 0 && (uint32_t)d.material < f->material_count)
+                            ? &f->materials[d.material] : nullptr;
+                    if (smat && smat->shading_model == 9) continue;
+                    if (smat && smat->alpha_mode == 2) continue;
+                    const int32_t smesh_id = (ext && ext->shadow_mesh >= 0) ? ext->shadow_mesh : d.mesh;
+                    if (smesh_id < 0 || smesh_id >= (int)dv->meshes.size()) continue;
+                    MeshGpu* m = dv->meshes[(size_t)smesh_id];
+                    if (!m || !m->vbo || !m->ibo || m->index_count == 0) continue;
+                    IndexRangeList shadow_ranges;
+                    bool whole_shadow = false;
+                    if (smesh_id == d.mesh || d.submesh_count <= 0) {
+                        if (!resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &shadow_ranges)) continue;
+                    } else {
+                        if (d.mesh < 0 || d.mesh >= (int)dv->meshes.size() || !dv->meshes[(size_t)d.mesh])
+                            continue;
+                        const MeshGpu* main_m = dv->meshes[(size_t)d.mesh];
+                        IndexRangeList main_ranges;
+                        if (!resolve_draw_index_ranges(main_m, d.submesh_first, d.submesh_count, &main_ranges))
+                            continue;
+                        const bool submesh_table_matches = main_m->submeshes.size() == m->submeshes.size();
+                        if (submesh_table_matches &&
+                            resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &shadow_ranges)) {
+                        } else {
+                            whole_shadow = true;
+                            shadow_ranges.items[0] = IndexRange{ 0u, m->index_count };
+                            shadow_ranges.count = 1;
+                        }
+                    }
+                    if (shadow_cull && d.skin < 0 && m->morph_targets == 0) {
+                        if (!draw_has_bounds[di]) {
+                            draw_bounds[di] = compute_world_bounds(m->bounds_min, m->bounds_max, d.model);
+                            draw_has_bounds[di] = 1;
+                        }
+                        const WorldBounds& wb = draw_bounds[di];
+                        if (bounds_outside_frustum(wb, csm_plan.cascades[ci].planes) ||
+                            wb.radius * 2.0F < csm_plan.cascades[ci].texel_world * 1.1F) {
+                            ++vstats.shadow_culled;
+                            continue;
+                        }
+                    }
+                    const int lay = (m->vertex_layout >= 0 && m->vertex_layout <= 3) ? m->vertex_layout : 0;
+                    const bool need_alpha_mask = (smat && smat->alpha_mode == 1);
+                    WGPURenderPipeline spipe = (!need_alpha_mask && dv->shadowOpaquePipeline[lay])
+                                                   ? dv->shadowOpaquePipeline[lay]
+                                                   : dv->shadowPipeline[lay];
+                    if (!spipe) continue;
+                    if (whole_shadow) {
+                        bool seen = false;
+                        for (const ShadowWholeDrawn& k : shadow_whole_drawn) {
+                            if (k.smesh == smesh_id &&
+                                k.skin == d.skin &&
+                                std::memcmp(k.model, d.model, sizeof k.model) == 0) {
+                                seen = true;
+                                break;
+                            }
+                        }
+                        if (seen) continue;
+                        ShadowWholeDrawn k;
+                        k.smesh = smesh_id;
+                        k.skin = d.skin;
+                        std::memcpy(k.model, d.model, sizeof k.model);
+                        shadow_whole_drawn.push_back(k);
+                    }
+                    const bool can_inst = use_shadow_inst && !need_alpha_mask && lay < 2 && m->morph_targets == 0;
+                    if (can_inst) {
+                        uint64_t bk = 1469598103934665603ull;
+                        auto mix = [&](uint64_t x) { bk ^= x; bk *= 1099511628211ull; };
+                        mix((uint32_t)smesh_id);
+                        mix(whole_shadow ? 0xFFFFFFFFu : (uint32_t)d.submesh_first);
+                        mix(whole_shadow ? 0u : (uint32_t)d.submesh_count);
+                        mix((uint64_t)(uintptr_t)spipe);
+                        auto it = sbatch_map.find(bk);
+                        if (it == sbatch_map.end()) {
+                            size_t bi = shadow_batches_per_c[ci].size();
+                            sbatch_map.emplace(bk, bi);
+                            ShadowInstBatch b{};
+                            b.smesh = smesh_id;
+                            b.spipe = spipe;
+                            b.ranges = shadow_ranges;
+                            b.draws.push_back(di);
+                            shadow_batches_per_c[ci].push_back(std::move(b));
+                        } else {
+                            shadow_batches_per_c[ci][it->second].draws.push_back(di);
+                        }
+                    } else {
+                        shadow_single_per_c[ci].push_back(di);
+                        shadow_single_ranges[ci].push_back(shadow_ranges);
+                        shadow_single_mesh[ci].push_back(smesh_id);
+                        shadow_single_pipe[ci].push_back(spipe);
+                    }
+                }
+            }
+            std::vector<std::vector<uint32_t>> shadow_batch_first(csm_plan.count);
+            for (int ci = 0; ci < csm_plan.count; ++ci) {
+                shadow_batch_first[ci].resize(shadow_batches_per_c[ci].size(), 0);
+                for (size_t bi = 0; bi < shadow_batches_per_c[ci].size(); ++bi) {
+                    const ShadowInstBatch& b = shadow_batches_per_c[ci][bi];
+                    shadow_batch_first[ci][bi] = (uint32_t)shadow_inst_all.size();
+                    for (uint32_t di : b.draws) {
+                        shadow_inst_all.push_back(make_instance_data(f->draws[di].model, nullptr, 0));
+                    }
+                }
+            }
+            WGPUBuffer shadow_ibuf = nullptr;
+            if (!shadow_inst_all.empty()) {
+                shadow_ibuf = ensure_inst_buffer_3d(dv, dv->shadowInstBuf3d, dv->shadowInstBuf3dCap, shadow_inst_all.size());
+                if (shadow_ibuf) {
+                    wgpuQueueWriteBuffer(dv->queue, shadow_ibuf, 0, shadow_inst_all.data(),
+                                         shadow_inst_all.size() * sizeof(Device::InstanceData3D));
+                }
+            }
+            size_t shadow_slot_cursor = 0;
+            for (int ci = 0; ci < csm_plan.count; ++ci) {
+                if (!dv->shadowLayerView[ci]) continue;
                 if (!dv->shadowCascadeCamBuf[ci]) {
                     WGPUBufferDescriptor sbd = WGPU_BUFFER_DESCRIPTOR_INIT;
                     sbd.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
@@ -1198,107 +1441,59 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                 srpd.depthStencilAttachment = &sda;
                 WGPURenderPassEncoder spass = wgpuCommandEncoderBeginRenderPass(enc, &srpd);
                 wgpuRenderPassEncoderSetBindGroup(spass, 0, sbg, 0, nullptr);
-                for (uint32_t di = 0; di < f->draw_count; ++di) {
+                if (shadow_ibuf && !shadow_batches_per_c[ci].empty()) {
+                    static const float kIdMat[16] = {
+                        1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1
+                    };
+                    float du[kMatUniformFloats] = {};
+                    pack_draw_uniform(du, kIdMat, nullptr, nullptr, 0, 0, false);
+                    du[83] = 1.0F;   /* scatter.w = 1 -> GPU Instancing */
+                    Device::DrawSlot& islot = ensure_draw_slot(
+                        dv, dv->shadowDrawSlots, shadow_slot_cursor++, nullptr, du, sizeof du, nullptr, nullptr, shadow_ibuf);
+                    if (islot.bg) {
+                        wgpuRenderPassEncoderSetBindGroup(spass, 1, islot.bg, 0, nullptr);
+                        WGPURenderPipeline last_pipe = nullptr;
+                        for (size_t bi = 0; bi < shadow_batches_per_c[ci].size(); ++bi) {
+                            const ShadowInstBatch& b = shadow_batches_per_c[ci][bi];
+                            MeshGpu* m = dv->meshes[(size_t)b.smesh];
+                            if (b.spipe != last_pipe) {
+                                wgpuRenderPassEncoderSetPipeline(spass, b.spipe);
+                                last_pipe = b.spipe;
+                            }
+                            wgpuRenderPassEncoderSetVertexBuffer(spass, 0, m->vbo, 0, WGPU_WHOLE_SIZE);
+                            wgpuRenderPassEncoderSetIndexBuffer(spass, m->ibo, WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
+                            const uint32_t first_inst = shadow_batch_first[ci][bi];
+                            const uint32_t inst_cnt = (uint32_t)b.draws.size();
+                            for (uint32_t ri = 0; ri < b.ranges.count; ++ri) {
+                                const IndexRange& r = b.ranges.items[ri];
+                                wgpuRenderPassEncoderDrawIndexed(spass, r.count, inst_cnt, r.first, 0, first_inst);
+                                vstats.shadow_draws += inst_cnt;
+                            }
+                        }
+                    }
+                }
+                for (size_t si = 0; si < shadow_single_per_c[ci].size(); ++si) {
+                    const uint32_t di = shadow_single_per_c[ci][si];
                     const mq_renderer_draw3d& d = f->draws[di];
-                    const uint32_t draw_mask = (d.flags & 0x40000000) ? (uint32_t)d.layer : 0xFFFFFFFFu;
-                    if ((draw_mask & (uint32_t)v.layer_mask) == 0) continue;
-                    const mq_renderer_draw3d_ext* ext = has_exts ? &f->draw_exts[di] : nullptr;
-                    if (ext && (ext->cull_flags & 4)) continue;   /* cast_shadow == Off */
                     const mq_renderer_pbr_material* smat =
                         (f->materials && d.material >= 0 && (uint32_t)d.material < f->material_count)
                             ? &f->materials[d.material] : nullptr;
-                    if (smat && smat->shading_model == 9) continue;
-                    if (smat && smat->alpha_mode == 2) continue;
-                    /* 阴影降级 LOD：若 runtime 提供了 shadow_mesh，优先用低模投射阴影 */
-                    const int32_t smesh_id = (ext && ext->shadow_mesh >= 0) ? ext->shadow_mesh : d.mesh;
-                    if (smesh_id < 0 || smesh_id >= (int)dv->meshes.size()) continue;
-                    MeshGpu* m = dv->meshes[(size_t)smesh_id];
-                    if (!m || !m->vbo || !m->ibo || m->index_count == 0) continue;
-                    /* submesh 范围选择（阴影 pass）：
-                     * - 未换 shadow mesh，或 d.submesh_count==0：与主 pass 同一规则（整网格 / 选中 submesh 范围）；
-                     * - 换了降级 LOD 网格且带 submesh 选择：只有主网格与低模的 submesh 表数量相同、且同样的
-                     *   submesh_first/count 在低模上每段范围都合法时，才按相同下标映射到低模对应范围；
-                     *   数量不一致（如主 2 段 / 低模 1 段）绝不能错位映射 → 回退整张低模，整张低模只在
-                     *   本级联首次遇到同一 (shadow mesh, model, skin) 时画一次，后续同节点其它材质 draw
-                     *   跳过（不重复投射、不影响共用低模的其它节点/变换/蒙皮）；低模没有 submesh 表同理；
-                     * - 主网格选中的范围非法 → 跳过（主 pass 不画，阴影也不应画）；旧 count<=0 语义不变；
-                     * - 范围非法 → 跳过（绝不生成越界 DrawIndexed）。 */
-                    IndexRangeList shadow_ranges;
-                    bool whole_shadow = false;
-                    if (smesh_id == d.mesh || d.submesh_count <= 0) {
-                        if (!resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &shadow_ranges)) continue;
-                    } else {
-                        /* 主网格的选择本身必须合法：否则主 pass 跳过、阴影也不画。 */
-                        if (d.mesh < 0 || d.mesh >= (int)dv->meshes.size() || !dv->meshes[(size_t)d.mesh])
-                            continue;
-                        const MeshGpu* main_m = dv->meshes[(size_t)d.mesh];
-                        IndexRangeList main_ranges;
-                        if (!resolve_draw_index_ranges(main_m, d.submesh_first, d.submesh_count, &main_ranges))
-                            continue;
-                        /* 表数量相同只是前提；低模每段下标范围还需重新校验（resolve 内部守 first/count 合法），
-                         * 任一不满足都不得把主网格下标映射到低模，回退整张低模。 */
-                        const bool submesh_table_matches = main_m->submeshes.size() == m->submeshes.size();
-                        if (submesh_table_matches &&
-                            resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &shadow_ranges)) {
-                            /* 低模自带数量一致的兼容 submesh 表：已按相同 submesh 选择解析到 shadow mesh 的范围。 */
-                        } else {
-                            whole_shadow = true;
-                            shadow_ranges.items[0] = IndexRange{ 0u, m->index_count };
-                            shadow_ranges.count = 1;
-                        }
-                    }
-                    /* 每级联视锥与微尺寸投影体剔除 */
-                    if (shadow_cull && d.skin < 0 && m->morph_targets == 0) {
-                        if (!draw_has_bounds[di]) {
-                            draw_bounds[di] = compute_world_bounds(m->bounds_min, m->bounds_max, d.model);
-                            draw_has_bounds[di] = 1;
-                        }
-                        const WorldBounds& wb = draw_bounds[di];
-                        if (bounds_outside_frustum(wb, csm_plan.cascades[ci].planes) ||
-                            wb.radius * 2.0F < csm_plan.cascades[ci].texel_world * 1.1F) {
-                            ++vstats.shadow_culled;
-                            continue;
-                        }
-                    }
+                    MeshGpu* m = dv->meshes[(size_t)shadow_single_mesh[ci][si]];
                     const int lay = (m->vertex_layout >= 0 && m->vertex_layout <= 3) ? m->vertex_layout : 0;
-                    const bool need_alpha_mask = (smat && smat->alpha_mode == 1);
-                    WGPURenderPipeline spipe = (!need_alpha_mask && dv->shadowOpaquePipeline[lay])
-                                                   ? dv->shadowOpaquePipeline[lay]
-                                                   : dv->shadowPipeline[lay];
-                    if (!spipe) continue;
-                    wgpuRenderPassEncoderSetPipeline(spass, spipe);
-                    if (!shadow_slot_ready[di]) {
-                        float du[kMatUniformFloats] = {};
-                        const float* mw = nullptr;
-                        uint32_t mc = 0, mv = 0;
-                        bool mn = false;
-                        (void)frame_morph(f, di, m, &mw, &mc, &mv, &mn);
-                        pack_draw_uniform(du, d.model, smat, mw, mc, mv, mn);
-                        const mq_renderer_skin* sk = (lay >= 2) ? frame_skin(f, d.skin) : nullptr;
-                        (void)ensure_draw_slot(dv, dv->shadowDrawSlots, di, smat, du, sizeof du, sk, m->morph);
-                        shadow_slot_ready[di] = 1;
-                    }
-                    Device::DrawSlot& slot = dv->shadowDrawSlots[di];
+                    float du[kMatUniformFloats] = {};
+                    const float* mw = nullptr;
+                    uint32_t mc = 0, mv = 0;
+                    bool mn = false;
+                    (void)frame_morph(f, di, m, &mw, &mc, &mv, &mn);
+                    pack_draw_uniform(du, d.model, smat, mw, mc, mv, mn);
+                    const mq_renderer_skin* sk = (lay >= 2) ? frame_skin(f, d.skin) : nullptr;
+                    Device::DrawSlot& slot = ensure_draw_slot(
+                        dv, dv->shadowDrawSlots, shadow_slot_cursor++, smat, du, sizeof du, sk, m->morph, nullptr);
                     if (slot.bg) {
-                        if (whole_shadow) {
-                            bool seen = false;
-                            for (const ShadowWholeDrawn& k : shadow_whole_drawn) {
-                                if (k.smesh == smesh_id &&
-                                    k.skin == d.skin &&
-                                    std::memcmp(k.model, d.model, sizeof k.model) == 0) {
-                                    seen = true;
-                                    break;
-                                }
-                            }
-                            if (seen) continue;
-                            ShadowWholeDrawn k;
-                            k.smesh = smesh_id;
-                            k.skin = d.skin;
-                            std::memcpy(k.model, d.model, sizeof k.model);
-                            shadow_whole_drawn.push_back(k);
-                        }
+                        wgpuRenderPassEncoderSetPipeline(spass, shadow_single_pipe[ci][si]);
                         wgpuRenderPassEncoderSetBindGroup(spass, 1, slot.bg, 0, nullptr);
                         wgpuRenderPassEncoderSetVertexBuffer(spass, 0, m->vbo, 0, WGPU_WHOLE_SIZE);
+                        const IndexRangeList& shadow_ranges = shadow_single_ranges[ci][si];
                         for (uint32_t ri = 0; ri < shadow_ranges.count; ++ri) {
                             const IndexRange& r = shadow_ranges.items[ri];
                             wgpuRenderPassEncoderSetIndexBuffer(spass, m->ibo, WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
@@ -1314,16 +1509,12 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                 wgpuRenderPassEncoderEnd(spass);
                 wgpuRenderPassEncoderRelease(spass);
             }
+            if (dv->shadowDrawSlots.size() > shadow_slot_cursor + 64u)
+                trim_draw_slots(dv->shadowDrawSlots, shadow_slot_cursor + 32u);
         }
         /* 诊断输出（与 tests/cull_e2e.sh 的 `gfx: culled draws N/M` 正则保持 100% 兼容） */
         const uint32_t main_culled = vstats.distance_culled + vstats.frustum_culled +
                                      vstats.small_culled + vstats.occlusion_culled;
-        if (vi == 0) {
-            dv->last3dStats = vstats;
-            prof().shadow_draws += vstats.shadow_draws;
-            prof().shadow_culled += vstats.shadow_culled;
-            prof().main_draws += vstats.rendered_draws;
-        }
         if ((main_culled > 0 || vstats.shadow_culled > 0) && dv->cfg.cull_info) {
             static uint64_t cull_frame = 0;
             if ((cull_frame++ % 60) == 0)
@@ -1352,6 +1543,146 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
         /* 一条 draw：材质 uniform/bind group + 按需管线。
          * allow_two_pass = 旧的"玻璃背面→正面"两遍（仅无折射回退路径用；有折射时 transmission 单遍绘制，
          * 由 shader 采样 scene color 得到透过内容）。 */
+        /* ---- 主 Pass 不透明物体自动 GPU Instancing 合批 ----
+         * 按 (mesh, submesh_first, submesh_count, material_batch_key) 分组；
+         * 组内共享管线/贴图/材质参数，逐实例变化量 (model, base_color, emissive) 打入 storage buffer，
+         * 1 次 DrawIndexed(index_count, instance_count, ..., first_instance) 渲染整组。 */
+        struct MainInstBatch {
+            int32_t mesh_id = -1;
+            int32_t submesh_first = 0;
+            int32_t submesh_count = 0;
+            IndexRangeList ranges{};
+            const mq_renderer_pbr_material* mat = nullptr;
+            WGPURenderPipeline pipe = nullptr;
+            uint32_t first_inst = 0;
+            std::vector<const mq_renderer_draw3d*> draws;
+        };
+        std::vector<MainInstBatch> main_batches;
+        std::vector<const mq_renderer_draw3d*> opaque_singles;
+        std::vector<Device::InstanceData3D> main_inst_data;
+        const bool use_main_inst = dv->cfg.instancing_3d;
+        if (use_main_inst && !opaque_list.empty()) {
+            std::unordered_map<uint64_t, size_t> mbatch_map;
+            mbatch_map.reserve(opaque_list.size());
+            const bool use_wire = render_mode == 2;
+            for (const mq_renderer_draw3d* dpp : opaque_list) {
+                const mq_renderer_draw3d& d = *dpp;
+                if (d.mesh < 0 || d.mesh >= (int)dv->meshes.size()) continue;
+                MeshGpu* m = dv->meshes[(size_t)d.mesh];
+                if (!m || !m->vbo || !m->ibo || m->index_count == 0) continue;
+                if (use_wire && (!m->wire_ibo || m->wire_index_count == 0)) continue;
+                IndexRangeList ranges;
+                if (!resolve_draw_index_ranges(m, d.submesh_first, d.submesh_count, &ranges)) continue;
+                const int layout = (m->vertex_layout >= 0 && m->vertex_layout <= 3) ? m->vertex_layout : 0;
+                const size_t di_idx = (size_t)(dpp - f->draws);
+                const float lod_fade = (has_exts && di_idx < f->draw_ext_count) ? f->draw_exts[di_idx].lod_fade : 0.0F;
+                if (layout >= 2 || m->morph_targets > 0 || lod_fade != 0.0F) {
+                    opaque_singles.push_back(dpp);
+                    continue;
+                }
+                const mq_renderer_pbr_material* mat =
+                    (f->materials && d.material >= 0 && (uint32_t)d.material < f->material_count)
+                        ? &f->materials[d.material] : nullptr;
+                const bool mirrored = mat3_det(d.model) < 0.0F;
+                const int model = render_mode == 1 ? 10
+                                : render_mode == 2 ? 11
+                                : render_mode == 3 ? 2
+                                : (mat ? mat->shading_model : 0);
+                const int side = render_mode != 0 ? 2 : (mat ? mat->side : 2);
+                WGPURenderPipeline pipe =
+                    get_material_pipeline(dv, model, /*blend=*/false, side, mirrored, layout, msaa > 1, use_wire);
+                if (!pipe) continue;
+                uint64_t bk = material_batch_key(dv, mat, render_mode, mirrored, layout, use_wire);
+                auto mix = [&](uint64_t x) { bk ^= x; bk *= 1099511628211ull; };
+                mix((uint32_t)d.mesh);
+                mix((uint32_t)d.submesh_first);
+                mix((uint32_t)d.submesh_count);
+                auto it = mbatch_map.find(bk);
+                if (it == mbatch_map.end()) {
+                    size_t bi = main_batches.size();
+                    mbatch_map.emplace(bk, bi);
+                    MainInstBatch b{};
+                    b.mesh_id = d.mesh;
+                    b.submesh_first = d.submesh_first;
+                    b.submesh_count = d.submesh_count;
+                    b.ranges = ranges;
+                    b.mat = mat;
+                    b.pipe = pipe;
+                    b.draws.push_back(dpp);
+                    main_batches.push_back(std::move(b));
+                } else {
+                    main_batches[it->second].draws.push_back(dpp);
+                }
+            }
+            main_inst_data.reserve(opaque_list.size());
+            for (MainInstBatch& b : main_batches) {
+                if (b.draws.size() <= 1) {
+                    opaque_singles.push_back(b.draws[0]);
+                    b.draws.clear();
+                    continue;
+                }
+                b.first_inst = (uint32_t)main_inst_data.size();
+                for (const mq_renderer_draw3d* dpp : b.draws) {
+                    const mq_renderer_pbr_material* dm =
+                        (f->materials && dpp->material >= 0 && (uint32_t)dpp->material < f->material_count)
+                            ? &f->materials[dpp->material] : nullptr;
+                    main_inst_data.push_back(make_instance_data(dpp->model, dm, render_mode));
+                }
+            }
+        } else {
+            opaque_singles = opaque_list;
+        }
+        WGPUBuffer main_ibuf = nullptr;
+        if (!main_inst_data.empty()) {
+            main_ibuf = ensure_inst_buffer_3d(dv, dv->instBuf3d, dv->instBuf3dCap, main_inst_data.size());
+            if (main_ibuf) {
+                wgpuQueueWriteBuffer(dv->queue, main_ibuf, 0, main_inst_data.data(),
+                                     main_inst_data.size() * sizeof(Device::InstanceData3D));
+            }
+        }
+        uint32_t main_actual_draws = 0;
+        size_t main_slot_cursor = 0;
+        auto draw_opaque_batched = [&](WGPURenderPassEncoder p) {
+            const bool use_wire = render_mode == 2;
+            static const float kIdMat[16] = {
+                1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1
+            };
+            WGPURenderPipeline last_pipe = nullptr;
+            for (const MainInstBatch& b : main_batches) {
+                if (b.draws.empty() || !main_ibuf) continue;
+                MeshGpu* m = dv->meshes[(size_t)b.mesh_id];
+                float du[kMatUniformFloats] = {};
+                pack_draw_uniform(du, kIdMat, b.mat, nullptr, 0, 0, false, 0.0F);
+                if (render_mode == 1 || render_mode == 2) du[19] = 1.0F;
+                du[83] = 1.0F;   /* scatter.w = 1 -> GPU Instancing 路径 */
+                Device::DrawSlot& slot = ensure_draw_slot(
+                    dv, dv->mainDrawSlots, main_slot_cursor++, b.mat, du, sizeof du, nullptr, nullptr, main_ibuf);
+                if (!slot.bg) continue;
+                if (b.pipe != last_pipe) {
+                    wgpuRenderPassEncoderSetPipeline(p, b.pipe);
+                    last_pipe = b.pipe;
+                }
+                wgpuRenderPassEncoderSetBindGroup(p, 1, slot.bg, 0, nullptr);
+                wgpuRenderPassEncoderSetVertexBuffer(p, 0, m->vbo, 0, WGPU_WHOLE_SIZE);
+                wgpuRenderPassEncoderSetIndexBuffer(p, use_wire ? m->wire_ibo : m->ibo,
+                                                    WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
+                const uint32_t inst_cnt = (uint32_t)b.draws.size();
+                for (uint32_t ri = 0; ri < b.ranges.count; ++ri) {
+                    const IndexRange& r = b.ranges.items[ri];
+                    uint32_t first = r.first;
+                    uint32_t count = r.count;
+                    if (use_wire) {
+                        if (b.submesh_count <= 0) { first = 0; count = m->wire_index_count; }
+                        else {
+                            first *= 2u; count *= 2u;
+                            if ((uint64_t)first + count > m->wire_index_count) continue;
+                        }
+                    }
+                    wgpuRenderPassEncoderDrawIndexed(p, count, inst_cnt, first, 0, b.first_inst);
+                    ++main_actual_draws;
+                }
+            }
+        };
         auto draw_one = [&](WGPURenderPassEncoder p, const mq_renderer_draw3d* dpp, bool allow_two_pass) {
             const mq_renderer_draw3d& d = *dpp;
             if (d.mesh < 0 || d.mesh >= (int)dv->meshes.size()) return;
@@ -1378,8 +1709,8 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             const int layout = (m->vertex_layout >= 0 && m->vertex_layout <= 3) ? m->vertex_layout : 0;
             /* 蒙皮 draw（布局 2/3）用逐 draw 槽位的调色板 buffer；非蒙皮绑设备级 dummy。 */
             const mq_renderer_skin* sk = (layout >= 2) ? frame_skin(f, d.skin) : nullptr;
-            const size_t di = (size_t)(dpp - f->draws);
-            Device::DrawSlot& slot = ensure_draw_slot(dv, dv->mainDrawSlots, di, mat, du, sizeof du, sk, m->morph);
+            Device::DrawSlot& slot = ensure_draw_slot(
+                dv, dv->mainDrawSlots, main_slot_cursor++, mat, du, sizeof du, sk, m->morph, nullptr);
             WGPUBindGroup drawBg = slot.bg;
             if (!drawBg) return;
             const bool keep_material_alpha = render_mode == 0 || render_mode == 3;
@@ -1435,6 +1766,7 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                 wgpuRenderPassEncoderSetIndexBuffer(p, use_wire ? m->wire_ibo : m->ibo,
                                                     WGPUIndexFormat_Uint32, 0, WGPU_WHOLE_SIZE);
                 wgpuRenderPassEncoderDrawIndexed(p, count, 1, first, 0, 0);
+                ++main_actual_draws;
             }
         };
         auto draw_view_clear = [&](WGPURenderPassEncoder p) {
@@ -1541,7 +1873,8 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             draw_view_clear(pass);
             wgpuRenderPassEncoderSetBindGroup(pass, 0, camBg, 0, nullptr);
             if (!dv->cfg.sky_early_z) draw_sky(pass);
-            for (const mq_renderer_draw3d* dpp : opaque_list) draw_one(pass, dpp, /*allow_two_pass=*/true);
+            draw_opaque_batched(pass);
+            for (const mq_renderer_draw3d* dpp : opaque_singles) draw_one(pass, dpp, /*allow_two_pass=*/true);
             if (render_mode == 0 && f->grass_field_count > 0) {
                 const int gfi = (dv->p3dFormatIndex >= 0 && dv->p3dFormatIndex < 2) ? dv->p3dFormatIndex : 0;
                 draw_grass_main(dv, pass, f, v, gfi, msaa > 1);
@@ -1560,7 +1893,8 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             draw_view_clear(passA);
             wgpuRenderPassEncoderSetBindGroup(passA, 0, camBg, 0, nullptr);
             if (!dv->cfg.sky_early_z) draw_sky(passA);
-            for (const mq_renderer_draw3d* dpp : opaque_list) draw_one(passA, dpp, /*allow_two_pass=*/true);
+            draw_opaque_batched(passA);
+            for (const mq_renderer_draw3d* dpp : opaque_singles) draw_one(passA, dpp, /*allow_two_pass=*/true);
             if (render_mode == 0 && f->grass_field_count > 0) {
                 const int gfi = (dv->p3dFormatIndex >= 0 && dv->p3dFormatIndex < 2) ? dv->p3dFormatIndex : 0;
                 draw_grass_main(dv, passA, f, v, gfi, msaa > 1);
@@ -1588,6 +1922,15 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             wgpuRenderPassEncoderRelease(passB);
             if (camBgB && (!refraction_cached || scene_view != dv->refractionView))
                 tmp_bgs.push_back(camBgB);
+        }
+        if (dv->mainDrawSlots.size() > main_slot_cursor + 64u)
+            trim_draw_slots(dv->mainDrawSlots, main_slot_cursor + 32u);
+        if (vi == 0) {
+            vstats.rendered_draws = main_actual_draws;
+            dv->last3dStats = vstats;
+            prof().shadow_draws += vstats.shadow_draws;
+            prof().shadow_culled += vstats.shadow_culled;
+            prof().main_draws += vstats.rendered_draws;
         }
 
         if (scene_view && !refraction_cached) tmp_scene_views.push_back(scene_view);

@@ -101,6 +101,7 @@ GfxConfig GfxConfig::from_env() {
     c.sky_early_z = default_on("MAQUE_SKY_EARLYZ");
     c.skip_3d_clear = default_on("MAQUE_SKIP_3D_CLEAR");
     c.refraction_cache = default_on("MAQUE_REFRACTION_CACHE");
+    c.instancing_3d = default_on("MAQUE_3D_INSTANCING");
     return c;
 }
 
@@ -264,6 +265,21 @@ static void create_dummy_morph_buffer(Device* dv) {
     if (!dv->dummyMorphBuf) return;
     const float zero[8] = {};
     wgpuQueueWriteBuffer(dv->queue, dv->dummyMorphBuf, 0, zero, sizeof zero);
+}
+
+/* group1 binding25 缺省实例占位：设备级 96B（1 个单位 InstanceData）。
+ * 非合批 draw 绑它（dr.scatter.w == 0，shader 不读它，但 bind group 必须合法）。 */
+static void create_dummy_inst_buffer(Device* dv) {
+    WGPUBufferDescriptor bd = WGPU_BUFFER_DESCRIPTOR_INIT;
+    bd.usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst;
+    bd.size = sizeof(Device::InstanceData3D);
+    dv->dummyInstBuf = wgpuDeviceCreateBuffer(dv->device, &bd);
+    if (!dv->dummyInstBuf) return;
+    Device::InstanceData3D id{};
+    id.model[0] = id.model[5] = id.model[10] = id.model[15] = 1.0F;
+    id.base_color[0] = id.base_color[1] = id.base_color[2] = id.base_color[3] = 1.0F;
+    id.emissive[3] = 1.0F;
+    wgpuQueueWriteBuffer(dv->queue, dv->dummyInstBuf, 0, &id, sizeof id);
 }
 
 void destroy_device(Device* dv);   // 定义在下方；create_device 的失败路径复用它释放半初始化资源
@@ -545,6 +561,7 @@ Device* create_device(std::string* out_backend) {
     create_white_texture(dv);
     create_dummy_skin_buffer(dv);
     create_dummy_morph_buffer(dv);
+    create_dummy_inst_buffer(dv);
     g_init_trace.mark("builtin shaders + layouts");
     create_2d_pipelines(dv, WGPUTextureFormat_RGBA8Unorm);
     g_init_trace.mark("2d pipelines");
@@ -605,6 +622,9 @@ void destroy_device(Device* dv) {
     if (dv->neutralNormalTex) wgpuTextureRelease(dv->neutralNormalTex);
     if (dv->dummySkinBuf) wgpuBufferRelease(dv->dummySkinBuf);
     if (dv->dummyMorphBuf) wgpuBufferRelease(dv->dummyMorphBuf);
+    if (dv->dummyInstBuf) wgpuBufferRelease(dv->dummyInstBuf);
+    if (dv->instBuf3d) wgpuBufferRelease(dv->instBuf3d);
+    if (dv->shadowInstBuf3d) wgpuBufferRelease(dv->shadowInstBuf3d);
     /* 3D 粒子批资源。 */
     for (auto& e : dv->partBgs)
         if (e.bg) wgpuBindGroupRelease(e.bg);
