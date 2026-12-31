@@ -344,8 +344,10 @@ struct Device {
     WGPUBuffer dummyInstBuf = nullptr;
     WGPUBuffer instBuf3d = nullptr;
     uint64_t   instBuf3dCap = 0;
+    uint64_t   instBuf3dVer = 0;
     WGPUBuffer shadowInstBuf3d = nullptr;
     uint64_t   shadowInstBuf3dCap = 0;
+    uint64_t   shadowInstBuf3dVer = 0;
 
     int32_t depthCreates = 0, msaaCreates = 0;
     WGPUTexture depthTex = nullptr;

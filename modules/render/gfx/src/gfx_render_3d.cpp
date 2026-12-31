@@ -333,7 +333,7 @@ static bool frame_morph(const mq_renderer_frame3d* f, size_t di, const MeshGpu* 
  *（模型矩阵/颜色/权重等只写 uniform）。morph buffer 必须混入：否则跨帧/换场景后会绑到
  * 上一个 draw 的网格增量（同材质不同网格的 morph 会串）。 */
 static uint64_t draw_slot_key(const Device* dv, const mq_renderer_pbr_material* mat, uint32_t joints,
-                              WGPUBuffer morph, WGPUBuffer inst_buf) {
+                              WGPUBuffer morph, WGPUBuffer inst_buf, uint64_t inst_ver = 0) {
     uint64_t h = 1469598103934665603ull;
     auto mix = [&](uint64_t v) { h ^= v; h *= 1099511628211ull; };
     auto mix_tex = [&](int32_t id) {
@@ -356,6 +356,7 @@ static uint64_t draw_slot_key(const Device* dv, const mq_renderer_pbr_material* 
     mix(joints);
     mix((uint64_t)(uintptr_t)morph);
     mix((uint64_t)(uintptr_t)inst_buf);
+    mix(inst_ver);
     return h;
 }
 
@@ -368,11 +369,12 @@ static void trim_draw_slots(std::vector<Device::DrawSlot>& slots, size_t n) {
 static Device::DrawSlot& ensure_draw_slot(Device* dv, std::vector<Device::DrawSlot>& slots, size_t idx,
                                           const mq_renderer_pbr_material* mat, const void* uniform,
                                           size_t uniform_size, const mq_renderer_skin* skin,
-                                          WGPUBuffer morph_buf, WGPUBuffer inst_buf = nullptr) {
+                                          WGPUBuffer morph_buf, WGPUBuffer inst_buf = nullptr,
+                                          uint64_t inst_ver = 0) {
     if (slots.size() <= idx) slots.resize(idx + 1);
     Device::DrawSlot& s = slots[idx];
     const uint32_t joints = skin ? skin->joint_count : 0;
-    const uint64_t key = draw_slot_key(dv, mat, joints, morph_buf, inst_buf);
+    const uint64_t key = draw_slot_key(dv, mat, joints, morph_buf, inst_buf, inst_ver);
     const bool reuse = s.bg && s.ub && s.key == key &&
                        (!skin || (s.skin && s.skinBytes >= (uint64_t)joints * 64u));
     if (!reuse) {
@@ -401,18 +403,19 @@ static Device::DrawSlot& ensure_draw_slot(Device* dv, std::vector<Device::DrawSl
 }
 
 /* 确保 3D GPU Instancing 存储缓冲容量足够（2 倍增长，跨帧复用）。 */
-static WGPUBuffer ensure_inst_buffer_3d(Device* dv, WGPUBuffer& buf, uint64_t& cap, size_t count) {
+static WGPUBuffer ensure_inst_buffer_3d(Device* dv, WGPUBuffer& buf, uint64_t& cap, uint64_t& ver, size_t count) {
     if (count == 0) return nullptr;
     const uint64_t need = (uint64_t)count * sizeof(Device::InstanceData3D);
     if (!buf || cap < need) {
         if (buf) { wgpuBufferRelease(buf); buf = nullptr; }
-        uint64_t next = std::max<uint64_t>(cap ? cap * 2u : 4096u, need);
+        uint64_t next = std::max<uint64_t>(cap ? cap * 2u : 16384u, need);
         next = (next + 255u) & ~255ull;
         WGPUBufferDescriptor bd = WGPU_BUFFER_DESCRIPTOR_INIT;
         bd.usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst;
         bd.size = next;
         buf = wgpuDeviceCreateBuffer(dv->device, &bd);
         cap = buf ? next : 0;
+        ++ver;   /* 单调版本号：防止分配器复用刚释放的 WGPUBuffer 地址导致 BindGroup 缓存误命中 */
     }
     return buf;
 }
@@ -1395,7 +1398,7 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
             }
             WGPUBuffer shadow_ibuf = nullptr;
             if (!shadow_inst_all.empty()) {
-                shadow_ibuf = ensure_inst_buffer_3d(dv, dv->shadowInstBuf3d, dv->shadowInstBuf3dCap, shadow_inst_all.size());
+                shadow_ibuf = ensure_inst_buffer_3d(dv, dv->shadowInstBuf3d, dv->shadowInstBuf3dCap, dv->shadowInstBuf3dVer, shadow_inst_all.size());
                 if (shadow_ibuf) {
                     wgpuQueueWriteBuffer(dv->queue, shadow_ibuf, 0, shadow_inst_all.data(),
                                          shadow_inst_all.size() * sizeof(Device::InstanceData3D));
@@ -1449,7 +1452,7 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                     pack_draw_uniform(du, kIdMat, nullptr, nullptr, 0, 0, false);
                     du[83] = 1.0F;   /* scatter.w = 1 -> GPU Instancing */
                     Device::DrawSlot& islot = ensure_draw_slot(
-                        dv, dv->shadowDrawSlots, shadow_slot_cursor++, nullptr, du, sizeof du, nullptr, nullptr, shadow_ibuf);
+                        dv, dv->shadowDrawSlots, shadow_slot_cursor++, nullptr, du, sizeof du, nullptr, nullptr, shadow_ibuf, dv->shadowInstBuf3dVer);
                     if (islot.bg) {
                         wgpuRenderPassEncoderSetBindGroup(spass, 1, islot.bg, 0, nullptr);
                         WGPURenderPipeline last_pipe = nullptr;
@@ -1634,7 +1637,7 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
         }
         WGPUBuffer main_ibuf = nullptr;
         if (!main_inst_data.empty()) {
-            main_ibuf = ensure_inst_buffer_3d(dv, dv->instBuf3d, dv->instBuf3dCap, main_inst_data.size());
+            main_ibuf = ensure_inst_buffer_3d(dv, dv->instBuf3d, dv->instBuf3dCap, dv->instBuf3dVer, main_inst_data.size());
             if (main_ibuf) {
                 wgpuQueueWriteBuffer(dv->queue, main_ibuf, 0, main_inst_data.data(),
                                      main_inst_data.size() * sizeof(Device::InstanceData3D));
@@ -1656,7 +1659,7 @@ int32_t render_3d_only(Device* dv, WGPUTexture target, WGPUTextureFormat target_
                 if (render_mode == 1 || render_mode == 2) du[19] = 1.0F;
                 du[83] = 1.0F;   /* scatter.w = 1 -> GPU Instancing 路径 */
                 Device::DrawSlot& slot = ensure_draw_slot(
-                    dv, dv->mainDrawSlots, main_slot_cursor++, b.mat, du, sizeof du, nullptr, nullptr, main_ibuf);
+                    dv, dv->mainDrawSlots, main_slot_cursor++, b.mat, du, sizeof du, nullptr, nullptr, main_ibuf, dv->instBuf3dVer);
                 if (!slot.bg) continue;
                 if (b.pipe != last_pipe) {
                     wgpuRenderPassEncoderSetPipeline(p, b.pipe);
