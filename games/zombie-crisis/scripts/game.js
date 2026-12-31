@@ -39,7 +39,7 @@ import {
   THETA, SIN, COS, PX_PER_M, CAM_DIST, ZOOM, VIEW_HALF_W, VIEW_HALF_H,
   project as project3d, unproject as unproject3d, cameraPose,
   createMeshEntity, setMaterial, setPose, hide as hideEnt, show as showEnt,
-  createCharRig, setCharRigActive, setCharRigMaterial, setCharRigLimbs, destroyCharRig,
+  createCharRig, setCharRigActive, setCharRigMaterial, setCharRigTint, setCharRigLimbs, destroyCharRig,
 } from './lib/render3d.js';
 import * as AU from './lib/audio.js';
 
@@ -1405,10 +1405,15 @@ export default function boot() {
     const pos = resolveBounds(rpos.x, rpos.y, def.radius, WB);
     const sx = pos.x, sy = pos.y;
     const boss = !!def.boss;
-    const rig = createCharRig(def.sprite, {
-      cast: 1, receive: true, base: [1, 1, 1], roughness: boss ? 0.68 : 0.72, metallic: boss ? 0.1 : 0.05,
+    // 主角/重装(brute)/首领(king) 使用 5 件分体骨架；大批量普通小怪使用单 Mesh 整体模型（配合奔跑起伏与摇摆），
+    // 把 68 只同屏僵尸的 3D 实体/抽取数从 ~340 降到 ~70，同时配合 3D GPU Instancing 合批至极少 drawcall。
+    const useRig = boss || def.id === 'brute';
+    const rig = useRig ? createCharRig(def.sprite, {
+      cast: 1, limbCast: boss ? 1 : 0, receive: true, base: [1, 1, 1], roughness: boss ? 0.68 : 0.72, metallic: boss ? 0.1 : 0.05,
+    }) : null;
+    const ent = rig ? rig.root : createMeshEntity('assets/models/char_' + def.sprite + '.mesh.json', {
+      cast: 1, receive: true, base: [1, 1, 1], roughness: 0.72, metallic: 0.05,
     });
-    const ent = rig.root;
     const yaw0 = Math.atan2(P.x - sx, P.y - sy);
     setPose(ent, sx / 100, 0, sy / 100, yaw0, 1);
     let hpBg = -1, hpFill = -1, labelId = -1, barW = 42;
@@ -1435,7 +1440,7 @@ export default function boot() {
       lungeCd: 1.1 + (uid % 4) * 0.4, lungeT: 0, lungeDirX: 0, lungeDirY: 0,
       slamCd: boss ? 3.8 : 0, slamT: 0, slamDamage: def.slamDamage ? Math.round(def.slamDamage * (1 + 0.05 * (S.wave - 1)) * S.diff.dmgMul) : 0,
       enraged: false, summonsDone: 0, animT: uid * 0.37,
-      sepX: 0, sepY: 0, lastScale: 1, visible: false, dead: false, lastKbShot: -1,
+      sepX: 0, sepY: 0, lastScale: 1, lastAlpha: -1, labelVis: false, visible: false, dead: false, lastKbShot: -1,
     };
     if (boss) {
       S.boss = { name: def.name, level: st.level, hp: e.hp, maxHp: e.maxHp, enraged: false };
@@ -1487,7 +1492,11 @@ export default function boot() {
       if (e.rig) setCharRigActive(e.rig, visible);
       else if (e.ent >= 0) setActive(e.ent, visible);
       if (e.hpBg >= 0) { setActive(e.hpBg, visible); setActive(e.hpFill, visible); }
-      if (e.labelId >= 0) setActive(e.labelId, visible);
+      if (e.labelId >= 0) {
+        const showLbl = visible && (e.hp < e.maxHp || S.enemies.length <= 28);
+        e.labelVis = showLbl;
+        setActive(e.labelId, showLbl);
+      }
     }
     if (!visible) return;
     const moving = Math.abs(e.vx) + Math.abs(e.vy) > 18;
@@ -1501,15 +1510,31 @@ export default function boot() {
     }
     let yaw = Math.atan2(P.x - e.x, P.y - e.y);
     if (e.lungeT > 0) yaw = Math.atan2(e.lungeDirX, e.lungeDirY);
-    if (Math.abs(yaw - e.lastYaw) > 0.04) {
-      e.lastYaw = yaw;
-      node_set_local_rotation(e.ent, 0, yaw, 0);
-    }
     const atk = e.attackAnim > 0 ? Math.sin((e.attackAnim / 0.22) * Math.PI) : 0;
     const lungeF = e.lungeT > 0 ? 0.32 : 0;
     const fwdX = Math.sin(yaw), fwdZ = Math.cos(yaw);
-    setPose(e.ent, (e.x + fwdX * (lungeF + atk * 0.16)) / 100, bob + rise, (e.y + fwdZ * (lungeF + atk * 0.16)) / 100, yaw, scl * (1 + atk * 0.04));
+    node_set_local_position(e.ent, (e.x + fwdX * (lungeF + atk * 0.16)) / 100, bob + rise, (e.y + fwdZ * (lungeF + atk * 0.16)) / 100);
     if (e.rig) {
+      if (Math.abs(yaw - e.lastYaw) > 0.03) {
+        e.lastYaw = yaw;
+        node_set_local_rotation(e.ent, 0, yaw, 0);
+      }
+    } else {
+      // 单 Mesh 小怪：奔跑时附带轻量左右摆肩/倾身摇摆 + 攻击前倾，视觉同样有迈步动感
+      const sway = moving && e.spawnT <= 0 ? Math.sin(e.animT * (def.id === 'hunter' ? 12.5 : 9.2) + e.uid * 0.7) * 0.10 : 0;
+      const pitch = atk * 0.24 + (e.lungeT > 0 ? 0.22 : 0);
+      if (Math.abs(yaw - e.lastYaw) > 0.03 || Math.abs(sway) > 0.005 || pitch > 0.005) {
+        e.lastYaw = yaw;
+        node_set_local_rotation(e.ent, pitch, yaw, sway);
+      }
+    }
+    const curScale = scl * (1 + atk * 0.04);
+    if (Math.abs(curScale - e.lastScale) > 0.005) {
+      e.lastScale = curScale;
+      node_set_local_scale(e.ent, curScale, curScale, curScale);
+    }
+    // 高尸潮时非 Boss 敌人四肢摆动 30Hz 错峰更新，减少一半 JS->C++ 跨边界调用
+    if (e.rig && (def.boss || S.enemies.length <= 20 || ((S.frame + e.uid) & 1) === 0)) {
       const spd = Math.hypot(e.vx, e.vy);
       const walkAmt = e.spawnT <= 0 ? clamp(spd / 70, 0, 1) : 0;
       const freq = def.id === 'hunter' ? 12.5 : def.boss ? 6.5 : 8.8;
@@ -1523,12 +1548,19 @@ export default function boot() {
     }
     if (e.lastFlash !== (e.hitFlash > 0)) {
       e.lastFlash = e.hitFlash > 0;
-      setCharRigMaterial(e.rig, {
-        // 受击瞬间全身变红（压低 G/B 通道 + 红色自发光），狂暴保持偏红基调
-        base: e.lastFlash ? [2.8, 0.16, 0.14] : (e.enraged ? [1.35, 0.78, 0.74] : [1, 1, 1]),
-        emissive: e.lastFlash ? [0.92, 0.05, 0.04] : (e.enraged ? [0.16, 0.02, 0.01] : [0, 0, 0]),
-        roughness: def.boss ? 0.68 : 0.72, metallic: def.boss ? 0.1 : 0.05,
-      });
+      // 受击瞬间全身变红（压低 G/B 通道 + 红色自发光），狂暴保持偏红基调
+      const bc = e.lastFlash ? [2.8, 0.16, 0.14] : (e.enraged ? [1.35, 0.78, 0.74] : [1, 1, 1]);
+      const em = e.lastFlash ? [0.92, 0.05, 0.04] : (e.enraged ? [0.16, 0.02, 0.01] : [0, 0, 0]);
+      if (e.rig) {
+        setCharRigTint(e.rig, bc, em);
+      } else if (e.ent >= 0) {
+        node_set_number(e.ent, 'asset.PbrMaterial', 'base_color.r', bc[0]);
+        node_set_number(e.ent, 'asset.PbrMaterial', 'base_color.g', bc[1]);
+        node_set_number(e.ent, 'asset.PbrMaterial', 'base_color.b', bc[2]);
+        node_set_number(e.ent, 'asset.PbrMaterial', 'emissive.x', em[0]);
+        node_set_number(e.ent, 'asset.PbrMaterial', 'emissive.y', em[1]);
+        node_set_number(e.ent, 'asset.PbrMaterial', 'emissive.z', em[2]);
+      }
     }
     if (def.boss) {
       if (S.boss) { S.boss.hp = e.hp; S.boss.maxHp = e.maxHp; S.boss.enraged = e.enraged; }
@@ -1539,10 +1571,22 @@ export default function boot() {
     const frac = clamp(e.hp / e.maxHp, 0, 1);
     const fillW = Math.max(0.5, (e.barW - 2) * frac);
     setSpriteRect(e.hpFill, sx - e.barW * 0.5 + 1 + fillW * 0.5, barY, fillW, 3);
-    setSpriteOpacity(e.hpBg, 0.86 * alpha);
-    setSpriteOpacity(e.hpFill, alpha);
-    setLabelPos(e.labelId, Math.min(W - 208, Math.max(8, sx - 100)), Math.max(24, barY - 21));
-    setLabelAlpha(e.labelId, alpha);
+    const alphaChanged = Math.abs(alpha - e.lastAlpha) > 0.01;
+    if (alphaChanged) {
+      e.lastAlpha = alpha;
+      setSpriteOpacity(e.hpBg, 0.86 * alpha);
+      setSpriteOpacity(e.hpFill, alpha);
+    }
+    const wantLbl = e.hp < e.maxHp || S.enemies.length <= 28 || Math.hypot(P.x - e.x, P.y - e.y) < 420;
+    if (wantLbl !== e.labelVis) {
+      e.labelVis = wantLbl;
+      setActive(e.labelId, wantLbl);
+      if (wantLbl) setLabelAlpha(e.labelId, alpha);
+    }
+    if (wantLbl) {
+      setLabelPos(e.labelId, Math.min(W - 208, Math.max(8, sx - 100)), Math.max(24, barY - 21));
+      if (alphaChanged) setLabelAlpha(e.labelId, alpha);
+    }
   }
 
   function updateEnemies(dt) {
@@ -1550,20 +1594,42 @@ export default function boot() {
     const list = S.enemies;
     const n = list.length;
     for (let i = 0; i < n; i++) { list[i].sepX = 0; list[i].sepY = 0; }
+    // 空间网格哈希替代 O(N^2) 群体分离（单元格 96px >= 最大两怪碰撞半径和）
+    const SEP_CELL = 96;
+    const sepGrid = new Map();
     for (let i = 0; i < n; i++) {
       const a = list[i];
       if (a.dead) continue;
-      for (let j = i + 1; j < n; j++) {
-        const b = list[j];
-        if (b.dead) continue;
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const rr = a.radius + b.radius + 9;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < rr * rr && d2 > 1e-5) {
-          const d = Math.sqrt(d2);
-          const k = ((rr - d) / rr) * 135;
-          a.sepX -= (dx / d) * k; a.sepY -= (dy / d) * k;
-          b.sepX += (dx / d) * k; b.sepY += (dy / d) * k;
+      const cx = Math.floor(a.x / SEP_CELL);
+      const cy = Math.floor(a.y / SEP_CELL);
+      const key = cy * 256 + cx;
+      let cell = sepGrid.get(key);
+      if (!cell) { cell = []; sepGrid.set(key, cell); }
+      cell.push(i);
+    }
+    for (let i = 0; i < n; i++) {
+      const a = list[i];
+      if (a.dead) continue;
+      const cx = Math.floor(a.x / SEP_CELL);
+      const cy = Math.floor(a.y / SEP_CELL);
+      for (let oy = -1; oy <= 1; oy++) {
+        for (let ox = -1; ox <= 1; ox++) {
+          const cell = sepGrid.get((cy + oy) * 256 + (cx + ox));
+          if (!cell) continue;
+          for (let ci = 0; ci < cell.length; ci++) {
+            const j = cell[ci];
+            if (j <= i) continue;
+            const b = list[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const rr = a.radius + b.radius + 9;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < rr * rr && d2 > 1e-5) {
+              const d = Math.sqrt(d2);
+              const k = ((rr - d) / rr) * 135;
+              a.sepX -= (dx / d) * k; a.sepY -= (dy / d) * k;
+              b.sepX += (dx / d) * k; b.sepY += (dy / d) * k;
+            }
+          }
         }
       }
       const pdx = a.x - P.x, pdy = a.y - P.y;

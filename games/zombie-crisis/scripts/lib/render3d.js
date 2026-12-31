@@ -90,17 +90,22 @@ export const CHAR_RIG_PIVOTS = Object.freeze({
 export function createCharRig(sprite, opts = {}) {
   const p = CHAR_RIG_PIVOTS[sprite] || CHAR_RIG_PIVOTS.walker;
   const root = createPivotEntity();
+  // 四肢可选关闭阴影投射（opts.limbCast === 0），由主体投射主阴影，大幅减少高尸潮阴影顶点与实例数
+  const limbOpts = opts.limbCast === undefined ? opts : { ...opts, cast: opts.limbCast };
   const body = createMeshEntity('assets/models/char_' + sprite + '_body.mesh.json', opts);
-  const legL = createMeshEntity('assets/models/char_' + sprite + '_leg_l.mesh.json', opts);
-  const legR = createMeshEntity('assets/models/char_' + sprite + '_leg_r.mesh.json', opts);
-  const armL = createMeshEntity('assets/models/char_' + sprite + '_arm_l.mesh.json', opts);
-  const armR = createMeshEntity('assets/models/char_' + sprite + '_arm_r.mesh.json', opts);
+  const legL = createMeshEntity('assets/models/char_' + sprite + '_leg_l.mesh.json', limbOpts);
+  const legR = createMeshEntity('assets/models/char_' + sprite + '_leg_r.mesh.json', limbOpts);
+  const armL = createMeshEntity('assets/models/char_' + sprite + '_arm_l.mesh.json', limbOpts);
+  const armR = createMeshEntity('assets/models/char_' + sprite + '_arm_r.mesh.json', limbOpts);
   node_set_parent(body, root);
   node_set_parent(legL, root); node_set_local_position(legL, p.legL[0], p.legL[1], p.legL[2]);
   node_set_parent(legR, root); node_set_local_position(legR, p.legR[0], p.legR[1], p.legR[2]);
   node_set_parent(armL, root); node_set_local_position(armL, p.armL[0], p.armL[1], p.armL[2]);
   node_set_parent(armR, root); node_set_local_position(armR, p.armR[0], p.armR[1], p.armR[2]);
-  return { root, body, legL, legR, armL, armR, parts: [body, legL, legR, armL, armR] };
+  return {
+    root, body, legL, legR, armL, armR, parts: [body, legL, legR, armL, armR],
+    lastLeg: 99, lastArmL: 99, lastArmR: 99,
+  };
 }
 
 export function setCharRigActive(rig, on) {
@@ -115,12 +120,37 @@ export function setCharRigMaterial(rig, opts) {
   for (let i = 0; i < rig.parts.length; i++) setMaterial(rig.parts[i], opts);
 }
 
+/** 轻量受击/狂暴着色：只更新 base_color.rgb 与 emissive.xyz，不重复写 metallic/roughness/alpha。 */
+export function setCharRigTint(rig, base, emissive) {
+  if (!rig) return;
+  const c = base || [1, 1, 1];
+  const em = emissive || [0, 0, 0];
+  for (let i = 0; i < rig.parts.length; i++) {
+    const id = rig.parts[i];
+    node_set_number(id, 'asset.PbrMaterial', 'base_color.r', c[0]);
+    node_set_number(id, 'asset.PbrMaterial', 'base_color.g', c[1]);
+    node_set_number(id, 'asset.PbrMaterial', 'base_color.b', c[2]);
+    node_set_number(id, 'asset.PbrMaterial', 'emissive.x', em[0]);
+    node_set_number(id, 'asset.PbrMaterial', 'emissive.y', em[1]);
+    node_set_number(id, 'asset.PbrMaterial', 'emissive.z', em[2]);
+  }
+}
+
 export function setCharRigLimbs(rig, legPitch, armLPitch, armRPitch) {
   if (!rig) return;
-  node_set_local_rotation(rig.legL, legPitch, 0, 0);
-  node_set_local_rotation(rig.legR, -legPitch, 0, 0);
-  node_set_local_rotation(rig.armL, armLPitch, 0, 0);
-  node_set_local_rotation(rig.armR, armRPitch, 0, 0);
+  if (Math.abs(legPitch - rig.lastLeg) > 0.025) {
+    rig.lastLeg = legPitch;
+    node_set_local_rotation(rig.legL, legPitch, 0, 0);
+    node_set_local_rotation(rig.legR, -legPitch, 0, 0);
+  }
+  if (Math.abs(armLPitch - rig.lastArmL) > 0.025) {
+    rig.lastArmL = armLPitch;
+    node_set_local_rotation(rig.armL, armLPitch, 0, 0);
+  }
+  if (Math.abs(armRPitch - rig.lastArmR) > 0.025) {
+    rig.lastArmR = armRPitch;
+    node_set_local_rotation(rig.armR, armRPitch, 0, 0);
+  }
 }
 
 export function destroyCharRig(rig) {
