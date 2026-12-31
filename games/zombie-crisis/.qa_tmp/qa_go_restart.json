@@ -1,0 +1,21 @@
+{
+    "name":  "qa_go_restart",
+    "space":  "window",
+    "events":  [
+                   {
+                       "key":  82,
+                       "type":  "key_down",
+                       "frame":  1085
+                   },
+                   {
+                       "key":  80,
+                       "type":  "key_down",
+                       "frame":  1260
+                   },
+                   {
+                       "key":  66,
+                       "type":  "key_down",
+                       "frame":  1320
+                   }
+               ]
+}

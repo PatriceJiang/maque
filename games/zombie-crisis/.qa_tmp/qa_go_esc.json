@@ -1,0 +1,11 @@
+{
+    "name":  "qa_go_esc",
+    "space":  "window",
+    "events":  [
+                   {
+                       "key":  1,
+                       "type":  "key_down",
+                       "frame":  1085
+                   }
+               ]
+}

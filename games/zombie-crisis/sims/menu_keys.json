@@ -1,0 +1,25 @@
+{
+  "name": "menu_keys",
+  "space": "window",
+  "events": [
+    { "frame": 20, "type": "key_down", "key": 7 },
+    { "frame": 25, "type": "key_down", "key": 68 },
+    { "frame": 30, "type": "key_down", "key": 49 },
+    { "frame": 35, "type": "key_down", "key": 6 },
+    { "frame": 42, "type": "key_down", "key": 9 },
+    { "frame": 46, "type": "key_down", "key": 9 },
+    { "frame": 50, "type": "key_down", "key": 8 },
+    { "frame": 56, "type": "key_down", "key": 77 },
+    { "frame": 60, "type": "key_down", "key": 77 },
+    { "frame": 66, "type": "key_down", "key": 72 },
+    { "frame": 70, "type": "key_down", "key": 7 },
+    { "frame": 74, "type": "key_down", "key": 6 },
+    { "frame": 78, "type": "key_down", "key": 77 },
+    { "frame": 82, "type": "key_down", "key": 72 },
+    { "frame": 88, "type": "key_down", "key": 72 },
+    { "frame": 92, "type": "key_down", "key": 1 },
+    { "frame": 98, "type": "key_down", "key": 72 },
+    { "frame": 102, "type": "key_down", "key": 3 },
+    { "frame": 112, "type": "key_down", "key": 2 }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "qa_pause_show",
+  "space": "window",
+  "events": [
+    { "frame": 240, "type": "key_down", "key": 80 }
+  ]
+}

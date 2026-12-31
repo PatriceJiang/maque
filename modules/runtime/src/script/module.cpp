@@ -30,6 +30,38 @@ std::string normalize_module_rel(const std::string& in) {
     return out;
 }
 
+static bool is_remote_url(const std::string& s) {
+    return s.rfind("http://", 0) == 0 || s.rfind("https://", 0) == 0;
+}
+
+static bool parse_package_manifest(const std::string& text, ModulePackage& next) {
+    mq_json* dom = mq_json_parse(text.c_str(), text.size());
+    if (!dom) return false;
+    const char* id = mq_json_str(mq_json_get(dom, "id"), "");
+    const char* ver = mq_json_str(mq_json_get(dom, "version"), "0");
+    /* backends 缺省 = 可尝试任意后端；声明后至少要有一个当前构建支持的语言
+     *（js/lua/native）。旧逻辑只认 js，会让 native-only 包静默不激活。 */
+    bool has_backend = true;
+    const mq_json* backends = mq_json_get(dom, "backends");
+    if (backends && mq_json_len(backends) > 0) {
+        has_backend = false;
+        for (uint32_t i = 0; i < mq_json_len(backends); ++i) {
+            const char* b = mq_json_str(mq_json_at(backends, i), "");
+            if (std::strcmp(b, "js") == 0 || std::strcmp(b, "lua") == 0 ||
+                std::strcmp(b, "native") == 0)
+                has_backend = true;
+        }
+    }
+    if (id && *id && has_backend) {
+        next.active = true;
+        next.id = id;
+        next.version = ver;
+        next.key = next.id + "@" + next.version;
+    }
+    mq_json_free(dom);
+    return true;
+}
+
 static const char* module_read_cb(void* user, const char* key, size_t* out_len) {
     auto* eng = static_cast<Engine*>(user);
     if (out_len) *out_len = 0;
@@ -39,8 +71,11 @@ static const char* module_read_cb(void* user, const char* key, size_t* out_len) 
     const std::string rel = std::string(key + prefix.size());
     if (rel.empty() || rel.find("..") != std::string::npos || rel.find('\\') != std::string::npos ||
         rel.find(':') != std::string::npos) return nullptr;
-    if (eng->module_pkg.root_dir.rfind("asset://", 0) == 0) {
-        const std::string path = eng->module_pkg.root_dir + rel;
+    if (eng->module_pkg.root_dir.rfind("asset://", 0) == 0 || is_remote_url(eng->module_pkg.root_dir)) {
+        const std::string path =
+            (is_remote_url(eng->module_pkg.root_dir) && eng->module_pkg.root_dir == eng->scn_dir)
+                ? ("/" + rel)
+                : (eng->module_pkg.root_dir + rel);
         void* d = nullptr; size_t n = 0;
         if (mq_vfs_read(eng->vfs, path.c_str(), &d, &n) != MQ_VFS_OK || !d) return nullptr;
         eng->module_src_pool.emplace_back((char*)d, (char*)d + n);
@@ -73,9 +108,44 @@ static const char* module_resolve_cb(void* user, const char* importer, const cha
 
 bool Engine::detect_package() {
     ModulePackage next;
-    /* P0 只支持本地包（远程场景的包根/读取另做）。 */
-    const bool remote = scn_dir.rfind("http://", 0) == 0 || scn_dir.rfind("https://", 0) == 0;
+    const bool remote = is_remote_url(scn_dir);
     std::filesystem::path root;
+    /* 远程 HTTP(S) 场景：scn_dir = "http://host[:port]/.../sub/"，经 VFS 向上探测 maque.package.json，
+     * 最多退到 origin 根 "/"，否则 ESM 包会退化为普通脚本 eval 导致 import 报 SyntaxError。 */
+    if (remote) {
+        const size_t scheme_end = scn_dir.find("://");
+        const size_t origin_slash = (scheme_end == std::string::npos)
+            ? std::string::npos : scn_dir.find('/', scheme_end + 3);
+        const size_t min_len = (origin_slash == std::string::npos) ? scn_dir.size() : (origin_slash + 1);
+        std::string dir = scn_dir;
+        for (int depth = 0; depth < 12; ++depth) {
+            const std::string manifest = (dir == scn_dir) ? std::string("/maque.package.json")
+                                                          : (dir + "maque.package.json");
+            void* md = nullptr; size_t mn = 0;
+            if (mq_vfs_read(vfs, manifest.c_str(), &md, &mn) == MQ_VFS_OK && md && mn > 0) {
+                std::string text((char*)md, mn);
+                mq_vfs_free(md);
+                if (!parse_package_manifest(text, next)) {
+                    std::print(stderr, "runtime: bad package manifest '{}'\n", manifest);
+                } else if (next.active) {
+                    next.root_dir = dir;
+                    std::string rel = (scn_dir.size() >= dir.size()) ? scn_dir.substr(dir.size()) : std::string();
+                    while (!rel.empty() && rel.front() == '/') rel.erase(rel.begin());
+                    while (!rel.empty() && rel.back() == '/') rel.pop_back();
+                    if (rel == ".") rel.clear();
+                    next.scene_rel = rel;
+                }
+                break;
+            }
+            if (md) mq_vfs_free(md);
+            if (dir.size() <= min_len) break;
+            std::string t = dir;
+            while (!t.empty() && t.back() == '/') t.pop_back();
+            const size_t slash = t.rfind('/');
+            if (slash == std::string::npos || slash + 1 < min_len) break;
+            dir = t.substr(0, slash + 1);
+        }
+    }
     /* Android/APK 场景：scn_dir = "asset://td/"，不是宿主文件系统路径。
      * 包清单位于 VFS 的 asset://.../maque.package.json；用 VFS 向上找，
      * 否则会误走"每脚本 VM"路径，把 ESM 脚本当普通脚本 eval → script eval failed。 */
@@ -87,36 +157,18 @@ bool Engine::detect_package() {
             if (mq_vfs_read(vfs, manifest.c_str(), &md, &mn) == MQ_VFS_OK && md && mn > 0) {
                 std::string text((char*)md, mn);
                 mq_vfs_free(md);
-                mq_json* dom = mq_json_parse(text.c_str(), text.size());
-                if (dom) {
-                    const char* id = mq_json_str(mq_json_get(dom, "id"), "");
-                    const char* ver = mq_json_str(mq_json_get(dom, "version"), "0");
-                    bool has_backend = true;
-                    const mq_json* backends = mq_json_get(dom, "backends");
-                    if (backends && mq_json_len(backends) > 0) {
-                        has_backend = false;
-                        for (uint32_t i = 0; i < mq_json_len(backends); ++i) {
-                            const char* b = mq_json_str(mq_json_at(backends, i), "");
-                            if (std::strcmp(b, "js") == 0 || std::strcmp(b, "lua") == 0 ||
-                                std::strcmp(b, "native") == 0)
-                                has_backend = true;
-                        }
-                    }
-                    if (id && *id && has_backend) {
-                        next.active = true;
-                        next.id = id;
-                        next.version = ver;
-                        next.key = next.id + "@" + next.version;
-                        next.root_dir = dir;
-                        /* scene 相对包根：asset://pkg/sub/ → sub */
-                        std::string rel = scn_dir.substr(strlen("asset://"));
-                        std::string root_rel = dir.substr(strlen("asset://"));
-                        if (rel.rfind(root_rel, 0) == 0) rel = rel.substr(root_rel.size());
-                        while (!rel.empty() && rel.front() == '/') rel.erase(rel.begin());
-                        if (rel == ".") rel.clear();
-                        next.scene_rel = rel;
-                    }
-                    mq_json_free(dom);
+                if (!parse_package_manifest(text, next)) {
+                    std::print(stderr, "runtime: bad package manifest '{}'\n", manifest);
+                } else if (next.active) {
+                    next.root_dir = dir;
+                    /* scene 相对包根：asset://pkg/sub/ → sub */
+                    std::string rel = scn_dir.substr(strlen("asset://"));
+                    std::string root_rel = dir.substr(strlen("asset://"));
+                    if (rel.rfind(root_rel, 0) == 0) rel = rel.substr(root_rel.size());
+                    while (!rel.empty() && rel.front() == '/') rel.erase(rel.begin());
+                    while (!rel.empty() && rel.back() == '/') rel.pop_back();
+                    if (rel == ".") rel.clear();
+                    next.scene_rel = rel;
                 }
                 break;
             }
@@ -145,35 +197,14 @@ bool Engine::detect_package() {
             const std::filesystem::path manifest = root / "maque.package.json";
             std::ifstream f(manifest, std::ios::binary);
             std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-            mq_json* dom = mq_json_parse(text.c_str(), text.size());
-            if (dom) {
-                const char* id = mq_json_str(mq_json_get(dom, "id"), "");
-                const char* ver = mq_json_str(mq_json_get(dom, "version"), "0");
-                /* backends 缺省 = 可尝试任意后端；声明后至少要有一个当前构建支持的语言
-                 *（js/lua/native）。旧逻辑只认 js，会让 native-only 包静默不激活。 */
-                bool has_backend = true;
-                const mq_json* backends = mq_json_get(dom, "backends");
-                if (backends && mq_json_len(backends) > 0) {
-                    has_backend = false;
-                    for (uint32_t i = 0; i < mq_json_len(backends); ++i) {
-                        const char* b = mq_json_str(mq_json_at(backends, i), "");
-                        if (std::strcmp(b, "js") == 0 || std::strcmp(b, "lua") == 0 ||
-                            std::strcmp(b, "native") == 0)
-                            has_backend = true;
-                    }
-                }
-                if (id && *id && has_backend) {
-                    next.active = true;
-                    next.id = id;
-                    next.version = ver;
-                    next.key = next.id + "@" + next.version;
+            if (parse_package_manifest(text, next)) {
+                if (next.active) {
                     next.root_dir = root.generic_string();
                     std::error_code ec;
                     const std::filesystem::path rel = std::filesystem::relative(scene_abs, root, ec);
                     next.scene_rel = ec ? std::string() : rel.generic_string();
                     if (next.scene_rel == ".") next.scene_rel.clear();
                 }
-                mq_json_free(dom);
             } else {
                 std::print(stderr, "runtime: bad package manifest '{}'\n", manifest.string());
             }

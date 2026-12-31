@@ -1,0 +1,13 @@
+{
+  "name": "menu_drag",
+  "space": "window",
+  "events": [
+    { "frame": 20, "type": "pointer_down", "x": 200, "y": 519, "button": 0 },
+    { "frame": 26, "type": "pointer_move", "x": 260, "y": 519 },
+    { "frame": 32, "type": "pointer_move", "x": 330, "y": 519 },
+    { "frame": 38, "type": "pointer_up", "x": 330, "y": 519, "button": 0 },
+    { "frame": 46, "type": "pointer_down", "x": 350, "y": 519, "button": 0 },
+    { "frame": 50, "type": "pointer_move", "x": 120, "y": 519 },
+    { "frame": 54, "type": "pointer_up", "x": 120, "y": 519, "button": 0 }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "qa_fire_rocket",
+  "space": "window",
+  "events": [
+    { "frame": 90, "type": "pointer_move", "x": 1150, "y": 180 },
+    { "frame": 140, "type": "pointer_down", "x": 1150, "y": 180, "button": 0 },
+    { "frame": 185, "type": "pointer_move", "x": 1000, "y": 100 },
+    { "frame": 225, "type": "pointer_move", "x": 1180, "y": 240 },
+    { "frame": 265, "type": "pointer_move", "x": 900, "y": 140 },
+    { "frame": 305, "type": "pointer_move", "x": 1050, "y": 300 },
+    { "frame": 345, "type": "pointer_move", "x": 760, "y": 140 },
+    { "frame": 385, "type": "pointer_move", "x": 1180, "y": 150 },
+    { "frame": 425, "type": "pointer_move", "x": 980, "y": 240 },
+    { "frame": 465, "type": "pointer_move", "x": 820, "y": 110 },
+    { "frame": 505, "type": "pointer_move", "x": 1120, "y": 330 },
+    { "frame": 545, "type": "pointer_move", "x": 640, "y": 130 },
+    { "frame": 585, "type": "pointer_move", "x": 1000, "y": 380 },
+    { "frame": 625, "type": "pointer_move", "x": 1240, "y": 300 },
+    { "frame": 665, "type": "pointer_move", "x": 1150, "y": 200 },
+    { "frame": 705, "type": "pointer_move", "x": 900, "y": 260 },
+    { "frame": 745, "type": "pointer_move", "x": 1050, "y": 160 },
+    { "frame": 785, "type": "pointer_move", "x": 760, "y": 240 },
+    { "frame": 825, "type": "pointer_move", "x": 1100, "y": 400 },
+    { "frame": 900, "type": "pointer_up", "x": 1100, "y": 400, "button": 0 }
+  ]
+}

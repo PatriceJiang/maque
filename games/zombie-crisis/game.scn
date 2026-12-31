@@ -1,0 +1,74 @@
+{
+  "title": "僵尸危机 · 夜间物流园 03号仓",
+  "script": "scripts/game.js",
+  "width": 1280,
+  "height": 720,
+  "seed": 20261231,
+  "env_color": { "r": 0.14, "g": 0.19, "b": 0.23, "a": 1.0 },
+  "env_intensity": 0.62,
+  "env_sky_color": { "r": 0.30, "g": 0.40, "b": 0.52, "a": 1.0 },
+  "env_ground_color": { "r": 0.06, "g": 0.08, "b": 0.09, "a": 1.0 },
+  "env_highlight": 1.05,
+  "msaa_samples": 4,
+  "tone_mapping": "ToneMapping::ACESFilmic",
+  "entities": [
+    {
+      "name": "cam",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": {
+            "position": { "x": 38.6, "y": 10.32, "z": 32.03 },
+            "rotation": { "x": -0.959931, "y": 0, "z": 0 }
+          }
+        },
+        {
+          "type": "render.Camera3D",
+          "projection": "CameraProjection::Perspective",
+          "fov_y": 44.0,
+          "near": 0.2,
+          "far": 180,
+          "clear_mode": "ClearMode::Color",
+          "clear_color": { "r": 0.018, "g": 0.028, "b": 0.036, "a": 1 },
+          "orbit_controls": false,
+          "active": true
+        }
+      ]
+    },
+    {
+      "name": "sun",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "rotation": { "x": -0.85, "y": 0.65, "z": 0.0 } }
+        },
+        {
+          "type": "render.Light",
+          "type": "LightType::Directional",
+          "color": { "r": 0.70, "g": 0.82, "b": 1.0, "a": 1 },
+          "intensity": 1.65,
+          "shadow_mode": "ShadowMode::Soft",
+          "shadow_distance": 46,
+          "shadow_resolution": 2048,
+          "shadow_cascades": 2
+        }
+      ]
+    },
+    {
+      "name": "fill",
+      "components": [
+        {
+          "type": "scene.Transform3D",
+          "local": { "rotation": { "x": -0.65, "y": -2.25, "z": 0.0 } }
+        },
+        {
+          "type": "render.Light",
+          "type": "LightType::Directional",
+          "color": { "r": 1.0, "g": 0.72, "b": 0.45, "a": 1 },
+          "intensity": 0.92,
+          "shadow_mode": "ShadowMode::Off"
+        }
+      ]
+    }
+  ]
+}

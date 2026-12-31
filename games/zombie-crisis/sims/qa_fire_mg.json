@@ -1,0 +1,30 @@
+{
+  "name": "qa_fire_mg",
+  "space": "window",
+  "events": [
+    { "frame": 150, "type": "pointer_move", "x": 640, "y": 360 },
+    { "frame": 200, "type": "pointer_down", "x": 640, "y": 360, "button": 0 },
+    { "frame": 250, "type": "pointer_move", "x": 900, "y": 360 },
+    { "frame": 310, "type": "pointer_move", "x": 1100, "y": 300 },
+    { "frame": 370, "type": "pointer_move", "x": 1050, "y": 180 },
+    { "frame": 430, "type": "pointer_move", "x": 640, "y": 140 },
+    { "frame": 490, "type": "pointer_move", "x": 300, "y": 180 },
+    { "frame": 550, "type": "pointer_move", "x": 180, "y": 300 },
+    { "frame": 610, "type": "pointer_move", "x": 200, "y": 480 },
+    { "frame": 670, "type": "pointer_move", "x": 360, "y": 600 },
+    { "frame": 730, "type": "pointer_move", "x": 640, "y": 620 },
+    { "frame": 790, "type": "pointer_move", "x": 920, "y": 600 },
+    { "frame": 850, "type": "pointer_move", "x": 1080, "y": 480 },
+    { "frame": 910, "type": "pointer_move", "x": 1180, "y": 360 },
+    { "frame": 970, "type": "pointer_move", "x": 1000, "y": 240 },
+    { "frame": 1030, "type": "pointer_move", "x": 640, "y": 200 },
+    { "frame": 1090, "type": "pointer_move", "x": 280, "y": 240 },
+    { "frame": 1150, "type": "pointer_move", "x": 120, "y": 360 },
+    { "frame": 1210, "type": "pointer_move", "x": 160, "y": 500 },
+    { "frame": 1270, "type": "pointer_move", "x": 400, "y": 520 },
+    { "frame": 1330, "type": "pointer_move", "x": 640, "y": 500 },
+    { "frame": 1390, "type": "pointer_move", "x": 880, "y": 520 },
+    { "frame": 1450, "type": "pointer_move", "x": 1100, "y": 500 },
+    { "frame": 1500, "type": "pointer_up", "x": 1100, "y": 500, "button": 0 }
+  ]
+}

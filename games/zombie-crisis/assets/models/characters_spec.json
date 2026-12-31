@@ -1,0 +1,8013 @@
+{
+ "schema": "zc-characters-spec/1",
+ "units": "m",
+ "facing": "+Z",
+ "up": "+Y",
+ "groundY": 0.0,
+ "note": "Minecraft 风体素角色方块部件布局（由 tools/gen_characters.py 的同一套 3D 模型编译）。每个角色由若干长方体部件组成；pos 为模型空间包围盒中心，size 为 xyz 尺寸（米），y=0 为脚底、面朝 +Z、+X 为角色左侧（正对镜头时画面右侧）；rot 为欧拉角（度，R=Ry·Rx·Rz，仅旋转件给出），color 为像素贴图平均 sRGB 色，material 为面料/金属等风格提示，emissive>0 表示自发光件（眼睛/火焰/熔核/信号灯/反光条）。供引擎实时 3D mesh 对齐造型、比例与配色参考。",
+ "characters": {
+  "survivor": {
+   "display": {
+    "w": 110,
+    "h": 132
+   },
+   "canvas": {
+    "w": 200,
+    "h": 240,
+    "anchor": [
+     100,
+     222
+    ]
+   },
+   "bounds": {
+    "min": [
+     -0.678,
+     0.0,
+     -0.445
+    ],
+    "max": [
+     0.6,
+     2.425,
+     1.113
+    ]
+   },
+   "height": 2.425,
+   "partCount": 28,
+   "parts": [
+    {
+     "name": "survivor_000",
+     "pos": [
+      0.0,
+      2.1,
+      0.0
+     ],
+     "size": [
+      0.6,
+      0.6,
+      0.6
+     ],
+     "color": "#3a2f24",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_001",
+     "pos": [
+      0.0,
+      2.365,
+      0.0
+     ],
+     "size": [
+      0.655,
+      0.1,
+      0.655
+     ],
+     "color": "#3a4733",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_002",
+     "pos": [
+      0.0,
+      2.36,
+      0.345
+     ],
+     "size": [
+      0.24,
+      0.13,
+      0.085
+     ],
+     "color": "#292e2b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_003",
+     "pos": [
+      0.0,
+      2.36,
+      0.395
+     ],
+     "size": [
+      0.14,
+      0.082,
+      0.035
+     ],
+     "color": "#fcde9e",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_004",
+     "pos": [
+      0.0,
+      1.35,
+      0.0
+     ],
+     "size": [
+      0.6,
+      0.9,
+      0.3
+     ],
+     "color": "#236269",
+     "material": "cloth",
+     "emissive": 0.014,
+     "rot": null
+    },
+    {
+     "name": "survivor_005",
+     "pos": [
+      0.0,
+      1.02,
+      0.0
+     ],
+     "size": [
+      0.63,
+      0.1,
+      0.33
+     ],
+     "color": "#2e2b21",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_006",
+     "pos": [
+      0.0,
+      1.02,
+      0.176
+     ],
+     "size": [
+      0.11,
+      0.085,
+      0.035
+     ],
+     "color": "#f7ac40",
+     "material": "metal",
+     "emissive": 0.12,
+     "rot": null
+    },
+    {
+     "name": "survivor_007",
+     "pos": [
+      0.36,
+      0.985,
+      0.07
+     ],
+     "size": [
+      0.15,
+      0.19,
+      0.17
+     ],
+     "color": "#826e42",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_008",
+     "pos": [
+      -0.37,
+      1.0,
+      0.03
+     ],
+     "size": [
+      0.12,
+      0.17,
+      0.14
+     ],
+     "color": "#6e7b75",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_009",
+     "pos": [
+      0.0,
+      1.5,
+      -0.285
+     ],
+     "size": [
+      0.45,
+      0.6,
+      0.27
+     ],
+     "color": "#57472b",
+     "material": "cloth",
+     "emissive": 0.012,
+     "rot": null
+    },
+    {
+     "name": "survivor_010",
+     "pos": [
+      0.0,
+      1.9,
+      -0.31
+     ],
+     "size": [
+      0.51,
+      0.16,
+      0.27
+     ],
+     "color": "#2f7d82",
+     "material": "cloth",
+     "emissive": 0.021,
+     "rot": null
+    },
+    {
+     "name": "survivor_011",
+     "pos": [
+      0.19,
+      1.735,
+      0.163
+     ],
+     "size": [
+      0.065,
+      0.28,
+      0.03
+     ],
+     "color": "#2e2b21",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_012",
+     "pos": [
+      0.19,
+      1.815,
+      0.02
+     ],
+     "size": [
+      0.065,
+      0.045,
+      0.36
+     ],
+     "color": "#2e2b21",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_013",
+     "pos": [
+      0.19,
+      1.735,
+      -0.16
+     ],
+     "size": [
+      0.065,
+      0.26,
+      0.03
+     ],
+     "color": "#2e2b21",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_014",
+     "pos": [
+      -0.19,
+      1.735,
+      0.163
+     ],
+     "size": [
+      0.065,
+      0.28,
+      0.03
+     ],
+     "color": "#2d2a20",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_015",
+     "pos": [
+      -0.19,
+      1.815,
+      0.02
+     ],
+     "size": [
+      0.065,
+      0.045,
+      0.36
+     ],
+     "color": "#2e2b21",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_016",
+     "pos": [
+      -0.19,
+      1.735,
+      -0.16
+     ],
+     "size": [
+      0.065,
+      0.26,
+      0.03
+     ],
+     "color": "#2d2a20",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_017",
+     "pos": [
+      -0.4892,
+      1.3615,
+      0.0932
+     ],
+     "size": [
+      0.3773,
+      0.9649,
+      0.4853
+     ],
+     "color": "#236269",
+     "material": "cloth",
+     "emissive": 0.014,
+     "rot": null
+    },
+    {
+     "name": "survivor_018",
+     "pos": [
+      0.45,
+      1.4989,
+      0.3544
+     ],
+     "size": [
+      0.3,
+      0.8252,
+      0.8696
+     ],
+     "color": "#236269",
+     "material": "cloth",
+     "emissive": 0.014,
+     "rot": null
+    },
+    {
+     "name": "survivor_019",
+     "pos": [
+      0.45,
+      1.1234,
+      0.8237
+     ],
+     "size": [
+      0.17,
+      0.4535,
+      0.4786
+     ],
+     "color": "#8b9793",
+     "material": "steel",
+     "emissive": 0.006,
+     "rot": null
+    },
+    {
+     "name": "survivor_020",
+     "pos": [
+      0.45,
+      0.9327,
+      1.0355
+     ],
+     "size": [
+      0.115,
+      0.142,
+      0.1405
+     ],
+     "color": "#333b39",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_021",
+     "pos": [
+      0.45,
+      0.8959,
+      1.0764
+     ],
+     "size": [
+      0.07,
+      0.0754,
+      0.0728
+     ],
+     "color": "#ffdd8d",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_022",
+     "pos": [
+      0.45,
+      1.1164,
+      0.6223
+     ],
+     "size": [
+      0.145,
+      0.2252,
+      0.2267
+     ],
+     "color": "#3b3025",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_023",
+     "pos": [
+      0.45,
+      0.9881,
+      0.8096
+     ],
+     "size": [
+      0.115,
+      0.1873,
+      0.194
+     ],
+     "color": "#343c3a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_024",
+     "pos": [
+      0.45,
+      0.9179,
+      0.8876
+     ],
+     "size": [
+      0.085,
+      0.0788,
+      0.0766
+     ],
+     "color": "#ffe1a1",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_025",
+     "pos": [
+      0.45,
+      1.3383,
+      0.7346
+     ],
+     "size": [
+      0.055,
+      0.084,
+      0.0855
+     ],
+     "color": "#2c3331",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_026",
+     "pos": [
+      0.154,
+      0.45,
+      0.045
+     ],
+     "size": [
+      0.3,
+      0.9,
+      0.3
+     ],
+     "color": "#2d3e3c",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "survivor_027",
+     "pos": [
+      -0.154,
+      0.45,
+      -0.045
+     ],
+     "size": [
+      0.3,
+      0.9,
+      0.3
+     ],
+     "color": "#2d3e3c",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    }
+   ]
+  },
+  "walker": {
+   "display": {
+    "w": 104,
+    "h": 125
+   },
+   "canvas": {
+    "w": 200,
+    "h": 240,
+    "anchor": [
+     100,
+     222
+    ]
+   },
+   "bounds": {
+    "min": [
+     -0.718,
+     0.0,
+     -0.413
+    ],
+    "max": [
+     0.689,
+     2.655,
+     1.144
+    ]
+   },
+   "height": 2.655,
+   "partCount": 33,
+   "parts": [
+    {
+     "name": "walker_000",
+     "pos": [
+      0.154,
+      0.45,
+      0.05
+     ],
+     "size": [
+      0.3,
+      0.9,
+      0.3
+     ],
+     "color": "#6f7c5d",
+     "material": "cloth",
+     "emissive": 0.012,
+     "rot": null
+    },
+    {
+     "name": "walker_001",
+     "pos": [
+      -0.154,
+      0.45,
+      -0.05
+     ],
+     "size": [
+      0.3,
+      0.9,
+      0.3
+     ],
+     "color": "#6f7c5d",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_002",
+     "pos": [
+      -0.0157,
+      1.3453,
+      0.0626
+     ],
+     "size": [
+      0.631,
+      0.9532,
+      0.4252
+     ],
+     "color": "#c6c64c",
+     "material": "cloth",
+     "emissive": 0.012,
+     "rot": null
+    },
+    {
+     "name": "walker_003",
+     "pos": [
+      -0.0019,
+      0.9544,
+      0.0076
+     ],
+     "size": [
+      0.6431,
+      0.1684,
+      0.3537
+     ],
+     "color": "#3a3527",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_004",
+     "pos": [
+      -0.0019,
+      0.9299,
+      0.1819
+     ],
+     "size": [
+      0.1026,
+      0.0826,
+      0.0456
+     ],
+     "color": "#69786a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_005",
+     "pos": [
+      0.3641,
+      0.9171,
+      0.1135
+     ],
+     "size": [
+      0.1069,
+      0.2195,
+      0.157
+     ],
+     "color": "#c5fb49",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": null
+    },
+    {
+     "name": "walker_006",
+     "pos": [
+      0.3599,
+      1.0359,
+      0.1302
+     ],
+     "size": [
+      0.1217,
+      0.0745,
+      0.1561
+     ],
+     "color": "#3f4c41",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_007",
+     "pos": [
+      -0.3662,
+      0.9186,
+      0.0632
+     ],
+     "size": [
+      0.1462,
+      0.2066,
+      0.1941
+     ],
+     "color": "#c27a3e",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_008",
+     "pos": [
+      -0.0419,
+      2.0848,
+      0.1867
+     ],
+     "size": [
+      0.6206,
+      0.698,
+      0.6805
+     ],
+     "color": "#4c553a",
+     "material": "skin",
+     "emissive": 0.01,
+     "rot": null
+    },
+    {
+     "name": "walker_009",
+     "pos": [
+      0.0028,
+      1.9085,
+      0.482
+     ],
+     "size": [
+      0.0579,
+      0.0916,
+      0.0517
+     ],
+     "color": "#cdff4c",
+     "material": "glow",
+     "emissive": 0.9,
+     "rot": null
+    },
+    {
+     "name": "walker_010",
+     "pos": [
+      -0.0523,
+      2.4605,
+      0.2408
+     ],
+     "size": [
+      0.5767,
+      0.3457,
+      0.598
+     ],
+     "color": "#e6b738",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_011",
+     "pos": [
+      -0.0382,
+      2.5471,
+      0.2608
+     ],
+     "size": [
+      0.1601,
+      0.2158,
+      0.5853
+     ],
+     "color": "#ffe07a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_012",
+     "pos": [
+      -0.0615,
+      2.3926,
+      0.2714
+     ],
+     "size": [
+      0.7038,
+      0.3353,
+      0.7621
+     ],
+     "color": "#fedf79",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_013",
+     "pos": [
+      -0.049,
+      2.4101,
+      0.5247
+     ],
+     "size": [
+      0.2663,
+      0.104,
+      0.0524
+     ],
+     "color": "#3d3c25",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_014",
+     "pos": [
+      0.2077,
+      2.3608,
+      0.4222
+     ],
+     "size": [
+      0.0607,
+      0.0997,
+      0.1246
+     ],
+     "color": "#cbff4b",
+     "material": "glow",
+     "emissive": 0.6,
+     "rot": null
+    },
+    {
+     "name": "walker_015",
+     "pos": [
+      -0.245,
+      2.4515,
+      0.5287
+     ],
+     "size": [
+      0.0861,
+      0.0622,
+      0.0423
+     ],
+     "color": "#ccff4c",
+     "material": "glow",
+     "emissive": 0.55,
+     "rot": null
+    },
+    {
+     "name": "walker_016",
+     "pos": [
+      0.4602,
+      1.6677,
+      0.5638
+     ],
+     "size": [
+      0.3927,
+      0.5778,
+      0.9692
+     ],
+     "color": "#6f7c5d",
+     "material": "cloth",
+     "emissive": 0.03,
+     "rot": null
+    },
+    {
+     "name": "walker_017",
+     "pos": [
+      0.4193,
+      1.4863,
+      1.0528
+     ],
+     "size": [
+      0.0924,
+      0.1549,
+      0.182
+     ],
+     "color": "#9ca781",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_018",
+     "pos": [
+      0.5089,
+      1.4918,
+      1.0458
+     ],
+     "size": [
+      0.0924,
+      0.1549,
+      0.182
+     ],
+     "color": "#949e7b",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_019",
+     "pos": [
+      0.5984,
+      1.4973,
+      1.0388
+     ],
+     "size": [
+      0.0924,
+      0.1549,
+      0.182
+     ],
+     "color": "#9ea883",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_020",
+     "pos": [
+      0.6461,
+      1.5736,
+      0.874
+     ],
+     "size": [
+      0.0855,
+      0.1485,
+      0.1627
+     ],
+     "color": "#788468",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_021",
+     "pos": [
+      0.5961,
+      1.6927,
+      0.9066
+     ],
+     "size": [
+      0.065,
+      0.0831,
+      0.1066
+     ],
+     "color": "#cdff4c",
+     "material": "glow",
+     "emissive": 0.75,
+     "rot": null
+    },
+    {
+     "name": "walker_022",
+     "pos": [
+      -0.5223,
+      1.5485,
+      0.5203
+     ],
+     "size": [
+      0.3906,
+      0.7156,
+      0.9533
+     ],
+     "color": "#6f7c5d",
+     "material": "cloth",
+     "emissive": 0.03,
+     "rot": null
+    },
+    {
+     "name": "walker_023",
+     "pos": [
+      -0.6583,
+      1.2749,
+      0.945
+     ],
+     "size": [
+      0.0919,
+      0.1716,
+      0.1913
+     ],
+     "color": "#9ca781",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_024",
+     "pos": [
+      -0.5687,
+      1.2733,
+      0.9536
+     ],
+     "size": [
+      0.0919,
+      0.1716,
+      0.1913
+     ],
+     "color": "#949e7b",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_025",
+     "pos": [
+      -0.4792,
+      1.2717,
+      0.9622
+     ],
+     "size": [
+      0.0919,
+      0.1716,
+      0.1913
+     ],
+     "color": "#9ea883",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_026",
+     "pos": [
+      -0.3991,
+      1.3755,
+      0.8277
+     ],
+     "size": [
+      0.0851,
+      0.1615,
+      0.1736
+     ],
+     "color": "#788468",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_027",
+     "pos": [
+      -0.447,
+      1.4895,
+      0.8773
+     ],
+     "size": [
+      0.0648,
+      0.0936,
+      0.1102
+     ],
+     "color": "#cdff4c",
+     "material": "glow",
+     "emissive": 0.75,
+     "rot": null
+    },
+    {
+     "name": "walker_028",
+     "pos": [
+      -0.1174,
+      1.4387,
+      -0.2676
+     ],
+     "size": [
+      0.318,
+      0.5556,
+      0.2916
+     ],
+     "color": "#3e4a40",
+     "material": "metal",
+     "emissive": 0.129,
+     "rot": null
+    },
+    {
+     "name": "walker_029",
+     "pos": [
+      -0.1277,
+      1.7306,
+      -0.2266
+     ],
+     "size": [
+      0.1324,
+      0.0919,
+      0.1391
+     ],
+     "color": "#3f4b41",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_030",
+     "pos": [
+      -0.0298,
+      1.781,
+      -0.1286
+     ],
+     "size": [
+      0.0924,
+      0.0919,
+      0.1488
+     ],
+     "color": "#2f3426",
+     "material": "rubber",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_031",
+     "pos": [
+      0.0691,
+      1.8002,
+      -0.025
+     ],
+     "size": [
+      0.0924,
+      0.0891,
+      0.129
+     ],
+     "color": "#2f3426",
+     "material": "rubber",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "walker_032",
+     "pos": [
+      -0.0192,
+      1.4673,
+      -0.0869
+     ],
+     "size": [
+      0.6066,
+      0.3903,
+      0.0791
+     ],
+     "color": "#3a3527",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      28.0
+     ]
+    }
+   ]
+  },
+  "hunter": {
+   "display": {
+    "w": 104,
+    "h": 125
+   },
+   "canvas": {
+    "w": 200,
+    "h": 240,
+    "anchor": [
+     100,
+     222
+    ]
+   },
+   "bounds": {
+    "min": [
+     -0.829,
+     0.0,
+     -0.345
+    ],
+    "max": [
+     0.829,
+     2.786,
+     1.493
+    ]
+   },
+   "height": 2.786,
+   "partCount": 55,
+   "parts": [
+    {
+     "name": "hunter_000",
+     "pos": [
+      0.154,
+      0.45,
+      0.06
+     ],
+     "size": [
+      0.3,
+      0.9,
+      0.3
+     ],
+     "color": "#4f245f",
+     "material": "cloth",
+     "emissive": 0.004,
+     "rot": null
+    },
+    {
+     "name": "hunter_001",
+     "pos": [
+      0.059,
+      0.045,
+      0.295
+     ],
+     "size": [
+      0.075,
+      0.085,
+      0.15
+     ],
+     "color": "#feeff9",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_002",
+     "pos": [
+      0.154,
+      0.045,
+      0.295
+     ],
+     "size": [
+      0.075,
+      0.085,
+      0.15
+     ],
+     "color": "#fff0fa",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_003",
+     "pos": [
+      0.249,
+      0.045,
+      0.295
+     ],
+     "size": [
+      0.075,
+      0.085,
+      0.15
+     ],
+     "color": "#fff0fa",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_004",
+     "pos": [
+      0.154,
+      0.11,
+      -0.14
+     ],
+     "size": [
+      0.11,
+      0.1692,
+      0.1692
+     ],
+     "color": "#c089b4",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -22.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_005",
+     "pos": [
+      -0.154,
+      0.45,
+      -0.06
+     ],
+     "size": [
+      0.3,
+      0.9,
+      0.3
+     ],
+     "color": "#4f245f",
+     "material": "cloth",
+     "emissive": 0.004,
+     "rot": null
+    },
+    {
+     "name": "hunter_006",
+     "pos": [
+      -0.249,
+      0.045,
+      0.175
+     ],
+     "size": [
+      0.075,
+      0.085,
+      0.15
+     ],
+     "color": "#fff0fa",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_007",
+     "pos": [
+      -0.154,
+      0.045,
+      0.175
+     ],
+     "size": [
+      0.075,
+      0.085,
+      0.15
+     ],
+     "color": "#feeff9",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_008",
+     "pos": [
+      -0.059,
+      0.045,
+      0.175
+     ],
+     "size": [
+      0.075,
+      0.085,
+      0.15
+     ],
+     "color": "#fff0fa",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_009",
+     "pos": [
+      -0.154,
+      0.11,
+      -0.26
+     ],
+     "size": [
+      0.11,
+      0.1692,
+      0.1692
+     ],
+     "color": "#c189b4",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -22.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_010",
+     "pos": [
+      0.0,
+      1.3432,
+      0.0781
+     ],
+     "size": [
+      0.6,
+      0.9384,
+      0.4517
+     ],
+     "color": "#4f245f",
+     "material": "cloth",
+     "emissive": 0.01,
+     "rot": null
+    },
+    {
+     "name": "hunter_011",
+     "pos": [
+      0.0,
+      0.9443,
+      0.0078
+     ],
+     "size": [
+      0.64,
+      0.1575,
+      0.3522
+     ],
+     "color": "#291435",
+     "material": "leather",
+     "emissive": 0.039,
+     "rot": null
+    },
+    {
+     "name": "hunter_012",
+     "pos": [
+      0.0,
+      0.9136,
+      0.1821
+     ],
+     "size": [
+      0.09,
+      0.075,
+      0.0466
+     ],
+     "color": "#ff6cc5",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": null
+    },
+    {
+     "name": "hunter_013",
+     "pos": [
+      0.0,
+      0.7891,
+      0.1683
+     ],
+     "size": [
+      0.22,
+      0.3238,
+      0.1048
+     ],
+     "color": "#591f51",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_014",
+     "pos": [
+      -0.15,
+      0.8139,
+      -0.203
+     ],
+     "size": [
+      0.17,
+      0.442,
+      0.1256
+     ],
+     "color": "#581e50",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_015",
+     "pos": [
+      0.15,
+      0.873,
+      -0.1926
+     ],
+     "size": [
+      0.15,
+      0.3632,
+      0.1118
+     ],
+     "color": "#591f51",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_016",
+     "pos": [
+      0.47,
+      1.7878,
+      0.1768
+     ],
+     "size": [
+      0.3,
+      0.2207,
+      0.4397
+     ],
+     "color": "#6d3282",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_017",
+     "pos": [
+      0.6,
+      1.9178,
+      0.1592
+     ],
+     "size": [
+      0.2363,
+      0.3012,
+      0.2058
+     ],
+     "color": "#c38bb6",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -28.0
+     ]
+    },
+    {
+     "name": "hunter_018",
+     "pos": [
+      0.73,
+      2.0806,
+      0.1574
+     ],
+     "size": [
+      0.1985,
+      0.2381,
+      0.1565
+     ],
+     "color": "#ff9ae0",
+     "material": "bone",
+     "emissive": 0.073,
+     "rot": [
+      0.0,
+      0.0,
+      -36.0
+     ]
+    },
+    {
+     "name": "hunter_019",
+     "pos": [
+      0.5,
+      1.9195,
+      -0.0233
+     ],
+     "size": [
+      0.1759,
+      0.2464,
+      0.1675
+     ],
+     "color": "#6e3383",
+     "material": "metal",
+     "emissive": 0.075,
+     "rot": [
+      -20.0,
+      0.0,
+      -18.0
+     ]
+    },
+    {
+     "name": "hunter_020",
+     "pos": [
+      -0.47,
+      1.7878,
+      0.1768
+     ],
+     "size": [
+      0.3,
+      0.2207,
+      0.4397
+     ],
+     "color": "#6d3282",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_021",
+     "pos": [
+      -0.6,
+      1.9178,
+      0.1592
+     ],
+     "size": [
+      0.2363,
+      0.3012,
+      0.2058
+     ],
+     "color": "#c189b4",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      28.0
+     ]
+    },
+    {
+     "name": "hunter_022",
+     "pos": [
+      -0.73,
+      2.0806,
+      0.1574
+     ],
+     "size": [
+      0.1985,
+      0.2381,
+      0.1565
+     ],
+     "color": "#f4cee7",
+     "material": "bone",
+     "emissive": 0.073,
+     "rot": [
+      0.0,
+      0.0,
+      36.0
+     ]
+    },
+    {
+     "name": "hunter_023",
+     "pos": [
+      -0.5,
+      1.9195,
+      -0.0233
+     ],
+     "size": [
+      0.1759,
+      0.2464,
+      0.1675
+     ],
+     "color": "#6f3384",
+     "material": "metal",
+     "emissive": 0.075,
+     "rot": [
+      -20.0,
+      0.0,
+      18.0
+     ]
+    },
+    {
+     "name": "hunter_024",
+     "pos": [
+      0.0,
+      1.6849,
+      -0.0748
+     ],
+     "size": [
+      0.16,
+      0.2034,
+      0.2171
+     ],
+     "color": "#ff9ae1",
+     "material": "bone",
+     "emissive": 0.075,
+     "rot": [
+      -26.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_025",
+     "pos": [
+      0.0,
+      1.5059,
+      -0.0962
+     ],
+     "size": [
+      0.14,
+      0.1787,
+      0.1924
+     ],
+     "color": "#ff9ae0",
+     "material": "bone",
+     "emissive": 0.075,
+     "rot": [
+      -26.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_026",
+     "pos": [
+      0.0,
+      1.3269,
+      -0.1177
+     ],
+     "size": [
+      0.12,
+      0.1539,
+      0.1677
+     ],
+     "color": "#c088b3",
+     "material": "bone",
+     "emissive": 0.075,
+     "rot": [
+      -26.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_027",
+     "pos": [
+      0.0,
+      2.0731,
+      0.2576
+     ],
+     "size": [
+      0.6,
+      0.6306,
+      0.6306
+     ],
+     "color": "#4f245f",
+     "material": "cloth",
+     "emissive": 0.016,
+     "rot": null
+    },
+    {
+     "name": "hunter_028",
+     "pos": [
+      0.0,
+      2.4179,
+      0.1755
+     ],
+     "size": [
+      0.22,
+      0.3769,
+      0.4032
+     ],
+     "color": "#6e3383",
+     "material": "leather",
+     "emissive": 0.091,
+     "rot": [
+      -30.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_029",
+     "pos": [
+      0.0,
+      2.5676,
+      -0.0069
+     ],
+     "size": [
+      0.16,
+      0.3235,
+      0.3255
+     ],
+     "color": "#8f2c66",
+     "material": "leather",
+     "emissive": 0.1,
+     "rot": [
+      -44.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_030",
+     "pos": [
+      0.0,
+      2.6659,
+      -0.1619
+     ],
+     "size": [
+      0.1,
+      0.24,
+      0.2361
+     ],
+     "color": "#ff6cc4",
+     "material": "leather",
+     "emissive": 0.15,
+     "rot": [
+      -56.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_031",
+     "pos": [
+      0.31,
+      2.1929,
+      0.2639
+     ],
+     "size": [
+      0.2062,
+      0.2965,
+      0.2944
+     ],
+     "color": "#6e3283",
+     "material": "metal",
+     "emissive": 0.079,
+     "rot": [
+      0.0,
+      0.0,
+      -24.0
+     ]
+    },
+    {
+     "name": "hunter_032",
+     "pos": [
+      0.41,
+      2.3842,
+      0.2439
+     ],
+     "size": [
+      0.1863,
+      0.2193,
+      0.1609
+     ],
+     "color": "#c189b4",
+     "material": "bone",
+     "emissive": 0.055,
+     "rot": [
+      0.0,
+      0.0,
+      -36.0
+     ]
+    },
+    {
+     "name": "hunter_033",
+     "pos": [
+      0.13,
+      2.3974,
+      0.3748
+     ],
+     "size": [
+      0.1454,
+      0.2242,
+      0.1313
+     ],
+     "color": "#c28ab5",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -14.0
+     ]
+    },
+    {
+     "name": "hunter_034",
+     "pos": [
+      -0.31,
+      2.1929,
+      0.2639
+     ],
+     "size": [
+      0.2062,
+      0.2965,
+      0.2944
+     ],
+     "color": "#6d3282",
+     "material": "metal",
+     "emissive": 0.079,
+     "rot": [
+      0.0,
+      0.0,
+      24.0
+     ]
+    },
+    {
+     "name": "hunter_035",
+     "pos": [
+      -0.41,
+      2.3842,
+      0.2439
+     ],
+     "size": [
+      0.1863,
+      0.2193,
+      0.1609
+     ],
+     "color": "#c28ab5",
+     "material": "bone",
+     "emissive": 0.055,
+     "rot": [
+      0.0,
+      0.0,
+      36.0
+     ]
+    },
+    {
+     "name": "hunter_036",
+     "pos": [
+      -0.13,
+      2.3974,
+      0.3748
+     ],
+     "size": [
+      0.1454,
+      0.2242,
+      0.1313
+     ],
+     "color": "#c089b4",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      14.0
+     ]
+    },
+    {
+     "name": "hunter_037",
+     "pos": [
+      0.4806,
+      1.6317,
+      0.3467
+     ],
+     "size": [
+      0.3583,
+      0.5475,
+      0.5519
+     ],
+     "color": "#4f245f",
+     "material": "cloth",
+     "emissive": 0.006,
+     "rot": null
+    },
+    {
+     "name": "hunter_038",
+     "pos": [
+      0.514,
+      1.4666,
+      0.5177
+     ],
+     "size": [
+      0.3633,
+      0.3682,
+      0.3637
+     ],
+     "color": "#8e2c65",
+     "material": "metal",
+     "emissive": 0.083,
+     "rot": null
+    },
+    {
+     "name": "hunter_039",
+     "pos": [
+      0.5572,
+      1.3109,
+      0.7941
+     ],
+     "size": [
+      0.2351,
+      0.6487,
+      0.6507
+     ],
+     "color": "#f2cde6",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_040",
+     "pos": [
+      0.5643,
+      1.1946,
+      1.1016
+     ],
+     "size": [
+      0.1964,
+      0.4529,
+      0.4628
+     ],
+     "color": "#f2cde6",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -16.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_041",
+     "pos": [
+      0.5426,
+      1.1529,
+      1.3463
+     ],
+     "size": [
+      0.1397,
+      0.2412,
+      0.2942
+     ],
+     "color": "#fd99de",
+     "material": "bone",
+     "emissive": 0.033,
+     "rot": [
+      -36.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_042",
+     "pos": [
+      0.5641,
+      1.1038,
+      0.663
+     ],
+     "size": [
+      0.1903,
+      0.4575,
+      0.3743
+     ],
+     "color": "#c38ab6",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      18.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_043",
+     "pos": [
+      0.5989,
+      0.8455,
+      0.7577
+     ],
+     "size": [
+      0.1197,
+      0.2547,
+      0.1923
+     ],
+     "color": "#f2cde6",
+     "material": "bone",
+     "emissive": 0.055,
+     "rot": [
+      30.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_044",
+     "pos": [
+      0.6497,
+      1.3417,
+      0.8198
+     ],
+     "size": [
+      0.0903,
+      0.3505,
+      0.3579
+     ],
+     "color": "#fd6bc2",
+     "material": "glow",
+     "emissive": 0.8,
+     "rot": null
+    },
+    {
+     "name": "hunter_045",
+     "pos": [
+      0.6391,
+      1.2305,
+      1.1076
+     ],
+     "size": [
+      0.0699,
+      0.1942,
+      0.2813
+     ],
+     "color": "#fe6bc3",
+     "material": "glow",
+     "emissive": 0.8,
+     "rot": [
+      -16.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_046",
+     "pos": [
+      -0.4844,
+      1.5815,
+      0.3354
+     ],
+     "size": [
+      0.3651,
+      0.5586,
+      0.5451
+     ],
+     "color": "#4f245f",
+     "material": "cloth",
+     "emissive": 0.006,
+     "rot": null
+    },
+    {
+     "name": "hunter_047",
+     "pos": [
+      -0.522,
+      1.4054,
+      0.494
+     ],
+     "size": [
+      0.3645,
+      0.363,
+      0.376
+     ],
+     "color": "#8e2c65",
+     "material": "metal",
+     "emissive": 0.083,
+     "rot": null
+    },
+    {
+     "name": "hunter_048",
+     "pos": [
+      -0.5705,
+      1.2314,
+      0.7583
+     ],
+     "size": [
+      0.243,
+      0.6531,
+      0.6471
+     ],
+     "color": "#f2cde6",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "hunter_049",
+     "pos": [
+      -0.5828,
+      1.0941,
+      1.0569
+     ],
+     "size": [
+      0.2032,
+      0.464,
+      0.4706
+     ],
+     "color": "#f2cde6",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -16.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_050",
+     "pos": [
+      -0.5647,
+      1.0351,
+      1.2983
+     ],
+     "size": [
+      0.1451,
+      0.2577,
+      0.3051
+     ],
+     "color": "#fd99de",
+     "material": "bone",
+     "emissive": 0.033,
+     "rot": [
+      -36.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_051",
+     "pos": [
+      -0.5783,
+      1.0341,
+      0.613
+     ],
+     "size": [
+      0.1976,
+      0.459,
+      0.3554
+     ],
+     "color": "#c38ab6",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      18.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_052",
+     "pos": [
+      -0.6174,
+      0.7703,
+      0.6891
+     ],
+     "size": [
+      0.1239,
+      0.251,
+      0.1797
+     ],
+     "color": "#f2cde6",
+     "material": "bone",
+     "emissive": 0.055,
+     "rot": [
+      30.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hunter_053",
+     "pos": [
+      -0.6629,
+      1.2615,
+      0.785
+     ],
+     "size": [
+      0.0971,
+      0.3646,
+      0.3423
+     ],
+     "color": "#fd6bc2",
+     "material": "glow",
+     "emissive": 0.8,
+     "rot": null
+    },
+    {
+     "name": "hunter_054",
+     "pos": [
+      -0.6573,
+      1.1304,
+      1.0645
+     ],
+     "size": [
+      0.0748,
+      0.2086,
+      0.2756
+     ],
+     "color": "#fe6bc3",
+     "material": "glow",
+     "emissive": 0.8,
+     "rot": [
+      -16.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "priest": {
+   "display": {
+    "w": 108,
+    "h": 130
+   },
+   "canvas": {
+    "w": 200,
+    "h": 240,
+    "anchor": [
+     100,
+     222
+    ]
+   },
+   "bounds": {
+    "min": [
+     -1.057,
+     0.0,
+     -0.536
+    ],
+    "max": [
+     1.037,
+     2.857,
+     1.009
+    ]
+   },
+   "height": 2.857,
+   "partCount": 84,
+   "parts": [
+    {
+     "name": "priest_000",
+     "pos": [
+      0.16,
+      0.045,
+      0.35
+     ],
+     "size": [
+      0.18,
+      0.09,
+      0.16
+     ],
+     "color": "#261a17",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_001",
+     "pos": [
+      -0.16,
+      0.045,
+      0.35
+     ],
+     "size": [
+      0.18,
+      0.09,
+      0.16
+     ],
+     "color": "#261a17",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_002",
+     "pos": [
+      0.0,
+      0.2175,
+      0.0
+     ],
+     "size": [
+      0.9,
+      0.375,
+      0.6
+     ],
+     "color": "#3d1017",
+     "material": "cloth",
+     "emissive": 0.018,
+     "rot": null
+    },
+    {
+     "name": "priest_003",
+     "pos": [
+      0.0,
+      0.54,
+      -0.01
+     ],
+     "size": [
+      0.75,
+      0.27,
+      0.525
+     ],
+     "color": "#6d1f23",
+     "material": "cloth",
+     "emissive": 0.022,
+     "rot": null
+    },
+    {
+     "name": "priest_004",
+     "pos": [
+      0.0,
+      0.795,
+      -0.02
+     ],
+     "size": [
+      0.6,
+      0.24,
+      0.375
+     ],
+     "color": "#6d1f23",
+     "material": "cloth",
+     "emissive": 0.029,
+     "rot": null
+    },
+    {
+     "name": "priest_005",
+     "pos": [
+      0.0,
+      1.3575,
+      0.0
+     ],
+     "size": [
+      0.6,
+      0.885,
+      0.3
+     ],
+     "color": "#6d1f23",
+     "material": "cloth",
+     "emissive": 0.035,
+     "rot": null
+    },
+    {
+     "name": "priest_006",
+     "pos": [
+      0.0,
+      0.965,
+      0.0
+     ],
+     "size": [
+      0.64,
+      0.1,
+      0.34
+     ],
+     "color": "#966628",
+     "material": "cloth",
+     "emissive": 0.012,
+     "rot": null
+    },
+    {
+     "name": "priest_007",
+     "pos": [
+      0.16,
+      0.94,
+      0.175
+     ],
+     "size": [
+      0.12,
+      0.1,
+      0.06
+     ],
+     "color": "#e0a041",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_008",
+     "pos": [
+      0.18,
+      0.83,
+      0.19
+     ],
+     "size": [
+      0.07,
+      0.14,
+      0.045
+     ],
+     "color": "#936427",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_009",
+     "pos": [
+      0.19,
+      0.75,
+      0.2
+     ],
+     "size": [
+      0.09,
+      0.1,
+      0.07
+     ],
+     "color": "#ff7d26",
+     "material": "glow",
+     "emissive": 0.9,
+     "rot": null
+    },
+    {
+     "name": "priest_010",
+     "pos": [
+      -0.17,
+      0.88,
+      0.185
+     ],
+     "size": [
+      0.065,
+      0.2,
+      0.045
+     ],
+     "color": "#966628",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_011",
+     "pos": [
+      -0.18,
+      0.76,
+      0.19
+     ],
+     "size": [
+      0.08,
+      0.12,
+      0.06
+     ],
+     "color": "#dfa041",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_012",
+     "pos": [
+      0.0,
+      1.8,
+      0.0
+     ],
+     "size": [
+      0.74,
+      0.13,
+      0.44
+     ],
+     "color": "#4b141a",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_013",
+     "pos": [
+      0.0,
+      1.745,
+      0.205
+     ],
+     "size": [
+      0.68,
+      0.045,
+      0.035
+     ],
+     "color": "#986729",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_014",
+     "pos": [
+      0.38,
+      1.69,
+      0.02
+     ],
+     "size": [
+      0.12,
+      0.26,
+      0.42
+     ],
+     "color": "#3c1017",
+     "material": "cloth",
+     "emissive": 0.014,
+     "rot": null
+    },
+    {
+     "name": "priest_015",
+     "pos": [
+      0.31,
+      1.77,
+      0.23
+     ],
+     "size": [
+      0.1,
+      0.09,
+      0.06
+     ],
+     "color": "#db9d40",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_016",
+     "pos": [
+      0.31,
+      1.77,
+      0.265
+     ],
+     "size": [
+      0.05,
+      0.05,
+      0.025
+     ],
+     "color": "#ffcf52",
+     "material": "glow",
+     "emissive": 0.9,
+     "rot": null
+    },
+    {
+     "name": "priest_017",
+     "pos": [
+      -0.38,
+      1.69,
+      0.02
+     ],
+     "size": [
+      0.12,
+      0.26,
+      0.42
+     ],
+     "color": "#3c1017",
+     "material": "cloth",
+     "emissive": 0.014,
+     "rot": null
+    },
+    {
+     "name": "priest_018",
+     "pos": [
+      -0.31,
+      1.77,
+      0.23
+     ],
+     "size": [
+      0.1,
+      0.09,
+      0.06
+     ],
+     "color": "#dc9d40",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_019",
+     "pos": [
+      -0.31,
+      1.77,
+      0.265
+     ],
+     "size": [
+      0.05,
+      0.05,
+      0.025
+     ],
+     "color": "#ffd253",
+     "material": "glow",
+     "emissive": 0.9,
+     "rot": null
+    },
+    {
+     "name": "priest_020",
+     "pos": [
+      0.0,
+      1.22,
+      -0.25
+     ],
+     "size": [
+      0.76,
+      1.1,
+      0.1
+     ],
+     "color": "#2b0c11",
+     "material": "cloth",
+     "emissive": 0.009,
+     "rot": null
+    },
+    {
+     "name": "priest_021",
+     "pos": [
+      -0.27,
+      0.58,
+      -0.255
+     ],
+     "size": [
+      0.22,
+      0.28,
+      0.09
+     ],
+     "color": "#2a0c10",
+     "material": "cloth",
+     "emissive": 0.013,
+     "rot": null
+    },
+    {
+     "name": "priest_022",
+     "pos": [
+      0.0,
+      0.52,
+      -0.255
+     ],
+     "size": [
+      0.22,
+      0.38,
+      0.09
+     ],
+     "color": "#2a0c10",
+     "material": "cloth",
+     "emissive": 0.013,
+     "rot": null
+    },
+    {
+     "name": "priest_023",
+     "pos": [
+      0.27,
+      0.6,
+      -0.255
+     ],
+     "size": [
+      0.22,
+      0.24,
+      0.09
+     ],
+     "color": "#2a0c10",
+     "material": "cloth",
+     "emissive": 0.013,
+     "rot": null
+    },
+    {
+     "name": "priest_024",
+     "pos": [
+      0.0,
+      2.1,
+      0.04
+     ],
+     "size": [
+      0.6,
+      0.6,
+      0.6
+     ],
+     "color": "#4c151b",
+     "material": "cloth",
+     "emissive": 0.01,
+     "rot": null
+    },
+    {
+     "name": "priest_025",
+     "pos": [
+      0.0,
+      2.46,
+      0.0
+     ],
+     "size": [
+      0.74,
+      0.13,
+      0.74
+     ],
+     "color": "#56181e",
+     "material": "cloth",
+     "emissive": 0.013,
+     "rot": null
+    },
+    {
+     "name": "priest_026",
+     "pos": [
+      0.35,
+      2.13,
+      0.0
+     ],
+     "size": [
+      0.13,
+      0.66,
+      0.74
+     ],
+     "color": "#4a141a",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_027",
+     "pos": [
+      -0.35,
+      2.13,
+      0.0
+     ],
+     "size": [
+      0.13,
+      0.66,
+      0.74
+     ],
+     "color": "#4a141a",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_028",
+     "pos": [
+      0.0,
+      2.13,
+      -0.32
+     ],
+     "size": [
+      0.74,
+      0.66,
+      0.13
+     ],
+     "color": "#4a141a",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_029",
+     "pos": [
+      0.0,
+      2.4,
+      0.33
+     ],
+     "size": [
+      0.74,
+      0.14,
+      0.1
+     ],
+     "color": "#601c21",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_030",
+     "pos": [
+      0.33,
+      2.1,
+      0.33
+     ],
+     "size": [
+      0.11,
+      0.46,
+      0.1
+     ],
+     "color": "#601c21",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_031",
+     "pos": [
+      0.2,
+      1.825,
+      0.33
+     ],
+     "size": [
+      0.26,
+      0.1,
+      0.1
+     ],
+     "color": "#5f1b20",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_032",
+     "pos": [
+      -0.33,
+      2.1,
+      0.33
+     ],
+     "size": [
+      0.11,
+      0.46,
+      0.1
+     ],
+     "color": "#5f1b20",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_033",
+     "pos": [
+      -0.2,
+      1.825,
+      0.33
+     ],
+     "size": [
+      0.26,
+      0.1,
+      0.1
+     ],
+     "color": "#5f1b21",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_034",
+     "pos": [
+      0.0,
+      2.34,
+      0.385
+     ],
+     "size": [
+      0.52,
+      0.045,
+      0.025
+     ],
+     "color": "#dfa041",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "priest_035",
+     "pos": [
+      0.275,
+      2.11,
+      0.385
+     ],
+     "size": [
+      0.045,
+      0.44,
+      0.025
+     ],
+     "color": "#dd9f40",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "priest_036",
+     "pos": [
+      -0.275,
+      2.11,
+      0.385
+     ],
+     "size": [
+      0.045,
+      0.44,
+      0.025
+     ],
+     "color": "#dfa041",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "priest_037",
+     "pos": [
+      0.0,
+      2.435,
+      0.386
+     ],
+     "size": [
+      0.15,
+      0.11,
+      0.03
+     ],
+     "color": "#ffd354",
+     "material": "glow",
+     "emissive": 0.92,
+     "rot": null
+    },
+    {
+     "name": "priest_038",
+     "pos": [
+      0.0,
+      2.435,
+      0.404
+     ],
+     "size": [
+      0.07,
+      0.06,
+      0.02
+     ],
+     "color": "#fff8b8",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "priest_039",
+     "pos": [
+      0.0,
+      2.55,
+      -0.1
+     ],
+     "size": [
+      0.42,
+      0.2943,
+      0.3827
+     ],
+     "color": "#56181e",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": [
+      -22.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "priest_040",
+     "pos": [
+      0.0,
+      2.66,
+      -0.27
+     ],
+     "size": [
+      0.28,
+      0.2823,
+      0.3044
+     ],
+     "color": "#3d1017",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": [
+      -36.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "priest_041",
+     "pos": [
+      0.0,
+      2.74,
+      -0.42
+     ],
+     "size": [
+      0.15,
+      0.2349,
+      0.2312
+     ],
+     "color": "#2b0b10",
+     "material": "cloth",
+     "emissive": 0.026,
+     "rot": [
+      -48.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "priest_042",
+     "pos": [
+      0.4772,
+      1.6317,
+      0.2318
+     ],
+     "size": [
+      0.3925,
+      0.5955,
+      0.6478
+     ],
+     "color": "#6d1f23",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_043",
+     "pos": [
+      0.5211,
+      1.3921,
+      0.574
+     ],
+     "size": [
+      0.4653,
+      0.6079,
+      0.5939
+     ],
+     "color": "#6d1f23",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_044",
+     "pos": [
+      0.5462,
+      1.2716,
+      0.781
+     ],
+     "size": [
+      0.2444,
+      0.3041,
+      0.2853
+     ],
+     "color": "#b08d78",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_045",
+     "pos": [
+      0.4831,
+      1.2289,
+      0.8942
+     ],
+     "size": [
+      0.0772,
+      0.1706,
+      0.1722
+     ],
+     "color": "#7a5d50",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_046",
+     "pos": [
+      0.5577,
+      1.2334,
+      0.8878
+     ],
+     "size": [
+      0.0772,
+      0.1706,
+      0.1722
+     ],
+     "color": "#7b5f51",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_047",
+     "pos": [
+      0.6323,
+      1.2379,
+      0.8814
+     ],
+     "size": [
+      0.0772,
+      0.1706,
+      0.1722
+     ],
+     "color": "#7b5e51",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_048",
+     "pos": [
+      -0.4772,
+      1.6017,
+      0.2318
+     ],
+     "size": [
+      0.3925,
+      0.5955,
+      0.6478
+     ],
+     "color": "#6d1f23",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_049",
+     "pos": [
+      -0.5211,
+      1.3621,
+      0.574
+     ],
+     "size": [
+      0.4653,
+      0.6079,
+      0.5939
+     ],
+     "color": "#6d1f23",
+     "material": "cloth",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_050",
+     "pos": [
+      -0.5462,
+      1.2416,
+      0.781
+     ],
+     "size": [
+      0.2444,
+      0.3041,
+      0.2853
+     ],
+     "color": "#b08d78",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_051",
+     "pos": [
+      -0.6323,
+      1.2079,
+      0.8814
+     ],
+     "size": [
+      0.0772,
+      0.1706,
+      0.1722
+     ],
+     "color": "#7b5e50",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_052",
+     "pos": [
+      -0.5577,
+      1.2034,
+      0.8878
+     ],
+     "size": [
+      0.0772,
+      0.1706,
+      0.1722
+     ],
+     "color": "#7b5f51",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_053",
+     "pos": [
+      -0.4831,
+      1.1989,
+      0.8942
+     ],
+     "size": [
+      0.0772,
+      0.1706,
+      0.1722
+     ],
+     "color": "#7b5f51",
+     "material": "skin",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "priest_054",
+     "pos": [
+      0.46,
+      1.36,
+      0.8
+     ],
+     "size": [
+      0.4648,
+      0.3121,
+      0.4163
+     ],
+     "color": "#d63a18",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      12.0,
+      -5.0
+     ]
+    },
+    {
+     "name": "priest_055",
+     "pos": [
+      0.475,
+      1.57,
+      0.8
+     ],
+     "size": [
+      0.3971,
+      0.313,
+      0.3567
+     ],
+     "color": "#b82a14",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      8.0,
+      -6.0
+     ]
+    },
+    {
+     "name": "priest_056",
+     "pos": [
+      0.5,
+      1.77,
+      0.79
+     ],
+     "size": [
+      0.2865,
+      0.3121,
+      0.25
+     ],
+     "color": "#ff8228",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      -8.0
+     ]
+    },
+    {
+     "name": "priest_057",
+     "pos": [
+      0.535,
+      1.97,
+      0.78
+     ],
+     "size": [
+      0.2183,
+      0.2799,
+      0.17
+     ],
+     "color": "#ffe07a",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      -12.0
+     ]
+    },
+    {
+     "name": "priest_058",
+     "pos": [
+      0.57,
+      2.14,
+      0.77
+     ],
+     "size": [
+      0.143,
+      0.191,
+      0.1
+     ],
+     "color": "#ffe07a",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      -16.0
+     ]
+    },
+    {
+     "name": "priest_059",
+     "pos": [
+      0.71,
+      1.66,
+      0.8
+     ],
+     "size": [
+      0.1855,
+      0.2631,
+      0.11
+     ],
+     "color": "#ff8228",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      -20.0
+     ]
+    },
+    {
+     "name": "priest_060",
+     "pos": [
+      0.29,
+      1.66,
+      0.81
+     ],
+     "size": [
+      0.1568,
+      0.239,
+      0.1
+     ],
+     "color": "#ffab3a",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      16.0
+     ]
+    },
+    {
+     "name": "priest_061",
+     "pos": [
+      0.46,
+      1.49,
+      0.97
+     ],
+     "size": [
+      0.2,
+      0.22,
+      0.045
+     ],
+     "color": "#ffe07a",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "priest_062",
+     "pos": [
+      -0.46,
+      1.4,
+      0.8008
+     ],
+     "size": [
+      0.4648,
+      0.3121,
+      0.4163
+     ],
+     "color": "#b82a14",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      -12.0,
+      5.0
+     ]
+    },
+    {
+     "name": "priest_063",
+     "pos": [
+      -0.475,
+      1.61,
+      0.8008
+     ],
+     "size": [
+      0.3971,
+      0.313,
+      0.3567
+     ],
+     "color": "#ee501c",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      -8.0,
+      6.0
+     ]
+    },
+    {
+     "name": "priest_064",
+     "pos": [
+      -0.5,
+      1.81,
+      0.7908
+     ],
+     "size": [
+      0.2865,
+      0.3121,
+      0.25
+     ],
+     "color": "#ff8228",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      8.0
+     ]
+    },
+    {
+     "name": "priest_065",
+     "pos": [
+      -0.535,
+      2.01,
+      0.7808
+     ],
+     "size": [
+      0.2183,
+      0.2799,
+      0.17
+     ],
+     "color": "#ffab3a",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      12.0
+     ]
+    },
+    {
+     "name": "priest_066",
+     "pos": [
+      -0.57,
+      2.18,
+      0.7708
+     ],
+     "size": [
+      0.143,
+      0.191,
+      0.1
+     ],
+     "color": "#ffcf52",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      16.0
+     ]
+    },
+    {
+     "name": "priest_067",
+     "pos": [
+      -0.71,
+      1.7,
+      0.8008
+     ],
+     "size": [
+      0.1855,
+      0.2631,
+      0.11
+     ],
+     "color": "#ff8228",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      20.0
+     ]
+    },
+    {
+     "name": "priest_068",
+     "pos": [
+      -0.29,
+      1.7,
+      0.8108
+     ],
+     "size": [
+      0.1568,
+      0.239,
+      0.1
+     ],
+     "color": "#ffab3a",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      0.0,
+      -16.0
+     ]
+    },
+    {
+     "name": "priest_069",
+     "pos": [
+      -0.46,
+      1.53,
+      0.9708
+     ],
+     "size": [
+      0.2,
+      0.22,
+      0.045
+     ],
+     "color": "#ffcf52",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "priest_070",
+     "pos": [
+      0.86,
+      1.86,
+      0.74
+     ],
+     "size": [
+      0.1477,
+      0.1188,
+      0.1477
+     ],
+     "color": "#ea4a1c",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_071",
+     "pos": [
+      0.14,
+      2.03,
+      0.84
+     ],
+     "size": [
+      0.1231,
+      0.099,
+      0.1231
+     ],
+     "color": "#ff6420",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_072",
+     "pos": [
+      -0.88,
+      1.9,
+      0.72
+     ],
+     "size": [
+      0.1559,
+      0.1254,
+      0.1559
+     ],
+     "color": "#ea4a1c",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_073",
+     "pos": [
+      -0.2,
+      2.22,
+      0.66
+     ],
+     "size": [
+      0.1313,
+      0.1056,
+      0.1313
+     ],
+     "color": "#ea4a1c",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_074",
+     "pos": [
+      0.78,
+      2.24,
+      0.6
+     ],
+     "size": [
+      0.1231,
+      0.099,
+      0.1231
+     ],
+     "color": "#ffab3a",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_075",
+     "pos": [
+      -0.72,
+      2.26,
+      0.58
+     ],
+     "size": [
+      0.1313,
+      0.1056,
+      0.1313
+     ],
+     "color": "#ffcf52",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_076",
+     "pos": [
+      0.34,
+      1.16,
+      0.92
+     ],
+     "size": [
+      0.0984,
+      0.0792,
+      0.0984
+     ],
+     "color": "#ea4a1c",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_077",
+     "pos": [
+      -0.36,
+      0.96,
+      0.76
+     ],
+     "size": [
+      0.1066,
+      0.0858,
+      0.1066
+     ],
+     "color": "#ea4a1c",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_078",
+     "pos": [
+      0.98,
+      1.52,
+      0.52
+     ],
+     "size": [
+      0.1148,
+      0.0924,
+      0.1148
+     ],
+     "color": "#ff6420",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_079",
+     "pos": [
+      -1.0,
+      1.58,
+      0.54
+     ],
+     "size": [
+      0.1148,
+      0.0924,
+      0.1148
+     ],
+     "color": "#ffcf52",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_080",
+     "pos": [
+      0.0,
+      1.86,
+      0.9
+     ],
+     "size": [
+      0.0984,
+      0.0792,
+      0.0984
+     ],
+     "color": "#ea4a1c",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_081",
+     "pos": [
+      0.52,
+      2.27,
+      0.48
+     ],
+     "size": [
+      0.0984,
+      0.0792,
+      0.0984
+     ],
+     "color": "#ffab3a",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_082",
+     "pos": [
+      -0.54,
+      2.3,
+      0.46
+     ],
+     "size": [
+      0.0984,
+      0.0792,
+      0.0984
+     ],
+     "color": "#ff6420",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    },
+    {
+     "name": "priest_083",
+     "pos": [
+      0.1,
+      1.42,
+      0.96
+     ],
+     "size": [
+      0.0902,
+      0.0726,
+      0.0902
+     ],
+     "color": "#ffcf52",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": [
+      0.0,
+      45.0,
+      24.0
+     ]
+    }
+   ]
+  },
+  "brute": {
+   "display": {
+    "w": 132,
+    "h": 158
+   },
+   "canvas": {
+    "w": 200,
+    "h": 240,
+    "anchor": [
+     100,
+     222
+    ]
+   },
+   "bounds": {
+    "min": [
+     -1.144,
+     0.0,
+     -0.554
+    ],
+    "max": [
+     1.127,
+     2.449,
+     1.004
+    ]
+   },
+   "height": 2.449,
+   "partCount": 105,
+   "parts": [
+    {
+     "name": "brute_000",
+     "pos": [
+      0.215,
+      0.4125,
+      0.04
+     ],
+     "size": [
+      0.375,
+      0.825,
+      0.45
+     ],
+     "color": "#5b6237",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_001",
+     "pos": [
+      0.215,
+      0.51,
+      0.285
+     ],
+     "size": [
+      0.27,
+      0.17,
+      0.08
+     ],
+     "color": "#ffa94e",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_002",
+     "pos": [
+      0.215,
+      0.085,
+      0.34
+     ],
+     "size": [
+      0.41,
+      0.16,
+      0.16
+     ],
+     "color": "#2a2f2a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_003",
+     "pos": [
+      0.215,
+      0.085,
+      0.425
+     ],
+     "size": [
+      0.3,
+      0.07,
+      0.025
+     ],
+     "color": "#aa571d",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "brute_004",
+     "pos": [
+      0.215,
+      0.035,
+      0.1
+     ],
+     "size": [
+      0.43,
+      0.07,
+      0.62
+     ],
+     "color": "#131511",
+     "material": "rubber",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_005",
+     "pos": [
+      -0.215,
+      0.4125,
+      -0.04
+     ],
+     "size": [
+      0.375,
+      0.825,
+      0.45
+     ],
+     "color": "#5b6237",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_006",
+     "pos": [
+      -0.215,
+      0.51,
+      0.205
+     ],
+     "size": [
+      0.27,
+      0.17,
+      0.08
+     ],
+     "color": "#fea94e",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_007",
+     "pos": [
+      -0.215,
+      0.085,
+      0.26
+     ],
+     "size": [
+      0.41,
+      0.16,
+      0.16
+     ],
+     "color": "#2a2f2a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_008",
+     "pos": [
+      -0.215,
+      0.085,
+      0.345
+     ],
+     "size": [
+      0.3,
+      0.07,
+      0.025
+     ],
+     "color": "#aa571d",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "brute_009",
+     "pos": [
+      -0.215,
+      0.035,
+      0.02
+     ],
+     "size": [
+      0.43,
+      0.07,
+      0.62
+     ],
+     "color": "#131511",
+     "material": "rubber",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_010",
+     "pos": [
+      0.0,
+      1.3038,
+      0.0335
+     ],
+     "size": [
+      0.9,
+      0.9943,
+      0.5907
+     ],
+     "color": "#5b6237",
+     "material": "metal",
+     "emissive": 0.006,
+     "rot": null
+    },
+    {
+     "name": "brute_011",
+     "pos": [
+      0.0,
+      1.3645,
+      0.3134
+     ],
+     "size": [
+      0.72,
+      0.462,
+      0.077
+     ],
+     "color": "#8d9754",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_012",
+     "pos": [
+      0.3,
+      1.5319,
+      0.3552
+     ],
+     "size": [
+      0.07,
+      0.0716,
+      0.0298
+     ],
+     "color": "#2a2f2a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_013",
+     "pos": [
+      0.3,
+      1.1928,
+      0.3315
+     ],
+     "size": [
+      0.07,
+      0.0716,
+      0.0298
+     ],
+     "color": "#2c312c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_014",
+     "pos": [
+      0.19,
+      1.4026,
+      0.3411
+     ],
+     "size": [
+      0.3069,
+      0.2091,
+      0.0394
+     ],
+     "color": "#ffa94e",
+     "material": "metal",
+     "emissive": 0.1,
+     "rot": [
+      0.0,
+      0.0,
+      -26.0
+     ]
+    },
+    {
+     "name": "brute_015",
+     "pos": [
+      -0.3,
+      1.5319,
+      0.3552
+     ],
+     "size": [
+      0.07,
+      0.0716,
+      0.0298
+     ],
+     "color": "#2a2f2a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_016",
+     "pos": [
+      -0.3,
+      1.1928,
+      0.3315
+     ],
+     "size": [
+      0.07,
+      0.0716,
+      0.0298
+     ],
+     "color": "#2a2f2a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_017",
+     "pos": [
+      -0.19,
+      1.4026,
+      0.3411
+     ],
+     "size": [
+      0.3069,
+      0.2091,
+      0.0394
+     ],
+     "color": "#ffa94e",
+     "material": "metal",
+     "emissive": 0.1,
+     "rot": [
+      0.0,
+      0.0,
+      26.0
+     ]
+    },
+    {
+     "name": "brute_018",
+     "pos": [
+      0.0,
+      1.2726,
+      0.337
+     ],
+     "size": [
+      0.3,
+      0.1517,
+      0.0404
+     ],
+     "color": "#2a2f2a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_019",
+     "pos": [
+      0.0,
+      1.2263,
+      0.3539
+     ],
+     "size": [
+      0.23,
+      0.023,
+      0.0165
+     ],
+     "color": "#ffb34c",
+     "material": "glow",
+     "emissive": 0.88,
+     "rot": null
+    },
+    {
+     "name": "brute_020",
+     "pos": [
+      0.0,
+      1.2712,
+      0.357
+     ],
+     "size": [
+      0.23,
+      0.023,
+      0.0165
+     ],
+     "color": "#ffb44c",
+     "material": "glow",
+     "emissive": 0.88,
+     "rot": null
+    },
+    {
+     "name": "brute_021",
+     "pos": [
+      0.0,
+      1.3161,
+      0.3601
+     ],
+     "size": [
+      0.23,
+      0.023,
+      0.0165
+     ],
+     "color": "#ffb34c",
+     "material": "glow",
+     "emissive": 0.88,
+     "rot": null
+    },
+    {
+     "name": "brute_022",
+     "pos": [
+      0.0,
+      0.8699,
+      0.0031
+     ],
+     "size": [
+      0.96,
+      0.1616,
+      0.6069
+     ],
+     "color": "#2c271d",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_023",
+     "pos": [
+      0.0,
+      0.8479,
+      0.3174
+     ],
+     "size": [
+      0.24,
+      0.1431,
+      0.0596
+     ],
+     "color": "#555d53",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_024",
+     "pos": [
+      0.0,
+      0.8458,
+      0.3473
+     ],
+     "size": [
+      0.11,
+      0.0869,
+      0.0359
+     ],
+     "color": "#d97b2a",
+     "material": "metal",
+     "emissive": 0.1,
+     "rot": null
+    },
+    {
+     "name": "brute_025",
+     "pos": [
+      0.27,
+      0.674,
+      0.2952
+     ],
+     "size": [
+      0.36,
+      0.3448,
+      0.1035
+     ],
+     "color": "#5b6237",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_026",
+     "pos": [
+      0.5,
+      0.7225,
+      0.0329
+     ],
+     "size": [
+      0.12,
+      0.3699,
+      0.4626
+     ],
+     "color": "#3c412a",
+     "material": "metal",
+     "emissive": 0.01,
+     "rot": null
+    },
+    {
+     "name": "brute_027",
+     "pos": [
+      0.27,
+      0.7166,
+      -0.3133
+     ],
+     "size": [
+      0.36,
+      0.3448,
+      0.1035
+     ],
+     "color": "#5b6237",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_028",
+     "pos": [
+      -0.27,
+      0.674,
+      0.2952
+     ],
+     "size": [
+      0.36,
+      0.3448,
+      0.1035
+     ],
+     "color": "#5b6237",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_029",
+     "pos": [
+      -0.5,
+      0.7225,
+      0.0329
+     ],
+     "size": [
+      0.12,
+      0.3699,
+      0.4626
+     ],
+     "color": "#3b4029",
+     "material": "metal",
+     "emissive": 0.01,
+     "rot": null
+    },
+    {
+     "name": "brute_030",
+     "pos": [
+      -0.27,
+      0.7166,
+      -0.3133
+     ],
+     "size": [
+      0.36,
+      0.3448,
+      0.1035
+     ],
+     "color": "#5b6237",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_031",
+     "pos": [
+      0.0,
+      0.6438,
+      0.2981
+     ],
+     "size": [
+      0.2,
+      0.2845,
+      0.0943
+     ],
+     "color": "#3e442c",
+     "material": "metal",
+     "emissive": 0.021,
+     "rot": null
+    },
+    {
+     "name": "brute_032",
+     "pos": [
+      -0.38,
+      0.7535,
+      0.3058
+     ],
+     "size": [
+      0.1093,
+      0.1245,
+      0.0832
+     ],
+     "color": "#50584e",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -16.0
+     ]
+    },
+    {
+     "name": "brute_033",
+     "pos": [
+      -0.38,
+      0.6687,
+      0.2998
+     ],
+     "size": [
+      0.1093,
+      0.1245,
+      0.0832
+     ],
+     "color": "#2b302b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      16.0
+     ]
+    },
+    {
+     "name": "brute_034",
+     "pos": [
+      -0.38,
+      0.5839,
+      0.2939
+     ],
+     "size": [
+      0.1093,
+      0.1245,
+      0.0832
+     ],
+     "color": "#555d53",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -16.0
+     ]
+    },
+    {
+     "name": "brute_035",
+     "pos": [
+      -0.43,
+      0.4835,
+      0.2969
+     ],
+     "size": [
+      0.1731,
+      0.1982,
+      0.1032
+     ],
+     "color": "#282c28",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      18.0
+     ]
+    },
+    {
+     "name": "brute_036",
+     "pos": [
+      0.4,
+      0.8247,
+      0.2907
+     ],
+     "size": [
+      0.16,
+      0.2285,
+      0.145
+     ],
+     "color": "#745531",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_037",
+     "pos": [
+      0.68,
+      1.6117,
+      0.0751
+     ],
+     "size": [
+      0.48,
+      0.2841,
+      0.6552
+     ],
+     "color": "#a8561c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_038",
+     "pos": [
+      0.68,
+      1.7464,
+      0.0845
+     ],
+     "size": [
+      0.54,
+      0.207,
+      0.6895
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.015,
+     "rot": null
+    },
+    {
+     "name": "brute_039",
+     "pos": [
+      0.68,
+      1.8511,
+      0.0918
+     ],
+     "size": [
+      0.38,
+      0.1147,
+      0.5044
+     ],
+     "color": "#ffac4f",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_040",
+     "pos": [
+      0.68,
+      1.7219,
+      0.4336
+     ],
+     "size": [
+      0.44,
+      0.0673,
+      0.0394
+     ],
+     "color": "#1f221c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_041",
+     "pos": [
+      0.54,
+      1.7202,
+      0.4586
+     ],
+     "size": [
+      0.085,
+      0.0666,
+      0.0295
+     ],
+     "color": "#f3d68b",
+     "material": "metal",
+     "emissive": 0.07,
+     "rot": null
+    },
+    {
+     "name": "brute_042",
+     "pos": [
+      0.68,
+      1.7202,
+      0.4586
+     ],
+     "size": [
+      0.085,
+      0.0666,
+      0.0295
+     ],
+     "color": "#f3d68b",
+     "material": "metal",
+     "emissive": 0.07,
+     "rot": null
+    },
+    {
+     "name": "brute_043",
+     "pos": [
+      0.82,
+      1.7202,
+      0.4586
+     ],
+     "size": [
+      0.085,
+      0.0666,
+      0.0295
+     ],
+     "color": "#f3d68b",
+     "material": "metal",
+     "emissive": 0.07,
+     "rot": null
+    },
+    {
+     "name": "brute_044",
+     "pos": [
+      0.91,
+      1.8181,
+      0.4203
+     ],
+     "size": [
+      0.055,
+      0.0487,
+      0.058
+     ],
+     "color": "#2c322c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_045",
+     "pos": [
+      0.45,
+      1.8181,
+      0.4203
+     ],
+     "size": [
+      0.055,
+      0.0487,
+      0.058
+     ],
+     "color": "#2c322c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_046",
+     "pos": [
+      -0.68,
+      1.6117,
+      0.0751
+     ],
+     "size": [
+      0.48,
+      0.2841,
+      0.6552
+     ],
+     "color": "#a8561c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_047",
+     "pos": [
+      -0.68,
+      1.7464,
+      0.0845
+     ],
+     "size": [
+      0.54,
+      0.207,
+      0.6895
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.015,
+     "rot": null
+    },
+    {
+     "name": "brute_048",
+     "pos": [
+      -0.68,
+      1.8511,
+      0.0918
+     ],
+     "size": [
+      0.38,
+      0.1147,
+      0.5044
+     ],
+     "color": "#ffab4f",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_049",
+     "pos": [
+      -0.68,
+      1.7219,
+      0.4336
+     ],
+     "size": [
+      0.44,
+      0.0673,
+      0.0394
+     ],
+     "color": "#1e211b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_050",
+     "pos": [
+      -0.82,
+      1.7202,
+      0.4586
+     ],
+     "size": [
+      0.085,
+      0.0666,
+      0.0295
+     ],
+     "color": "#e9cd85",
+     "material": "metal",
+     "emissive": 0.07,
+     "rot": null
+    },
+    {
+     "name": "brute_051",
+     "pos": [
+      -0.68,
+      1.7202,
+      0.4586
+     ],
+     "size": [
+      0.085,
+      0.0666,
+      0.0295
+     ],
+     "color": "#e9cd85",
+     "material": "metal",
+     "emissive": 0.07,
+     "rot": null
+    },
+    {
+     "name": "brute_052",
+     "pos": [
+      -0.54,
+      1.7202,
+      0.4586
+     ],
+     "size": [
+      0.085,
+      0.0666,
+      0.0295
+     ],
+     "color": "#e9cd85",
+     "material": "metal",
+     "emissive": 0.07,
+     "rot": null
+    },
+    {
+     "name": "brute_053",
+     "pos": [
+      -0.45,
+      1.8181,
+      0.4203
+     ],
+     "size": [
+      0.055,
+      0.0487,
+      0.058
+     ],
+     "color": "#2b302b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_054",
+     "pos": [
+      -0.91,
+      1.8181,
+      0.4203
+     ],
+     "size": [
+      0.055,
+      0.0487,
+      0.058
+     ],
+     "color": "#2b302b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_055",
+     "pos": [
+      -0.68,
+      1.9143,
+      -0.0241
+     ],
+     "size": [
+      0.44,
+      0.1069,
+      0.4641
+     ],
+     "color": "#4f3a24",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_056",
+     "pos": [
+      -0.89,
+      1.929,
+      -0.2336
+     ],
+     "size": [
+      0.09,
+      0.1267,
+      0.1081
+     ],
+     "color": "#495047",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_057",
+     "pos": [
+      -0.47,
+      1.929,
+      -0.2336
+     ],
+     "size": [
+      0.09,
+      0.1267,
+      0.1081
+     ],
+     "color": "#4e564c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_058",
+     "pos": [
+      -0.68,
+      1.8505,
+      0.172
+     ],
+     "size": [
+      0.43,
+      0.0534,
+      0.0534
+     ],
+     "color": "#565e54",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_059",
+     "pos": [
+      0.0,
+      2.0678,
+      0.147
+     ],
+     "size": [
+      0.45,
+      0.4803,
+      0.4803
+     ],
+     "color": "#59603a",
+     "material": "skin",
+     "emissive": 0.012,
+     "rot": null
+    },
+    {
+     "name": "brute_060",
+     "pos": [
+      0.0,
+      2.3571,
+      0.1673
+     ],
+     "size": [
+      0.52,
+      0.1845,
+      0.5092
+     ],
+     "color": "#585f39",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_061",
+     "pos": [
+      0.0,
+      2.349,
+      0.4253
+     ],
+     "size": [
+      0.16,
+      0.1022,
+      0.0419
+     ],
+     "color": "#e8842e",
+     "material": "metal",
+     "emissive": 0.1,
+     "rot": null
+    },
+    {
+     "name": "brute_062",
+     "pos": [
+      0.0,
+      2.283,
+      0.4378
+     ],
+     "size": [
+      0.5,
+      0.0703,
+      0.1538
+     ],
+     "color": "#454b2c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_063",
+     "pos": [
+      0.245,
+      2.1576,
+      0.1533
+     ],
+     "size": [
+      0.065,
+      0.2624,
+      0.3459
+     ],
+     "color": "#3c412a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_064",
+     "pos": [
+      0.28,
+      2.1562,
+      0.1733
+     ],
+     "size": [
+      0.03,
+      0.1302,
+      0.158
+     ],
+     "color": "#4b534a",
+     "material": "metal",
+     "emissive": 0.05,
+     "rot": null
+    },
+    {
+     "name": "brute_065",
+     "pos": [
+      -0.245,
+      2.1576,
+      0.1533
+     ],
+     "size": [
+      0.065,
+      0.2624,
+      0.3459
+     ],
+     "color": "#3b4029",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_066",
+     "pos": [
+      -0.28,
+      2.1562,
+      0.1733
+     ],
+     "size": [
+      0.03,
+      0.1302,
+      0.158
+     ],
+     "color": "#495148",
+     "material": "metal",
+     "emissive": 0.05,
+     "rot": null
+    },
+    {
+     "name": "brute_067",
+     "pos": [
+      0.0,
+      1.9662,
+      0.3805
+     ],
+     "size": [
+      0.34,
+      0.1872,
+      0.1223
+     ],
+     "color": "#525a50",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_068",
+     "pos": [
+      -0.08,
+      1.9617,
+      0.4454
+     ],
+     "size": [
+      0.04,
+      0.0563,
+      0.0238
+     ],
+     "color": "#1e211b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_069",
+     "pos": [
+      0.0,
+      1.9617,
+      0.4454
+     ],
+     "size": [
+      0.04,
+      0.0563,
+      0.0238
+     ],
+     "color": "#1e211b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_070",
+     "pos": [
+      0.08,
+      1.9617,
+      0.4454
+     ],
+     "size": [
+      0.04,
+      0.0563,
+      0.0238
+     ],
+     "color": "#1e211b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_071",
+     "pos": [
+      0.2,
+      1.9602,
+      0.3952
+     ],
+     "size": [
+      0.145,
+      0.1708,
+      0.1708
+     ],
+     "color": "#7c8579",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_072",
+     "pos": [
+      0.2,
+      1.9539,
+      0.4849
+     ],
+     "size": [
+      0.11,
+      0.1221,
+      0.0433
+     ],
+     "color": "#f28a30",
+     "material": "metal",
+     "emissive": 0.12,
+     "rot": null
+    },
+    {
+     "name": "brute_073",
+     "pos": [
+      0.2,
+      2.045,
+      0.4011
+     ],
+     "size": [
+      0.1,
+      0.0369,
+      0.1018
+     ],
+     "color": "#2c312c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_074",
+     "pos": [
+      -0.2,
+      1.9602,
+      0.3952
+     ],
+     "size": [
+      0.145,
+      0.1708,
+      0.1708
+     ],
+     "color": "#7c8579",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_075",
+     "pos": [
+      -0.2,
+      1.9539,
+      0.4849
+     ],
+     "size": [
+      0.11,
+      0.1221,
+      0.0433
+     ],
+     "color": "#e6832e",
+     "material": "metal",
+     "emissive": 0.12,
+     "rot": null
+    },
+    {
+     "name": "brute_076",
+     "pos": [
+      -0.2,
+      2.045,
+      0.4011
+     ],
+     "size": [
+      0.1,
+      0.0369,
+      0.1018
+     ],
+     "color": "#2d322d",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_077",
+     "pos": [
+      0.7039,
+      1.3785,
+      0.2693
+     ],
+     "size": [
+      0.5046,
+      0.8826,
+      0.779
+     ],
+     "color": "#5b6237",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_078",
+     "pos": [
+      0.7648,
+      0.9576,
+      0.5323
+     ],
+     "size": [
+      0.5031,
+      0.5608,
+      0.6037
+     ],
+     "color": "#7c834a",
+     "material": "metal",
+     "emissive": 0.01,
+     "rot": null
+    },
+    {
+     "name": "brute_079",
+     "pos": [
+      0.7977,
+      0.7463,
+      0.6997
+     ],
+     "size": [
+      0.5079,
+      0.5838,
+      0.6078
+     ],
+     "color": "#2b302b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_080",
+     "pos": [
+      0.6538,
+      0.8558,
+      0.9084
+     ],
+     "size": [
+      0.1287,
+      0.1778,
+      0.1421
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "brute_081",
+     "pos": [
+      0.7977,
+      0.8708,
+      0.899
+     ],
+     "size": [
+      0.1287,
+      0.1778,
+      0.1421
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "brute_082",
+     "pos": [
+      0.9416,
+      0.8858,
+      0.8897
+     ],
+     "size": [
+      0.1287,
+      0.1778,
+      0.1421
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "brute_083",
+     "pos": [
+      1.0324,
+      0.8676,
+      0.7065
+     ],
+     "size": [
+      0.141,
+      0.2699,
+      0.272
+     ],
+     "color": "#4e564c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_084",
+     "pos": [
+      1.0242,
+      1.0209,
+      0.5163
+     ],
+     "size": [
+      0.18,
+      0.677,
+      0.6608
+     ],
+     "color": "#7a5a34",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_085",
+     "pos": [
+      1.0887,
+      1.0276,
+      0.5121
+     ],
+     "size": [
+      0.076,
+      0.3879,
+      0.2734
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.1,
+     "rot": null
+    },
+    {
+     "name": "brute_086",
+     "pos": [
+      -0.7101,
+      1.3667,
+      0.2473
+     ],
+     "size": [
+      0.5161,
+      0.8877,
+      0.7507
+     ],
+     "color": "#5b6237",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_087",
+     "pos": [
+      -0.7797,
+      0.9296,
+      0.4798
+     ],
+     "size": [
+      0.5072,
+      0.5501,
+      0.6028
+     ],
+     "color": "#7b824a",
+     "material": "metal",
+     "emissive": 0.01,
+     "rot": null
+    },
+    {
+     "name": "brute_088",
+     "pos": [
+      -0.8173,
+      0.7076,
+      0.6318
+     ],
+     "size": [
+      0.5127,
+      0.5757,
+      0.6038
+     ],
+     "color": "#2b302b",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_089",
+     "pos": [
+      -0.9609,
+      0.8357,
+      0.8298
+     ],
+     "size": [
+      0.1312,
+      0.1816,
+      0.1345
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "brute_090",
+     "pos": [
+      -0.8173,
+      0.8179,
+      0.8393
+     ],
+     "size": [
+      0.1312,
+      0.1816,
+      0.1345
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "brute_091",
+     "pos": [
+      -0.6737,
+      0.8001,
+      0.8487
+     ],
+     "size": [
+      0.1312,
+      0.1816,
+      0.1345
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "brute_092",
+     "pos": [
+      -1.0501,
+      0.8317,
+      0.645
+     ],
+     "size": [
+      0.1439,
+      0.266,
+      0.2681
+     ],
+     "color": "#4e554c",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_093",
+     "pos": [
+      -1.0379,
+      0.9977,
+      0.4662
+     ],
+     "size": [
+      0.1884,
+      0.6679,
+      0.6464
+     ],
+     "color": "#7a5a34",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_094",
+     "pos": [
+      -1.1023,
+      1.0057,
+      0.4619
+     ],
+     "size": [
+      0.0832,
+      0.3985,
+      0.2499
+     ],
+     "color": "#e7832e",
+     "material": "metal",
+     "emissive": 0.1,
+     "rot": null
+    },
+    {
+     "name": "brute_095",
+     "pos": [
+      0.0,
+      1.3331,
+      -0.3855
+     ],
+     "size": [
+      0.84,
+      0.8575,
+      0.3379
+     ],
+     "color": "#2a2f2a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_096",
+     "pos": [
+      0.42,
+      1.7521,
+      -0.3562
+     ],
+     "size": [
+      0.11,
+      0.1181,
+      0.1274
+     ],
+     "color": "#4a5148",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_097",
+     "pos": [
+      0.42,
+      0.9142,
+      -0.4148
+     ],
+     "size": [
+      0.11,
+      0.1181,
+      0.1274
+     ],
+     "color": "#4a5148",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_098",
+     "pos": [
+      -0.42,
+      1.7521,
+      -0.3562
+     ],
+     "size": [
+      0.11,
+      0.1181,
+      0.1274
+     ],
+     "color": "#575f55",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_099",
+     "pos": [
+      -0.42,
+      0.9142,
+      -0.4148
+     ],
+     "size": [
+      0.11,
+      0.1181,
+      0.1274
+     ],
+     "color": "#575f55",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_100",
+     "pos": [
+      -0.26,
+      1.8169,
+      -0.3517
+     ],
+     "size": [
+      0.17,
+      0.1216,
+      0.1773
+     ],
+     "color": "#2a2f2a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_101",
+     "pos": [
+      -0.26,
+      1.9217,
+      -0.3443
+     ],
+     "size": [
+      0.13,
+      0.1188,
+      0.1374
+     ],
+     "color": "#ffb24b",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "brute_102",
+     "pos": [
+      -0.26,
+      1.9865,
+      -0.3398
+     ],
+     "size": [
+      0.15,
+      0.0504,
+      0.1524
+     ],
+     "color": "#2a2f2a",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "brute_103",
+     "pos": [
+      0.3,
+      1.3164,
+      -0.1461
+     ],
+     "size": [
+      0.08,
+      0.8614,
+      0.1099
+     ],
+     "color": "#2c271d",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "brute_104",
+     "pos": [
+      -0.3,
+      1.3164,
+      -0.1461
+     ],
+     "size": [
+      0.08,
+      0.8614,
+      0.1099
+     ],
+     "color": "#2c271d",
+     "material": "leather",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "king": {
+   "display": {
+    "w": 240,
+    "h": 288
+   },
+   "canvas": {
+    "w": 320,
+    "h": 384,
+    "anchor": [
+     160,
+     354
+    ]
+   },
+   "bounds": {
+    "min": [
+     -1.4,
+     0.0,
+     -0.757
+    ],
+    "max": [
+     1.509,
+     4.52,
+     1.822
+    ]
+   },
+   "height": 4.52,
+   "partCount": 122,
+   "parts": [
+    {
+     "name": "king_000",
+     "pos": [
+      0.37,
+      0.75,
+      0.05
+     ],
+     "size": [
+      0.7,
+      1.5,
+      0.8
+     ],
+     "color": "#7d1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_001",
+     "pos": [
+      0.37,
+      0.84,
+      0.44
+     ],
+     "size": [
+      0.36,
+      0.26,
+      0.1
+     ],
+     "color": "#6f4f1e",
+     "material": "metal",
+     "emissive": 0.019,
+     "rot": null
+    },
+    {
+     "name": "king_002",
+     "pos": [
+      0.37,
+      0.95,
+      0.54
+     ],
+     "size": [
+      0.18,
+      0.2967,
+      0.2325
+     ],
+     "color": "#e5d9be",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -18.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_003",
+     "pos": [
+      0.37,
+      1.12,
+      0.65
+     ],
+     "size": [
+      0.11,
+      0.2332,
+      0.2077
+     ],
+     "color": "#b8a98a",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -32.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_004",
+     "pos": [
+      0.37,
+      0.16,
+      0.55
+     ],
+     "size": [
+      0.72,
+      0.28,
+      0.24
+     ],
+     "color": "#241c1d",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_005",
+     "pos": [
+      0.37,
+      0.085,
+      0.67
+     ],
+     "size": [
+      0.42,
+      0.11,
+      0.035
+     ],
+     "color": "#b9882f",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "king_006",
+     "pos": [
+      -0.37,
+      0.75,
+      -0.05
+     ],
+     "size": [
+      0.7,
+      1.5,
+      0.8
+     ],
+     "color": "#7e1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_007",
+     "pos": [
+      -0.37,
+      0.84,
+      0.44
+     ],
+     "size": [
+      0.36,
+      0.26,
+      0.1
+     ],
+     "color": "#6f4f1e",
+     "material": "metal",
+     "emissive": 0.019,
+     "rot": null
+    },
+    {
+     "name": "king_008",
+     "pos": [
+      -0.37,
+      0.95,
+      0.54
+     ],
+     "size": [
+      0.18,
+      0.2967,
+      0.2325
+     ],
+     "color": "#e6dabf",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -18.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_009",
+     "pos": [
+      -0.37,
+      1.12,
+      0.65
+     ],
+     "size": [
+      0.11,
+      0.2332,
+      0.2077
+     ],
+     "color": "#b8a98a",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -32.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_010",
+     "pos": [
+      -0.37,
+      0.16,
+      0.45
+     ],
+     "size": [
+      0.72,
+      0.28,
+      0.24
+     ],
+     "color": "#241c1d",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_011",
+     "pos": [
+      -0.37,
+      0.085,
+      0.57
+     ],
+     "size": [
+      0.42,
+      0.11,
+      0.035
+     ],
+     "color": "#b9882f",
+     "material": "metal",
+     "emissive": 0.08,
+     "rot": null
+    },
+    {
+     "name": "king_012",
+     "pos": [
+      0.0,
+      2.2,
+      0.0
+     ],
+     "size": [
+      1.4,
+      1.4,
+      0.8
+     ],
+     "color": "#7e1d21",
+     "material": "metal",
+     "emissive": 0.017,
+     "rot": null
+    },
+    {
+     "name": "king_013",
+     "pos": [
+      0.0,
+      2.34,
+      0.43
+     ],
+     "size": [
+      0.66,
+      0.66,
+      0.13
+     ],
+     "color": "#241c1d",
+     "material": "metal",
+     "emissive": 0.154,
+     "rot": null
+    },
+    {
+     "name": "king_014",
+     "pos": [
+      0.0,
+      2.34,
+      0.48
+     ],
+     "size": [
+      0.46,
+      0.46,
+      0.09
+     ],
+     "color": "#ff6a22",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "king_015",
+     "pos": [
+      0.0,
+      2.34,
+      0.515
+     ],
+     "size": [
+      0.28,
+      0.28,
+      0.07
+     ],
+     "color": "#ff8a2a",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "king_016",
+     "pos": [
+      0.0,
+      2.34,
+      0.545
+     ],
+     "size": [
+      0.12,
+      0.12,
+      0.035
+     ],
+     "color": "#fff9cf",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "king_017",
+     "pos": [
+      0.44,
+      2.62,
+      0.415
+     ],
+     "size": [
+      0.1913,
+      0.1174,
+      0.035
+     ],
+     "color": "#ff7c23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      -18.0
+     ]
+    },
+    {
+     "name": "king_018",
+     "pos": [
+      0.58,
+      2.5,
+      0.4
+     ],
+     "size": [
+      0.126,
+      0.1212,
+      0.035
+     ],
+     "color": "#ff7d23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      -42.0
+     ]
+    },
+    {
+     "name": "king_019",
+     "pos": [
+      0.44,
+      2.04,
+      0.415
+     ],
+     "size": [
+      0.1703,
+      0.1018,
+      0.035
+     ],
+     "color": "#ff7c23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      16.0
+     ]
+    },
+    {
+     "name": "king_020",
+     "pos": [
+      0.58,
+      2.14,
+      0.4
+     ],
+     "size": [
+      0.1175,
+      0.1071,
+      0.035
+     ],
+     "color": "#ff7d23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      38.0
+     ]
+    },
+    {
+     "name": "king_021",
+     "pos": [
+      -0.44,
+      2.62,
+      0.415
+     ],
+     "size": [
+      0.1913,
+      0.1174,
+      0.035
+     ],
+     "color": "#ff7c23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      18.0
+     ]
+    },
+    {
+     "name": "king_022",
+     "pos": [
+      -0.58,
+      2.5,
+      0.4
+     ],
+     "size": [
+      0.126,
+      0.1212,
+      0.035
+     ],
+     "color": "#ff7d23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      42.0
+     ]
+    },
+    {
+     "name": "king_023",
+     "pos": [
+      -0.44,
+      2.04,
+      0.415
+     ],
+     "size": [
+      0.1703,
+      0.1018,
+      0.035
+     ],
+     "color": "#ff7c23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      -16.0
+     ]
+    },
+    {
+     "name": "king_024",
+     "pos": [
+      -0.58,
+      2.14,
+      0.4
+     ],
+     "size": [
+      0.1175,
+      0.1071,
+      0.035
+     ],
+     "color": "#ff7d23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      -38.0
+     ]
+    },
+    {
+     "name": "king_025",
+     "pos": [
+      0.3,
+      2.82,
+      0.415
+     ],
+     "size": [
+      0.1289,
+      0.1033,
+      0.035
+     ],
+     "color": "#ff7d23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      30.0
+     ]
+    },
+    {
+     "name": "king_026",
+     "pos": [
+      -0.3,
+      2.82,
+      0.415
+     ],
+     "size": [
+      0.1289,
+      0.1033,
+      0.035
+     ],
+     "color": "#ff7d23",
+     "material": "glow",
+     "emissive": 0.85,
+     "rot": [
+      0.0,
+      0.0,
+      -30.0
+     ]
+    },
+    {
+     "name": "king_027",
+     "pos": [
+      0.0,
+      1.56,
+      0.0
+     ],
+     "size": [
+      1.46,
+      0.15,
+      0.87
+     ],
+     "color": "#241c1d",
+     "material": "metal",
+     "emissive": 0.008,
+     "rot": null
+    },
+    {
+     "name": "king_028",
+     "pos": [
+      0.0,
+      1.56,
+      0.465
+     ],
+     "size": [
+      0.3,
+      0.21,
+      0.08
+     ],
+     "color": "#b8872f",
+     "material": "metal",
+     "emissive": 0.047,
+     "rot": null
+    },
+    {
+     "name": "king_029",
+     "pos": [
+      0.0,
+      1.56,
+      0.51
+     ],
+     "size": [
+      0.13,
+      0.11,
+      0.035
+     ],
+     "color": "#ffd55c",
+     "material": "glow",
+     "emissive": 0.95,
+     "rot": null
+    },
+    {
+     "name": "king_030",
+     "pos": [
+      0.37,
+      1.24,
+      0.44
+     ],
+     "size": [
+      0.44,
+      0.52,
+      0.1
+     ],
+     "color": "#7d1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_031",
+     "pos": [
+      0.37,
+      1.24,
+      -0.44
+     ],
+     "size": [
+      0.44,
+      0.52,
+      0.1
+     ],
+     "color": "#7d1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_032",
+     "pos": [
+      0.78,
+      1.26,
+      0.06
+     ],
+     "size": [
+      0.14,
+      0.44,
+      0.62
+     ],
+     "color": "#4a1116",
+     "material": "metal",
+     "emissive": 0.013,
+     "rot": null
+    },
+    {
+     "name": "king_033",
+     "pos": [
+      -0.37,
+      1.24,
+      0.44
+     ],
+     "size": [
+      0.44,
+      0.52,
+      0.1
+     ],
+     "color": "#7d1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_034",
+     "pos": [
+      -0.37,
+      1.24,
+      -0.44
+     ],
+     "size": [
+      0.44,
+      0.52,
+      0.1
+     ],
+     "color": "#7d1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_035",
+     "pos": [
+      -0.78,
+      1.26,
+      0.06
+     ],
+     "size": [
+      0.14,
+      0.44,
+      0.62
+     ],
+     "color": "#4b1116",
+     "material": "metal",
+     "emissive": 0.013,
+     "rot": null
+    },
+    {
+     "name": "king_036",
+     "pos": [
+      0.0,
+      1.13,
+      0.46
+     ],
+     "size": [
+      0.3,
+      0.72,
+      0.07
+     ],
+     "color": "#3e1016",
+     "material": "cloth",
+     "emissive": 0.13,
+     "rot": null
+    },
+    {
+     "name": "king_037",
+     "pos": [
+      -0.44,
+      2.12,
+      -0.56
+     ],
+     "size": [
+      0.5677,
+      1.591,
+      0.238
+     ],
+     "color": "#3e1016",
+     "material": "cloth",
+     "emissive": 0.009,
+     "rot": [
+      5.0,
+      0.0,
+      4.0
+     ]
+    },
+    {
+     "name": "king_038",
+     "pos": [
+      0.02,
+      2.02,
+      -0.6
+     ],
+     "size": [
+      0.5411,
+      1.7776,
+      0.2544
+     ],
+     "color": "#3e1016",
+     "material": "cloth",
+     "emissive": 0.009,
+     "rot": [
+      5.0,
+      0.0,
+      -2.0
+     ]
+    },
+    {
+     "name": "king_039",
+     "pos": [
+      0.46,
+      2.14,
+      -0.64
+     ],
+     "size": [
+      0.5691,
+      1.5355,
+      0.2332
+     ],
+     "color": "#3e1016",
+     "material": "cloth",
+     "emissive": 0.009,
+     "rot": [
+      5.0,
+      0.0,
+      -5.0
+     ]
+    },
+    {
+     "name": "king_040",
+     "pos": [
+      -0.52,
+      1.12,
+      -0.585
+     ],
+     "size": [
+      0.28,
+      0.4652,
+      0.1219
+     ],
+     "color": "#3e1016",
+     "material": "cloth",
+     "emissive": 0.01,
+     "rot": [
+      4.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_041",
+     "pos": [
+      -0.16,
+      1.02,
+      -0.585
+     ],
+     "size": [
+      0.28,
+      0.5649,
+      0.1288
+     ],
+     "color": "#3e1016",
+     "material": "cloth",
+     "emissive": 0.01,
+     "rot": [
+      4.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_042",
+     "pos": [
+      0.22,
+      1.08,
+      -0.585
+     ],
+     "size": [
+      0.28,
+      0.5051,
+      0.1247
+     ],
+     "color": "#3e1016",
+     "material": "cloth",
+     "emissive": 0.01,
+     "rot": [
+      4.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_043",
+     "pos": [
+      0.58,
+      1.18,
+      -0.585
+     ],
+     "size": [
+      0.24,
+      0.3854,
+      0.1163
+     ],
+     "color": "#3e1016",
+     "material": "cloth",
+     "emissive": 0.01,
+     "rot": [
+      4.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_044",
+     "pos": [
+      1.02,
+      2.86,
+      0.02
+     ],
+     "size": [
+      0.66,
+      0.34,
+      0.92
+     ],
+     "color": "#ffffff",
+     "material": "metal",
+     "emissive": 0.013,
+     "rot": null
+    },
+    {
+     "name": "king_045",
+     "pos": [
+      1.02,
+      3.05,
+      0.02
+     ],
+     "size": [
+      0.76,
+      0.26,
+      0.96
+     ],
+     "color": "#7e1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_046",
+     "pos": [
+      1.02,
+      3.22,
+      0.02
+     ],
+     "size": [
+      0.54,
+      0.12,
+      0.72
+     ],
+     "color": "#c43831",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_047",
+     "pos": [
+      1.04,
+      2.72,
+      0.02
+     ],
+     "size": [
+      0.7,
+      0.1,
+      0.98
+     ],
+     "color": "#6f4f1e",
+     "material": "metal",
+     "emissive": 0.019,
+     "rot": null
+    },
+    {
+     "name": "king_048",
+     "pos": [
+      1.02,
+      3.05,
+      0.505
+     ],
+     "size": [
+      0.34,
+      0.16,
+      0.035
+     ],
+     "color": "#b7862f",
+     "material": "metal",
+     "emissive": 0.048,
+     "rot": null
+    },
+    {
+     "name": "king_049",
+     "pos": [
+      1.02,
+      3.05,
+      0.53
+     ],
+     "size": [
+      0.1,
+      0.1,
+      0.03
+     ],
+     "color": "#ffd55c",
+     "material": "glow",
+     "emissive": 0.9,
+     "rot": null
+    },
+    {
+     "name": "king_050",
+     "pos": [
+      1.08,
+      3.22,
+      -0.06
+     ],
+     "size": [
+      0.302,
+      0.3465,
+      0.28
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -6.0
+     ]
+    },
+    {
+     "name": "king_051",
+     "pos": [
+      1.17,
+      3.42,
+      -0.1
+     ],
+     "size": [
+      0.2301,
+      0.2917,
+      0.2
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -12.0
+     ]
+    },
+    {
+     "name": "king_052",
+     "pos": [
+      1.24,
+      3.58,
+      -0.13
+     ],
+     "size": [
+      0.1457,
+      0.2006,
+      0.13
+     ],
+     "color": "#fef5df",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -16.0
+     ]
+    },
+    {
+     "name": "king_053",
+     "pos": [
+      0.9,
+      3.32,
+      -0.34
+     ],
+     "size": [
+      0.2355,
+      0.4097,
+      0.3116
+     ],
+     "color": "#b8a98a",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -16.0,
+      0.0,
+      -8.0
+     ]
+    },
+    {
+     "name": "king_054",
+     "pos": [
+      -1.02,
+      2.86,
+      0.02
+     ],
+     "size": [
+      0.66,
+      0.34,
+      0.92
+     ],
+     "color": "#ffffff",
+     "material": "metal",
+     "emissive": 0.013,
+     "rot": null
+    },
+    {
+     "name": "king_055",
+     "pos": [
+      -1.02,
+      3.05,
+      0.02
+     ],
+     "size": [
+      0.76,
+      0.26,
+      0.96
+     ],
+     "color": "#7e1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_056",
+     "pos": [
+      -1.02,
+      3.22,
+      0.02
+     ],
+     "size": [
+      0.54,
+      0.12,
+      0.72
+     ],
+     "color": "#cc3b33",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_057",
+     "pos": [
+      -1.04,
+      2.72,
+      0.02
+     ],
+     "size": [
+      0.7,
+      0.1,
+      0.98
+     ],
+     "color": "#6e4e1e",
+     "material": "metal",
+     "emissive": 0.019,
+     "rot": null
+    },
+    {
+     "name": "king_058",
+     "pos": [
+      -1.02,
+      3.05,
+      0.505
+     ],
+     "size": [
+      0.34,
+      0.16,
+      0.035
+     ],
+     "color": "#b7862f",
+     "material": "metal",
+     "emissive": 0.048,
+     "rot": null
+    },
+    {
+     "name": "king_059",
+     "pos": [
+      -1.02,
+      3.05,
+      0.53
+     ],
+     "size": [
+      0.1,
+      0.1,
+      0.03
+     ],
+     "color": "#ffd65d",
+     "material": "glow",
+     "emissive": 0.9,
+     "rot": null
+    },
+    {
+     "name": "king_060",
+     "pos": [
+      -1.08,
+      3.22,
+      -0.06
+     ],
+     "size": [
+      0.302,
+      0.3465,
+      0.28
+     ],
+     "color": "#e5d9bd",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      6.0
+     ]
+    },
+    {
+     "name": "king_061",
+     "pos": [
+      -1.17,
+      3.42,
+      -0.1
+     ],
+     "size": [
+      0.2301,
+      0.2917,
+      0.2
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      12.0
+     ]
+    },
+    {
+     "name": "king_062",
+     "pos": [
+      -1.24,
+      3.58,
+      -0.13
+     ],
+     "size": [
+      0.1457,
+      0.2006,
+      0.13
+     ],
+     "color": "#fef5df",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      16.0
+     ]
+    },
+    {
+     "name": "king_063",
+     "pos": [
+      -0.9,
+      3.32,
+      -0.34
+     ],
+     "size": [
+      0.2355,
+      0.4097,
+      0.3116
+     ],
+     "color": "#b9aa8b",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -16.0,
+      0.0,
+      8.0
+     ]
+    },
+    {
+     "name": "king_064",
+     "pos": [
+      0.0,
+      3.35,
+      0.06
+     ],
+     "size": [
+      0.9,
+      0.9,
+      0.9
+     ],
+     "color": "#7d1d21",
+     "material": "cloth",
+     "emissive": 0.01,
+     "rot": null
+    },
+    {
+     "name": "king_065",
+     "pos": [
+      0.24,
+      3.06,
+      0.52
+     ],
+     "size": [
+      0.1366,
+      0.2851,
+      0.1552
+     ],
+     "color": "#e5d9bd",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -10.0,
+      0.0,
+      6.0
+     ]
+    },
+    {
+     "name": "king_066",
+     "pos": [
+      -0.24,
+      3.06,
+      0.52
+     ],
+     "size": [
+      0.1366,
+      0.2851,
+      0.1552
+     ],
+     "color": "#e7dbbf",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -10.0,
+      0.0,
+      -6.0
+     ]
+    },
+    {
+     "name": "king_067",
+     "pos": [
+      0.0,
+      3.86,
+      0.06
+     ],
+     "size": [
+      0.98,
+      0.2,
+      0.98
+     ],
+     "color": "#6f4f1e",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_068",
+     "pos": [
+      0.49,
+      3.86,
+      0.06
+     ],
+     "size": [
+      0.035,
+      0.11,
+      0.11
+     ],
+     "color": "#ffd15a",
+     "material": "glow",
+     "emissive": 0.9,
+     "rot": null
+    },
+    {
+     "name": "king_069",
+     "pos": [
+      -0.49,
+      3.86,
+      0.06
+     ],
+     "size": [
+      0.035,
+      0.11,
+      0.11
+     ],
+     "color": "#fecf5a",
+     "material": "glow",
+     "emissive": 0.9,
+     "rot": null
+    },
+    {
+     "name": "king_070",
+     "pos": [
+      0.0,
+      3.87,
+      0.56
+     ],
+     "size": [
+      0.16,
+      0.14,
+      0.035
+     ],
+     "color": "#fcce59",
+     "material": "glow",
+     "emissive": 0.95,
+     "rot": null
+    },
+    {
+     "name": "king_071",
+     "pos": [
+      0.0,
+      3.87,
+      0.578
+     ],
+     "size": [
+      0.07,
+      0.07,
+      0.02
+     ],
+     "color": "#fffbd0",
+     "material": "glow",
+     "emissive": 1.0,
+     "rot": null
+    },
+    {
+     "name": "king_072",
+     "pos": [
+      0.0,
+      4.14,
+      0.5
+     ],
+     "size": [
+      0.22,
+      0.42,
+      0.22
+     ],
+     "color": "#b8872f",
+     "material": "gold",
+     "emissive": 0.165,
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_073",
+     "pos": [
+      0.0,
+      4.42,
+      0.5
+     ],
+     "size": [
+      0.11,
+      0.2,
+      0.11
+     ],
+     "color": "#e7be58",
+     "material": "gold",
+     "emissive": 0.3,
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_074",
+     "pos": [
+      0.3,
+      4.08,
+      0.46
+     ],
+     "size": [
+      0.2085,
+      0.3788,
+      0.16
+     ],
+     "color": "#b7872f",
+     "material": "gold",
+     "emissive": 0.168,
+     "rot": [
+      0.0,
+      0.0,
+      8.0
+     ]
+    },
+    {
+     "name": "king_075",
+     "pos": [
+      0.3,
+      4.32,
+      0.46
+     ],
+     "size": [
+      0.1142,
+      0.1908,
+      0.09
+     ],
+     "color": "#e7be58",
+     "material": "gold",
+     "emissive": 0.3,
+     "rot": [
+      0.0,
+      0.0,
+      8.0
+     ]
+    },
+    {
+     "name": "king_076",
+     "pos": [
+      -0.3,
+      4.08,
+      0.46
+     ],
+     "size": [
+      0.2085,
+      0.3788,
+      0.16
+     ],
+     "color": "#b8872f",
+     "material": "gold",
+     "emissive": 0.168,
+     "rot": [
+      0.0,
+      0.0,
+      -8.0
+     ]
+    },
+    {
+     "name": "king_077",
+     "pos": [
+      -0.3,
+      4.32,
+      0.46
+     ],
+     "size": [
+      0.1142,
+      0.1908,
+      0.09
+     ],
+     "color": "#e6bd57",
+     "material": "gold",
+     "emissive": 0.3,
+     "rot": [
+      0.0,
+      0.0,
+      -8.0
+     ]
+    },
+    {
+     "name": "king_078",
+     "pos": [
+      0.48,
+      4.0,
+      0.32
+     ],
+     "size": [
+      0.1993,
+      0.3226,
+      0.14
+     ],
+     "color": "#6f4f1e",
+     "material": "gold",
+     "emissive": 0.119,
+     "rot": [
+      0.0,
+      0.0,
+      12.0
+     ]
+    },
+    {
+     "name": "king_079",
+     "pos": [
+      0.48,
+      4.2,
+      0.32
+     ],
+     "size": [
+      0.1115,
+      0.1731,
+      0.08
+     ],
+     "color": "#b9882f",
+     "material": "gold",
+     "emissive": 0.221,
+     "rot": [
+      0.0,
+      0.0,
+      12.0
+     ]
+    },
+    {
+     "name": "king_080",
+     "pos": [
+      -0.48,
+      4.0,
+      0.32
+     ],
+     "size": [
+      0.1993,
+      0.3226,
+      0.14
+     ],
+     "color": "#6f4f1e",
+     "material": "gold",
+     "emissive": 0.119,
+     "rot": [
+      0.0,
+      0.0,
+      -12.0
+     ]
+    },
+    {
+     "name": "king_081",
+     "pos": [
+      -0.48,
+      4.2,
+      0.32
+     ],
+     "size": [
+      0.1115,
+      0.1731,
+      0.08
+     ],
+     "color": "#b5852e",
+     "material": "gold",
+     "emissive": 0.221,
+     "rot": [
+      0.0,
+      0.0,
+      -12.0
+     ]
+    },
+    {
+     "name": "king_082",
+     "pos": [
+      0.56,
+      4.0,
+      0.02
+     ],
+     "size": [
+      0.2173,
+      0.327,
+      0.14
+     ],
+     "color": "#6e4e1d",
+     "material": "gold",
+     "emissive": 0.119,
+     "rot": [
+      0.0,
+      0.0,
+      16.0
+     ]
+    },
+    {
+     "name": "king_083",
+     "pos": [
+      -0.56,
+      4.0,
+      0.02
+     ],
+     "size": [
+      0.2173,
+      0.327,
+      0.14
+     ],
+     "color": "#6e4f1e",
+     "material": "gold",
+     "emissive": 0.119,
+     "rot": [
+      0.0,
+      0.0,
+      -16.0
+     ]
+    },
+    {
+     "name": "king_084",
+     "pos": [
+      0.26,
+      3.98,
+      -0.38
+     ],
+     "size": [
+      0.15,
+      0.26,
+      0.15
+     ],
+     "color": "#6d4e1d",
+     "material": "gold",
+     "emissive": 0.119,
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_085",
+     "pos": [
+      -0.26,
+      3.98,
+      -0.38
+     ],
+     "size": [
+      0.15,
+      0.26,
+      0.15
+     ],
+     "color": "#6e4e1e",
+     "material": "gold",
+     "emissive": 0.119,
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_086",
+     "pos": [
+      0.0,
+      4.0,
+      -0.46
+     ],
+     "size": [
+      0.17,
+      0.3,
+      0.17
+     ],
+     "color": "#b7862f",
+     "material": "gold",
+     "emissive": 0.173,
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_087",
+     "pos": [
+      0.0,
+      4.2,
+      -0.46
+     ],
+     "size": [
+      0.09,
+      0.16,
+      0.09
+     ],
+     "color": "#e4bc57",
+     "material": "gold",
+     "emissive": 0.3,
+     "rot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_088",
+     "pos": [
+      0.54,
+      3.6,
+      0.02
+     ],
+     "size": [
+      0.3423,
+      0.3575,
+      0.28
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -24.0
+     ]
+    },
+    {
+     "name": "king_089",
+     "pos": [
+      0.76,
+      3.8,
+      -0.02
+     ],
+     "size": [
+      0.3146,
+      0.3279,
+      0.22
+     ],
+     "color": "#e5d9be",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -36.0
+     ]
+    },
+    {
+     "name": "king_090",
+     "pos": [
+      0.93,
+      4.0,
+      -0.08
+     ],
+     "size": [
+      0.2674,
+      0.2699,
+      0.16
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -44.0
+     ]
+    },
+    {
+     "name": "king_091",
+     "pos": [
+      1.05,
+      4.17,
+      -0.12
+     ],
+     "size": [
+      0.1881,
+      0.1782,
+      0.1
+     ],
+     "color": "#fdf4de",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      -50.0
+     ]
+    },
+    {
+     "name": "king_092",
+     "pos": [
+      -0.54,
+      3.6,
+      0.02
+     ],
+     "size": [
+      0.3423,
+      0.3575,
+      0.28
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      24.0
+     ]
+    },
+    {
+     "name": "king_093",
+     "pos": [
+      -0.76,
+      3.8,
+      -0.02
+     ],
+     "size": [
+      0.3146,
+      0.3279,
+      0.22
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      36.0
+     ]
+    },
+    {
+     "name": "king_094",
+     "pos": [
+      -0.93,
+      4.0,
+      -0.08
+     ],
+     "size": [
+      0.2674,
+      0.2699,
+      0.16
+     ],
+     "color": "#e5d9bd",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      44.0
+     ]
+    },
+    {
+     "name": "king_095",
+     "pos": [
+      -1.05,
+      4.17,
+      -0.12
+     ],
+     "size": [
+      0.1881,
+      0.1782,
+      0.1
+     ],
+     "color": "#fdf4de",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      0.0,
+      0.0,
+      50.0
+     ]
+    },
+    {
+     "name": "king_096",
+     "pos": [
+      1.0827,
+      2.4007,
+      0.4634
+     ],
+     "size": [
+      0.7221,
+      1.2864,
+      1.335
+     ],
+     "color": "#7e1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_097",
+     "pos": [
+      1.4297,
+      2.304,
+      0.5708
+     ],
+     "size": [
+      0.1591,
+      0.6031,
+      0.598
+     ],
+     "color": "#6e4f1e",
+     "material": "metal",
+     "emissive": 0.019,
+     "rot": null
+    },
+    {
+     "name": "king_098",
+     "pos": [
+      1.1528,
+      1.9549,
+      0.9586
+     ],
+     "size": [
+      0.7014,
+      0.7126,
+      0.6852
+     ],
+     "color": "#6f4f1e",
+     "material": "metal",
+     "emissive": 0.054,
+     "rot": null
+    },
+    {
+     "name": "king_099",
+     "pos": [
+      1.14,
+      1.62,
+      1.12
+     ],
+     "size": [
+      0.24,
+      1.1829,
+      0.7735
+     ],
+     "color": "#3c3132",
+     "material": "metal",
+     "emissive": 0.206,
+     "rot": [
+      -6.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_100",
+     "pos": [
+      1.1,
+      1.56,
+      1.52
+     ],
+     "size": [
+      0.2,
+      0.9735,
+      0.4498
+     ],
+     "color": "#3c3132",
+     "material": "metal",
+     "emissive": 0.206,
+     "rot": [
+      -12.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_101",
+     "pos": [
+      1.06,
+      2.12,
+      1.64
+     ],
+     "size": [
+      0.17,
+      0.4244,
+      0.3645
+     ],
+     "color": "#b7872f",
+     "material": "gold",
+     "emissive": 0.043,
+     "rot": [
+      -26.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_102",
+     "pos": [
+      1.08,
+      1.15,
+      1.68
+     ],
+     "size": [
+      0.19,
+      0.3352,
+      0.2461
+     ],
+     "color": "#241c1d",
+     "material": "metal",
+     "emissive": 0.131,
+     "rot": [
+      16.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_103",
+     "pos": [
+      1.14,
+      2.215,
+      1.12
+     ],
+     "size": [
+      0.32,
+      0.2066,
+      0.7495
+     ],
+     "color": "#6e4e1e",
+     "material": "gold",
+     "emissive": 0.077,
+     "rot": [
+      -6.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_104",
+     "pos": [
+      1.14,
+      1.035,
+      1.12
+     ],
+     "size": [
+      0.28,
+      0.1527,
+      0.7045
+     ],
+     "color": "#fcce59",
+     "material": "glow",
+     "emissive": 0.94,
+     "rot": [
+      -6.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_105",
+     "pos": [
+      1.09,
+      1.5,
+      1.695
+     ],
+     "size": [
+      0.23,
+      0.6395,
+      0.1966
+     ],
+     "color": "#ff7a22",
+     "material": "glow",
+     "emissive": 0.92,
+     "rot": [
+      -12.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_106",
+     "pos": [
+      1.265,
+      1.62,
+      1.0
+     ],
+     "size": [
+      0.04,
+      0.5066,
+      0.3286
+     ],
+     "color": "#ff7a22",
+     "material": "glow",
+     "emissive": 0.9,
+     "rot": [
+      -6.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_107",
+     "pos": [
+      1.265,
+      1.72,
+      1.36
+     ],
+     "size": [
+      0.04,
+      0.303,
+      0.1952
+     ],
+     "color": "#fecf5a",
+     "material": "glow",
+     "emissive": 0.92,
+     "rot": [
+      -12.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_108",
+     "pos": [
+      1.14,
+      1.89,
+      0.84
+     ],
+     "size": [
+      0.46,
+      0.32,
+      0.28
+     ],
+     "color": "#6d4e1d",
+     "material": "gold",
+     "emissive": 0.076,
+     "rot": null
+    },
+    {
+     "name": "king_109",
+     "pos": [
+      1.14,
+      1.89,
+      0.995
+     ],
+     "size": [
+      0.13,
+      0.13,
+      0.04
+     ],
+     "color": "#ffd05a",
+     "material": "glow",
+     "emissive": 0.95,
+     "rot": null
+    },
+    {
+     "name": "king_110",
+     "pos": [
+      -1.0095,
+      2.2608,
+      0.283
+     ],
+     "size": [
+      0.6209,
+      1.3508,
+      1.0698
+     ],
+     "color": "#7e1d21",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_111",
+     "pos": [
+      -1.3363,
+      2.0939,
+      0.3644
+     ],
+     "size": [
+      0.1266,
+      0.545,
+      0.5809
+     ],
+     "color": "#6e4f1e",
+     "material": "metal",
+     "emissive": 0.019,
+     "rot": null
+    },
+    {
+     "name": "king_112",
+     "pos": [
+      -0.9956,
+      1.5506,
+      0.6516
+     ],
+     "size": [
+      0.7079,
+      0.74,
+      0.8541
+     ],
+     "color": "#241c1d",
+     "material": "metal",
+     "emissive": 0.017,
+     "rot": null
+    },
+    {
+     "name": "king_113",
+     "pos": [
+      -0.9889,
+      1.2355,
+      0.8721
+     ],
+     "size": [
+      0.7476,
+      0.7226,
+      0.8456
+     ],
+     "color": "#3c3132",
+     "material": "metal",
+     "emissive": 0.0,
+     "rot": null
+    },
+    {
+     "name": "king_114",
+     "pos": [
+      -1.2233,
+      0.9617,
+      1.0501
+     ],
+     "size": [
+      0.1563,
+      0.3773,
+      0.3385
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -10.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_115",
+     "pos": [
+      -1.2195,
+      0.799,
+      1.2185
+     ],
+     "size": [
+      0.0936,
+      0.2013,
+      0.2093
+     ],
+     "color": "#fef5df",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -24.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_116",
+     "pos": [
+      -0.9833,
+      0.9654,
+      1.0483
+     ],
+     "size": [
+      0.1563,
+      0.3773,
+      0.3385
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -10.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_117",
+     "pos": [
+      -0.9795,
+      0.8028,
+      1.2166
+     ],
+     "size": [
+      0.0936,
+      0.2013,
+      0.2093
+     ],
+     "color": "#fef5df",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -24.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_118",
+     "pos": [
+      -0.7434,
+      0.9692,
+      1.0465
+     ],
+     "size": [
+      0.1563,
+      0.3773,
+      0.3385
+     ],
+     "color": "#e6dabe",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -10.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_119",
+     "pos": [
+      -0.7395,
+      0.8066,
+      1.2148
+     ],
+     "size": [
+      0.0936,
+      0.2013,
+      0.2093
+     ],
+     "color": "#fef5df",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -24.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "king_120",
+     "pos": [
+      -0.6476,
+      1.1864,
+      0.9405
+     ],
+     "size": [
+      0.2372,
+      0.3617,
+      0.3568
+     ],
+     "color": "#b9aa8a",
+     "material": "bone",
+     "emissive": 0.0,
+     "rot": [
+      -18.0,
+      0.0,
+      18.0
+     ]
+    },
+    {
+     "name": "king_121",
+     "pos": [
+      -0.9889,
+      1.3933,
+      1.1957
+     ],
+     "size": [
+      0.2655,
+      0.3136,
+      0.1872
+     ],
+     "color": "#ff7a22",
+     "material": "glow",
+     "emissive": 0.86,
+     "rot": null
+    }
+   ]
+  }
+ }
+}

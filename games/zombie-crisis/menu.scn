@@ -1,0 +1,9 @@
+{
+  "title": "zombie_crisis_menu",
+  "script": "scripts/menu.js",
+  "width": 1280,
+  "height": 720,
+  "views": 1,
+  "seed": 7,
+  "entities": []
+}

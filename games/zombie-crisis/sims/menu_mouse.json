@@ -1,0 +1,15 @@
+{
+  "name": "menu_mouse",
+  "space": "window",
+  "events": [
+    { "frame": 25, "type": "pointer_move", "x": 300, "y": 350 },
+    { "frame": 35, "type": "click", "x": 479, "y": 418 },
+    { "frame": 47, "type": "click", "x": 250, "y": 519 },
+    { "frame": 57, "type": "click", "x": 490, "y": 519 },
+    { "frame": 67, "type": "click", "x": 490, "y": 519 },
+    { "frame": 77, "type": "click", "x": 300, "y": 570 },
+    { "frame": 87, "type": "click", "x": 640, "y": 360 },
+    { "frame": 97, "type": "click", "x": 20, "y": 360 },
+    { "frame": 107, "type": "click", "x": 300, "y": 350 }
+  ]
+}

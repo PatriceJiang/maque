@@ -26,6 +26,7 @@ third_party/wgpu-native/lib/*.pdb
 Testing/
 .maque/
 .cache/mqm_mcp/
+.cache/
 
 # Windows 第三方原生依赖（下载/构建产物，不入库）
 /.deps/

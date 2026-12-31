@@ -1,0 +1,10 @@
+{
+  "name": "qa_pause_restart",
+  "space": "window",
+  "events": [
+    { "frame": 30, "type": "key_down", "key": 80 },
+    { "frame": 60, "type": "key_down", "key": 1 },
+    { "frame": 90, "type": "key_down", "key": 80 },
+    { "frame": 120, "type": "key_down", "key": 82 }
+  ]
+}

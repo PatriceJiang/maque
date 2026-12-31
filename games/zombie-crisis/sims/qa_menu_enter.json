@@ -1,0 +1,12 @@
+{
+  "name": "qa_menu_enter",
+  "space": "window",
+  "events": [
+    { "frame": 20, "type": "key_down", "key": 7 },
+    { "frame": 30, "type": "key_down", "key": 72 },
+    { "frame": 40, "type": "key_down", "key": 72 },
+    { "frame": 50, "type": "key_down", "key": 77 },
+    { "frame": 60, "type": "key_down", "key": 77 },
+    { "frame": 70, "type": "key_down", "key": 3 }
+  ]
+}
