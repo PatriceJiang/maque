@@ -195,7 +195,7 @@ def main() -> None:
         ("LENGTH", "20.4 m"),
         ("SPAN", "13.0 m"),
         ("HEIGHT", "4.26 m"),
-        ("GEOMETRY", "22,695 v  ·  27,306 t"),
+        ("GEOMETRY", "21,146 v  ·  24,874 t"),
         ("RUNTIME", "48 mesh buckets  ·  25 materials"),
     ]
     y = 44

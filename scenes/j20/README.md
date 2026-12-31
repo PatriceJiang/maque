@@ -11,7 +11,7 @@
 | 翼展 | 13.09 m |
 | 模型高度 | 4.26 m（停机状态，轮胎落在 `y = 0` 地面） |
 | MQM 产物 | 48 个 `(group, material)` 网格桶、25 个材质、12 个分组 |
-| 网格量 | 22,695 顶点 / 27,306 三角形 |
+| 网格量 | 21,146 顶点 / 24,874 三角形 |
 | 源文件 | 约 49 KiB，197 条顶层语句，无贴图、无外部模型 |
 | 坐标 | Y-up、米、sRGB；机头朝 +Z，机尾朝 -Z；左右关于 X=0 对称 |
 
@@ -123,10 +123,20 @@ python scenes\j20\tools\compose_poster.py
 - 机号为 stencil 风格几何字；材质的粗糙度/金属度与颜色为展示用调校，并非真实 RAM 参数。
 - 未使用任何贴图或外部模型；`models/` 下仅有 `.mqm`。模型节点的运行时动画、序列化和逐面材质不在本次范围内（与 [docs/40](../../docs/40-运行时模型DSL.md) 的 MQM 限制一致）。
 
+## 配套 MQM 工具
+
+本场景可用于验证 [`maque_mqm_mcp`](../../tools/maque_mqm_mcp/README.md) 的完整反馈闭环：
+
+- `mqm_validate`：纯 CPU 编译，`stats={materials:25, groups:12, parts:48, vertices:21146, triangles:24874}`，无警告；
+- `mqm_inspect`：按 `group` / `part` / `material` 查询世界坐标包围盒；
+- `mqm_preview`：一次调用出 `hero/top/side` 或 `wire:top` 拼图，`focus="cockpit"` 看特写；
+- `mqm_compare`：把参考拼版裁出 `crop_b=[80,260,1340,1065]`、`rotate_b=270`、`component="largest"` 后叠加到 `top` 渲染，核对轮廓（实测 `mask_iou≈0.78`）。
+
 ## 验证记录
 
 - `gen_j20.py --check`：生成物与脚本一致；
 - `maque_player` 加载：`parts=48 groups=12 materials=25`，`bounds=(-6.543, 0.000, -10.031)..(6.543, 4.255, 10.700)`；
+- `maque_mqm_cli` / `mqm_validate`：48 桶、25 材质、21,146 顶点、24,874 三角形；`ground/textures/lint/budget` 全部通过；
 - 48 个模型网格桶 + 2 个场景内建网格（展台、圆环）全部上传成功；
 - 同一 `hero` 机位独立渲染两次，`.ppm` 原始字节 SHA-256 完全一致（确定性）；
 - `ctest --test-dir build-win -R '^(model_dsl|model_geometry)$' --output-on-failure`：2/2 通过；

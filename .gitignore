@@ -25,6 +25,7 @@ third_party/wgpu-native/lib/*.pdb
 # CTest 在源码树根运行时的临时产物（构建产物不入库）
 Testing/
 .maque/
+.cache/mqm_mcp/
 
 # Windows 第三方原生依赖（下载/构建产物，不入库）
 /.deps/
