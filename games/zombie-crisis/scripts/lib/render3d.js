@@ -1,7 +1,7 @@
 /* 3D 渲染辅助：透视相机投影/反投影、运行时网格实体、父子骨架与材质。
  *
  * 世界单位：玩法坐标仍为旧 2D 像素（1m = 100px）；3D 坐标 X=wx/100, Z=wy/100, Y 向上。
- * 相机：透视投影（CameraProjection::Perspective），俯角 55°，fov_y=44°，距注视点 12.6m。
+ * 相机：透视投影（CameraProjection::Perspective），俯角 55°，fov_y=44°，距注视点 18.0m（可视地面面积约 ×2）。
  * 相机局部坐标基（rotation.x = -THETA，右手系看向 -Z）：
  *   right = (1, 0, 0)
  *   up    = (0, cosθ, -sinθ)
@@ -14,7 +14,7 @@ export const PX_PER_M = 100;
 export const FOV_Y_DEG = 44.0;
 export const FOV_Y = FOV_Y_DEG * Math.PI / 180;
 export const TAN_HALF_Y = Math.tan(FOV_Y * 0.5);
-export const CAM_DIST = 12.6;
+export const CAM_DIST = 18.0;
 export const FOCAL_PX = 360 / TAN_HALF_Y; // 屏幕半高 360px 对应 tan(fov_y/2)
 
 // 兼容导出：在注视点处的等效缩放比与可见半宽/半高（世界 px），用于镜头边界与货场裁剪。
@@ -152,6 +152,10 @@ export function setMaterial(id, opts = {}) {
   node_set_number(id, 'asset.PbrMaterial', 'base_color.a', 1);
   node_set_number(id, 'asset.PbrMaterial', 'metallic', opts.metallic === undefined ? 0.06 : opts.metallic);
   node_set_number(id, 'asset.PbrMaterial', 'roughness', opts.roughness === undefined ? 0.75 : opts.roughness);
+  const em = opts.emissive || [0, 0, 0];
+  node_set_number(id, 'asset.PbrMaterial', 'emissive.x', em[0]);
+  node_set_number(id, 'asset.PbrMaterial', 'emissive.y', em[1]);
+  node_set_number(id, 'asset.PbrMaterial', 'emissive.z', em[2]);
   if (opts.texture) node_set_string(id, 'asset.PbrMaterial', 'base_color_texture', opts.texture);
   if (opts.side !== undefined) node_set_number(id, 'asset.PbrMaterial', 'side', opts.side);
 }

@@ -205,7 +205,7 @@ test('comboMultiplier grows with chain and caps at comboMax', () => {
 });
 
 test('nextUsableWeapon skips empty / unowned weapons and stops at pistol', () => {
-  assert.deepEqual(initialWeapons().map((w) => w.id), ['pistol', 'uzi', 'shotgun', 'mg', 'rocket']);
+  assert.deepEqual(initialWeapons().map((w) => w.id), ['pistol', 'uzi', 'shotgun', 'mg', 'rocket', 'grenade', 'mine']);
   const ws = initialWeapons();
   assert.equal(ws[0].unlimited, true);
   assert.equal(ws[0].owned, true);

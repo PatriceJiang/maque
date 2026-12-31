@@ -108,6 +108,8 @@ export function initialWeapons() {
     { id: 'shotgun', owned: false, ammo: 0, unlimited: false },
     { id: 'mg', owned: false, ammo: 0, unlimited: false },
     { id: 'rocket', owned: false, ammo: 0, unlimited: false },
+    { id: 'grenade', owned: false, ammo: 0, unlimited: false },
+    { id: 'mine', owned: false, ammo: 0, unlimited: false },
   ];
 }
 

@@ -47,7 +47,7 @@ const W = VIEW.w, H = VIEW.h;
 const KEY = {
   ESC: 1, SPACE: 2, ENTER: 3, LEFT: 6, RIGHT: 7, UP: 8, DOWN: 9,
   A: 65, B: 66, D: 68, H: 72, M: 77, P: 80, R: 82, S: 83, W: 87,
-  ONE: 49, TWO: 50, THREE: 51, FOUR: 52, FIVE: 53,
+  ONE: 49, TWO: 50, THREE: 51, FOUR: 52, FIVE: 53, SIX: 54, SEVEN: 55,
 };
 const PK = { max: 28 };
 const CELL = 256;
@@ -161,10 +161,10 @@ export default function boot() {
       dashDirX: 1, dashDirY: 0, dashTrail: 0,
       invulnT: 0, hurtFlash: 0, leechAccum: 0,
       walkT: 0, recoil: 0,
-      buffs: { damage: 0, rapid: 0, speed: 0, lifesteal: 0, shield: 0 },
+      buffs: { damage: 0, rapid: 0, speed: 0, boost: 0, lifesteal: 0, shield: 0 },
     },
     weapons: initialWeapons(), weaponIndex: 0,
-    enemies: [], bullets: [], pickups: [], rockets: [], fireballs: [],
+    enemies: [], bullets: [], pickups: [], rockets: [], grenades: [], mines: [], fireballs: [],
     shotSeq: 0, bulletAgg: new Map(),
     breakables: [], solids: [], solidRects: [], breakRects: [], blockRects: [],
     flow: null, flowTimer: 0, flowDirty: true, flowPx: 0, flowPy: 0, flowOX: 0, flowOY: 0,
@@ -732,6 +732,8 @@ export default function boot() {
     shotgun: { right: 40, fwd: 102, h: 1.15 },
     mg:      { right: 40, fwd: 112, h: 1.12 },
     rocket:  { right: 40, fwd: 114, h: 1.14 },
+    grenade: { right: 40, fwd: 54, h: 1.20 },
+    mine:    { right: 0,  fwd: 36, h: 0.25 },
   };
 
   /** 计算当前武器真实 3D 枪口在玩法坐标中的位置 (x, y) 与高度 h（米）。 */
@@ -886,9 +888,14 @@ export default function boot() {
     const dmgMul = P.buffs.damage > 0 ? 1.5 : 1;
     const ca = Math.cos(P.aimAngle), sa = Math.sin(P.aimAngle);
     P.recoil = Math.min(1, P.recoil + (def.id === 'shotgun' || def.id === 'rocket' ? 0.9 : 0.45));
-    spawnMuzzleFlash(def);
+    if (!def.throwable && !def.deployable) spawnMuzzleFlash(def);
     AU.play(def.sfx, def.projectile ? 0.9 : def.id === 'shotgun' ? 0.85 : 0.58);
-    if (def.projectile) {
+    if (def.throwable) {
+      spawnGrenade(def, dmgMul);
+      S.cam.shake = Math.max(S.cam.shake, 2.5);
+    } else if (def.deployable) {
+      placeMine(def, dmgMul);
+    } else if (def.projectile) {
       spawnRocket(def, dmgMul);
       S.cam.shake = Math.max(S.cam.shake, 5);
     } else {
@@ -1045,6 +1052,12 @@ export default function boot() {
     if (kb > 0) {
       e.kx += b.dirX * kb; e.ky += b.dirY * kb;
       clampKnock(e);
+      // 轻微瞬间后退（受击顿挫感），保证单发命中即可清晰看到后仰退步
+      const nudge = Math.min(11, Math.max(3, kb * 0.14));
+      e.x += b.dirX * nudge; e.y += b.dirY * nudge;
+      const pos = resolveWorld(e.x, e.y, e.radius);
+      const bnd = resolveBounds(pos.x, pos.y, e.radius, WB);
+      e.x = bnd.x; e.y = bnd.y;
     }
     e.stunT = Math.max(e.stunT, stun);
     const actual = applyDamage(e, dmg, { stun, source: 'bullet' });
@@ -1205,6 +1218,41 @@ export default function boot() {
       dirX: ca, dirY: sa, t: 0, traveled: 0, range: def.range,
       ent, trailT: 0, def, dmgMul, dead: false,
     });
+  }
+
+  function spawnGrenade(def, dmgMul) {
+    const m = getMuzzleWorld(def);
+    const ca = Math.cos(P.aimAngle), sa = Math.sin(P.aimAngle);
+    const ent = createMeshEntity('assets/models/grenade_projectile.mesh.json', {
+      cast: 1, receive: false, base: [1, 1, 1], roughness: 0.62, metallic: 0.15,
+    });
+    setPose(ent, m.x / 100, m.h, m.y / 100, 0, 1.15);
+    S.grenades.push({
+      x: m.x, y: m.y, z: m.h, vz: 3.4,
+      vx: ca * (def.projectileSpeed || 680), vy: sa * (def.projectileSpeed || 680),
+      t: 0, fuse: def.fuse || 0.95, ent, def, dmgMul, dead: false,
+    });
+  }
+
+  function placeMine(def, dmgMul) {
+    const ca = Math.cos(P.aimAngle), sa = Math.sin(P.aimAngle);
+    const rawX = P.x + ca * 34, rawY = P.y + sa * 34;
+    const pos = resolveWorld(rawX, rawY, 16);
+    const bnd = resolveBounds(pos.x, pos.y, 16, WB);
+    const ent = createMeshEntity('assets/models/mine_placed.mesh.json', {
+      cast: 1, receive: true, base: [1, 1, 1], roughness: 0.65, metallic: 0.2,
+    });
+    setPose(ent, bnd.x / 100, 0.0, bnd.y / 100, 0, 1.0);
+    S.fx.glow(bnd.x, bnd.y, 18, 52, 'assets/fx/glow_red.png', [1, 0.36, 0.28], 0.65, 0.28, 6420, 0.2);
+    S.mines.push({
+      x: bnd.x, y: bnd.y, t: 0, armTime: def.armTime || 0.45,
+      triggerRadius: def.triggerRadius || 68, ent, def, dmgMul, dead: false, blinkOn: false,
+    });
+    // 最多同时保留 18 枚地雷，避免长时间堆积
+    if (S.mines.length > 18) {
+      const old = S.mines.shift();
+      if (old && old.ent >= 0) entity_destroy(old.ent);
+    }
   }
 
   function destroyWall(b, ex, ey) {
@@ -1476,7 +1524,9 @@ export default function boot() {
     if (e.lastFlash !== (e.hitFlash > 0)) {
       e.lastFlash = e.hitFlash > 0;
       setCharRigMaterial(e.rig, {
-        base: e.lastFlash ? [1.9, 1.15, 1.0] : (e.enraged ? [1.3, 0.85, 0.82] : [1, 1, 1]),
+        // 受击瞬间全身变红（压低 G/B 通道 + 红色自发光），狂暴保持偏红基调
+        base: e.lastFlash ? [2.8, 0.16, 0.14] : (e.enraged ? [1.35, 0.78, 0.74] : [1, 1, 1]),
+        emissive: e.lastFlash ? [0.92, 0.05, 0.04] : (e.enraged ? [0.16, 0.02, 0.01] : [0, 0, 0]),
         roughness: def.boss ? 0.68 : 0.72, metallic: def.boss ? 0.1 : 0.05,
       });
     }
@@ -1787,6 +1837,63 @@ export default function boot() {
         S.fireballs.splice(i, 1);
       }
     }
+    // 手雷：抛物线飞行 + 弹跳衰减 + 引信到期爆炸（共用 explodeRocket 范围伤害与破墙）
+    for (let i = S.grenades.length - 1; i >= 0; i--) {
+      const g = S.grenades[i];
+      g.t += dt;
+      g.vz -= 12.0 * dt;
+      g.z += g.vz * dt;
+      if (g.z < 0.14) {
+        g.z = 0.14;
+        if (g.vz < -0.6) g.vz = -g.vz * 0.42;
+        else g.vz = 0;
+        g.vx *= Math.exp(-5.0 * dt);
+        g.vy *= Math.exp(-5.0 * dt);
+      }
+      const nx = clamp(g.x + g.vx * dt, 70, WW - 70);
+      const ny = clamp(g.y + g.vy * dt, 70, WH - 70);
+      // 低空碰到实体墙时反弹并减速
+      if (g.z < 1.35 && circleHitsWorld(nx, ny, 8)) {
+        g.vx *= -0.35; g.vy *= -0.35;
+      } else {
+        g.x = nx; g.y = ny;
+      }
+      if (g.ent >= 0) {
+        setPose(g.ent, g.x / 100, g.z, g.y / 100, g.t * 9, 1.15);
+        if (g.t > g.fuse * 0.65) {
+          const blink = Math.floor(g.t * 16) % 2 === 0;
+          setMaterial(g.ent, { base: blink ? [2.2, 0.35, 0.25] : [1, 1, 1], emissive: blink ? [0.7, 0.08, 0.04] : [0, 0, 0], roughness: 0.62, metallic: 0.15 });
+        }
+      }
+      if (g.t >= g.fuse) {
+        explodeRocket(g, 'grenade');
+        S.grenades.splice(i, 1);
+      }
+    }
+    // 地雷：武装就绪后闪烁红光，敌人进入感应半径立即触发巨爆
+    for (let i = S.mines.length - 1; i >= 0; i--) {
+      const m = S.mines[i];
+      m.t += dt;
+      const armed = m.t >= m.armTime;
+      if (armed && m.ent >= 0) {
+        const blink = Math.floor(m.t * 4) % 2 === 0;
+        if (blink !== m.blinkOn) {
+          m.blinkOn = blink;
+          setMaterial(m.ent, { base: [1, 1, 1], emissive: blink ? [0.45, 0.04, 0.03] : [0, 0, 0], roughness: 0.65, metallic: 0.2 });
+        }
+      }
+      if (!armed) continue;
+      let triggered = false;
+      for (let k = 0; k < S.enemies.length; k++) {
+        const e = S.enemies[k];
+        if (!e || e.dead) continue;
+        if (Math.hypot(e.x - m.x, e.y - m.y) <= m.triggerRadius + e.radius) { triggered = true; break; }
+      }
+      if (triggered) {
+        explodeRocket(m, 'mine');
+        S.mines.splice(i, 1);
+      }
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -1846,7 +1953,7 @@ export default function boot() {
 
   function dropClearSupplies() {
     const ownedLimited = S.weapons.some((w) => w.owned && !w.unlimited);
-    const buffs = ['damage', 'rapid', 'speed', 'lifesteal', 'shield'];
+    const buffs = ['boost', 'damage', 'rapid', 'speed', 'lifesteal', 'shield'];
     const kinds = [ownedLimited ? 'ammo' : 'rapid', 'medkit', buffs[Math.floor(S.rng() * buffs.length)]];
     const angs = [-0.7, 0.3, 1.5];
     for (let i = 0; i < kinds.length; i++) {
@@ -1993,7 +2100,10 @@ export default function boot() {
       }
       P.vx = 0; P.vy = 0;
     } else {
-      const sp = PLAYER.speed * (P.buffs.speed > 0 ? 1.35 : 1);
+      let spMul = 1;
+      if (P.buffs.speed > 0) spMul *= 1.35;
+      if (P.buffs.boost > 0) spMul *= 1.45;
+      const sp = PLAYER.speed * spMul;
       P.vx = mx * sp; P.vy = my * sp;
       P.x += P.vx * dt; P.y += P.vy * dt;
     }
@@ -2341,7 +2451,7 @@ export default function boot() {
     }
     if (key === KEY.P || key === KEY.ESC || key === KEY.H) { pauseGame(); return; }
     if (key === KEY.SPACE) { startDash(); return; }
-    if (key >= KEY.ONE && key <= KEY.FIVE) { switchWeapon(key - KEY.ONE, false); return; }
+    if (key >= KEY.ONE && key <= KEY.SEVEN) { switchWeapon(key - KEY.ONE, false); return; }
     if (key === KEY.M) { toggleMute(); return; }
   }
 
@@ -2505,6 +2615,21 @@ export default function boot() {
     equipForTest('uzi'); P.fireCd = 0; doFire();
     stepBullets(10);
     testLog(500 - uz.hp === 13, 'uzi_hit', 'dmg=' + (500 - Math.round(uz.hp)));
+    // 8) 手雷：抛物线投掷并在引信到期后爆炸击杀范围内敌人
+    clearTestEnemies();
+    S.bullets.length = 0;
+    P.x = 1120 + OX; P.y = 960 + OY; P.aimAngle = 0;
+    const gr = spawnEnemy('walker', P.x + 560, P.y); gr.hp = 60; gr.maxHp = 60; gr.spawnT = 0;
+    equipForTest('grenade'); P.fireCd = 0; doFire();
+    for (let f = 0; f < 75; f++) updateProjectiles(1 / 60);
+    testLog(gr.dead === true, 'grenade_explode_kill', 'enemy_dead=' + (gr.dead ? 1 : 0));
+    // 9) 地雷：脚下布设，武装后敌人踩踏触发爆炸击杀
+    clearTestEnemies();
+    P.x = 1120 + OX; P.y = 960 + OY; P.aimAngle = 0;
+    equipForTest('mine'); P.fireCd = 0; doFire();
+    const mn = spawnEnemy('walker', P.x + 40, P.y); mn.hp = 80; mn.maxHp = 80; mn.spawnT = 0;
+    for (let f = 0; f < 40; f++) updateProjectiles(1 / 60);
+    testLog(mn.dead === true, 'mine_trigger_kill', 'enemy_dead=' + (mn.dead ? 1 : 0));
     // 清理
     clearTestEnemies();
     S.bullets.length = 0;

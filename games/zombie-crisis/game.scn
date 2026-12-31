@@ -18,7 +18,7 @@
         {
           "type": "scene.Transform3D",
           "local": {
-            "position": { "x": 38.6, "y": 10.32, "z": 32.03 },
+            "position": { "x": 38.6, "y": 14.74, "z": 35.12 },
             "rotation": { "x": -0.959931, "y": 0, "z": 0 }
           }
         },

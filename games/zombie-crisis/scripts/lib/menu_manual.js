@@ -223,7 +223,7 @@ export function createManual() {
       { keys: [{ k: '鼠标' }], text: '瞄准' },
       { keys: [{ k: '左键' }], text: '射击' },
       { keys: [{ k: '空格' }], text: '闪避 · 短暂无敌' },
-      { keys: [{ k: '1' }, { plain: '–', gap: 4 }, { k: '5', gap: 4 }, { plain: '/', gap: 5 }, { k: '滚轮', gap: 5 }], text: '切换武器' },
+      { keys: [{ k: '1' }, { plain: '–', gap: 4 }, { k: '7', gap: 4 }, { plain: '/', gap: 5 }, { k: '滚轮', gap: 5 }], text: '切换武器' },
       { keys: [{ k: 'P' }, { plain: '/', gap: 5 }, { k: 'Esc', gap: 5 }], text: '暂停 / 继续' },
       { keys: [{ k: 'H' }], text: '战斗帮助' },
       { keys: [{ k: 'M' }], text: '静音 / 恢复' },
@@ -242,7 +242,7 @@ export function createManual() {
     const dropDescX = 190;
     for (let i = 0; i < BUFFS.length; i++) {
       const b = BUFFS[i];
-      const rowY = 400 + i * 24;
+      const rowY = 398 + i * 21;
       addImage(98, rowY + 2, 20, 20, b.icon, { z: Z.icon, alpha: 1 });
       addLabel(dropNameX, rowY + 3, 13, b.name, C.cream, { alpha: 0.96 });
       const durText = String(b.duration) + ' 秒';
@@ -252,7 +252,7 @@ export function createManual() {
     const supplies = [SUPPLIES.ammo, SUPPLIES.medkit];
     for (let i = 0; i < supplies.length; i++) {
       const s = supplies[i];
-      const rowY = 520 + i * 24;
+      const rowY = 525 + i * 21;
       addImage(98, rowY + 2, 20, 20, s.icon, { z: Z.icon, alpha: 1 });
       addLabel(dropNameX, rowY + 3, 13, s.name, C.cream, { alpha: 0.96 });
       addLabel(dropDescX, rowY + 4, 11.5, s.desc, [0.67, 0.75, 0.72], { alpha: 0.95 });
@@ -261,10 +261,10 @@ export function createManual() {
     const kills = GAME.killMilestones.map((m) => m.kills).join(' / ');
     const wNames = GAME.killMilestones.map((m) => {
       const w = WEAPON_BY_ID[m.weapon];
-      return w ? w.name : m.weapon;
+      return w ? w.short : m.weapon;
     }).join(' / ');
     addLabel(98, 572, 11.5, '武器里程碑', C.amber, { bold: true, alpha: 0.95 });
-    addLabel(184, 571, 11.5, '击杀 ' + kills + ' 依次必掉\n' + wNames, [0.72, 0.79, 0.76], { lineSpacing: 3.5, alpha: 0.96 });
+    addLabel(184, 571, 11.0, '击杀 ' + kills + ' 依次必掉\n' + wNames, [0.72, 0.79, 0.76], { lineSpacing: 3.5, alpha: 0.96 });
     /* 保底口径与 game.js / combat.js 一致：连续 ammoPityKills 杀未出弹药 → 下次掉落必为弹药；
      * 生命低于 medkitBelowHp 时医疗包权重 +0.24（更易掉落，而非必掉）。 */
     addLabel(98, 613, 11, GAME.ammoPityKills + ' 杀未掉弹药后，下次掉落必为弹药 · 生命低于 ' + GAME.medkitBelowHp + ' 更易掉医疗包', [0.64, 0.72, 0.7], { alpha: 0.96 });
@@ -273,15 +273,15 @@ export function createManual() {
     section(COL2.x, COL2.r, 112, '武器', 'WEAPONS');
     for (let i = 0; i < WEAPONS.length; i++) {
       const w = WEAPONS[i];
-      const rowY = 142 + i * 96;
-      addImage(COL2.x, rowY + 22, 92, 40, w.icon, { z: Z.icon, alpha: 1 });
-      addLabel(620, rowY + 3, 15, w.name, C.cream, { bold: true });
-      addLabel(620 + textW(w.name, 15) + 8, rowY + 8, 9, w.en, [0.52, 0.65, 0.63], { alpha: 0.85 });
-      addLabel(620, rowY + 25, 11.5, w.desc, [0.98, 0.8, 0.52], { alpha: 0.96 });
-      addLabel(620, rowY + 43, 11.5, breakLong(w.manual, 21), [0.7, 0.77, 0.74], { wrap: true, width: 252, lineSpacing: 4, alpha: 0.95 });
-      if (i < WEAPONS.length - 1) addRule(COL2.x, rowY + 88, COL2.r - COL2.x, 1, C.teal, 0.1);
+      const rowY = 140 + i * 67;
+      addImage(COL2.x, rowY + 11, 78, 34, w.icon, { z: Z.icon, alpha: 1 });
+      addLabel(600, rowY + 2, 13.5, w.name, C.cream, { bold: true });
+      addLabel(600 + textW(w.name, 13.5) + 7, rowY + 6, 8.5, w.en, [0.52, 0.65, 0.63], { alpha: 0.85 });
+      addLabel(600, rowY + 21, 10.5, w.desc, [0.98, 0.8, 0.52], { alpha: 0.96 });
+      addLabel(600, rowY + 36, 10.2, breakLong(w.manual, 24), [0.7, 0.77, 0.74], { wrap: true, width: 272, lineSpacing: 2.5, alpha: 0.95 });
+      if (i < WEAPONS.length - 1) addRule(COL2.x, rowY + 63, COL2.r - COL2.x, 1, C.teal, 0.1);
     }
-    addLabel(COL2.x, 611, 11, '按 1–5 或滚轮切换 · 首次拾取立即装备 · 靠近自动吸附', [0.62, 0.7, 0.68], { alpha: 0.95 });
+    addLabel(COL2.x, 613, 11, '按 1–7 或滚轮切换 · 首次拾取立即装备 · 靠近自动吸附', [0.62, 0.7, 0.68], { alpha: 0.95 });
 
     /* ---------------- 右栏：怪物图鉴 ---------------- */
     section(COL3.x, COL3.r, 112, '怪物图鉴', 'BESTIARY');

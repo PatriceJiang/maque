@@ -165,23 +165,23 @@ test('buildWaveQueue is deterministic, matches composition, excludes boss', () =
   assert.ok(!q5.includes('king'));
 });
 
-test('weapon table: MG pierces 2, shotgun 9 pellets, rocket breaks walls; 5 ordered slots', () => {
+test('weapon table: MG pierces 2, shotgun 9 pellets, rocket/grenade/mine explosives; 7 ordered slots', () => {
   const w = byId(WEAPONS);
-  assert.equal(WEAPONS.length, 5);
-  assert.deepEqual(WEAPONS.map((x) => x.slot), [1, 2, 3, 4, 5]);
-  assert.deepEqual(WEAPONS.map((x) => x.id), ['pistol', 'uzi', 'shotgun', 'mg', 'rocket']);
-  assert.equal(new Set(WEAPONS.map((x) => x.id)).size, 5);
+  assert.equal(WEAPONS.length, 7);
+  assert.deepEqual(WEAPONS.map((x) => x.slot), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(WEAPONS.map((x) => x.id), ['pistol', 'uzi', 'shotgun', 'mg', 'rocket', 'grenade', 'mine']);
+  assert.equal(new Set(WEAPONS.map((x) => x.id)).size, 7);
   for (const x of WEAPONS) {
     assert.equal(x.slot, WEAPONS.indexOf(x) + 1);
     assert.ok(x.name && x.short && x.desc, `${x.id} has display text`);
     assert.ok(x.damage > 0 && x.fireRate > 0 && x.range > 0, `${x.id} positive stats`);
     assert.ok(x.pierce >= 1 && x.pellets >= 1, `${x.id} pierce/pellets`);
   }
-  const { pistol, uzi, shotgun, mg, rocket } = w;
+  const { pistol, uzi, shotgun, mg, rocket, grenade, mine } = w;
   assert.equal(pistol.unlimited, true, 'pistol has infinite ammo');
   assert.equal(pistol.pierce, 1);
   assert.equal(pistol.maxAmmo, 0);
-  for (const lim of [uzi, shotgun, mg, rocket]) {
+  for (const lim of [uzi, shotgun, mg, rocket, grenade, mine]) {
     assert.equal(lim.unlimited, false, `${lim.id} is limited`);
     assert.ok(lim.maxAmmo > 0 && lim.pickupAmmo > 0 && lim.pickupAmmo <= lim.maxAmmo, `${lim.id} ammo`);
   }
@@ -199,6 +199,9 @@ test('weapon table: MG pierces 2, shotgun 9 pellets, rocket breaks walls; 5 orde
   assert.ok(rocket.explosionRadius > 0 && rocket.splashDamage > 0);
   assert.equal(rocket.splashDamage, 110);
   assert.equal(rocket.explosionRadius, 136);
+  assert.equal(grenade.throwable, true, 'grenade is throwable');
+  assert.equal(mine.deployable, true, 'mine is deployable');
+  assert.ok(pistol.range >= 1800 && mg.range >= 2000 && shotgun.range >= 1000, 'bullet ranges doubled');
   // 子弹碰撞使用与 3D 模型可见宽度匹配的体型半径（大于移动碰撞半径）
   for (const x of [pistol, uzi, shotgun, mg]) {
     assert.ok(x.bulletSpeed > 1500, `${x.id} has fast travelling bullets`);
@@ -218,7 +221,7 @@ test('weapon table: MG pierces 2, shotgun 9 pellets, rocket breaks walls; 5 orde
   }
 });
 
-test('kill milestone drops: 4/9/15/22 -> shotgun/uzi/mg/rocket', () => {
+test('kill milestone drops: 4/9/15/22/30/38 -> shotgun/uzi/mg/rocket/grenade/mine', () => {
   assert.deepEqual(
     GAME.killMilestones.map((m) => ({ kills: m.kills, weapon: m.weapon })),
     [
@@ -226,6 +229,8 @@ test('kill milestone drops: 4/9/15/22 -> shotgun/uzi/mg/rocket', () => {
       { kills: 9, weapon: 'uzi' },
       { kills: 15, weapon: 'mg' },
       { kills: 22, weapon: 'rocket' },
+      { kills: 30, weapon: 'grenade' },
+      { kills: 38, weapon: 'mine' },
     ],
   );
   for (const m of GAME.killMilestones) {
@@ -263,25 +268,26 @@ test('enemies, buffs, supplies and player constants are coherent', () => {
   // 首领波首领血量显著高于基础值
   assert.ok(enemyStats('king', 5, byId(DIFFICULTIES).nightmare).hp > 1400);
   // 增益 / 补给
-  assert.equal(BUFFS.length, 5);
-  assert.deepEqual(BUFFS.map((b) => b.id), ['damage', 'rapid', 'speed', 'lifesteal', 'shield']);
+  assert.equal(BUFFS.length, 6);
+  assert.deepEqual(BUFFS.map((b) => b.id), ['damage', 'rapid', 'speed', 'boost', 'lifesteal', 'shield']);
   assert.equal(BUFF_BY_ID.damage.desc.includes('+50%'), true);
   assert.equal(BUFF_BY_ID.rapid.desc.includes('+60%'), true);
   assert.equal(BUFF_BY_ID.shield.duration, 6);
   assert.equal(SUPPLIES.medkit.heal, 35);
   assert.ok(SUPPLIES.ammo && SUPPLIES.medkit);
   // 掉落权重表覆盖全部增益 + 弹药 + 医疗包，且概率和为 1
-  assert.equal(DROP_WEIGHTS.length, 7);
+  assert.equal(DROP_WEIGHTS.length, 8);
   const dropSum = DROP_WEIGHTS.reduce((s, x) => s + x.weight, 0);
   assert.ok(Math.abs(dropSum - 1) < 1e-9, 'drop weights sum to 1');
-  for (const id of ['damage', 'rapid', 'speed', 'lifesteal', 'shield']) {
+  for (const id of ['damage', 'rapid', 'speed', 'boost', 'lifesteal', 'shield']) {
     assert.ok(DROP_WEIGHTS.some((x) => x.kind === id), `drop table includes ${id}`);
   }
+  assert.ok(DROP_WEIGHTS.find((x) => x.kind === 'boost').weight >= 0.2, 'boost pack is high-frequency drop');
   assert.ok(DROP_WEIGHTS.some((x) => x.kind === 'ammo') && DROP_WEIGHTS.some((x) => x.kind === 'medkit'));
 
   // 玩家基础值（验收单：100 血 / 232 移速 / 空格闪避带冷却与无敌）
   assert.equal(PLAYER.hp, 100);
-  assert.equal(PLAYER.speed, 232);
+  assert.equal(PLAYER.speed, 345);
   assert.equal(PLAYER.radius, 16);
   assert.ok(PLAYER.dashTime > 0 && PLAYER.dashCooldown > PLAYER.dashTime, 'dash has cooldown > dash duration');
   assert.ok(PLAYER.dashInvuln >= PLAYER.dashTime, 'dash invulnerability covers dash');

@@ -83,7 +83,7 @@ export function createHud() {
     n.bestRow = label(1258, 58, 8.5, '最高 0', C.dim, { align: 'right', width: 168, z: 10001 });
 
     /* ---------- 左下：生命 / 闪避（缩小为约 1/2 面积） ---------- */
-    n.vitalsPanel = image(12, 604, 266, 38, 'assets/ui/panel.png', { margin: 10, z: 9000 });
+    n.vitalsPanel = image(12, 604, 294, 38, 'assets/ui/panel.png', { margin: 10, z: 9000 });
     n.portraitBg = image(17, 609, 28, 28, 'assets/ui/panel_light.png', { margin: 6, z: 9008 });
     n.portrait = image(18, 610, 26, 26, 'assets/characters/portrait_survivor.png', { z: 9020 });
     n.hpCap = label(50, 608, 8, '生命', C.tealDim, { z: 10000 });
@@ -92,32 +92,32 @@ export function createHud() {
     n.hpBar = hudBar(110, 618, 74, 5.5, C.green, { z: 9012 });
     n.hpState = label(110, 627, 8, '', C.teal, { z: 10001 });
     n.dashCap = label(194, 608, 8, '闪避', C.tealDim, { z: 10000 });
-    n.dashBar = hudBar(194, 621, 74, 4.5, C.teal, { z: 9012 });
-    n.dashState = label(270, 608, 8, '就绪', C.teal, { align: 'right', width: 42, z: 10001 });
+    n.dashBar = hudBar(194, 621, 100, 4.5, C.teal, { z: 9012 });
+    n.dashState = label(298, 608, 8, '就绪', C.teal, { align: 'right', width: 42, z: 10001 });
 
-    /* ---------- 左下：武器卡（缩小为约 1/2 面积） ---------- */
-    n.weaponPanel = image(12, 646, 266, 62, 'assets/ui/panel.png', { margin: 10, z: 9000 });
+    /* ---------- 左下：武器卡（7 槽位紧凑排版） ---------- */
+    n.weaponPanel = image(12, 646, 294, 62, 'assets/ui/panel.png', { margin: 10, z: 9000 });
     n.weaponIcon = image(20, 653, 52, 23, 'assets/items/icon_pistol.png', { z: 9020 });
     n.weaponName = label(78, 650, 12.5, '守夜手枪', C.cream, { bold: true, z: 10001 });
     n.weaponEn = label(78, 664, 7.5, 'NIGHT WATCH', C.tealDim, { z: 10001 });
     n.weaponDesc = label(78, 674, 7.8, '无限弹药 · 稳定单发', C.dim, { z: 10001 });
-    n.ammoNum = label(270, 650, 18, '∞', C.amberHot, { align: 'right', width: 88, bold: true, shadow: 1, z: 10002 });
-    n.ammoCap = label(270, 672, 8, '无限弹药', C.dim, { align: 'right', width: 88, z: 10001 });
+    n.ammoNum = label(298, 650, 18, '∞', C.amberHot, { align: 'right', width: 88, bold: true, shadow: 1, z: 10002 });
+    n.ammoCap = label(298, 672, 8, '无限弹药', C.dim, { align: 'right', width: 88, z: 10001 });
     n.slotBgs = [];
     n.slotLabels = [];
     for (let i = 0; i < WEAPONS.length; i++) {
-      const x = 19 + i * 51;
-      n.slotBgs.push(image(x, 689, 48, 15, 'assets/ui/slot.png', { margin: 5, z: 9012 }));
-      n.slotLabels.push(label(x + 24, 691, 8.2, '', C.dim, { align: 'center', width: 46, z: 10003 }));
+      const x = 18 + i * 40.5;
+      n.slotBgs.push(image(x, 689, 38.5, 15, 'assets/ui/slot.png', { margin: 4, z: 9012 }));
+      n.slotLabels.push(label(x + 19.25, 691.5, 7.6, '', C.dim, { align: 'center', width: 37, z: 10003 }));
     }
 
     /* ---------- 底部中：增益 chips ---------- */
     n.buffChips = [];
     for (let i = 0; i < BUFFS.length; i++) {
-      const x = 290 + i * 80;
-      const bg = image(x, 682, 76, 24, 'assets/ui/panel_light.png', { margin: 8, z: 9005, alpha: 0.94 });
+      const x = 316 + i * 76;
+      const bg = image(x, 682, 72, 24, 'assets/ui/panel_light.png', { margin: 8, z: 9005, alpha: 0.94 });
       const ic = image(x + 5, 686, 16, 16, BUFFS[i].icon, { z: 9020 });
-      const lb = label(x + 25, 688, 10.5, '', BUFFS[i].color, { z: 10003, width: 48 });
+      const lb = label(x + 24, 688, 10, '', BUFFS[i].color, { z: 10003, width: 44 });
       setNodesActive([bg, ic, lb], false);
       n.buffChips.push({ id: BUFFS[i].id, bg, ic, lb });
     }
@@ -125,7 +125,7 @@ export function createHud() {
     /* ---------- 右下：小地图 ---------- */
     n.miniPanel = image(1092, 580, 172, 124, 'assets/ui/panel.png', { margin: 14, z: 9000 });
     n.miniMap = image(MINIMAP.x, MINIMAP.y, MINIMAP.w, MINIMAP.h, 'assets/map/minimap_world.png', { z: 9010 });
-    n.miniHint = label(1264, 562, 10, 'WASD 移动 · 左键射击 · 空格闪避 · 1–5 切枪', C.dim, { align: 'right', width: 300, z: 10000 });
+    n.miniHint = label(1264, 562, 10, 'WASD 移动 · 左键射击 · 空格闪避 · 1–7 切枪', C.dim, { align: 'right', width: 300, z: 10000 });
     // 小地图点位（ui.Image 白点 + modulate，层 layer1）
     n.miniWalls = [];
     n.miniPlayer = image(MINIMAP.x, MINIMAP.y, 6, 6, 'assets/ui/white.png', { z: 9023, rgb: [0.42, 1.0, 0.76], alpha: 1 });

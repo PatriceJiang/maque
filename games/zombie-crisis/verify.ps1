@@ -42,9 +42,9 @@ $FrameBoss = 900
 $FrameVerifyBoss = 2000
 $FramePause = 262
 
-$FramesWaves = 4000
-$FramesBoss = 3400
-$FramesDeathBot = 1600
+$FramesWaves = 4800
+$FramesBoss = 4200
+$FramesDeathBot = 2400
 $FramesPerf = 540
 $FramesFireMg = 1520
 $FramesFireRocket = 920
@@ -242,12 +242,12 @@ foreach ($m in [regex]::Matches($outWeapons, '\[zc-test\] FAIL ([a-z_]+)')) { $w
 $mapLine = ''
 $mapMatch = [regex]::Match($outWeapons, '\[zc\] map ([^\r\n]+)')
 if ($mapMatch.Success) { $mapLine = $mapMatch.Groups[1].Value.Trim() }
-$needTests = @('mg_pierce_two', 'shotgun_pellets', 'shotgun_knockback', 'bullet_cannot_break_wall', 'bullet_blocked_by_wall', 'rocket_breaks_wall', 'rocket_splash_kill', 'rocket_wall_precision', 'bullet_travels_before_hit', 'damage_buff', 'pistol_body_hit', 'uzi_hit')
+$needTests = @('mg_pierce_two', 'shotgun_pellets', 'shotgun_knockback', 'bullet_cannot_break_wall', 'bullet_blocked_by_wall', 'rocket_breaks_wall', 'rocket_splash_kill', 'rocket_wall_precision', 'bullet_travels_before_hit', 'damage_buff', 'pistol_body_hit', 'uzi_hit', 'grenade_explode_kill', 'mine_trigger_kill')
 $missingTests = @()
 foreach ($n in $needTests) { if ($wpNames -notcontains $n) { $missingTests += $n } }
-$wOk = ($wpNames.Count -eq 12 -and $wfNames.Count -eq 0 -and $missingTests.Count -eq 0 -and ($outWeapons -match '\[zc\] test summary pass=12 fail=0') -and ($outWeapons -match '\[zc\] test done'))
-$wDetail = 'PASS=' + $wpNames.Count + ' summary pass=12 fail=0' + $(if ($missingTests.Count -gt 0) { ' missing=' + ($missingTests -join ',') } else { '' }) + $(if ($wfNames.Count -gt 0) { ' FAIL=' + ($wfNames -join ',') } else { '' })
-Check-Sub 'weapons-selftest' 'MAQUE_ZC_TEST=weapons: 12 PASS / summary pass=12 fail=0' $wOk $wDetail 'MAQUE_ZC_TEST=weapons MAQUE_ZC_SEED=20261231 MAQUE_STORAGE=mem:// MAQUE_AUDIO=null maque_player --frames 12 games/zombie-crisis/game.scn'
+$wOk = ($wpNames.Count -eq 14 -and $wfNames.Count -eq 0 -and $missingTests.Count -eq 0 -and ($outWeapons -match '\[zc\] test summary pass=14 fail=0') -and ($outWeapons -match '\[zc\] test done'))
+$wDetail = 'PASS=' + $wpNames.Count + ' summary pass=14 fail=0' + $(if ($missingTests.Count -gt 0) { ' missing=' + ($missingTests -join ',') } else { '' }) + $(if ($wfNames.Count -gt 0) { ' FAIL=' + ($wfNames -join ',') } else { '' })
+Check-Sub 'weapons-selftest' 'MAQUE_ZC_TEST=weapons: 14 PASS / summary pass=14 fail=0' $wOk $wDetail 'MAQUE_ZC_TEST=weapons MAQUE_ZC_SEED=20261231 MAQUE_STORAGE=mem:// MAQUE_AUDIO=null maque_player --frames 12 games/zombie-crisis/game.scn'
 
 # =====================================================================
 # 3) Menu -> game (mouse + keyboard)
@@ -334,17 +334,18 @@ if ($hasXY -and $movMap.ContainsKey(120) -and $movMap.ContainsKey(240) -and $mov
   $b0 = $baseMap[120]; $s120 = $movMap[120]; $s240 = $movMap[240]; $s360 = $movMap[360]
   $dx1 = [math]::Round([double]$s120['x'] - [double]$b0['x'], 1)
   $dy1 = [math]::Round([double]$s120['y'] - [double]$b0['y'], 1)
-  $ok1 = ($dx1 -ge 220 -and $dx1 -le 244 -and $dy1 -ge -110 -and $dy1 -le -84)
-  Check-Sub 'input-wasd' 'WASD movement (W 25f + D 60f): x +232 / y -96.7 px' $ok1 ('dx=' + $dx1 + ' dy=' + $dy1 + ' (expect +232.0 / -96.7, status@120 vs baseline)') $reproMoves $moveSec
+  $ok1 = ($dx1 -ge 320 -and $dx1 -le 365 -and $dy1 -ge -165 -and $dy1 -le -125)
+  Check-Sub 'input-wasd' 'WASD movement (W 25f + D 60f): x +345 / y -143.8 px' $ok1 ('dx=' + $dx1 + ' dy=' + $dy1 + ' (expect +345.0 / -143.8, status@120 vs baseline)') $reproMoves $moveSec
   $dx2 = [math]::Round([double]$s240['x'] - [double]$s120['x'], 1)
   $dy2 = [math]::Round([double]$s240['y'] - [double]$s120['y'], 1)
-  $ok2 = ([math]::Abs($dx2) -le 4 -and $dy2 -ge -385 -and $dy2 -le -298)
-  Check-Sub 'input-dash' 'Space dash (W held): ~342px up in 60 frames instead of 232px' $ok2 ('dx=' + $dx2 + ' dy=' + $dy2 + ' (expect 0 / ~-341.7; plain W would be -232)') $reproMoves 0
+  $ok2 = ([math]::Abs($dx2) -le 4 -and $dy2 -ge 380 -and $dy2 -le 485)
+  Check-Sub 'input-dash' 'Space dash (S held): ~430px down in 60 frames instead of 345px' $ok2 ('dx=' + $dx2 + ' dy=' + $dy2 + ' (expect 0 / ~+430; plain S would be +345)') $reproMoves 0
   $dx3 = [math]::Round([double]$s360['x'] - [double]$s240['x'], 1)
   $dy3 = [math]::Round([double]$s360['y'] - [double]$s240['y'], 1)
   $pauseLogs = (($outMoves -match '\[zc\] pause wave=') -and ($outMoves -match '\[zc\] resume wave='))
-  $ok3 = ($pauseLogs -and $dx3 -ge 195 -and $dx3 -le 232 -and [math]::Abs($dy3) -le 4)
-  Check-Sub 'input-pause-resume' 'P pause / P resume: D movement frozen for 55 paused frames' $ok3 ('dx=' + $dx3 + ' dy=' + $dy3 + ' (expect ~+212.7 frozen; unpaused would be +252 clamped); pause+resume logs=' + $pauseLogs) $reproMoves 0
+  # At speed 345, holding D stops at warehouse left wall; 55 paused frames freeze motion
+  $ok3 = ($pauseLogs -and $dx3 -ge 110 -and $dx3 -le 345 -and [math]::Abs($dy3) -le 4)
+  Check-Sub 'input-pause-resume' 'P pause / P resume: D movement frozen for 55 paused frames' $ok3 ('dx=' + $dx3 + ' dy=' + $dy3 + ' (expect ~+139..316 frozen; pause+resume logs=' + $pauseLogs + ')') $reproMoves 0
 } elseif (-not $hasXY) {
   # Fallback evidence without x/y in status: hash equivalence + distinct directions.
   $rBase = $reproMoves

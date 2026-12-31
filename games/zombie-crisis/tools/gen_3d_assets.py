@@ -896,12 +896,27 @@ def build_held_weapons():
         m.cbox(0, -0.08, 0.12, 0.10, 0.18, 0.16, col("#2b3325"))
         m.cbox(0, 0.22, 0.22, 0.08, 0.10, 0.22, col("#2b3325"))
 
+    def w_grenade(m):
+        # 手雷：军绿棱形体素雷体 + 黄铜引信 + 拉环
+        m.cbox(0, 0.02, 0.10, 0.18, 0.22, 0.18, col("#4d6b3c"), top=col("#6a8d52"))
+        m.cbox(0, 0.02, 0.10, 0.21, 0.06, 0.21, col("#e8b04a"))
+        m.cbox(0, 0.16, 0.10, 0.08, 0.08, 0.08, col("#9a9e96"))
+        m.cbox(0.08, 0.16, 0.10, 0.06, 0.10, 0.04, col("#ffd36a"))
+
+    def w_mine(m):
+        # 地雷：扁圆盘体素压板 + 红色闪烁感应核
+        m.cbox(0, 0.00, 0.16, 0.34, 0.10, 0.34, col("#3a423c"), top=col("#556058"))
+        m.cbox(0, 0.07, 0.16, 0.18, 0.05, 0.18, col("#e8b04a"))
+        m.cbox(0, 0.11, 0.16, 0.08, 0.04, 0.08, col("#ff3b30"), top=col("#ff7b6b"))
+
     make("pistol", w_pistol)
     make("uzi", w_uzi)
     make("shotgun", w_shotgun)
     make("mg", w_mg)
     make("rocket", w_rocket)
-    print("held weapon models generated: pistol/uzi/shotgun/mg/rocket")
+    make("grenade", w_grenade)
+    make("mine", w_mine)
+    print("held weapon models generated: pistol/uzi/shotgun/mg/rocket/grenade/mine")
 
 
 # ----------------------------------------------------------------------------
@@ -997,15 +1012,38 @@ def build_pickups():
         m.cbox(0, 0.3, 0.095, 0.08, 0.38, 0.04, col("#f6f2e6"))
         m.cbox(0, 0.1, 0, 0.32, 0.14, 0.16, col("#22457c"))
 
+    def grenade_pickup(m):
+        m.cbox(0, 0.26, 0, 0.32, 0.38, 0.32, col("#4d6b3c"), top=col("#6a8d52"))
+        m.cbox(0, 0.26, 0, 0.36, 0.08, 0.36, col("#e8b04a"))
+        m.cbox(0, 0.50, 0, 0.14, 0.12, 0.14, col("#9a9e96"))
+        m.cbox(0.14, 0.50, 0, 0.10, 0.16, 0.06, col("#ffd36a"))
+        m.cbox(0, 0.045, 0, 0.52, 0.05, 0.52, col("#20343a"))
+
+    def mine_pickup(m):
+        m.cbox(0, 0.14, 0, 0.56, 0.16, 0.56, col("#3a423c"), top=col("#556058"))
+        m.cbox(0, 0.25, 0, 0.30, 0.07, 0.30, col("#e8b04a"))
+        m.cbox(0, 0.31, 0, 0.14, 0.06, 0.14, col("#ff3b30"), top=col("#ff7b6b"))
+        m.cbox(0, 0.045, 0, 0.62, 0.05, 0.62, col("#20343a"))
+
+    def boost_pickup(m):
+        # 加速包：亮青绿能量核心 + 双翼箭羽
+        m.cbox(0, 0.26, 0, 0.34, 0.42, 0.34, col("#1c9e78"), top=col("#5fffe0"))
+        m.cbox(-0.24, 0.30, 0, 0.16, 0.22, 0.12, col("#62f5c8"), top=col("#d4fff2"))
+        m.cbox(0.24, 0.30, 0, 0.16, 0.22, 0.12, col("#62f5c8"), top=col("#d4fff2"))
+        m.cbox(0, 0.52, 0, 0.18, 0.14, 0.18, col("#ffd36a"), top=col("#fff3b0"))
+
     make("uzi", gun_uzi)
     make("shotgun", gun_shotgun)
     make("mg", gun_mg)
     make("rocket", gun_rocket)
+    make("grenade", grenade_pickup)
+    make("mine", mine_pickup)
     make("ammo", ammo)
     make("medkit", medkit)
     make("damage", damage)
     make("rapid", rapid)
     make("speed", speed)
+    make("boost", boost_pickup)
     make("lifesteal", lifesteal)
     make("shield", shield)
     print("pickup models generated")
@@ -1027,6 +1065,20 @@ def build_projectiles():
     m.cbox(-0.12, -0.08, 0.06, 0.16, 0.16, 0.16, col("#ff9a3c"))
     m.cbox(0.0, 0.2, -0.04, 0.12, 0.12, 0.12, col("#ffe08a"))
     m.write(MODELS / "fireball_projectile.mesh.json")
+
+    # 手雷抛射体 3D 模型
+    g = Mesh("grenade_projectile")
+    g.cbox(0, 0.0, 0, 0.22, 0.28, 0.22, col("#4d6b3c"), top=col("#6a8d52"))
+    g.cbox(0, 0.0, 0, 0.26, 0.07, 0.26, col("#e8b04a"))
+    g.cbox(0, 0.18, 0, 0.10, 0.08, 0.10, col("#ffd36a"))
+    g.write(MODELS / "grenade_projectile.mesh.json")
+
+    # 地面布设地雷 3D 模型（脚底 y=0）
+    mn = Mesh("mine_placed")
+    mn.cbox(0, 0.06, 0, 0.44, 0.12, 0.44, col("#343c38"), top=col("#525e56"))
+    mn.cbox(0, 0.14, 0, 0.24, 0.05, 0.24, col("#e8b04a"))
+    mn.cbox(0, 0.18, 0, 0.12, 0.04, 0.12, col("#ff3b30"), top=col("#ff857a"))
+    mn.write(MODELS / "mine_placed.mesh.json")
     print("projectile models generated")
 
 
