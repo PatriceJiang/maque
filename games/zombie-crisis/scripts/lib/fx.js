@@ -42,7 +42,7 @@ export function createFx() {
       n.particles.push({ id, active: false, x: 0, y: 0, vx: 0, vy: 0, t: 0, dur: 1, size: 8, rgb: [1, 1, 1], texture: 'assets/fx/particle.png', curTex: 'assets/fx/particle.png', gravity: 0, drag: 0, alpha: 1, rot: 0, rotSpeed: 0 });
     }
     for (let i = 0; i < 48; i++) {
-      const id = label(0, 0, 18, '', [1, 0.95, 0.8], { align: 'center', width: 220, z: 86, outline: 1.6 });
+      const id = label(0, 0, 18, '', [1, 0.95, 0.8], { align: 'center', width: 220, z: 86, shadow: 1 });
       setActive(id, 0);
       n.floats.push({ id, t: 0, dur: 0.7, active: false, size: 18, rise: 36 });
     }
@@ -274,14 +274,21 @@ export function createFx() {
     setSpriteTexture(slot.id, texture);
     setSpriteColor(slot.id, opts.rgb || [1, 1, 1], slot.opacity);
     setSpriteZ(slot.id, opts.z === undefined ? 4 : opts.z);
+    setSpriteAngle(slot.id, slot.angle);
+    slot.vis = true;
     n._drawDecal(slot);
     return slot;
   };
 
   n._drawDecal = function (d) {
     const p = proj(d.wx, d.wy, 0);
+    const on = p.x > -90 && p.x < 1370 && p.y > -90 && p.y < 810;
+    if (on !== d.vis) {
+      d.vis = on;
+      setActive(d.id, on);
+    }
+    if (!on) return;
     setSpriteRect(d.id, p.x, p.y, d.w, d.h * SIN);
-    setSpriteAngle(d.id, d.angle);
   };
 
   n.update = function update(dt) {
@@ -333,7 +340,7 @@ export function createFx() {
       f.y -= (f.rise / f.dur) * dt;
       const fy = Math.max(46, Math.min(700, f.y));
       setLabelPos(f.id, f.x - 110, fy - f.size);
-      setLabelAlpha(f.id, k < 0.62 ? 1 : Math.max(0, (1 - k) / 0.38));
+      if (k >= 0.62) setLabelAlpha(f.id, Math.max(0, (1 - k) / 0.38));
     }
     for (const d of n.decals) {
       if (!d.active) continue;

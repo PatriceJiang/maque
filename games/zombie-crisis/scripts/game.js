@@ -586,7 +586,7 @@ export default function boot() {
     });
     setPose(ent, wx / 100, 0.1, wy / 100, 0);
     const glow = sprite(0, 0, 72, 72, 'assets/fx/glow_white.png', meta.color, 0.32, { z: 8 });
-    const lb = label(0, 0, 13, meta.name, lightColor(meta.color), { align: 'center', width: 180, outline: 1.3, z: 70 });
+    const lb = label(0, 0, 13, meta.name, lightColor(meta.color), { align: 'center', width: 180, shadow: 1, z: 70 });
     setActive(lb, 0);
     const p = {
       kind: meta.kind, weaponId: meta.weaponId || '', isWeapon: meta.kind === 'weapon',
@@ -1422,7 +1422,7 @@ export default function boot() {
       hpBg = sprite(0, 0, barW, 5, null, [0.03, 0.05, 0.05], 0.88, { z: 7000, active: false });
       hpFill = sprite(0, 0, barW - 2, 3, null, def.color, 1, { z: 7001, active: false });
       labelId = label(0, 0, def.id === 'brute' ? 13 : 12, def.name + ' ' + st.level + '级', lightColor(def.color), {
-        align: 'center', width: 200, outline: 1.3, z: 20 + (uid % 40),
+        align: 'center', width: 200, shadow: 1, z: 20 + (uid % 40),
       });
       setActive(hpBg, 0); setActive(hpFill, 0); setActive(labelId, 0);
     }
