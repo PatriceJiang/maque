@@ -264,7 +264,7 @@ fn light_toon(s: Surface, steps: i32, has_gradient: bool, env_intensity: f32) ->
     }
     var lit = clamp(floor(ndl * n_steps) / n_steps, 0.0, 1.0);
     if (has_gradient) {
-      lit = textureSample(gradient_tex, albedo_smp, vec2f(clamp(ndl, 0.0, 1.0), 0.5)).r;
+      lit = textureSampleLevel(gradient_tex, albedo_smp, vec2f(clamp(ndl, 0.0, 1.0), 0.5), 0.0).r;
     }
     var shade = 1.0;
     if (li == 0) {

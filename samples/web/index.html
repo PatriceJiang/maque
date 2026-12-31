@@ -3,28 +3,234 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>maque WASM P0</title>
+  <title>maque WebGPU Player</title>
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.5 system-ui; background: #151719; color: #f2f4f5; }
-    main { width: min(680px, calc(100% - 40px)); }
-    output { display: block; margin-top: 16px; padding: 12px; background: #23272a; border: 1px solid #3b4247; font-family: ui-monospace, monospace; white-space: pre-wrap; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #0f1216;
+      color: #eef2f6;
+      font: 14px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #171c22;
+      border-bottom: 1px solid #28313b;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #7dd3fc;
+    }
+    select, button {
+      background: #232b34;
+      color: #eef2f6;
+      border: 1px solid #384452;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font: inherit;
+      cursor: pointer;
+    }
+    select:hover, button:hover {
+      border-color: #60a5fa;
+    }
+    .hint {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+    .spacer { flex: 1; }
+    .metrics {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #a7f3d0;
+    }
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #090b0e;
+    }
+    #canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      outline: none;
+      touch-action: none;
+    }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(9, 11, 14, 0.85);
+      pointer-events: none;
+    }
+    #overlay.hidden { display: none; }
+    #overlay pre {
+      max-width: 720px;
+      margin: 0;
+      padding: 16px 20px;
+      border-radius: 10px;
+      background: #171c22;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      white-space: pre-wrap;
+      font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    #overlay.error pre {
+      border-color: #ef4444;
+      color: #fecaca;
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>maque WASM P0</h1>
-    <p>Headless scene simulation using QuickJS, physics, and a static null renderer.</p>
-    <output id="status">loading...</output>
-  </main>
+  <header>
+    <span class="brand">maque · WebGPU</span>
+    <select id="scene-select" aria-label="选择游戏场景"></select>
+    <button id="restart-btn" type="button">重开</button>
+    <span id="hint" class="hint"></span>
+    <span class="spacer"></span>
+    <span id="metrics" class="metrics">loading…</span>
+  </header>
+  <div class="stage">
+    <canvas id="canvas" tabindex="0"></canvas>
+    <div id="overlay"><pre id="overlay-text">正在初始化 WebGPU 与 WASM 引擎…</pre></div>
+  </div>
   <script type="module">
-    import { runMaqueP0 } from './bootstrap.mjs';
-    const status = document.querySelector('#status');
-    runMaqueP0({
-      onFrame: ({ frame, checksum }) => {
-        status.textContent = `frame=${frame}\nchecksum=${checksum}`;
-      },
-      onError: (error) => { status.textContent = error.stack || String(error); },
-    }).catch((error) => { status.textContent = error.stack || String(error); });
+    import { BUILTIN_GAMES, fetchGameManifest, startMaqueWeb } from './bootstrap.mjs';
+
+    const select = document.querySelector('#scene-select');
+    const restartBtn = document.querySelector('#restart-btn');
+    const hintEl = document.querySelector('#hint');
+    const metricsEl = document.querySelector('#metrics');
+    const overlay = document.querySelector('#overlay');
+    const overlayText = document.querySelector('#overlay-text');
+    const canvas = document.querySelector('#canvas');
+
+    const params = new URLSearchParams(location.search);
+    const paramScene = params.get('scene');
+    const pathnameScene = location.pathname.endsWith('.scn') ? location.pathname : null;
+
+    function addOption(value, label) {
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = label;
+      select.appendChild(opt);
+    }
+
+    function showOverlay(msg, isError = false) {
+      overlay.classList.toggle('error', isError);
+      overlay.classList.remove('hidden');
+      overlayText.textContent = msg;
+    }
+    function hideOverlay() {
+      overlay.classList.add('hidden');
+    }
+
+    let currentPath = BUILTIN_GAMES[0].path;
+    let app = null;
+
+    (async () => {
+      const gameManifest = await fetchGameManifest();
+      const mountedScenes = [];
+      if (gameManifest && Array.isArray(gameManifest.scenes)) {
+        const mountRoot = gameManifest.mount || '/game';
+        for (const rel of gameManifest.scenes) {
+          const full = `${mountRoot}/${rel}`;
+          mountedScenes.push({ path: full, rel, label: `${gameManifest.name} · ${rel}` });
+          addOption(full, `${gameManifest.name} · ${rel}`);
+        }
+      }
+      for (const g of BUILTIN_GAMES) {
+        addOption(g.path, g.label);
+      }
+
+      // 优先解析 http://127.0.0.1:8080/menu.scn → /game/menu.scn（若挂载了外部游戏）
+      let resolved = paramScene;
+      if (!resolved && pathnameScene) {
+        const rel = pathnameScene.replace(/^\/+/, '');
+        const hit = mountedScenes.find((s) => s.rel === rel);
+        resolved = hit ? hit.path : pathnameScene;
+      }
+      if (!resolved) {
+        const menuHit = mountedScenes.find((s) => s.rel === 'menu.scn');
+        resolved = menuHit ? menuHit.path : (mountedScenes[0]?.path || BUILTIN_GAMES[0].path);
+      }
+      if (![...select.options].some((o) => o.value === resolved)) {
+        addOption(resolved, resolved);
+      }
+      currentPath = resolved;
+      select.value = currentPath;
+
+      function updateHint(path) {
+        const item = BUILTIN_GAMES.find((g) => g.path === path);
+        hintEl.textContent = item ? item.hint : (gameManifest ? `${gameManifest.name} (WebGPU)` : '');
+      }
+      updateHint(currentPath);
+
+      select.addEventListener('change', () => {
+        currentPath = select.value;
+        updateHint(currentPath);
+        if (app) {
+          try {
+            app.switchScene(currentPath);
+            canvas.focus();
+          } catch (err) {
+            showOverlay(err?.stack || String(err), true);
+          }
+        }
+      });
+
+      restartBtn.addEventListener('click', () => {
+        if (app) {
+          try {
+            app.switchScene(currentPath);
+            canvas.focus();
+          } catch (err) {
+            showOverlay(err?.stack || String(err), true);
+          }
+        }
+      });
+
+      app = await startMaqueWeb({
+        canvas,
+        scenePath: currentPath,
+        gameManifest,
+        onStatus: (msg) => {
+          if (msg.startsWith('运行中')) {
+            hideOverlay();
+            canvas.focus();
+          } else {
+            showOverlay(msg, false);
+          }
+        },
+        onFrame: ({ frame, fps }) => {
+          metricsEl.textContent = `FPS ${fps} · frame ${frame}`;
+        },
+        onError: (err) => {
+          showOverlay(err?.stack || String(err), true);
+          metricsEl.textContent = 'error';
+        },
+      });
+    })().catch((err) => {
+      showOverlay(err?.stack || String(err), true);
+      metricsEl.textContent = 'error';
+    });
   </script>
 </body>
 </html>

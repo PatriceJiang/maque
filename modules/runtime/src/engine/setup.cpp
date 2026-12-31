@@ -192,6 +192,20 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
         std::print("runtime: static null renderer unavailable\n");
         return false;
     }
+#elif defined(MQ_RENDERER_STATIC_WEBGPU)
+    const char* plugin = "static:webgpu";
+    const bool force_null = renderer_override && std::strcmp(renderer_override, "null") == 0;
+    if (!force_null) {
+        rapi = mq_renderer_gfx_api();
+    }
+    if (!rapi) {
+        plugin = "static:null";
+        rapi = mq_renderer_null_api();
+    }
+    if (!rapi) {
+        std::print("runtime: static webgpu/null renderer unavailable\n");
+        return false;
+    }
 #elif defined(MQ_RENDERER_STATIC_GFX)
     (void)renderer_override;
     const char* plugin = "static:gfx";
@@ -223,6 +237,14 @@ bool Engine::setup(const std::string& scn_path, const char* renderer_override) {
     g_startup.mark("renderer plugin load");
     const char* backend = nullptr;
     rself = rapi->create(&backend);
+#ifdef MQ_RENDERER_STATIC_WEBGPU
+    if (!rself && rapi != mq_renderer_null_api()) {
+        plugin = "static:null";
+        rapi = mq_renderer_null_api();
+        backend = nullptr;
+        rself = rapi ? rapi->create(&backend) : nullptr;
+    }
+#endif
     if (!rself) {
         std::print("runtime: renderer create failed\n");
         return false;
@@ -727,7 +749,7 @@ void Engine::teardown() {
     if (rapi && rself) { rapi->destroy(rself); rself = nullptr; }
     set_pointer_lock(false);
     mq_platform_destroy(platform); platform = nullptr;
-#if !defined(MQ_RENDERER_STATIC_NULL) && !defined(MQ_RENDERER_STATIC_GFX)
+#if !defined(MQ_RENDERER_STATIC_NULL) && !defined(MQ_RENDERER_STATIC_GFX) && !defined(MQ_RENDERER_STATIC_WEBGPU)
     mq_host_destroy(host);
 #endif
     host = nullptr;

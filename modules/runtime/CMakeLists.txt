@@ -64,7 +64,10 @@ set(MAQUE_RUNTIME_DEPS
     maque::platform maque::input maque::watcher maque::physics maque::physics3d maque::nav
     maque::math
     maque::spine2d maque::dragonbones maque::imgui maque::tracy maque::profile maque::audio)
-if(MAQUE_WASM OR EMSCRIPTEN OR MAQUE_HEADLESS_STUBS)
+if(MAQUE_WASM OR EMSCRIPTEN)
+    list(APPEND MAQUE_RUNTIME_DEPS maque::gfx maque::renderer_null)
+    target_compile_definitions(maque_runtime PRIVATE MQ_RENDERER_STATIC_WEBGPU=1)
+elseif(MAQUE_HEADLESS_STUBS)
     list(APPEND MAQUE_RUNTIME_DEPS maque::renderer_null)
     target_compile_definitions(maque_runtime PRIVATE MQ_RENDERER_STATIC_NULL=1)
 elseif(MAQUE_ANDROID)

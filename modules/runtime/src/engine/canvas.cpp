@@ -75,6 +75,9 @@ void Engine::canvas_resolve() {
         if (canvas_use_dpi) mq_platform_drawable_size(platform, &dw, &dh);
         else mq_platform_window_size(platform, &dw, &dh);
         if (dw > 0 && dh > 0) { desc.window_w = (float)dw; desc.window_h = (float)dh; }
+    } else if (direct_present && drawable_last_w > 0 && drawable_last_h > 0) {
+        desc.window_w = (float)drawable_last_w;
+        desc.window_h = (float)drawable_last_h;
     }
     const int rc = mq_canvas_resolve(&desc, &canvas);
     if (rc != 0 && cfg.trace_canvas)

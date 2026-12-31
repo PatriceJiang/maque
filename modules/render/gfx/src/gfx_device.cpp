@@ -1,6 +1,13 @@
 /* maque::gfx 设备生命周期、WGPU 后端探测、Surface/Swapchain 直呈、回读与 GfxConfig */
 #include "gfx_internal.h"
 
+#if defined(__EMSCRIPTEN__)
+extern "C" WGPUDevice emscripten_webgpu_get_device(void);
+EM_JS(int, maque_has_preinitialized_webgpu_device, (), {
+    return (typeof Module !== 'undefined' && !!Module['preinitializedWebGPUDevice']) ? 1 : 0;
+});
+#endif
+
 namespace maque::gfx {
 
 GfxInitTrace g_init_trace;
@@ -261,6 +268,7 @@ static void create_dummy_morph_buffer(Device* dv) {
 
 void destroy_device(Device* dv);   // 定义在下方；create_device 的失败路径复用它释放半初始化资源
 
+#if !defined(__EMSCRIPTEN__)
 /* ---- wgpu 后端选择（启动耗时关键路径）----
  * 默认 `wgpuCreateInstance` 启用**全部**后端，`requestAdapter` 又会枚举全部后端的适配器：
  * Windows 上 Vulkan + D3D12 两套驱动都要初始化（实测 RTX 2060：实例 ~0.49s + 适配器 ~0.75s），
@@ -338,10 +346,43 @@ static WGPUAdapter wait_adapter(WGPUInstance inst, WGPUBackendType type, int tim
     }
     return w.adapter;
 }
+#endif
 
 Device* create_device(std::string* out_backend) {
     const GfxConfig cfg = GfxConfig::from_env();
     g_init_trace.begin(cfg.trace_startup);
+#if defined(__EMSCRIPTEN__)
+    if (!maque_has_preinitialized_webgpu_device()) {
+        return nullptr;
+    }
+    WGPUInstanceDescriptor idesc = WGPU_INSTANCE_DESCRIPTOR_INIT;
+    WGPUInstance instance = wgpuCreateInstance(&idesc);
+    if (!instance) {
+        std::print(stderr, "gfx: wgpuCreateInstance failed on Emscripten\n");
+        return nullptr;
+    }
+    WGPUDevice device = emscripten_webgpu_get_device();
+    if (!device) {
+        wgpuInstanceRelease(instance);
+        std::print(stderr, "gfx: emscripten_webgpu_get_device returned null\n");
+        return nullptr;
+    }
+    Device* dv = new Device();
+    dv->cfg = cfg;
+    dv->instance = instance;
+    dv->adapter = nullptr;
+    dv->device = device;
+    {
+        WGPUAdapterInfo inf = WGPU_ADAPTER_INFO_INIT;
+        if (wgpuDeviceGetAdapterInfo(dv->device, &inf) == WGPUStatus_Success && inf.device.data && inf.device.length > 0) {
+            dv->backend = std::string(inf.device.data, inf.device.length);
+        } else {
+            dv->backend = "webgpu";
+        }
+        wgpuAdapterInfoFreeMembers(inf);
+        if (out_backend) *out_backend = dv->backend;
+    }
+#else
     const std::vector<WGPUBackendType> candidates = backend_candidates(cfg.wgpu_backend);
     const bool auto_select = candidates.size() > 1;
     const bool info = cfg.render3d_info;
@@ -411,6 +452,7 @@ Device* create_device(std::string* out_backend) {
     if (!poll(dv->instance, [&]{ return dwait.done; }) || !dwait.device) { destroy_device(dv); return nullptr; }
     dv->device = dwait.device;
     g_init_trace.mark("request device");
+#endif
 
     dv->queue = wgpuDeviceGetQueue(dv->device);
 
@@ -773,6 +815,18 @@ int32_t r_attach_window(void* self, const mq_renderer_window* win) {
         dv->surface = nullptr;
     }
     WGPUSurfaceDescriptor desc = WGPU_SURFACE_DESCRIPTOR_INIT;
+#if defined(__EMSCRIPTEN__)
+    if (win->kind == 5) {                       /* Emscripten HTML Canvas selector */
+        const char* sel = win->handle ? static_cast<const char*>(win->handle) : "#canvas";
+        WGPUEmscriptenSurfaceSourceCanvasHTMLSelector src =
+            WGPU_EMSCRIPTEN_SURFACE_SOURCE_CANVAS_HTML_SELECTOR_INIT;
+        src.selector = SV(sel);
+        desc.nextInChain = &src.chain;
+        dv->surface = wgpuInstanceCreateSurface(dv->instance, &desc);
+    } else {
+        return -3;
+    }
+#else
     if (win->kind == 1) {                       /* Win32 */
         WGPUSurfaceSourceWindowsHWND src = WGPU_SURFACE_SOURCE_WINDOWS_HWND_INIT;
         src.hinstance = win->display;
@@ -799,6 +853,7 @@ int32_t r_attach_window(void* self, const mq_renderer_window* win) {
     } else {
         return -3;                              /* 不支持的窗口系统 */
     }
+#endif
     if (!dv->surface) return -4;
 
     WGPUSurfaceCapabilities caps = WGPU_SURFACE_CAPABILITIES_INIT;
@@ -808,6 +863,13 @@ int32_t r_attach_window(void* self, const mq_renderer_window* win) {
         dv->surface = nullptr;
         return -5;
     }
+#if defined(__EMSCRIPTEN__)
+    /* emdawnwebgpu's wgpuSurfaceGetCapabilities leaves caps.usages at 0,
+     * while HTML canvas WebGPU contexts always support RenderAttachment. */
+    if (caps.usages == WGPUTextureUsage_None) {
+        caps.usages = WGPUTextureUsage_RenderAttachment;
+    }
+#endif
     if (!(caps.usages & WGPUTextureUsage_RenderAttachment)) {
         wgpuSurfaceCapabilitiesFreeMembers(caps);
         wgpuSurfaceRelease(dv->surface);
@@ -1020,6 +1082,13 @@ int32_t r_present(void* self) {
     if (!dv) return -1;
     if (!dv->surface) return 0;               /* 离屏路径：空操作 */
     if (dv->surfaceView) { wgpuTextureViewRelease(dv->surfaceView); dv->surfaceView = nullptr; }
+#if defined(__EMSCRIPTEN__)
+    /* Browser WebGPU submits the canvas swapchain automatically at the end of rAF;
+     * calling wgpuSurfacePresent in emdawnwebgpu aborts by design. */
+    if (dv->surfaceTex) { wgpuTextureRelease(dv->surfaceTex); dv->surfaceTex = nullptr; }
+    if (dv->instance) wgpuInstanceProcessEvents(dv->instance);
+    return 0;
+#else
     const WGPUStatus status = wgpuSurfacePresent(dv->surface);
     if (dv->surfaceTex) { wgpuTextureRelease(dv->surfaceTex); dv->surfaceTex = nullptr; }
     /* 直呈路径没有 readback 的 map/poll 同步：每帧把 wgpu 的事件队列排空一次，
@@ -1027,6 +1096,7 @@ int32_t r_present(void* self) {
      * 只做非阻塞 ProcessEvents（该构建的 WaitAny 未实现，见 AGENTS）。 */
     if (status == WGPUStatus_Success && dv->instance) wgpuInstanceProcessEvents(dv->instance);
     return status == WGPUStatus_Success ? 0 : -2;
+#endif
 }
 
 }  // namespace maque::gfx

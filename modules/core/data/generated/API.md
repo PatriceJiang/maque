@@ -1654,6 +1654,9 @@ DragonBones 5.x（*_ske.json + *_tex.json）解析/动画求值/绘制数据导�
 | `mq_host_push_pointer_delta` | void | s: mq_host_scene*, dx: float, dy: float |
 | `mq_host_pointer_locked` | int | s: mq_host_scene* |
 | `mq_host_set_pointer_lock` | void | s: mq_host_scene*, locked: int |
+| `mq_host_attach_canvas` | int | s: mq_host_scene*, selector: const char*, width: int, height: int |
+| `mq_host_resize` | int | s: mq_host_scene*, width: int, height: int |
+| `mq_host_render` | int | s: mq_host_scene* |
 
 ### control — `maque.control` v1
 

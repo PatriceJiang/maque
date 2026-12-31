@@ -42,6 +42,10 @@ void Engine::rebuild_render_target() {
     if (window_intent) {
         int32_t dw = 0, dh = 0;
         if (platform && window) mq_platform_drawable_size(platform, &dw, &dh);
+        else if (direct_present && drawable_last_w > 0 && drawable_last_h > 0) {
+            dw = drawable_last_w;
+            dh = drawable_last_h;
+        }
         if (dw > 0 && dh > 0) {
             screen_w = dw;
             screen_h = dh;
@@ -165,7 +169,7 @@ void Engine::sync_window_size(int32_t log_w, int32_t log_h) {
      * 重新 configure（wgpu-native 在 Adreno 上直接 abort，tombstone:
      * wgpuSurfaceConfigure）。句柄变化/原生窗口消失时先 detach，等下一段
      * direct attach 用新窗口重新 attach。 */
-    if (direct_present && rapi && rself && rapi->attach_window) {
+    if (window && direct_present && rapi && rself && rapi->attach_window) {
         mq_platform_native_window nw{};
         const bool have_native = mq_platform_get_native_window(platform, &nw) != 0 && nw.handle;
         if (!have_native || nw.handle != direct_window_handle) {

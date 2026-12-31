@@ -41,8 +41,14 @@ const mq_renderer_v4 g_api = {
 }  // namespace
 }  // namespace maque::gfx
 
+extern "C" const mq_renderer_v4* mq_renderer_gfx_api(void) {
+    return &maque::gfx::g_api;
+}
+
+#if !defined(__EMSCRIPTEN__)
 extern "C" MQ_MODULE_EXPORT void* mq_module_query(const char* name, uint32_t min_version) {
     if (min_version > MQ_RENDERER_API_VERSION) return nullptr;
     if (name && std::strcmp(name, MQ_RENDERER_API_NAME) == 0) return (void*)&maque::gfx::g_api;
     return nullptr;
 }
+#endif

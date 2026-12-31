@@ -50,6 +50,12 @@ void mq_host_push_pointer_delta(mq_host_scene* s, float dx, float dy);
 int mq_host_pointer_locked(mq_host_scene* s);
 /* 由嵌入宿主/浏览器同步鼠标锁定态（如浏览器 Esc / pointerlockchange 退出锁定） */
 void mq_host_set_pointer_lock(mq_host_scene* s, int locked);
+/* 绑定浏览器 HTML Canvas 到 WebGPU 直呈 surface（Emscripten P1，返回 0 表示成功） */
+int mq_host_attach_canvas(mq_host_scene* s, const char* selector, int width, int height);
+/* 调整宿主渲染目标与 WebGPU swapchain 物理像素尺寸（响应浏览器 resize/DPR 变化） */
+int mq_host_resize(mq_host_scene* s, int width, int height);
+/* 仅执行一帧渲染并直呈到已绑定的 WebGPU surface（不推进模拟帧；配合 mq_host_step 与 rAF 使用） */
+int mq_host_render(mq_host_scene* s);
 
 #ifdef __cplusplus
 }

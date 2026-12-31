@@ -231,13 +231,25 @@ extern "C" void mq_host_size(mq_host_scene* s, int* w, int* h) {
 
 extern "C" void mq_host_push_pointer(mq_host_scene* s, int type, int button, float x, float y) {
     if (!s || !s->eng || !s->eng->input) return;
+    Engine& e = *s->eng;
+    float wx = x, wy = y;
+    /* HTML Canvas 直呈模式：宿主传入 canvas 设备像素坐标（左上原点、y 向下），
+     * 复用引擎的 window_to_world 与 Canvas 策略换算到世界坐标（左下原点、y 向上），
+     * 保证与桌面 SDL、场景切换（director.loadScene）、任意 fit_mode / DPR 完全一致。 */
+    if (e.direct_present && !e.window) {
+        window_to_world(e, &wx, &wy);
+    }
     mq_input_event ev{};
     ev.type = (uint32_t)type;
     ev.button = (uint32_t)button;
-    ev.x = x; ev.y = y;
+    ev.x = wx; ev.y = wy;
+    if (type == MQ_INPUT_POINTER_WHEEL) {
+        ev.scroll_y = (float)button;
+        ev.button = 0;
+    }
     ev.pointer_type = MQ_PLATFORM_POINTER_MOUSE;
     ev.pressure = type == MQ_INPUT_POINTER_DOWN ? 1.0F : 0.0F;
-    mq_input_inject(s->eng->input, &ev);
+    mq_input_inject(e.input, &ev);
 }
 
 extern "C" void mq_host_push_key(mq_host_scene* s, int key, int down, const char* text) {
@@ -278,6 +290,149 @@ extern "C" int mq_host_pointer_locked(mq_host_scene* s) {
 extern "C" void mq_host_set_pointer_lock(mq_host_scene* s, int locked) {
     if (!s || !s->eng) return;
     s->eng->set_pointer_lock(locked != 0);
+}
+
+extern "C" int mq_host_attach_canvas(mq_host_scene* s, const char* selector, int width, int height) {
+    if (!s || !s->eng) return -1;
+    Engine& e = *s->eng;
+    if (!e.rapi || !e.rself || !e.rapi->attach_window) return -2;
+    if (width <= 0 || height <= 0) return -3;
+    mq_renderer_window rw{};
+    rw.kind = 5;  /* Emscripten HTML Canvas selector */
+    rw.handle = (void*)(selector && *selector ? selector : "#canvas");
+    rw.width = width;
+    rw.height = height;
+    const int rc = e.rapi->attach_window(e.rself, &rw);
+    if (rc != 0) return rc;
+    e.direct_present = true;
+    e.direct_requested = false; /* surface owned by external host (HTML canvas), not SDL platform */
+    e.window_intent = true;
+    e.win_w = width;
+    e.win_h = height;
+    e.drawable_last_w = width;
+    e.drawable_last_h = height;
+    e.rebuild_render_target();
+    e.canvas_resolve();
+    return 0;
+}
+
+extern "C" int mq_host_resize(mq_host_scene* s, int width, int height) {
+    if (!s || !s->eng) return -1;
+    if (width <= 0 || height <= 0) return -2;
+    Engine& e = *s->eng;
+    if (e.direct_present && e.rapi && e.rself && e.rapi->resize_surface) {
+        const int rc = e.rapi->resize_surface(e.rself, width, height);
+        if (rc != 0) return rc;
+    }
+    e.win_w = width;
+    e.win_h = height;
+    e.drawable_last_w = width;
+    e.drawable_last_h = height;
+    e.rebuild_render_target();
+    e.canvas_resolve();
+    return 0;
+}
+
+extern "C" int mq_host_render(mq_host_scene* s) {
+    if (!s || !s->eng) return 1;
+    Engine& e = *s->eng;
+    if (!e.direct_present || !e.rapi || !e.rself || !e.rapi->render_frame3d) return 0;
+    const int SHpx = e.TH;
+    std::vector<mq_renderer_item> draws;
+    std::vector<mq_renderer_mesh> meshes;
+    e.ui_masks.clear();
+    e.ui_masks.push_back(mq_renderer_mask{ 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0 });
+    if (e.scene) {
+        e.scene->extract(e, draws);
+        e.text_flush(draws);
+        e.spine_extract(meshes);
+        e.dragonbones_extract(meshes);
+    }
+    if (e.imgui_on) e.imgui_extract(meshes);
+    e.render_camera_textures(draws, meshes);
+    MQ_TRACY_ZONE_N(render, "frame.host_direct");
+    float bg[4] = { e.bg[0], e.bg[1], e.bg[2], e.bg[3] };
+    std::vector<mq_renderer_view3d> views3d;
+    std::vector<mq_renderer_light> lights3d;
+    std::vector<mq_renderer_pbr_material> mats3d;
+    std::vector<mq_renderer_draw3d> draws3d;
+    std::vector<mq_renderer_draw3d_ext> draw_exts3d;
+    std::vector<mq_renderer_skin> skins3d;
+    std::vector<float> morph_weights3d;
+    std::vector<mq_renderer_particle> particles3d;
+    std::vector<mq_renderer_particle_system> particle_sys3d;
+    std::vector<mq_renderer_grass_field> grass_fields3d;
+    mq_renderer_csm csm3d{};
+    float small_cull_px3d = 0.0F;
+    int32_t occ_cull3d = 0;
+    std::vector<mq_renderer_shader_pass> spasses;
+    std::vector<mq_renderer_shader_sprite> ssprites;
+    std::vector<mq_renderer_shader_graph_pass> sgpasses;
+    std::vector<mq_renderer_shader_graph_sprite> sgsprites;
+    const bool use_3d = e.has_3d || e.has_shader_pass || e.has_shader_graph;
+    if (e.has_3d) {
+        e.extract_3d(e.TW, SHpx, views3d, lights3d, mats3d, draws3d, draw_exts3d, skins3d,
+                     morph_weights3d, particles3d, particle_sys3d, grass_fields3d, csm3d,
+                     &small_cull_px3d, &occ_cull3d);
+    }
+    if (e.has_shader_pass) {
+        e.extract_shader_passes(spasses);
+        e.extract_shader_sprites(ssprites);
+    }
+    if (e.has_shader_graph) {
+        e.extract_shader_graphs(sgpasses);
+        e.extract_shader_graph_sprites(sgsprites);
+    }
+    mq_renderer_frame3d fr{};
+    fr.width = e.TW;
+    fr.height = SHpx;
+    for (int i = 0; i < 4; ++i) fr.bg[i] = bg[i];
+    fr.views = views3d.data(); fr.view_count = (uint32_t)views3d.size();
+    fr.lights = lights3d.data(); fr.light_count = (uint32_t)lights3d.size();
+    fr.materials = mats3d.data(); fr.material_count = (uint32_t)mats3d.size();
+    fr.draws = draws3d.data(); fr.draw_count = (uint32_t)draws3d.size();
+    fr.draw_exts = draw_exts3d.empty() ? nullptr : draw_exts3d.data();
+    fr.draw_ext_count = (uint32_t)draw_exts3d.size();
+    fr.csm = csm3d;
+    fr.small_feature_cull_px = small_cull_px3d;
+    fr.occlusion_culling = occ_cull3d;
+    fr.grass_fields = grass_fields3d.empty() ? nullptr : grass_fields3d.data();
+    fr.grass_field_count = (uint32_t)grass_fields3d.size();
+    fr.skins = skins3d.data(); fr.skin_count = (uint32_t)skins3d.size();
+    fr.morph_weights = morph_weights3d.empty() ? nullptr : morph_weights3d.data();
+    fr.morph_weight_count = (uint32_t)(morph_weights3d.size() / 8u);
+    fr.particles = particles3d.empty() ? nullptr : particles3d.data();
+    fr.particle_count = (uint32_t)particles3d.size();
+    fr.particle_systems = particle_sys3d.empty() ? nullptr : particle_sys3d.data();
+    fr.particle_system_count = (uint32_t)particle_sys3d.size();
+    fr.views2d = e.views.data(); fr.view2d_count = (uint32_t)e.views.size();
+    fr.items = draws.data(); fr.item_count = (uint32_t)draws.size();
+    fr.meshes = meshes.data(); fr.mesh_count = (uint32_t)meshes.size();
+    fr.masks = e.ui_masks.data(); fr.mask_count = (uint32_t)e.ui_masks.size();
+    fr.passes = spasses.data(); fr.pass_count = (uint32_t)spasses.size();
+    fr.shader_sprites = ssprites.data(); fr.shader_sprite_count = (uint32_t)ssprites.size();
+    fr.graph_passes = sgpasses.data(); fr.graph_pass_count = (uint32_t)sgpasses.size();
+    fr.graph_sprites = sgsprites.data(); fr.graph_sprite_count = (uint32_t)sgsprites.size();
+    if (use_3d) {
+        fr.msaa_samples = e.resolve_msaa(0, false);
+        e.fill_frame_environment(fr);
+        e.fill_atmosphere(fr);
+        e.fill_weather(fr);
+        e.engine_options_fill_post(fr.post);
+    } else {
+        fr.env.sky_mode = 1;
+        fr.env.env_texture = -1;
+        fr.env.env_irradiance_texture = -1;
+        fr.env.env_cubemap = -1;
+        fr.env.env_cubemap_irradiance = -1;
+        for (int i = 0; i < 4; ++i) fr.env.sky_color[i] = bg[i];
+    }
+    fr.out = nullptr;
+    fr.out_size = 0;
+    const int rc = e.rapi->render_frame3d(e.rself, &fr);
+    if (rc == 0 && e.rapi->present) e.rapi->present(e.rself);
+    if (e.has_shader_graph) e.shader_graph_swap_targets();
+    return rc == 0 ? 0 : 3;
 }
 
 extern "C" int mq_run_scene(const char* scn_path) { return mq_run_scene_ex(scn_path, nullptr); }

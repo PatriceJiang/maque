@@ -8,7 +8,7 @@ endif()
 find_library(WGPU_NATIVE_LIB NAMES wgpu_native
     PATHS "${WGPU_NATIVE_ROOT}/lib" NO_DEFAULT_PATH)
 
-if(WGPU_NATIVE_LIB)
+if(MAQUE_WASM OR EMSCRIPTEN OR WGPU_NATIVE_LIB)
     # 内建 shader 打包流水线（assets/builtin/shaders/<name>/*.wgsl → 压缩源码，可按 shader 剔除）
     include("${CMAKE_SOURCE_DIR}/cmake/shader_pack.cmake")
     maque_builtin_shaders("${CMAKE_SOURCE_DIR}/assets/builtin/shaders"
@@ -29,22 +29,27 @@ if(WGPU_NATIVE_LIB)
         src/csm_culling.h
         src/ui_batch.cpp
         src/ui_atlas.cpp)
-    if(MAQUE_ANDROID)
+    if(MAQUE_WASM OR EMSCRIPTEN)
         add_library(maque_gfx STATIC ${MAQUE_GFX_SOURCES})
         add_library(maque::gfx ALIAS maque_gfx)
-    else()
-        add_library(maque_gfx MODULE ${MAQUE_GFX_SOURCES})
-    endif()
-    target_include_directories(maque_gfx PRIVATE "${WGPU_NATIVE_ROOT}/include")
-    if(MAQUE_ANDROID)
+        target_include_directories(maque_gfx PRIVATE "${CMAKE_SOURCE_DIR}/modules/core/module/include")
+        target_compile_options(maque_gfx PUBLIC "--use-port=emdawnwebgpu")
+        target_link_options(maque_gfx INTERFACE "--use-port=emdawnwebgpu")
+        target_link_libraries(maque_gfx PRIVATE maque::schema maque::builtin_shaders)
+    elseif(MAQUE_ANDROID)
+        add_library(maque_gfx STATIC ${MAQUE_GFX_SOURCES})
+        add_library(maque::gfx ALIAS maque_gfx)
+        target_include_directories(maque_gfx PRIVATE "${WGPU_NATIVE_ROOT}/include")
         target_link_libraries(maque_gfx PRIVATE ${WGPU_NATIVE_LIB} maque::module maque::schema maque::builtin_shaders log)
     else()
+        add_library(maque_gfx MODULE ${MAQUE_GFX_SOURCES})
+        target_include_directories(maque_gfx PRIVATE "${WGPU_NATIVE_ROOT}/include")
         target_link_libraries(maque_gfx PRIVATE ${WGPU_NATIVE_LIB} maque::module maque::schema maque::builtin_shaders)
     endif()
     set_target_properties(maque_gfx PROPERTIES
         CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON
         POSITION_INDEPENDENT_CODE ON)
-    if(NOT MAQUE_ANDROID)
+    if(NOT MAQUE_ANDROID AND NOT MAQUE_WASM AND NOT EMSCRIPTEN)
         set_target_properties(maque_gfx PROPERTIES
             PREFIX "" OUTPUT_NAME "maque_gfx"
             LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
@@ -52,7 +57,7 @@ if(WGPU_NATIVE_LIB)
     endif()
     # Windows：MODULE 走 RUNTIME 目录；显式指到构建根，与 Linux 的 .so 位置保持一致
     #（MQ_RENDERER_DEFAULT 注入的是 $<TARGET_FILE:maque_gfx> 绝对路径，故两者都可用）。
-    if(WIN32)
+    if(WIN32 AND NOT MAQUE_WASM AND NOT EMSCRIPTEN)
         set_target_properties(maque_gfx PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
     endif()
     # ASan 开着时把运行时 DLL 放到插件旁：插件由宿主 dlopen，其 ASan 引用同样要解析。
@@ -60,7 +65,7 @@ if(WGPU_NATIVE_LIB)
 
     # wgpu-native 运行时 DLL（wgpu_native.dll）：不在 PATH 上，插件加载时会报错，
     # 必须复制到插件（及宿主）旁边 —— Windows 的 DLL 搜索优先看加载者所在目录。
-    if(WIN32)
+    if(WIN32 AND NOT MAQUE_WASM AND NOT EMSCRIPTEN)
         set(WGPU_NATIVE_DLL "${WGPU_NATIVE_ROOT}/lib/wgpu_native.dll")
         if(EXISTS "${WGPU_NATIVE_DLL}")
             add_custom_command(TARGET maque_gfx POST_BUILD

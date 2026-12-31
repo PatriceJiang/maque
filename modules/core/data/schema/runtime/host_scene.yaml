@@ -42,3 +42,12 @@
       - { fn: mq_host_set_pointer_lock, returns: "void",
           args: [ { name: s, type: "mq_host_scene*" }, { name: locked, type: "int" } ],
           doc: "由嵌入宿主/浏览器同步鼠标锁定态（如浏览器 Esc / pointerlockchange 退出锁定）" }
+      - { fn: mq_host_attach_canvas, returns: "int",
+          args: [ { name: s, type: "mq_host_scene*" }, { name: selector, type: "const char*" }, { name: width, type: "int" }, { name: height, type: "int" } ],
+          doc: "绑定浏览器 HTML Canvas 到 WebGPU 直呈 surface（Emscripten P1，返回 0 表示成功）" }
+      - { fn: mq_host_resize, returns: "int",
+          args: [ { name: s, type: "mq_host_scene*" }, { name: width, type: "int" }, { name: height, type: "int" } ],
+          doc: "调整宿主渲染目标与 WebGPU swapchain 物理像素尺寸（响应浏览器 resize/DPR 变化）" }
+      - { fn: mq_host_render, returns: "int",
+          args: [ { name: s, type: "mq_host_scene*" } ],
+          doc: "仅执行一帧渲染并直呈到已绑定的 WebGPU surface（不推进模拟帧；配合 mq_host_step 与 rAF 使用）" }

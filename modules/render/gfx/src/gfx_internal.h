@@ -10,14 +10,20 @@
 #pragma once
 
 #include "maque_ifaces.h"
+#if !defined(__EMSCRIPTEN__)
 #include "core/module/mq_module.h"
+#endif
 #include "builtin_shaders.h"
 #include "ui_batch.h"
 #include "ui_atlas.h"
 #include "csm_culling.h"
 
 #include <webgpu/webgpu.h>
+#if defined(__EMSCRIPTEN__)
+#include <emscripten/emscripten.h>
+#else
 #include <webgpu/wgpu.h>
+#endif
 #if defined(__ANDROID__)
 #include <android/log.h>
 #endif
@@ -68,7 +74,7 @@ static_assert(sizeof(mq_renderer_draw3d) == 104, "mq_renderer_draw3d 布局漂�
 static_assert(offsetof(mq_renderer_draw3d, model) == 8, "draw3d.model 必须在 offset 8");
 static_assert(offsetof(mq_renderer_draw3d, sort_key) == 88, "draw3d.sort_key 必须在 offset 88");
 static_assert(offsetof(mq_renderer_draw3d, skin) == 96, "draw3d.skin 必须在 offset 96");
-static_assert(sizeof(mq_renderer_skin) == 16, "mq_renderer_skin 布局漂移");
+static_assert(sizeof(mq_renderer_skin) == sizeof(void*) * 2, "mq_renderer_skin 布局漂移");
 static_assert(sizeof(mq_renderer_shader_sprite) == 56, "mq_renderer_shader_sprite 布局漂移");
 static_assert(offsetof(mq_renderer_shader_sprite, mouse) == 40, "shader_sprite.mouse 必须在 offset 40");
 static_assert(sizeof(mq_renderer_render_texture_desc) == 44, "RenderTexture desc 布局漂移");
@@ -487,6 +493,11 @@ struct Device {
 
 template <class P>
 inline bool poll(WGPUInstance inst, P ready, int timeout_ms = 20000) {
+#if defined(__EMSCRIPTEN__)
+    (void)timeout_ms;
+    if (inst) wgpuInstanceProcessEvents(inst);
+    return ready();
+#else
     auto start = std::chrono::steady_clock::now();
     while (!ready()) {
         wgpuInstanceProcessEvents(inst);
@@ -495,6 +506,7 @@ inline bool poll(WGPUInstance inst, P ready, int timeout_ms = 20000) {
         std::this_thread::sleep_for(std::chrono::microseconds(200));
     }
     return true;
+#endif
 }
 
 /* ==================== 跨编译单元内部函数声明 ==================== */

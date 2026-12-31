@@ -43432,6 +43432,64 @@
               "doc": null
             }
           ]
+        },
+        {
+          "name": "mq_host_attach_canvas",
+          "returns": "int",
+          "args": [
+            {
+              "name": "s",
+              "type": "mq_host_scene*",
+              "doc": null
+            },
+            {
+              "name": "selector",
+              "type": "const char*",
+              "doc": null
+            },
+            {
+              "name": "width",
+              "type": "int",
+              "doc": null
+            },
+            {
+              "name": "height",
+              "type": "int",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_host_resize",
+          "returns": "int",
+          "args": [
+            {
+              "name": "s",
+              "type": "mq_host_scene*",
+              "doc": null
+            },
+            {
+              "name": "width",
+              "type": "int",
+              "doc": null
+            },
+            {
+              "name": "height",
+              "type": "int",
+              "doc": null
+            }
+          ]
+        },
+        {
+          "name": "mq_host_render",
+          "returns": "int",
+          "args": [
+            {
+              "name": "s",
+              "type": "mq_host_scene*",
+              "doc": null
+            }
+          ]
         }
       ],
       "structs": [

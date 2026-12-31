@@ -6,14 +6,22 @@ set_target_properties(maque_text PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRE
 target_link_libraries(maque_text PUBLIC maque::tracy maque::unibreak)   # Tracy 埋点 + UAX#14/29
 target_compile_definitions(maque_text PUBLIC MAQUE_HAVE_LIBUNIBREAK=1)
 
-# 可选依赖：系统 FreeType（缺失时回退到内置 5x7 位图字体）
-find_package(Freetype QUIET)
-if(FREETYPE_FOUND)
-    target_link_libraries(maque_text PUBLIC Freetype::Freetype)
+# 可选依赖：FreeType（WASM 使用 Emscripten 内置 port；桌面查系统包；缺失时回退到内置 5x7 位图字体）
+if(MAQUE_WASM OR EMSCRIPTEN)
+    target_compile_options(maque_text PUBLIC "--use-port=freetype")
+    target_link_options(maque_text INTERFACE "--use-port=freetype")
     target_compile_definitions(maque_text PUBLIC MAQUE_HAVE_FREETYPE=1)
-    message(STATUS "maque::text: FreeType ${FREETYPE_VERSION_STRING} 已启用")
+    set(FREETYPE_FOUND TRUE)
+    message(STATUS "maque::text: FreeType (emscripten port) 已启用")
 else()
-    message(STATUS "maque::text: 未找到 FreeType，使用内置 5x7 位图字体")
+    find_package(Freetype QUIET)
+    if(FREETYPE_FOUND)
+        target_link_libraries(maque_text PUBLIC Freetype::Freetype)
+        target_compile_definitions(maque_text PUBLIC MAQUE_HAVE_FREETYPE=1)
+        message(STATUS "maque::text: FreeType ${FREETYPE_VERSION_STRING} 已启用")
+    else()
+        message(STATUS "maque::text: 未找到 FreeType，使用内置 5x7 位图字体")
+    endif()
 endif()
 
 # 可选依赖：HarfBuzz（GPOS kerning / 连字 / 复杂脚本 shaping；缺失时回退逐码点布局）

@@ -46,8 +46,11 @@
 #include "maque_control.h"
 #include "maque_events.h"                 // 生成：mq_renderer_v4（插件接口 ABI）
 #include "core/module/mq_module.h"          // mq_host（dlopen 加载插件）
-#ifdef MQ_RENDERER_STATIC_NULL
+#if defined(MQ_RENDERER_STATIC_NULL) || defined(MQ_RENDERER_STATIC_WEBGPU)
 #include "render/null/mq_renderer_null.h"
+#endif
+#ifdef MQ_RENDERER_STATIC_WEBGPU
+extern "C" const mq_renderer_v4* mq_renderer_gfx_api(void);
 #endif
 #ifdef MQ_RENDERER_STATIC_GFX
 extern "C" void* mq_module_query(const char* name, uint32_t min_version);
