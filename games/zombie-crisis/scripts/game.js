@@ -1440,7 +1440,7 @@ export default function boot() {
       lungeCd: 1.1 + (uid % 4) * 0.4, lungeT: 0, lungeDirX: 0, lungeDirY: 0,
       slamCd: boss ? 3.8 : 0, slamT: 0, slamDamage: def.slamDamage ? Math.round(def.slamDamage * (1 + 0.05 * (S.wave - 1)) * S.diff.dmgMul) : 0,
       enraged: false, summonsDone: 0, animT: uid * 0.37,
-      sepX: 0, sepY: 0, lastScale: 1, lastAlpha: -1, labelVis: false, visible: false, dead: false, lastKbShot: -1,
+      sepX: 0, sepY: 0, lastScale: 1, lastAlpha: -1, walkFrame: -1, labelVis: false, visible: false, dead: false, lastKbShot: -1,
     };
     if (boss) {
       S.boss = { name: def.name, level: st.level, hp: e.hp, maxHp: e.maxHp, enraged: false };
@@ -1520,12 +1520,23 @@ export default function boot() {
         node_set_local_rotation(e.ent, 0, yaw, 0);
       }
     } else {
-      // 单 Mesh 小怪：奔跑时附带轻量左右摆肩/倾身摇摆 + 攻击前倾，视觉同样有迈步动感
-      const sway = moving && e.spawnT <= 0 ? Math.sin(e.animT * (def.id === 'hunter' ? 12.5 : 9.2) + e.uid * 0.7) * 0.10 : 0;
+      // 单 Mesh 小怪：切换预烘焙 6 帧真实迈腿/摆臂 Mesh（单实体 + GPU Instancing 零额外实体开销）+ 攻击前倾
       const pitch = atk * 0.24 + (e.lungeT > 0 ? 0.22 : 0);
-      if (Math.abs(yaw - e.lastYaw) > 0.03 || Math.abs(sway) > 0.005 || pitch > 0.005) {
+      if (Math.abs(yaw - e.lastYaw) > 0.03 || pitch > 0.005) {
         e.lastYaw = yaw;
-        node_set_local_rotation(e.ent, pitch, yaw, sway);
+        node_set_local_rotation(e.ent, pitch, yaw, 0);
+      }
+      const freq = def.id === 'hunter' ? 12.5 : 8.8;
+      const wf = (moving && e.spawnT <= 0)
+        ? (Math.floor(((e.animT * freq + e.uid * 0.7) / (Math.PI * 2)) * 6) % 6 + 6) % 6
+        : -2;
+      if (wf !== e.walkFrame) {
+        e.walkFrame = wf;
+        node_set_string(
+          e.ent, 'render.MeshRenderer', 'mesh_path',
+          wf >= 0 ? ('assets/models/char_' + def.sprite + '_walk' + wf + '.mesh.json')
+                  : ('assets/models/char_' + def.sprite + '.mesh.json'),
+        );
       }
     }
     const curScale = scl * (1 + atk * 0.04);

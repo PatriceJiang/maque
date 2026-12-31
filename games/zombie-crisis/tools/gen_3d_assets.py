@@ -587,6 +587,38 @@ def build_characters():
             self.full.write(MODELS / f"char_{self.cid}.mesh.json")
             for pk, pm in self.parts.items():
                 pm.write(MODELS / f"char_{self.cid}_{pk}.mesh.json")
+            # 为大批量普通小怪预烘焙 6 帧完整步态循环单 Mesh（单实体 + GPU Instancing 合批兼得真实迈腿摆臂）
+            if self.cid in ("walker", "hunter", "priest"):
+                arm_base = 0.22 if self.cid in ("walker", "hunter") else 0.16
+                for fi in range(6):
+                    ph = fi * (2.0 * math.pi / 6.0)
+                    leg_sw = math.sin(ph) * 0.68
+                    arm_sw = math.sin(ph) * 0.50
+                    pitches = {
+                        "body": 0.0,
+                        "leg_l": leg_sw,
+                        "leg_r": -leg_sw,
+                        "arm_l": -arm_sw - arm_base,
+                        "arm_r": arm_sw - arm_base,
+                    }
+                    fm = Mesh(f"char_{self.cid}_walk{fi}")
+                    for pk, pm in self.parts.items():
+                        px, py, pz = self.pivots[pk]
+                        ang = pitches[pk]
+                        ca, sa = math.cos(ang), math.sin(ang)
+                        base_v = len(fm.v)
+                        for v in pm.v:
+                            x, y, z = v[0], v[1], v[2]
+                            nx, ny, nz = v[3], v[4], v[5]
+                            # 绕局部 X 轴旋转（右手系：y' = y*cos - z*sin, z' = y*sin + z*cos）
+                            ry = y * ca - z * sa
+                            rz = y * sa + z * ca
+                            rny = ny * ca - nz * sa
+                            rnz = ny * sa + nz * ca
+                            fm._vert((x + px, ry + py, rz + pz), (nx, rny, rnz), (v[6], v[7], v[8], 1.0), (v[10], v[11]))
+                        for idx in pm.idx:
+                            fm.idx.append(base_v + idx)
+                    fm.write(MODELS / f"char_{self.cid}_walk{fi}.mesh.json")
 
     def base_parts(rc: RiggedChar, skin, pants, top, shoe, hair, arm_top=None):
         arm_top = arm_top if arm_top is not None else top
