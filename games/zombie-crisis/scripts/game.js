@@ -840,7 +840,7 @@ export default function boot() {
       logZ('boss_down wave=' + S.wave + ' score=' + S.stats.score);
       setBanner('猩红狂王 已击倒', '尸潮仍在涌来 · 清理剩余感染者', C.amberHot, C.cream, 2.4);
       S.fx.explosion(e.x, e.y, 150);
-      S.fx.decal('assets/fx/scorch.png', e.x, e.y, 220, 200, 0, { opacity: 0.6 });
+      S.fx.decal('assets/fx/scorch.png', e.x, e.y, 220, 200, 0, { opacity: 0.6, life: 8 });
       S.cam.shake = Math.max(S.cam.shake, 16);
       AU.play('rocket_boom', 0.75);
       AU.play('wave_clear', 0.6);
@@ -850,7 +850,7 @@ export default function boot() {
     S.fx.decal('assets/fx/' + blood + '.png', e.x + (S.fx.rng() * 2 - 1) * 10, e.y + 4,
       e.def.boss ? 190 : e.def.id === 'brute' ? 104 : 72,
       e.def.boss ? 156 : e.def.id === 'brute' ? 78 : 54,
-      S.fx.rng() * 360, { opacity: 0.6 });
+      S.fx.rng() * 360, { opacity: 0.6, life: 15 });
     S.fx.burst(e.x, e.y, {
       count: e.def.boss ? 34 : e.def.id === 'brute' ? 12 : 7,
       rgb: [0.86, 0.21, 0.18], speed: e.def.boss ? 300 : 170, life: 0.58,
@@ -1020,7 +1020,7 @@ export default function boot() {
       });
     }
     if (heavy || S.fx.rng() < 0.45) {
-      S.fx.decal('assets/fx/scorch.png', x + dirX * 4, y + dirY * 4, heavy ? 24 : 16, heavy ? 20 : 13, S.fx.rng() * 360, { opacity: 0.44 });
+      S.fx.decal('assets/fx/scorch.png', x + dirX * 4, y + dirY * 4, heavy ? 24 : 16, heavy ? 20 : 13, S.fx.rng() * 360, { opacity: 0.44, life: 3 });
     }
   }
 
@@ -1280,8 +1280,8 @@ export default function boot() {
     const x = clamp(r.x, 70, WW - 70), y = clamp(r.y, 70, WH - 70);
     const radius = def.explosionRadius;
     S.fx.explosion(x, y, radius * 1.08);
-    S.fx.decal('assets/fx/scorch.png', x, y, radius * 1.45, radius * 1.45, 0, { opacity: 0.72 });
-    S.fx.decal('assets/fx/scorch.png', x + (S.fx.rng() * 2 - 1) * 26, y + (S.fx.rng() * 2 - 1) * 20, radius * 0.8, radius * 0.7, S.fx.rng() * 360, { opacity: 0.4 });
+    S.fx.decal('assets/fx/scorch.png', x, y, radius * 1.45, radius * 1.45, 0, { opacity: 0.72, life: 7 });
+    S.fx.decal('assets/fx/scorch.png', x + (S.fx.rng() * 2 - 1) * 26, y + (S.fx.rng() * 2 - 1) * 20, radius * 0.8, radius * 0.7, S.fx.rng() * 360, { opacity: 0.4, life: 7 });
     S.cam.shake = Math.max(S.cam.shake, 15);
     AU.play('rocket_boom', 0.95);
     // 1) 爆破范围内的薄墙：被静态掩体（集装箱/厚墙）挡住则不破；薄墙彼此可连锁炸穿。
@@ -1908,7 +1908,7 @@ export default function boot() {
           S.fx.glow(f.x, f.y, 20, 92, 'assets/fx/ring.png', [1, 0.6, 0.32], 0.65, 0.32, 6460, 0.12);
           S.fx.burst(f.x, f.y, { count: 12, rgb: [1, 0.58, 0.25], speed: 175, life: 0.42, size: 6.5, drag: 2.6, z: 6640, h: 0.95 });
           S.fx.burst(f.x, f.y, { count: 4, rgb: [0.38, 0.32, 0.28], speed: 60, life: 0.6, size: 18, texture: 'assets/fx/smoke.png', alpha: 0.42, spread: 1.5, drag: 2.2, z: 6560, h: 0.9 });
-          S.fx.decal('assets/fx/scorch.png', f.x, f.y, 52, 44, S.fx.rng() * 360, { opacity: 0.42 });
+          S.fx.decal('assets/fx/scorch.png', f.x, f.y, 52, 44, S.fx.rng() * 360, { opacity: 0.42, life: 4 });
         }
         if (f.ent >= 0) entity_destroy(f.ent);
         S.fireballs.splice(i, 1);

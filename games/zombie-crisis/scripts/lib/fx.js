@@ -1,5 +1,5 @@
 /* 池化 2D 特效覆盖层（绘制在 3D 场景之上）：
- * 弹道、枪口焰、粒子、辉光、漂浮文字、地面贴花。
+ * 弹道、枪口焰、粒子、辉光、漂浮文字；地面贴花是 3D 地面网格（参与深度测试，会被角色遮挡）。
  * 所有特效以玩法世界坐标（旧 px）保存，每帧通过 setProjector 提供的正交投影映射到屏幕；
  * 粒子在屏幕空间短程模拟，贴合 3D 角色与镜头。
  */
@@ -9,18 +9,38 @@ import {
   clamp,
 } from './ui.js';
 import { screenAngleDeg, mulberry32 } from './mathx.js';
-import { SIN, COS, PX_PER_M } from './render3d.js';
+import { createMeshEntity, PX_PER_M } from './render3d.js';
+
+/* 地面贴花：3D 平面网格（1m = 100px）。略微抬离地面避免 z-fighting；
+ * 默认寿命 12s，按寿命最后一段淡出，避免爆炸焦痕长期留在地面。 */
+const DECAL_POOL = 96;
+const DECAL_LIFT = 0.018;
+const DECAL_DEFAULT_LIFE = 12;
 
 export function createFx() {
   const fx = {
     built: false, tracers: [], particles: [], glows: [], flashes: [], floats: [], decals: [], streaks: [], heads: [],
-    rng: mulberry32(0x51ed270b), decalCursor: 0, floatCursor: 0, streakCount: 0, headCount: 0,
+    rng: mulberry32(0x51ed270b), floatCursor: 0, streakCount: 0, headCount: 0,
     projector: (wx, wy, h) => ({ x: wx, y: wy }),
   };
   const n = fx;
   const proj = (wx, wy, h) => n.projector(wx, wy, h || 0);
 
   n.setProjector = function setProjector(fn) { n.projector = fn; };
+
+  function makeDecalEntity() {
+    const id = createMeshEntity('', { cast: 0, receive: false, base: [1, 1, 1], metallic: 0, roughness: 1 });
+    node_set_number(id, 'render.MeshRenderer', 'geometry', 2);        // Plane（XY，法线 +Z）
+    node_set_number(id, 'render.MeshRenderer', 'geometry_size.x', 1);
+    node_set_number(id, 'render.MeshRenderer', 'geometry_size.y', 1);
+    node_set_number(id, 'render.MeshRenderer', 'geometry_size.z', 1);
+    node_set_number(id, 'render.MeshRenderer', 'geometry_segments.x', 1);
+    node_set_number(id, 'render.MeshRenderer', 'geometry_segments.y', 1);
+    node_set_number(id, 'asset.PbrMaterial', 'shading_model', 2);     // Basic：无光照
+    node_set_number(id, 'asset.PbrMaterial', 'alpha_mode', 2);        // Blend：透明贴花
+    setActive(id, 0);
+    return id;
+  }
 
   n.build = function build() {
     if (n.built) return;
@@ -46,10 +66,9 @@ export function createFx() {
       setActive(id, 0);
       n.floats.push({ id, t: 0, dur: 0.7, active: false, size: 18, rise: 36 });
     }
-    for (let i = 0; i < 96; i++) {
-      const id = sprite(0, 0, 64, 48, 'assets/fx/blood_1.png', [1, 1, 1], 1, { z: 5, active: false });
-      n.decals.push({ id, active: false, wx: 0, wy: 0, w: 64, h: 48, angle: 0, opacity: 1, activeFrame: 0 });
-      setActive(id, 0);
+    for (let i = 0; i < DECAL_POOL; i++) {
+      const id = makeDecalEntity();
+      n.decals.push({ id, active: false, wx: 0, wy: 0, w: 64, h: 48, angle: 0, opacity: 1, age: 0, life: 0, fade: 0 });
     }
     for (let i = 0; i < 144; i++) {
       const id = sprite(0, 0, 8, 4, 'assets/fx/particle.png', [1, 1, 1], 1, { z: 6530, active: false });
@@ -263,32 +282,35 @@ export function createFx() {
     setLabelAlpha(id, 1);
   };
 
-  /** 地面贴花（投影到地面；高度压扁 sin55）。 */
+  /** 地面贴花：3D 地面网格（wx/wy 世界 px，w/h 地面尺寸 px，angleDeg 绕竖轴旋转）。
+   *  opts.opacity / opts.rgb / opts.life（秒，<=0 永久）/ opts.fade（秒，默认寿命的 40%）。 */
   n.decal = function decal(texture, wx, wy, w, h, angleDeg, opts = {}) {
-    const slot = n.decals[n.decalCursor % n.decals.length];
-    n.decalCursor++;
-    slot.active = true; slot.w = w; slot.h = h; slot.angle = angleDeg || 0;
-    slot.opacity = opts.opacity === undefined ? 1 : opts.opacity;
-    slot.wx = wx; slot.wy = wy;
-    setActive(slot.id, 1);
-    setSpriteTexture(slot.id, texture);
-    setSpriteColor(slot.id, opts.rgb || [1, 1, 1], slot.opacity);
-    setSpriteZ(slot.id, opts.z === undefined ? 4 : opts.z);
-    setSpriteAngle(slot.id, slot.angle);
-    slot.vis = true;
-    n._drawDecal(slot);
-    return slot;
-  };
-
-  n._drawDecal = function (d) {
-    const p = proj(d.wx, d.wy, 0);
-    const on = p.x > -90 && p.x < 1370 && p.y > -90 && p.y < 810;
-    if (on !== d.vis) {
-      d.vis = on;
-      setActive(d.id, on);
+    let slot = null;
+    for (const d of n.decals) if (!d.active) { slot = d; break; }
+    if (!slot) {
+      slot = n.decals[0];
+      for (const d of n.decals) if (d.age > slot.age) slot = d;
     }
-    if (!on) return;
-    setSpriteRect(d.id, p.x, p.y, d.w, d.h * SIN);
+    const life = opts.life === undefined ? DECAL_DEFAULT_LIFE : opts.life;
+    slot.active = true;
+    slot.age = 0;
+    slot.life = life;
+    slot.fade = opts.fade === undefined ? Math.max(0, life) * 0.4 : opts.fade;
+    slot.opacity = opts.opacity === undefined ? 1 : opts.opacity;
+    slot.wx = wx; slot.wy = wy; slot.w = w; slot.h = h; slot.angle = angleDeg || 0;
+    const id = slot.id;
+    const rgb = opts.rgb || [1, 1, 1];
+    setActive(id, 1);
+    node_set_number(id, 'asset.PbrMaterial', 'base_color.r', rgb[0]);
+    node_set_number(id, 'asset.PbrMaterial', 'base_color.g', rgb[1]);
+    node_set_number(id, 'asset.PbrMaterial', 'base_color.b', rgb[2]);
+    node_set_number(id, 'asset.PbrMaterial', 'base_color.a', slot.opacity);
+    node_set_string(id, 'asset.PbrMaterial', 'base_color_texture', texture);
+    // Plane 的 +Z 法线绕 X 轴 -90° 放平到地面，再绕 Y 轴旋转；局部 y 缩放对应地面纵深。
+    node_set_local_position(id, wx / PX_PER_M, DECAL_LIFT, wy / PX_PER_M);
+    node_set_local_rotation(id, -Math.PI / 2, slot.angle * Math.PI / 180, 0);
+    node_set_local_scale(id, w / PX_PER_M, h / PX_PER_M, 1);
+    return slot;
   };
 
   n.update = function update(dt) {
@@ -344,7 +366,13 @@ export function createFx() {
     }
     for (const d of n.decals) {
       if (!d.active) continue;
-      n._drawDecal(d);
+      if (d.life <= 0) continue;
+      d.age += dt;
+      if (d.age >= d.life) { d.active = false; setActive(d.id, 0); continue; }
+      if (d.fade > 0 && d.age > d.life - d.fade) {
+        const k = clamp((d.life - d.age) / d.fade, 0, 1);
+        node_set_number(d.id, 'asset.PbrMaterial', 'base_color.a', d.opacity * k);
+      }
     }
   };
 
