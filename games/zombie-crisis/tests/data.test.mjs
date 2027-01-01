@@ -198,7 +198,8 @@ test('weapon table: MG pierces 2, shotgun 9 pellets, rocket/grenade/mine explosi
   assert.equal(rocket.projectile, true);
   assert.ok(rocket.explosionRadius > 0 && rocket.splashDamage > 0);
   assert.equal(rocket.splashDamage, 110);
-  assert.equal(rocket.explosionRadius, 136);
+  assert.equal(rocket.explosionRadius, 272);
+  assert.equal(grenade.explosionRadius, 304);
   assert.equal(grenade.throwable, true, 'grenade is throwable');
   assert.equal(mine.deployable, true, 'mine is deployable');
   assert.ok(pistol.range >= 1800 && mg.range >= 2000 && shotgun.range >= 1000, 'bullet ranges doubled');
